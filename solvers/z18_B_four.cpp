@@ -1,35 +1,5 @@
 // Four regular orbits and two fixed points on both sides.
-#include <algorithm>
-#include <bit>
-#include <bitset>
-#include <iostream>
-#include <vector>
-#include <cstdlib>
-using namespace std;
-using U = unsigned;
-using W = unsigned long long;
-constexpr int N = 13;
-struct State {
-    W a[N][3] = {};
-};
-struct Row {
-    U mask;
-    State s;
-};
-bool join(const State &x, const State &y, State *out = nullptr) {
-    for (int i=0; i<N; ++i) {
-        auto a=x.a[i], b=y.a[i];
-        if ((a[0]&b[2]) | (a[1]&b[1]) | (a[2]&b[0])) return false;
-    }
-    if (out) for (int i=0; i<N; ++i) {
-        auto a=x.a[i], b=y.a[i];
-        auto c=out->a[i];
-        c[0]=a[0]|b[0];
-        c[1]=a[1]|b[1]|(a[0]&b[0]);
-        c[2]=a[2]|b[2]|(a[1]&b[0])|(a[0]&b[1]);
-    }
-    return true;
-}
+#include "z18_B_join.hpp"
 U perm[4][16], least[16];
 U move4(U m,int g) {
     U r=m&3;

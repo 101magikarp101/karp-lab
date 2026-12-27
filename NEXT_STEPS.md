@@ -15,7 +15,7 @@ No helper queues launched by the main thread.
 
 - Main thread coordinates, checks results and develops exact bounds.
 - A · [Unrestricted](queue/z18-A.md) through 11029. Best 12 conflicts. Next 11030 dynamic penalties.
-- B · [Structured search](queue/z18-B.md) finished 12000–12019, best 12 conflicts. Next exact benchmark Klein action, unused seed 12020.
+- B · [Benchmark action](queue/z18-B.md) has unique optimum 196 up to permutations. Next mixed Klein action. Unused seed 12020.
 - C · [Exact trades](queue/z18-C.md) excluded through six deletions and seven rows or columns. A 11015, 11026, 11028 resist six-line repair. Next neutral 6 6.
 
 ## Completed · Order 207 solved — $M(16) = 209$
