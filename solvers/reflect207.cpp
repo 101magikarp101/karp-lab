@@ -171,6 +171,9 @@ struct Tail {
 // reproducible sampling without replacement of the third row.
 struct Batch {
     std::vector<Mask> rows;
+    std::vector<int> pick;
+    std::vector<Small> incidence;
+    std::size_t stride = 0;
     Mask used;
     std::size_t cursor = 0;
     Cover65 cover;
@@ -179,6 +182,22 @@ struct Batch {
     std::vector<std::size_t> expected;
     Small scored = 0, total = 0, min_total = 0;
 
+    static void sites(Mask m, auto visit) {
+        for (int k : {0,64})
+            for (Small bits = Small(m >> k); bits; bits &= bits-1)
+                visit(k + std::countr_zero(bits));
+    }
+
+    void build_incidence() {
+        stride = (rows.size() + 63) / 64;
+        incidence.assign(104 * stride, 0);
+        for (std::size_t i = 0; i < rows.size(); ++i) {
+            std::size_t w = i >> 6;
+            Small bit = Small(1) << (i & 63);
+            sites(rows[i], [&](int j) { incidence[j * stride + w] |= bit; });
+        }
+    }
+
     // Use incidence bitsets to count possible tail rows before committing
     // to any third row. A larger count is only a search heuristic.
     void rank() {
@@ -186,15 +205,7 @@ struct Batch {
         std::vector<std::pair<int,int>> scores;
         for (std::size_t i=0; i<n; ++i)
             std::swap(rows[i],rows[i + rng() % (rows.size()-i)]);
-        std::size_t stride = (rows.size()+63)/64;
-        std::vector<Small> incidence(104*stride);
-        auto sites = [](Mask m, auto visit) {
-            for (int k : {0,64})
-                for (Small bits = Small(m >> k); bits; bits &= bits-1)
-                    visit(k + std::countr_zero(bits));
-        };
-        for (std::size_t i=0; i<rows.size(); ++i)
-            sites(rows[i],[&](int j){incidence[j*stride+i/64] |= Small(1)<<(i%64);});
+        build_incidence();
         for (std::size_t i=0; i<n; ++i) {
             std::array<const Small*,13> col;
             int index=0, bad=0;
@@ -222,16 +233,26 @@ struct Batch {
         for (Mask m : masks)
             if (!(m & used)) rows.push_back(m);
         if (rows.empty()) throw std::runtime_error("no eligible third row");
-        if (dense) rank();
+        if (dense) {
+            rank();
+        } else {
+            // Keep rows fixed during the batch so the incidence bitset stays valid.
+            pick.resize(rows.size());
+            std::iota(pick.begin(), pick.end(), 0);
+            build_incidence();
+        }
         cursor = 0;
     }
 
     bool trial() {
+        Mask third;
         if (!dense) {
             std::size_t j = cursor + rng() % (rows.size() - cursor);
-            std::swap(rows[j], rows[cursor]);
+            std::swap(pick[j], pick[cursor]);
+            third = rows[pick[cursor++]];
+        } else {
+            third = order[cursor++];
         }
-        Mask third = (dense ? order : rows)[cursor++];
         Mask free = ((Mask(1) << 104) - 1) ^ (used | third);
         Mask pivot = free & -free;
         if (dense) {
@@ -273,9 +294,32 @@ struct Batch {
         };
         cover.first.clear();
         cover.pool.clear();
-        for (Mask x : dense ? live : rows) {
-            if (x & third) continue;
-            (x & pivot ? cover.first : cover.pool).push_back(pack(x));
+        if (dense) {
+            for (Mask x : live)
+                (x & pivot ? cover.first : cover.pool).push_back(pack(x));
+        } else {
+            std::array<const Small*, 13> col;
+            int ci = 0;
+            sites(third, [&](int j) { col[ci++] = incidence.data() + j * stride; });
+            int pbit = Small(pivot) ? std::countr_zero(Small(pivot))
+                                    : 64 + std::countr_zero(Small(pivot >> 64));
+            const Small* pcol = incidence.data() + pbit * stride;
+            Small tail_mask = (rows.size() & 63) ? ((Small(1) << (rows.size() & 63)) - 1) : ~Small(0);
+            for (std::size_t j = 0; j < stride; ++j) {
+                Small any = col[0][j] | col[1][j] | col[2][j] | col[3][j]
+                          | col[4][j] | col[5][j] | col[6][j] | col[7][j]
+                          | col[8][j] | col[9][j] | col[10][j] | col[11][j] | col[12][j];
+                Small valid = (j + 1 == stride) ? tail_mask : ~Small(0);
+                Small g = valid & ~any;
+                if (!g) continue;
+                Small gf = g & pcol[j];
+                Small gp = g & ~pcol[j];
+                std::size_t base = j << 6;
+                for (; gf; gf &= gf - 1)
+                    cover.first.push_back(pack(rows[base + std::countr_zero(gf)]));
+                for (; gp; gp &= gp - 1)
+                    cover.pool.push_back(pack(rows[base + std::countr_zero(gp)]));
+            }
         }
         if (!cover.solve()) return false;
         // Only look up lifts on success. This keeps the inner search

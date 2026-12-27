@@ -741,3 +741,19 @@ progress. Prepared a direct five-pair solver with the shared full and
 short pair generators and a 77-site variant of the majority search.
 Seed 4006 completed 50,000 ordinary trials with the frequency pivot
 in 115.593 CPU seconds, no cover. Same limits as 4001.
+
+## 2026-12-27 · 15:52 UTC · per-batch incidence filter in reflect207
+
+Added a per-batch site-incidence bitset and index permutation in the
+non-dense path of [solvers/reflect207.cpp](solvers/reflect207.cpp) so
+each trial filters compatible rows and splits `first`/`pool` without
+rescanning all batch rows. `--dense` retains its direct-filtering
+self-check unchanged.
+
+On the 4-CPU AVX2 Xeon host (seed 1811, 4,096 trials, batch 512,
+excluded from search totals), ordinary mode fell from 17.96 to 16.39
+CPU seconds (~250 trials/s/CPU) with identical counts (260,393,241
+branches, 1,084,308 union hits); `--rare` matched 190,566,339 /
+1,247,388 in 18.73 CPU seconds. `make test verify16` and UBSan+ASan
+passed.
+
