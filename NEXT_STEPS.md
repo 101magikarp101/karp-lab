@@ -13,10 +13,10 @@ every such partition would instead give $M(16)=207$.
 
 At 207, Gordon excludes 14 marks. A colouring therefore needs fifteen
 classes of size 13 and one of size 12. The [batched search](docs/cyclic16.md#reusing-the-first-two-pairs)
-has recorded 1,525,000 trials at batch size 512 without a solution.
+has recorded 1,575,000 trials at batch size 512 without a solution.
 Batches can overlap. See the [summaries](experiments/reflect207.jsonl)
-and [journal](JOURNAL.md). Seeds 2000–2003 and 2101–2102 completed.
-The next seeds are 2004 (ordinary) and 2103 (--short-centre).
+and [journal](JOURNAL.md). Seeds 2000–2004 and 2101–2102 completed.
+The next seeds are 2005 (ordinary) and 2103 (--short-centre).
 The seed 1811 control
 (`build/reflect207 1811 1100 512 <build/207.txt`) took 3.27 CPU seconds
 for 67,945,855 branches and 285,819 full unions on this EPYC.
@@ -44,13 +44,13 @@ The [order-three exclusion](docs/cyclic16.md#four-disjoint-triples-of-full-class
 is complete. Run `make build/checktriples207`, then
 `build/triples207 <build/207.txt` and `build/checktriples207 <build/207.txt`.
 Both found 834 normalized multiplier triples, and 144 placements in
-17 translation cosets with no valid complement. Seed 2004 is in
+17 translation cosets with no valid complement. Seed 2103 (--short-centre) is in
 progress (50,000 trials batch 512, cap 1,200 CPU seconds and
-3,000,000 KiB). After reset repeat only unlogged jobs. Next investigate
-mixtures of two reflection centres separated by 69. The part belonging
-to one centre must be invariant under both reflections, hence translation
-by 69. Three pairs of full classes would then project onto 13 pairs
-of opposite nonzero cosets modulo 69.
+3,000,000 KiB). After reset repeat only unlogged jobs. Two reflection
+centres reduce to one by [translation](docs/cyclic16.md#allowing-two-reflection-centres).
+Next benchmark improvements to the union kernel on seed 1811 and try
+to reduce work per trial. An open structural check is whether seven
+images of one order-11 orbit can coexist with eight other full rows.
 
 ### Restart from a clean checkout
 
@@ -74,7 +74,7 @@ each. With four CPUs, use up to four workers. A 50,000-trial run should give a c
 (
   set -eC
   ulimit -t 1800 -v 3000000 -f 8192
-  seed=2004
+  seed=2005
   mkdir -p runs/207
   out="runs/207/$seed"
   build/reflect207 "$seed" 50000 512 < build/207.txt > "$out.tsv" 2> "$out.json"

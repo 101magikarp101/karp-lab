@@ -472,3 +472,22 @@ make build/triples207 build/checktriples207
 build/triples207 < build/207.txt
 build/checktriples207 < build/207.txt
 ```
+
+### Allowing two reflection centres
+
+Allowing two different reflection centres for the eight pair unions
+does not enlarge the set of orders admitting a construction. In any
+odd cyclic group, let $S$ be the union of all pairs assigned to
+reflection $x\mapsto 2a-x$, with the remaining pairs assigned to
+$x\mapsto 2b-x$. Then $S$ is invariant under the first reflection
+by definition and under the second because its complement is.
+Composition gives invariance by translation by $2(b-a)$. Since the
+order is odd this implies invariance by $b-a$ as well. Translate
+every class inside $S$ by $b-a$, leaving all other classes alone.
+This preserves the partition, the Sidon property of each class and
+all class sizes, while moving the first reflection centre to $b$.
+
+For 207 the [single-involution classification](#which-involutions-can-preserve-eight-pair-unions)
+therefore covers existence with two reflection centres too. This
+argument does not align three centres in general, since the complement
+of one region need no longer have a single symmetry.
