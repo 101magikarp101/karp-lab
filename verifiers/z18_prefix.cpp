@@ -1,5 +1,6 @@
 // Sorted deletion prefixes. Count individually available insertions only.
 #include <array>
+#include <fstream>
 #include <bit>
 #include <cstdint>
 #include <iostream>
@@ -46,10 +47,43 @@ struct Hole {
 } holes[128];
 struct Live { int h; Mask m; };
 uint64_t counts[129], nodes[10];
-int threshold;
+int threshold, original[18], ones[196], zeros[128], deletion[10];
+uint64_t attempts, valid;
+ofstream logsets;
+void simultaneous(const Live* live,int n) {
+    int row[18];
+    copy_n(original,18,row);
+    for(int x:deletion) if(x>=0) row[x/18]&=~(1<<(x%18));
+    if(logsets) {
+        for(int x:deletion) if(x>=0) logsets<<x<<" ";
+        logsets<<"|";
+        for(int j=0;j<n;++j) logsets<<" "<<zeros[live[j].h];
+        logsets<<'\n';
+    }
+    auto choose=[&](auto&& self,int pos,int need)->void {
+        if(need) {
+            for(int j=pos;j<=n-need;++j) {
+                int x=zeros[live[j].h];
+                row[x/18]|=1<<(x%18);
+                self(self,j+1,need-1);
+                row[x/18]&=~(1<<(x%18));
+            }
+            return;
+        }
+        ++attempts;
+        for(int i=0;i<18;++i) for(int j=0;j<i;++j)
+        for(int k=0;k<j;++k) for(int l=0;l<k;++l)
+            if(popcount(unsigned(row[i]&row[j]&row[k]&row[l]))>=4) return;
+        if(!valid++) for(int r:row) {
+            for(int j=0;j<18;++j) cerr<<((r>>j)&1);
+            cerr<<'\n';
+        }
+    };
+    choose(choose,0,threshold);
+}
 void visit(int start,int left,const Live* live,int n) {
     ++nodes[left];
-    if (!left) { ++counts[n]; return; }
+    if (!left) { ++counts[n]; if(logsets.is_open()) simultaneous(live,n); return; }
     Live next[128];
     for (int p=start;p<=196-left;++p) {
         int k=0;
@@ -62,11 +96,17 @@ void visit(int start,int left,const Live* live,int n) {
             if (left==1 ? m!=0 : z.limit(m,left-1)<=p) continue;
             next[k++]={h,m};
         }
+        deletion[left]=ones[p];
         if (k>=threshold) visit(p+1,left-1,next,k);
     }
 }
 int main(int argc,char** argv) {
-    if (argc!=3) throw runtime_error("depth threshold < benchmark");
+    if (argc!=3 && argc!=4) throw runtime_error("depth threshold [sets-file] < benchmark");
+    if(argc==4) {
+        logsets.open(argv[3]);
+        if(!logsets) return 2;
+    }
+    fill_n(deletion,10,-1);
     int d=stoi(argv[1]);
     threshold=stoi(argv[2]);
     if (d<0 || d>9 || threshold<1 || threshold>128) return 2;
@@ -77,6 +117,11 @@ int main(int argc,char** argv) {
         x=ch=='1'?a++:~b++;
     }
     if(a!=196 || b!=128) return 2;
+    for(int x=0;x<324;++x) {
+        int p=id[x/18][x%18];
+        if(p<0) zeros[~p]=x;
+        else { ones[p]=x; original[x/18]|=1<<(x%18); }
+    }
     int edges=0;
     for(unsigned s=0;s<(1u<<18);++s) if(popcount(s)==4) {
         int common=0, missing[18]{};
@@ -116,6 +161,7 @@ int main(int argc,char** argv) {
     cout<<"edges "<<edges<<" min (capped at d+1) "<<mincost<<" eligible "<<n<<endl;
     if(n>=threshold) visit(0,d,root,n);
     for(int i=threshold;i<=128;++i) if(counts[i]) cout<<i<<" -> "<<counts[i]<<'\n';
+    if(argc==4) cout<<"attempts "<<attempts<<" valid "<<valid<<endl;
     cout<<"nodes by remaining budget";
     for(int i=0;i<=d;++i) cout<<" "<<nodes[i];
     cout<<endl;

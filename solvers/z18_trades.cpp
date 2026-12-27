@@ -6,6 +6,8 @@
 #include <bit>
 #include <bitset>
 #include <ctime>
+#include <fstream>
+#include <set>
 #include <iostream>
 #include <vector>
 #include <string>
@@ -121,11 +123,11 @@ bool packedCover(Bits m,int left) {
     return false;
 }
 bool solve() {
-    if(constraints.size()>128) return cover(budget);
+
     fill_n(hits,324,Bits(0));
     Bits m=0;
     int i=0;
-    for(auto it=constraints.rbegin();it!=constraints.rend();++it) {
+    for(auto it=constraints.rbegin();it!=constraints.rend() && i<128;++it) {
         Bits bit=Bits(1)<<i;
         m|=bit;
         widths[i]=0;
@@ -135,7 +137,11 @@ bool solve() {
         }
         ++i;
     }
-    return packedCover(m,budget);
+    // Infeasibility for a subset suffices. Otherwise check all demands.
+    if(!packedCover(m,budget)) return false;
+    if(constraints.size()<=128) return true;
+    removed.reset();
+    return cover(budget);
 }
 bool test(int depth) {
     removed.reset();
@@ -158,8 +164,51 @@ bool extend(int depth,Vertices pool) {
     }
     return false;
 }
+// Choose one orbit at a time. Only use maps preserving the current
+// pool, so the first insertion can be moved to a representative.
+bool roots(const char* path) {
+    ifstream f(path);
+    vector<array<int,128>> maps;
+    int tr;
+    while(f>>tr) {
+        int a[18],b[18];
+        for(auto& p:a) if(!(f>>p) || p<0 || p>=18) throw runtime_error("row map");
+        for(auto& p:b) if(!(f>>p) || p<0 || p>=18) throw runtime_error("col map");
+        if(set<int>(a,a+18).size()!=18 || set<int>(b,b+18).size()!=18)
+            throw runtime_error("not a permutation");
+        array<int,128> perm;
+        for(int i=0;i<128;++i) {
+            int r=a[hole[i]/18],c=b[hole[i]%18];
+            if(tr) swap(r,c);
+            perm[i]=find(hole,hole+128,18*r+c)-hole;
+            if(perm[i]==128) throw runtime_error("not a symmetry");
+        }
+        maps.push_back(perm);
+    }
+    if(maps.empty()) throw runtime_error("no input maps");
+    Vertices pool;
+    pool.set();
+    while(int(pool.count())>=target) {
+        int i=pool._Find_first();
+        for(int j=pool._Find_next(i);j<128;j=pool._Find_next(j))
+            if((pool&adj[j]).count()<(pool&adj[i]).count()) i=j;
+        Vertices orbit;
+        orbit.set(i);
+        for(const auto& perm:maps) {
+            bool keeps=true;
+            for(int j=0;j<128;++j) if(pool[j]!=pool[perm[j]]) keeps=false;
+            if(keeps) orbit.set(perm[i]);
+        }
+        cerr<<"pool "<<pool.count()<<" representative "<<i<<" cpu "<<double(clock())/CLOCKS_PER_SEC<<endl;
+        append(hole[i]);
+        if(extend(1,pool&adj[i])) return true;
+        pop(hole[i],0);
+        pool &= ~orbit;
+    }
+    return false;
+}
 int main(int argc,char** argv) {
-    if(argc!=3) return 2;
+    if(argc!=3 && argc!=4) return 2;
     budget=stoi(argv[1]); target=stoi(argv[2]);
     if(budget<0 || budget>14 || target<2 || target>15) return 2;
     int n=0;
@@ -187,7 +236,7 @@ int main(int argc,char** argv) {
         if(i%16==15) cerr<<i+1<<" rows "<<calls<<" calls "<<double(clock())/CLOCKS_PER_SEC<<" s\n";
     }
     cerr<<"edges "<<feasible[2]<<endl;
-    bool ok=extend(0,Vertices().set());
+    bool ok=argc==4 ? roots(argv[3]) : extend(0,Vertices().set());
     for(int i=1;i<=target;++i) cerr<<i<<" feasible "<<feasible[i]<<" tested "<<tried[i]<<'\n';
     cerr<<"cover calls "<<calls<<" cpu "<<double(clock())/CLOCKS_PER_SEC<<" found "<<ok<<endl;
     if(ok) for(int i=0;i<18;++i) {
