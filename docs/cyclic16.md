@@ -673,10 +673,12 @@ maximum packing size. Its SHA-256 digest is
 ## Mixing two affine involutions at 207
 
 Suppose we have eight pairs of classes. The union of each pair is
-invariant under one of two affine involutions. **If at most two pairs
+invariant under one of two affine involutions. **If at most three pairs
 use the first involution, existence reduces to the single-involution
-case.** This statement allows
-replacing classes inside a region while preserving its set of sites.
+case (and no three-pair split completes at all).** This statement allows
+replacing classes inside a region while preserving its set of sites. Only
+a balanced four-four split (103 and 104 sites) remains open for two
+distinct affine involutions.
 
 ### Aligning two affine involutions
 
@@ -803,3 +805,59 @@ extends to a solution with the other map.
 Run `make crosscheckshort207`. The output table `build/mixed-short.tsv`
 uses the same format as the 52-site table. SHA-256
 `5781e19438f278e4ac2443df4addcca8529d55d749e625189db8c051d972addd`.
+
+### Regions of 78 and 77 sites
+
+For three minority pairs, the region $S$ is a $K$-invariant union of
+either three full pairs (78 sites) or two full pairs and the short pair
+(77 sites). Project $\mathbb Z/207$ onto the 60 orbits of $K$,
+distinguishing the two $u$-halves of each orbit split by $u$. Three
+disjoint pairs form a $K$-invariant union if and only if every partial
+orbit of one pair is completed by the opposite half of another.
+
+The [first enumerator](../verifiers/threepairs207.cpp) builds
+bit-sliced majority filters over the partial orbits of a normalized
+anchor (the pair with the most partial orbits for 78 sites, or the
+unique short pair constructed by unordered sums for 77 sites) and hashes
+the third pair. The [independent CRT verifier](../solvers/threepairs207.cpp)
+encodes CRT sign coordinates directly, generates short pairs by directed
+differences, and scans blocks of second pairs without bit-sliced
+majority tables. Both programs agree on every saved table up to unit
+scaling:
+
+| Region size | 91 | 116 | 206 | Distinct scale classes | Tables |
+|---:|---:|---:|---:|---:|---|
+| 78 (three full) | 10 | 0 | 50 | 57 (3 shared by 91 and 206) | `experiments/three-{91,116,206}.txt` |
+| 77 (two full + short) | 5 | 0 | 41 | 42 (4 shared by 91 and 206) | `experiments/short-{91,116,206}.txt` |
+
+For every distinct region and every multiplier $u\in\{91,116,206\}$
+(171 cases at 78 sites and 126 cases at 77 sites), the
+[primary complement solver](../solvers/fivepairs207.cpp) (directed
+differences, least-site recursion) and the
+[independent verifier](../verifiers/fivepairs207.cpp) (unordered sums,
+minimum-remaining-values pivoting, union pruning, and hash lookup for
+the final pair) find **no** five-pair completion. All 126 rows at 77
+sites match byte-for-byte (`15ec6d8d18518d2e0c6666a354c4c9c79c522bb720eaad5edfbcd2104e753b2c`),
+and all 171 full-candidate counts at 78 sites match identically (primary
+digest `e0ca4871b8530c61171f5c7c8c80f2381b67a9ba56f16e66ce0be67e222bafc4`;
+the verifier deduplicates the 2,443,980 expanded `u=116` short pairs to
+2,442,462 distinct supports).
+
+```sh
+make library207 build/threepairs207 build/checkthreepairs207 build/fivepairs207 build/checkfivepairs207
+build/threepairs207 --test
+for u in 116 91 206; do
+  build/threepairs207 "$u" < build/207.txt > "build/three-$u.txt"
+  cmp "build/three-$u.txt" "experiments/three-$u.txt"
+  build/checkthreepairs207 "$u" "experiments/three-$u.txt" < build/207.txt
+  build/threepairs207 "$u" --short < build/207.txt > "build/short-$u.txt"
+  cmp "build/short-$u.txt" "experiments/short-$u.txt"
+  build/checkthreepairs207 "$u" "experiments/short-$u.txt" --short < build/207.txt
+done
+build/fivepairs207 experiments/three-{91,116,206}.txt < build/207.txt > build/five.tsv
+build/checkfivepairs207 experiments/three-{91,116,206}.txt < build/207.txt > build/checkfive.tsv
+build/fivepairs207 experiments/short-{91,116,206}.txt < build/207.txt > build/five-short.tsv
+build/checkfivepairs207 experiments/short-{91,116,206}.txt < build/207.txt > build/checkfive-short.tsv
+cmp build/five-short.tsv build/checkfive-short.tsv
+```
+

@@ -36,51 +36,38 @@ Run `build/reflect207 1811 4096 512 --rare <build/207.txt` to check
 190,566,339 branches and 1,247,388 union hits.
 
 The [mixed-involution check](docs/cyclic16.md#mixing-two-affine-involutions-at-207)
-now matches for all 2,384 regions of size 52 and 17 of size 51.
-Run `make crosscheckmixed207 crosscheckshort207`. One or two
-minority pairs reduce to a single involution for existence. The
-alignment argument works for any region size. The three-pair
-program found 0, 10 and 50 supports for 116, 91 and 206, respectively.
-The independent CRT check matched all three tables, including 206.
-There are 57 distinct 78-site supports. The first five-pair search
-found no completion in any of the 171 support/multiplier cases.
+now excludes or reduces every split with at most three minority pairs:
+all 2,384 regions of size 52, all 17 of size 51, all 57 of size 78
+(10/0/50 for 91/116/206), and all 42 of size 77 (5/0/41 for 91/116/206)
+are independently verified, and two independent five-pair solvers
+(`build/fivepairs207` and `build/checkfivepairs207`) rule out all 171
+completions at 78 sites and all 126 completions at 77 sites. Only a
+balanced four-four split (103 vs 104 sites) remains open for two
+distinct affine involutions.
 
 ```bash
-make library207 build/threepairs207 build/checkthreepairs207
+make library207 build/threepairs207 build/checkthreepairs207 build/fivepairs207 build/checkfivepairs207
 build/threepairs207 --test
 (
-  ulimit -t 300 -v 2000000 -f 8192
+  ulimit -t 600 -v 2000000 -f 8192
   for u in 116 91 206; do
     build/threepairs207 "$u" <build/207.txt >"build/three-$u.txt" || exit 1
     cmp "build/three-$u.txt" "experiments/three-$u.txt" || exit 1
     build/checkthreepairs207 "$u" "experiments/three-$u.txt" <build/207.txt || exit 1
-  done
-)
-```
-
-Use a higher cap on slow machines for the CRT check. The first
-77-site runs gave 0, 5 and 41 supports for 116, 91 and 206, or
-42 distinct regions. Reproduce the completed calculations below.
-
-```bash
-make build/fivepairs207 build/threepairs207 library207
-(
-  ulimit -t 300 -v 2000000 -f 8192
-  build/fivepairs207 experiments/three-{91,116,206}.txt <build/207.txt >build/five.tsv
-  for u in 116 91 206; do
     build/threepairs207 "$u" --short <build/207.txt >"build/short-$u.txt" || exit 1
     cmp "build/short-$u.txt" "experiments/short-$u.txt" || exit 1
+    build/checkthreepairs207 "$u" "experiments/short-$u.txt" --short <build/207.txt || exit 1
   done
+  build/fivepairs207 experiments/three-{91,116,206}.txt <build/207.txt >build/five.tsv
+  build/checkfivepairs207 experiments/three-{91,116,206}.txt <build/207.txt >build/checkfive.tsv
+  build/fivepairs207 experiments/short-{91,116,206}.txt <build/207.txt >build/five-short.tsv
+  build/checkfivepairs207 experiments/short-{91,116,206}.txt <build/207.txt >build/checkfive-short.tsv
+  cmp build/five-short.tsv build/checkfive-short.tsv
 )
 ```
 
-Next run the 77-site complements with
-`build/fivepairs207 experiments/short-{91,116,206}.txt <build/207.txt >build/five-short.tsv`
-under the same caps. Extend the independent CRT program to normalize
-the short pair. Check both sets of complements by a second algorithm
-before claiming any three-pair exclusion. Then consider a four-four
-split if feasible.
-Repeat only unlogged reflection seeds.
+Next consider a four-four split if feasible, and keep running unlogged
+reflection seeds.
 The seven-image result and the full 13-mark library were reproduced
 on this host.
 

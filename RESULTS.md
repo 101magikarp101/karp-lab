@@ -82,18 +82,18 @@ show that a full sixteen-colouring can preserve at most seven of the
 fourteen full classes of this word.
 
 [Two affine involutions](docs/cyclic16.md#mixing-two-affine-involutions-at-207)
-reduce to a single involution for existence if at most two pairs
-use the first map. Two enumerations agree on all 2,384 regions of
-size 52 and all 17 of size 51 up to scaling. They exclude completion
-of the exceptional regions for the other map.
-
-For a region of three full pairs invariant under all four multipliers,
-two searches agree on **57 distinct 78-site regions up to scaling**.
-The [three-pair enumeration](verifiers/threepairs207.cpp) and the
-[independent CRT check](solvers/threepairs207.cpp) agree on 10 for
-91, zero for 116 and 50 for reflection, including three common to
-91 and reflection. This classifies the smaller region only. The
-completion checks are still provisional.
+reduce to a single involution for existence whenever at most three pairs
+use the first map, leaving only a balanced four-four split open for two
+distinct affine involutions. Two enumerations agree on all 2,384 regions
+of size 52, all 17 of size 51, all **57 distinct 78-site regions** (10
+for 91, zero for 116, and 50 for reflection, with three common to 91 and
+reflection), and all **42 distinct 77-site regions** (5 for 91, zero for
+116, and 41 for reflection, with four common to 91 and reflection) up to
+scaling. Two independent five-pair solvers
+([primary](solvers/fivepairs207.cpp) and
+[verifier](verifiers/fivepairs207.cpp)) rule out every completion across
+all 171 cases at 78 sites and all 126 cases at 77 sites under all three
+multipliers.
 
 For the upper bound, [Gordon, §III, version 3](https://arxiv.org/abs/2408.16721v3)
 reports that the moduli admitting a 14-mark ruler are 183 and every

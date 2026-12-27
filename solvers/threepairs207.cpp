@@ -19,6 +19,7 @@ Cover code[n];
 Mask cell[60];
 std::vector<Cover> rows, anchor;
 std::set<std::string> regions;
+bool short_mode = false;
 
 void prepare(int u) {
     // Each cell groups the choices of signs on two CRT coordinates.
@@ -34,14 +35,18 @@ void prepare(int u) {
         if (single || sign) code[x].a=bit;
         if (single || !sign) code[x].b=bit;
     }
-    auto append = [](const Mask& m, bool normalized) {
+    auto encode = [](const Mask& m) {
         Cover c;
         for (auto x=m._Find_first(); x<n; x=m._Find_next(x)) {
             c.a |= code[x].a;
             c.b |= code[x].b;
         }
+        return c;
+    };
+    auto append = [&](const Mask& m, bool normalized) {
+        Cover c = encode(m);
         rows.push_back(c);
-        if (normalized) anchor.push_back(c);
+        if (normalized && !short_mode) anchor.push_back(c);
     };
     for (auto& base : bases) for (int h=0; h<n; ++h) {
         Mask m=row(base,1,h);
@@ -55,22 +60,29 @@ void prepare(int u) {
             for (int w : units) {
                 Mask m=transform(a|b,w,t);
                 if (seen.insert(m).second) append(m,false);
-                if (w==1) {
-                    Cover c;
-                    for (int i=0; i<n; ++i) if (m[i]) {
-                        c.a |= code[i].a;
-                        c.b |= code[i].b;
-                    }
+                if (w==1 && !short_mode) anchor.push_back(encode(m));
+            }
+    }
+    if (short_mode) {
+        int period = n / std::gcd(u - 1, n);
+        std::unordered_set<Mask> seen;
+        for (const Mask& m : short_pairs(u, period)) {
+            for (int h = 0; h < n; h += period) {
+                Mask img = transform(m, 1, h);
+                if (seen.insert(img).second) {
+                    Cover c = encode(img);
+                    if (!c.holes()) throw std::logic_error("K-invariant short pair");
                     anchor.push_back(c);
                 }
             }
+        }
     }
 }
 
 void save(U z) {
     Mask region;
     for (; z; z&=z-1) region |= cell[std::countr_zero(z)];
-    if (region.count()!=78) throw std::logic_error("wrong size");
+    if (region.count()!=(short_mode ? 77u : 78u)) throw std::logic_error("wrong size");
     std::string key;
     for (int w : units) {
         auto s=transform(region,w).to_string();
@@ -103,12 +115,14 @@ void search() {
         }
         for (auto p : anchor) {
             int threshold=(p.holes()+1)/2;
-            // Choose p with the most holes. Of the two remaining
-            // pairs, at least one fills half or more of these holes.
+            // In full mode choose p with the most holes; in short mode p is
+            // the unique short pair. Either way one remaining pair fills at
+            // least half of p's holes.
             auto check=[&](int j) {
-                if ((p.a&a[j]) || (p.b&b[j]) || std::popcount(a[j]^b[j])>p.holes()) return;
+                if ((p.a&a[j]) || (p.b&b[j])) return;
+                if (!short_mode && std::popcount(a[j]^b[j])>p.holes()) return;
                 U x=p.a|a[j], y=p.b|b[j];
-                if (std::popcount(x^y)>p.holes()) return;
+                if (!short_mode && std::popcount(x^y)>p.holes()) return;
                 ++examined;
                 for (int i=head[hash(y&~x,x&~y)]; i!=-1; i=link[i]) {
                     auto q=rows[i];
@@ -137,7 +151,8 @@ void search() {
 }
 
 int main(int argc, char** argv) {
-    if (argc!=3) throw std::runtime_error("expected multiplier and table");
+    short_mode = argc==4 && std::string(argv[3])=="--short";
+    if (argc!=3 && !short_mode) throw std::runtime_error("expected multiplier table [--short]");
     int u=std::stoi(argv[1]);
     if (u!=91 && u!=116 && u!=206) throw std::runtime_error("bad multiplier");
     Row a;
@@ -159,5 +174,5 @@ int main(int argc, char** argv) {
     for (auto& r : regions)
         if (!(table>>s) || s!=r) throw std::runtime_error("different region");
     if (table>>s) throw std::runtime_error("extra region");
-    std::cout<<"PASS u="<<u<<" lookups="<<examined<<" regions="<<regions.size()<<'\n';
+    std::cout<<"PASS u="<<u<<(short_mode ? " short" : "")<<" lookups="<<examined<<" regions="<<regions.size()<<'\n';
 }

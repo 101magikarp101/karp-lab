@@ -822,4 +822,22 @@ lookup for the final pair. Ran both `build/fivepairs207` and
   cases (8.38 s primary, 10.77 s verifier) with byte-identical output
   (`15ec6d8d18518d2e0c6666a354c4c9c79c522bb720eaad5edfbcd2104e753b2c`).
 
+## 2026-12-27 · 16:08 UTC · independent 77-site CRT checks complete three-pair exclusion
+
+Extended [solvers/threepairs207.cpp](solvers/threepairs207.cpp)
+(`build/checkthreepairs207`) with `--short`, normalizing the unique
+short pair (from directed differences via `short_pairs`) and checking
+all three saved 77-site tables via CRT sign coordinates (caps: 600 CPU
+seconds, 2,000,000 KiB per worker):
+
+- `u = 116`: `PASS` — 0 regions, 7,760,879 lookups, 37,030 anchors, 88.40 s.
+- `u = 91`: `PASS` — 5 regions, 25,358,188 lookups, 24,831 anchors, 164.21 s.
+- `u = 206`: `PASS` — 41 regions, 29,424,823 lookups, 6,483 anchors, 78.56 s.
+
+Together with the 78-site CRT checks and the independent five-pair
+complement checks above, all mixed two-involution splits with at most
+three minority pairs (25, 26, 51, 52, 77, and 78 sites) are now
+independently verified.
+
+
 
