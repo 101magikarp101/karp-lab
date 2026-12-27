@@ -22,8 +22,7 @@ Reserve 3000–3299 and 5000–5299 for active campaigns.
 
 On the two-CPU host 4006 finished without a cover. Next run
 4204 as below, then 4007 removing `--short-centre` and 4105
-replacing it with `--dense`. Both cores are currently assigned to
-mixed-region checks.
+replacing it with `--dense`. Both local queues completed. No local jobs are active.
 The [punctured certificate](records/punctured207.tsv) covers every
 site except zero with sixteen colours, with G marking the hole. Run
 `python3 -m unittest tests.test_certificates.Checks.test_punctured207`
@@ -42,7 +41,9 @@ Run `make crosscheckmixed207 crosscheckshort207`. One or two
 minority pairs reduce to a single involution for existence. The
 alignment argument works for any region size. The three-pair
 program found 0, 10 and 50 supports for 116, 91 and 206, respectively.
-The independent CRT check matched 116 and 91. The 206 run is active.
+The independent CRT check matched all three tables, including 206.
+There are 57 distinct 78-site supports. The first five-pair search
+found no completion in any of the 171 support/multiplier cases.
 
 ```bash
 make library207 build/threepairs207 build/checkthreepairs207
@@ -57,8 +58,9 @@ build/threepairs207 --test
 )
 ```
 
-Use a higher cap on slow machines for the CRT check. Next run
-the full five-pair completions and the 77-site short variant.
+Use a higher cap on slow machines for the CRT check. The first
+77-site runs gave 0, 5 and 41 supports for 116, 91 and 206, or
+42 distinct regions. Reproduce the completed calculations below.
 
 ```bash
 make build/fivepairs207 build/threepairs207 library207
@@ -67,12 +69,17 @@ make build/fivepairs207 build/threepairs207 library207
   build/fivepairs207 experiments/three-{91,116,206}.txt <build/207.txt >build/five.tsv
   for u in 116 91 206; do
     build/threepairs207 "$u" --short <build/207.txt >"build/short-$u.txt" || exit 1
+    cmp "build/short-$u.txt" "experiments/short-$u.txt" || exit 1
   done
 )
 ```
 
-Independently check both before promoting. Then try a four-four split
-if feasible.
+Next run the 77-site complements with
+`build/fivepairs207 experiments/short-{91,116,206}.txt <build/207.txt >build/five-short.tsv`
+under the same caps. Extend the independent CRT program to normalize
+the short pair. Check both sets of complements by a second algorithm
+before claiming any three-pair exclusion. Then consider a four-four
+split if feasible.
 Repeat only unlogged reflection seeds.
 The seven-image result and the full 13-mark library were reproduced
 on this host.

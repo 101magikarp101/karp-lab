@@ -87,6 +87,14 @@ use the first map. Two enumerations agree on all 2,384 regions of
 size 52 and all 17 of size 51 up to scaling. They exclude completion
 of the exceptional regions for the other map.
 
+For a region of three full pairs invariant under all four multipliers,
+two searches agree on **57 distinct 78-site regions up to scaling**.
+The [three-pair enumeration](verifiers/threepairs207.cpp) and the
+[independent CRT check](solvers/threepairs207.cpp) agree on 10 for
+91, zero for 116 and 50 for reflection, including three common to
+91 and reflection. This classifies the smaller region only. The
+completion checks are still provisional.
+
 For the upper bound, [Gordon, §III, version 3](https://arxiv.org/abs/2408.16721v3)
 reports that the moduli admitting a 14-mark ruler are 183 and every
 integer from 225 onward. Two independent exhaustive searches in this

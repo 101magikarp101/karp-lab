@@ -757,3 +757,21 @@ branches, 1,084,308 union hits); `--rare` matched 190,566,339 /
 1,247,388 in 18.73 CPU seconds. `make test verify16` and UBSan+ASan
 passed.
 
+
+## 2026-12-27 · 15:53 UTC · save three-pair results
+
+The independent CRT check for 206 matched all 50 supports in
+25,790,614 lookups and 168.37 CPU seconds, cap 420. This completes
+the three 78-site comparisons. The first completion search checked
+57 distinct regions under all three multipliers in 10.04 CPU seconds,
+with no cover. The 171 rows of build/five.tsv have SHA-256
+e0ca4871b8530c61171f5c7c8c80f2381b67a9ba56f16e66ce0be67e222bafc4.
+A separate table check verified that each combination occurs once.
+
+The first 77-site search found 0, 5 and 41 regions up to scaling
+for 116, 91 and 206, respectively, in 45.13, 22.30 and 11.98 CPU
+seconds. The empty short-116.txt is intentional. All 42 distinct
+regions have the expected size and are invariant under the three
+multipliers. The 77-site enumeration and the five-pair exclusions
+still need independent checks. Caps 300 CPU seconds per process for
+these searches and 2,000,000 KiB for all runs. No local jobs active.
