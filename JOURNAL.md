@@ -853,6 +853,20 @@ output blocks per worker), all negative:
 Logged in [experiments/reflect207.jsonl](experiments/reflect207.jsonl).
 Total logged batched trials: 4,675,000 (with possible overlap).
 
+## 2026-12-27 · 16:20 UTC · 4-CPU AVX2 reflection wave 6 (200,000 trials)
+
+Completed four concurrent 50,000-trial runs at batch size 512 on the
+4-CPU AVX2 Xeon host (caps: 1,800 CPU seconds, 3,000,000 KiB, 8,192
+output blocks per worker), all negative:
+
+- Seed 5013 (ordinary): 201.022 CPU seconds.
+- Seed 5014 (ordinary): 200.477 CPU seconds.
+- Seed 5015 (ordinary): 199.345 CPU seconds.
+- Seed 5205 (`--short-centre`): 199.556 CPU seconds.
+
+Logged in [experiments/reflect207.jsonl](experiments/reflect207.jsonl).
+Total logged batched trials: 4,875,000 (with possible overlap).
+
 
 
 
