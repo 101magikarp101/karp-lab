@@ -33,3 +33,12 @@ Project each eligible row to its occupied reflection pairs or translation cosets
 ## 2026-12-27 · 06:35 · modular threshold closed
 
 Order 176 completed on attempt 59 after 75.87 CPU seconds. It was included in bf42dcb while the range check still used the conservative endpoint 175. Re-ran both implementations requiring all 180 moduli, then replayed the known obstruction twice. Both complete runs returned empty at 181 for 13 marks. Hence M(15) = 181. The [two-page note](paper/cyclic15.pdf) is an unsubmitted draft.
+
+## 2026-12-27 · 06:44–06:47 UTC · independent check at 181
+
+Pulled `ce4156d` and reproduced all eight tests and `make verify15`. The
+two original checkers accepted the full range. A separate enumeration by
+circular distance exhausted three cases at 181 in 18.54 CPU seconds.
+The [argument and counts](docs/obstruction.md#independent-check-by-circular-distances)
+give a second check of the upper bound. The run was deterministic, with a
+limit of 1,800 CPU seconds and 5,000,000 KiB of address space.

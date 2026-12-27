@@ -21,14 +21,26 @@ class Modular(unittest.TestCase):
     def test_prime_decision(self):
         for n in (5, 7, 11, 13, 17, 19, 23):
             for k in (3, 4, 5, 6):
-                out = subprocess.check_output(['build/prime_obstruction', str(n), str(k)])
-                result = json.loads(out.splitlines()[-1])
-                self.assertTrue(result['full_domain'])
-                if result['result'] == 'exists':
-                    self.assertIn(tuple(result['witness']), slow(n, k))
-                else:
-                    self.assertEqual(result['result'], 'empty')
-                    self.assertFalse(any(slow(n, k)))
+                for binary in ('prime_obstruction', 'distances'):
+                    with self.subTest(binary=binary, n=n, k=k):
+                        out = subprocess.check_output([f'build/{binary}', str(n), str(k)])
+                        result = json.loads(out.splitlines()[-1])
+                        if binary == 'prime_obstruction':
+                            self.assertTrue(result['full_domain'])
+                        if result['result'] == 'exists':
+                            self.assertIn(tuple(result['witness']), slow(n, k))
+                        else:
+                            self.assertEqual(result['result'], 'empty')
+                            self.assertFalse(any(slow(n, k)))
+
+    def test_distance_search(self):
+        # An empty instance must also exhaust the case with neither triple.
+        lines = subprocess.check_output(['build/distances', '83', '10']).splitlines()
+        self.assertEqual([json.loads(line)['forced'] for line in lines[:-1]], [3, 4, 0])
+        self.assertEqual(json.loads(lines[-1])['result'], 'empty')
+        for modulus in ('15', '193'):
+            self.assertNotEqual(subprocess.run(['build/distances', modulus, '4'],
+                                               capture_output=True).returncode, 0)
 
     def test_orbits(self):
         for n in range(7, 23):

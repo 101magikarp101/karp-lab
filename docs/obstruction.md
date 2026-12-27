@@ -18,3 +18,46 @@ At each partial set $X$ consider only larger marks individually compatible with 
 This list exhausts collisions involving *both* new marks. A common summand cancels, a three-mark collision is a progression, and equal doubles of distinct marks are impossible for odd $p$. Every other four-mark collision is one of the two equations. The code tracks distinct-pair sums $S$ and directed differences $D$, represented in two consecutive periods. Reading $p$ bits starting at $x$ and $p-x$ produces $S-x$ and $D+x$. Spare bits are ignored by intersecting with the candidate mask. If too few candidates remain, no sorted completion is possible. The search adds each remaining candidate in order, stopping at a witness or exhausting all trials.
 
 At $p=181$ no 13-set survives. A larger set would contain one. Fifteen sets of size at most twelve cover at most 180 residues, so $M(15)\le181$. This argument alone says nothing about constructing partitions for smaller orders.
+
+## Independent check by circular distances
+
+Run `make crosscheck181` to repeat the [second search](../verifiers/distances.cpp).
+It uses three cases and never computes a list of pair sums or minimizes a
+third mark. Its [log](../experiments/distances181.jsonl) counts recursive
+calls at prefix sizes 2 through 12. The CPU times are cumulative.
+
+For distinct residues define the circular distance by
+
+$$
+d(a,b)=\min(|a-b|, p-|a-b|).
+$$
+
+Each unordered pair contributes the two directed differences $d$ and $p-d$.
+They are distinct for odd $p$, so the Sidon condition is equivalent to using
+each distance at most once.
+
+For $t=3,4$, call an affine image of $\{0,1,t\}$ a triple of type $t$.
+The following cases exhaust all sets of at least three marks.
+
+1. If the set has a triple of type 3, normalize it to $0,1,3$.
+2. Otherwise, if it has a triple of type 4, normalize it to $0,1,4$ and
+   exclude all triples of type 3.
+3. Otherwise normalize any two marks to $0,1$ and exclude both types of
+   triple. This case has `forced = 0` in the log.
+
+In the first two cases, the forced mark is the next smallest one. A mark
+at 2 would repeat a distance, and in the second case 3 is forbidden.
+The normalization is valid over a prime field. It preserves equality of
+differences up to sign and preserves both triple types.
+
+At a prefix $X$, each candidate $y$ is individually legal. Store its set
+of distances to $X$ as $D_y$. After choosing $x$, keep a later $y$ exactly
+when $D_x$ and $D_y$ are disjoint, $d(x,y)$ is absent from both and from
+the old distances, and no forbidden triple contains $x,y$ and a point of
+$X$. These checks cover every new pair of equal distances and every newly
+completed triple. Update $D_y$ by inserting $d(x,y)$. Branches with too
+few candidates cannot reach the target size.
+
+All three cases were empty at 181 for 13 marks. As a further check, the
+first two cases agree at every prefix size from 3 onward with the
+corresponding branches of the minimum-third search.

@@ -14,7 +14,11 @@ These are reproductions. They do not check nonexistence claims. The H(9,13) row 
 
 ## Upper control for the cyclic problem
 
-The [order-181 replay](docs/obstruction.md) rules out a 13-set, reproducing the known implication M(15) ≤ 181. A constructive lower bound needs a separate certificate for every smaller order.
+Two [exhaustive searches at 181](docs/obstruction.md) rule out a 13-set.
+Run `make verify15` for the minimum-third search and `make crosscheck181`
+for the independent circular-distance search. Either gives the known
+upper bound $M(15) \le 181$. The lower bound requires a separate certificate
+for every smaller order.
 
 ## Fifteen cyclic colours · 27 December 2026
 
