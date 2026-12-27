@@ -64,8 +64,8 @@ struct Line {
 };
 
 int main(int argc,char** argv) {
-    if(argc!=7) {
-        cerr<<"tabu seed seconds output tenure temperature balance\n";
+    if(argc<7 || argc>9) {
+        cerr<<"tabu seed seconds output tenure temperature balance [pressure [initial]]\n";
         return 2;
     }
     Worker w;
@@ -73,6 +73,21 @@ int main(int argc,char** argv) {
     int seconds=stoi(argv[2]), tenure=stoi(argv[4]);
     w.file=argv[3];
     double target=stod(argv[5]), balance=stod(argv[6]);
+    double pressure=argc>=8?stod(argv[7]):0;
+    double bias[18][18]{};
+    if(argc==9) {
+        ifstream in(argv[8]);
+        Grid initial{};
+        int weight=0;
+        for(auto &r:initial) {
+            string row;
+            if(!(in>>row) || row.size()!=18 || row.find_first_not_of("01")!=string::npos) return 2;
+            for(int c=0;c<18;c++) if(row[c]=='1') r|=1u<<c;
+            weight+=popcount(r);
+        }
+        if(weight!=197) return 2;
+        w.offer(initial,count44(initial));
+    }
     auto start=Clock::now();
     auto elapsed=[&]{return chrono::duration<double>(Clock::now()-start).count();};
     Grid a{};
@@ -82,7 +97,7 @@ int main(int argc,char** argv) {
     int changes=0;
     for(int it=1;w.best && (seconds?elapsed()<seconds:it<=500);++it) {
         if(it==1 || stale>=4000) {
-            if(w.pool.empty() || w.kicks%5==0) {
+            if(w.pool.empty() || (w.kicks && w.kicks%5==0)) {
                 Search s;
                 s.rng.seed(w.rng());
                 s.start();
@@ -100,6 +115,19 @@ int main(int argc,char** argv) {
             stale=0;
             temp=target;
         }
+        // Penalize cells recurring in conflicts. Decay memory and
+        // periodically turn off the bias entirely for a cold descent.
+        if(pressure && it%128==1) {
+            Grid g=flip?transpose(a):a;
+            for(auto &row:bias) for(double &v:row) v*=.65;
+            for(int i=0;i<18;i++) for(int j=0;j<i;j++)
+                for(int k=0;k<j;k++) for(int l=0;l<k;l++) {
+                    Word b=g[i]&g[j]&g[k]&g[l];
+                    if(popcount(b)<4) continue;
+                    for(;b;b&=b-1) for(int r:{i,j,k,l})
+                        bias[r][countr_zero(b)]+=pressure;
+                }
+        }
         ++w.steps;
         ++stale;
         if(w.rng()&1) {
@@ -111,7 +139,10 @@ int main(int argc,char** argv) {
         int old=line.evaluate(a[r]);
         Grid tr=transpose(a);
         auto lock=[&](int c)->int&{return flip?w.memory[c][r]:w.memory[r][c];};
-        double value=-temp*log(-log(w.uniform()));
+        auto penalty=[&](int c){return flip?bias[c][r]:bias[r][c];};
+        bool cold=pressure && it%1024>=768;
+        double heat=cold?.23:temp;
+        double value=-heat*log(-log(w.uniform()));
         Word chosen=0;
         int gain=0;
         for(Word x=a[r];x;x&=x-1) for(Word y=262143^a[r];y;y&=y-1) {
@@ -125,7 +156,8 @@ int main(int argc,char** argv) {
             }
             if(e+delta>=w.best && max(lock(i),lock(j))>=it) continue;
             int deg=popcount(tr[j])-popcount(tr[i])+1;
-            double v=delta+balance*2*deg-temp*log(-log(w.uniform()));
+            double v=delta+balance*2*deg-heat*log(-log(w.uniform()));
+            if(pressure && !cold) v+=penalty(j)-penalty(i);
             if(v<value) {
                 value=v;
                 chosen=mask;
