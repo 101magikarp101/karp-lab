@@ -791,3 +791,35 @@ negative:
 Logged in [experiments/reflect207.jsonl](experiments/reflect207.jsonl).
 Total logged batched trials: 4,275,000 (with possible overlap).
 
+## 2026-12-27 · 16:03 UTC · wave 4 (200,000 trials) and independent five-pair checks
+
+Completed four concurrent 50,000-trial runs at batch size 512 on the
+4-CPU AVX2 Xeon host (caps: 1,800 CPU seconds, 3,000,000 KiB, 8,192
+output blocks per worker), all negative:
+
+- Seed 5007 (ordinary): 209.803 CPU seconds.
+- Seed 5008 (ordinary): 210.986 CPU seconds.
+- Seed 5009 (ordinary): 210.402 CPU seconds.
+- Seed 5203 (`--short-centre`): 207.915 CPU seconds.
+
+Total logged batched trials: 4,475,000 (with possible overlap).
+
+Added the independent five-pair complement verifier
+[verifiers/fivepairs207.cpp](verifiers/fivepairs207.cpp) (`make build/checkfivepairs207`),
+which generates exceptional 116-pairs and short pairs by unordered sums
+and solves complements with MRV site pivoting, union pruning, and hash
+lookup for the final pair. Ran both `build/fivepairs207` and
+`build/checkfivepairs207` (caps: 300 CPU seconds, 2,000,000 KiB):
+
+- **78-site regions (57 supports, 171 cases):** both ruled out all 171
+  cases (13.36 s primary, 24.17 s verifier). Primary SHA-256 matched
+  `e0ca4871b8530c61171f5c7c8c80f2381b67a9ba56f16e66ce0be67e222bafc4`.
+  All 171 full-candidate counts agreed identically; `checkfivepairs207`
+  deduplicated the 2,443,980 expanded `u=116` short pairs to 2,442,462
+  distinct supports (1,518 = 66×23 duplicates), reducing the short-pair
+  prefix count by 2–4 on 6 `u=116` rows.
+- **77-site regions (42 supports, 126 cases):** both ruled out all 126
+  cases (8.38 s primary, 10.77 s verifier) with byte-identical output
+  (`15ec6d8d18518d2e0c6666a354c4c9c79c522bb720eaad5edfbcd2104e753b2c`).
+
+

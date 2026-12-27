@@ -41,12 +41,15 @@ $(B)/seven207 $(B)/seven207_scalar: verifiers/seven207.cpp | $(B)
 $(B)/checktriples207: verifiers/triples207.cpp | $(B)
 	$(CXX) $(CXXFLAGS) -march=native $< -o $@
 
-$(B)/checkmixed207 $(B)/checkpaired207: verifiers/paired_rows207.hpp
+$(B)/checkmixed207 $(B)/checkpaired207 $(B)/checkfivepairs207: verifiers/paired_rows207.hpp
 
 $(B)/checkmixed207: verifiers/mixed207.cpp | $(B)
 	$(CXX) $(CXXFLAGS) -march=native $< -o $@
 
 $(B)/checkpaired207: verifiers/paired207.cpp | $(B)
+	$(CXX) $(CXXFLAGS) -march=native $< -o $@
+
+$(B)/checkfivepairs207: verifiers/fivepairs207.cpp | $(B)
 	$(CXX) $(CXXFLAGS) -march=native $< -o $@
 
 $(B)/differences: verifiers/differences.cpp | $(B)
