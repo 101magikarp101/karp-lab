@@ -1,4 +1,4 @@
-"""Rebuild the affine libraries and reproduce one saved quotient search."""
+"""Reproduce saved searches and compare their outputs with the certificates."""
 
 import argparse
 import json
@@ -7,7 +7,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 
-def replay(data, directory):
+def quotient(data, directory):
     n, size = data["n"], data["size"]
     cap = data["base_cap"]
     files = [directory / "long", directory / "short"]
@@ -23,11 +23,21 @@ def replay(data, directory):
                data["seed"], data["attempts"], data["nodes"] + 1, data.get("core", "-")]
     if data.get("anchored"):
         command.append("--anchor")
+    return command, ("profile", "eligible", "attempts", "nodes")
+
+
+def replay(data, directory):
+    n = data["n"]
+    if data.get("method") == "reflection_tail":
+        command = ["build/reflection_tail", data["core"]]
+        counters = ("rows", "nodes")
+    else:
+        command, counters = quotient(data, directory)
     proc = subprocess.run(list(map(str, command)), text=True, capture_output=True)
     if proc.returncode:
         raise SystemExit(proc.stderr)
     actual = json.loads(proc.stderr)
-    for key in ("q", "profile", "eligible", "attempts", "nodes", "found"):
+    for key in ("n", "q", "found", *counters):
         if actual[key] != data[key]:
             raise SystemExit(f"Order {n}, {key}: got {actual[key]}, expected {data[key]}")
     return proc.stdout

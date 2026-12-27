@@ -81,3 +81,17 @@ generation. At 200, a run with 3,500 short bases failed and a run with
 12,000 succeeded. Both used seed 1601 and a limit of 40 million nodes.
 The [saved searches](experiments/cyclic16.jsonl) reproduced both words
 from regenerated libraries. Both independent validators accepted them.
+
+## 2026-12-27 · 06:54–07:02 UTC · direct enumeration on the remaining pairs
+
+At 201, five trials using four preliminary pairs and a library of 480,000
+short rows did not find a cover. With five pairs from the full 48-base
+13-mark library, the first saved core left 36 pairs. Direct enumeration
+gave 10,401 eligible rows and a cover. At 202 the first 12 cores from a
+ten-base sample failed. The second core from the full 35-base library
+worked with 7,839 eligible rows. Both constructions used seed 1601.
+
+Both words passed the sum, displacement and Lean checks. Running
+`python3 experiments/replay.py 201 202` rebuilds both completions from
+their cores in about 22 CPU seconds. Each replay had a limit of 600 CPU
+seconds and 5,000,000 KiB of address space.

@@ -1,7 +1,7 @@
 CXX ?= c++
 CXXFLAGS ?= -O3 -std=c++20 -Wall -Wextra -Wpedantic
 B := build
-BIN := $(B)/differences $(B)/prime_obstruction $(B)/distances $(B)/modular $(B)/core $(B)/quotient
+BIN := $(B)/differences $(B)/prime_obstruction $(B)/distances $(B)/modular $(B)/core $(B)/quotient $(B)/reflection_tail
 .PHONY: all test benchmark
 all: $(BIN)
 
@@ -43,8 +43,8 @@ verify15: $(B)/differences $(B)/prime_obstruction
 .PHONY: verify16
 CYCLIC := problems/benchmarks/yang.tsv records/cyclic15.tsv records/cyclic16.tsv
 verify16: $(B)/differences
-	python3 -O verifiers/sums.py --through 200 --colours 16 $(CYCLIC)
-	cat $(CYCLIC) | $(B)/differences 200 16
+	python3 -O verifiers/sums.py --through 202 --colours 16 $(CYCLIC)
+	cat $(CYCLIC) | $(B)/differences 202 16
 
 crosscheck181: $(B)/distances
 	$(B)/distances 181 13 > $(B)/distances181.jsonl
@@ -57,3 +57,6 @@ paper:
 .PHONY: lean
 lean:
 	lean lean/Cyclic.lean
+
+$(B)/reflection_tail: solvers/reflection_tail.cpp | $(B)
+	$(CXX) $(CXXFLAGS) -march=native $< -o $@

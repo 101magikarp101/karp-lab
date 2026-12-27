@@ -79,10 +79,10 @@ theorem fifteen (upper : SizeBound 181 12) : FirstFailure 15 181 :=
   ⟨through180, impossible upper (by decide)⟩
 
 private theorem checked16 :
-    ∀ n ∈ List.range 201, 181 ≤ n → Valid n 16 (rowsFor n 16) := by
+    ∀ n ∈ List.range 203, 181 ≤ n → Valid n 16 (rowsFor n 16) := by
   native_decide
 
-theorem through200 (n : Nat) (pos : 0 < n) (lt : n < 201) : Colourable n 16 := by
+theorem through202 (n : Nat) (pos : 0 < n) (lt : n < 203) : Colourable n 16 := by
   by_cases h : n < 181
   · obtain ⟨rows, count, rest⟩ := through180 n pos h
     exact ⟨rows, Nat.le_trans count (by decide), rest⟩

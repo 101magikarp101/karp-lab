@@ -2,7 +2,7 @@
 
 **The first cyclic group needing more than 15 Sidon colours has order 181.** Run `make verify15` to check the entire range and replay the obstruction. [Two-page draft](paper/cyclic15.pdf) · [Certificates](records/cyclic15.tsv) · [Proof and sources](RESULTS.md)
 
-For sixteen colours the verified range reaches **200**. Order 208 also has a certificate. Run
+For sixteen colours the verified range reaches **202**. Order 208 also has a certificate. Run
 `make verify16` or see the [construction notes](docs/cyclic16.md).
 The independent check of the obstruction at 181 runs with
 `make crosscheck181`.
