@@ -600,3 +600,32 @@ The control scored 16,384 proposals for 1,024 actual trials. Only
 actual trials belong in the trial count. Larger candidate lists can
 increase both the chance of a cover and the work needed to check a
 tail. A high count alone is no guarantee of a cover.
+
+### Deleting one site at 207
+
+In the [punctured word](../records/punctured207.tsv), ignore the
+singleton G at zero. The remaining seven reflected pairs of full
+classes and one pair of short classes cover all nonzero residues.
+For a hole at another residue, translate all classes by that residue.
+The tests below check the word independently by sums and displacements.
+
+```sh
+make library207 build/punctured207 build/differences
+build/punctured207 1 190 < build/207.txt > build/punctured207.tsv
+cmp records/punctured207.tsv build/punctured207.tsv
+python3 -O verifiers/sums.py records/punctured207.tsv
+build/differences < records/punctured207.tsv
+python3 -m unittest tests.test_certificates.Checks.test_punctured207
+```
+
+The [generator](../solvers/punctured207.cpp) samples two disjoint
+full supports from the same projection as the full search and tries
+up to 512 distinct third choices per batch. The 64 free pairs fit
+in a single machine word. Enumerate four more disjoint full supports
+in increasing order. On the remaining twelve pairs, select one of each
+sign pair recursively, rejecting repeated circular distances. Global
+negation lets us fix the first sign. A successful choice gives one
+short class and its negative. Repeat the sign search with zero included
+to check for a full solution with these seven full pairs. Seed 1 gave
+a punctured colouring on the 21,454th quadruple and failed the extension
+test. A full solution would be emitted with sixteen labels and no G.

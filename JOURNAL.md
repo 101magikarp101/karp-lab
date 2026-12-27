@@ -575,3 +575,9 @@ distances. Seed 1, batch 512, limit 5,000 trials (140 CPU seconds,
 quadruples in 4.34 CPU seconds. Inserting zero into a short class
 failed. Saved G as a singleton and verified the other sixteen classes
 on the remaining 206 sites using both independent validators.
+
+The tracked generator reproduced the exact punctured word at seed 1
+and limit 190 in 3.23 CPU seconds. All 20 regression tests and both
+range validators passed after sharing projection code. Dense seed 4101
+with the frequency pivot completed 50,000 trials (512 per batch) in
+156.029 CPU seconds without a cover. Same caps as seed 4001.
