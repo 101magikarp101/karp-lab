@@ -13,15 +13,15 @@ every such partition would instead give $M(16)=207$.
 
 The 14-mark exclusion forces fifteen classes of size 13 and one of
 size 12. The [batched search](docs/cyclic16.md#reusing-the-first-two-pairs)
-has recorded 3,125,000 trials at batch size 512 without a solution.
+has recorded 3,225,000 trials at batch size 512 without a solution.
 Batches can overlap. The [summaries](experiments/reflect207.jsonl)
 include the seed ranges and flags. New ordinary, dense and short-centre
-workers can use disjoint ranges starting at 4002, 4102 and 4201
+workers can use disjoint ranges starting at 4003, 4102 and 4202
 respectively. Reserve 3000–3299 for the current campaign.
 
-On the two-CPU host, 4001, 4101 and 4200 completed with the new
-second pivot, all negative. Next run 4002 as below, then 4201 adding
-`--short-centre` and 4102 adding `--dense` to the base command.
+On the two-CPU host, 4002 and 4201 completed with the new second
+pivot, both negative. Next run 4102 as below, then 4003 removing
+`--dense` and 4202 replacing it with `--short-centre`.
 The [punctured certificate](records/punctured207.tsv) covers every
 site except zero with sixteen colours, with G marking the hole. Run
 `python3 -m unittest tests.test_certificates.Checks.test_punctured207`
@@ -29,9 +29,11 @@ after `make build/differences`. The prototype succeeded at seed 1,
 trial 190. See the [replay commands](docs/cyclic16.md#deleting-one-site-at-207).
 The [local repair check](docs/cyclic16.md#how-many-full-classes-must-change)
 is complete. Run `make crosscheckrepair207`. Every solution must
-replace at least seven full classes of this word. Seed 4002 is running.
-Next try accelerating the search on 65 sites using incidence bitsets
-and shared scans, alongside testing other partial symmetries.
+replace at least seven full classes of this word.
+A prototype incidence filter saved about 7% at 4096 trials on seed
+1811. Test packed 16-bit indices around the length boundary before
+adoption. Explore splitting the eight pairs between two distinct
+involutions, where each of the two regions has both symmetries.
 Repeat only unlogged reflection seeds.
 The seven-image result and the full 13-mark library were reproduced
 on this host.
@@ -94,10 +96,10 @@ use up to four concurrent workers, including any Lean size checks.
 (
   set -eC
   ulimit -t 1800 -v 3000000 -f 8192
-  seed=4002
+  seed=4102
   mkdir -p runs/207
   out="runs/207/$seed"
-  build/reflect207 "$seed" 50000 512 --rare < build/207.txt > "$out.tsv" 2> "$out.json"
+  build/reflect207 "$seed" 50000 512 --rare --dense < build/207.txt > "$out.tsv" 2> "$out.json"
   cat "$out.json"
   if test -s "$out.tsv"; then
     python3 -O verifiers/sums.py "$out.tsv"

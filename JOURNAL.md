@@ -589,3 +589,15 @@ most six more full rows. The disjointness graph program took 35.53
 CPU seconds (cap 120), and the independent direct recursion took 35.11
 (cap 300). Both were limited to 2,000,000 KiB and agreed case by case
 on 3,078,024 candidates in total. Reproduce with make crosscheckrepair207.
+
+Seeds 4002 and 4201 completed another 100,000 reflection trials
+with the frequency pivot, split evenly between ordinary and short
+centre, no cover. CPU seconds 108.456 and 118.255. Same caps as 4001.
+
+An incidence bitset prototype on seed 1811 at batch 512 took
+6.32 CPU seconds for 2,048 trials with scalar bit extraction.
+Compressing 16-bit row indices before gathering took 5.03 vs
+5.55 for the existing solver. Padding all incidence sets to a whole
+vector gave 9.94 vs 10.73 CPU seconds for 4,096 trials. Counts
+agreed exactly (190,566,339 branches, 1,247,388 union hits at 4,096).
+Prototype caps 90 seconds and 2,000,000 KiB. Controls excluded.
