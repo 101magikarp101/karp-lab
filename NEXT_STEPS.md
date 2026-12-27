@@ -48,9 +48,9 @@ Both found 834 normalized multiplier triples, and 144 placements in
 Two reflection centres reduce to one by
 [translation](docs/cyclic16.md#allowing-two-reflection-centres).
 
-**Current experiment.** Both programs completed (13,12). The primary
-table for b=132 is complete and independent (132,3) is in progress.
-Next run b=113. Test seven images of one order-11 orbit
+**Current experiment.** Both programs completed (13,12) and (132,3).
+The primary b=113 search is next or running. Check (113,1) and
+(113,10) independently. Test seven images of one order-11 orbit
 with eight other full classes. On a clean build with the library,
 run the following for b=13 then 132 then 113 (twice as many cases).
 Skip any completed table already checkpointed to experiments/.
@@ -140,14 +140,14 @@ A failed search within a quotient gives no general nonexistence result.
 
 After `make test` and library regeneration, check one anchor at a time
 with the following block, changing `b h` to 13 12, 132 3, 113 1, 113 10.
-The first passed. The second is running. Each output should
+The first two passed. Each output should
 have 30 data lines, match the primary candidate counts, and end every
 line with zero (no eight-clique). Keep the primary counts and log the independent
 comparison in JOURNAL.md. The driver checks counts against primary
 tables already saved in experiments/.
 
 ```bash
-b=13 h=12
+b=113 h=1
 (ulimit -t 60 -v 1500000 -f 8192
  time python3 experiments/checkseven.py "$b" "$h" >"build/check-$b-$h.tsv")
 ```

@@ -400,3 +400,9 @@ Anchor (132,3) finished in 189.76 CPU seconds under the same limits
 as (13,12). The old 22 results matched. Each of the [30 four-omission
 patterns](experiments/seven-132.tsv) again allowed seven further rows.
 Independent check in progress. Next use both translations of base 113.
+
+## 2026-12-27 · 10:43 UTC · independent anchor (132,3)
+
+Second check passed all 30 cases with 157,172 candidate rows in
+total and no eight-row extension. CPU time 134.62 seconds in total,
+per-case cap 60 seconds and 1,500,000 KiB.
