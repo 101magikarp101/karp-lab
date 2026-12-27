@@ -48,8 +48,9 @@ Both found 834 normalized multiplier triples, and 144 placements in
 Two reflection centres reduce to one by
 [translation](docs/cyclic16.md#allowing-two-reflection-centres).
 
-**Current experiment.** Both programs completed (13,12). Primary b=132
-and independent (132,3) are in progress. Test seven images of one order-11 orbit
+**Current experiment.** Both programs completed (13,12). The primary
+table for b=132 is complete and independent (132,3) is in progress.
+Next run b=113. Test seven images of one order-11 orbit
 with eight other full classes. On a clean build with the library,
 run the following for b=13 then 132 then 113 (twice as many cases).
 Skip any completed table already checkpointed to experiments/.
@@ -57,7 +58,7 @@ Save just the header and the rows with omitted mask of popcount four
 in experiments/seven-$b.tsv, checking the other rows against partial11.tsv.
 
 ```bash
-b=13
+b=113
 (ulimit -t 1200 -v 1500000 -f 8192
  build/partial11 4 "$b" <build/207.txt >"build/seven-$b.tsv")
 ```

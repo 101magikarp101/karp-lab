@@ -393,3 +393,10 @@ The independent program agreed on all 30 candidate counts (150,190
 in total), returning no eight-clique each time. CPU time 119.8
 seconds with a per-case cap of 60 CPU seconds, 1,500,000 KiB.
 Added automatic comparison where the primary tables already exist.
+
+## 2026-12-27 · 10:42 UTC · second seven-image anchor
+
+Anchor (132,3) finished in 189.76 CPU seconds under the same limits
+as (13,12). The old 22 results matched. Each of the [30 four-omission
+patterns](experiments/seven-132.tsv) again allowed seven further rows.
+Independent check in progress. Next use both translations of base 113.
