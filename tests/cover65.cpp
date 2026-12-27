@@ -57,6 +57,22 @@ int main() {
     check(cover, {a, b, c, (d ^ y) | x, (e ^ z) | x, (c ^ (6 * x)) | y | z}, false);
     if (!cover.union_hits) throw std::runtime_error("union test was not reached");
 
+    // Place the only successful first row in every slice of two batches
+    // and in a partial batch. Vary the length of the last vector too.
+    for (int pos = 0; pos < 13; ++pos) {
+        std::vector<Mask> rows;
+        for (int i = 0; i < 13; ++i) {
+            // Every decoy misses site 52, which no later row contains.
+            Mask decoy = (a ^ (Mask(1) << 52)) | (Mask(1) << i);
+            rows.push_back(pos == i ? a : decoy);
+        }
+        for (int i = 0; i < 8 + pos; ++i) rows.push_back(b);
+        rows.insert(rows.end(), {c, d, e});
+        check(cover, rows, true);
+        rows[pos] = (a ^ (Mask(1) << 52)) | 1;
+        check(cover, rows, false);
+    }
+
     for (int trial = 0; trial < 400; ++trial) {
         std::vector<Mask> rows;
         int size = trial < 380 ? int(random() % 120) : 5000 + trial;
@@ -70,5 +86,5 @@ int main() {
         }
         check(cover, rows, trial >= 380 || brute(rows, all));
     }
-    std::cout << "PASS 401 exact-cover controls on 65 sites\n";
+    std::cout << "PASS 427 exact-cover controls on 65 sites\n";
 }

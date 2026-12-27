@@ -495,3 +495,14 @@ seed were 1,500 CPU seconds, 2,750,000 KiB of address space and
 8 MiB per file. The summaries group adjacent completed seeds by
 mode. The cumulative count includes repeated prefixes and omits
 performance controls.
+
+## 2026-12-27 · 14:52–14:57 UTC · sharing a row scan
+
+The [AVX-512 filter](solvers/cover65.hpp) now checks five first rows
+per scan. Replaying seed 1811 for 4,096 trials per mode, batch 512,
+gave identical decisions, branch counts and union counts before and
+after the change. CPU seconds fell from 9.01 to 6.60 in ordinary
+mode, 8.91 to 6.58 with short centres and 9.93 to 7.73 with ranking.
+These timing controls had caps of 100 seconds and 1,800,000 KiB
+per process and are excluded from search totals. All 427 controls
+passed in native, scalar, AVX2 and sanitizer builds.

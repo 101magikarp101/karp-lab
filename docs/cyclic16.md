@@ -185,10 +185,14 @@ discard this branch. Otherwise check for three pairwise disjoint rows.
 Each has 13 sites, so disjointness suffices. The `union_hits` count
 records how often the necessary union check passed.
 
-Where available, AVX-512 evaluates this union for eight choices of the
-second row at once. The scalar implementation uses the same test.
-`make test` exercises both paths with positive and negative examples,
-including a full union that has no exact cover. The sampled runs are
+On AVX-512, one scan of the row pool filters candidates for five
+choices of the first row. Each choice has its own padded slice of the
+scratch buffer. Processing the slices in order preserves the search
+order, including a partial final batch. The solver evaluates the union
+test for eight choices of the second row at once. The scalar version
+uses the same test. `make test` checks planted solutions in each slice,
+a full union that has no exact cover and random cases with a separate
+brute-force implementation. The sampled runs are
 summarized in the [search log](../experiments/reflect207.jsonl).
 
 An entry with `first_seed` and `last_seed` combines a contiguous

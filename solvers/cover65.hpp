@@ -26,20 +26,29 @@ struct Cover65 {
 #else
         // Padding allows full-vector stores after register compression.
         // Only the prefix counted by popcount is ever used as live data.
-        next.resize(n + 8);
         rest.resize(n + 8);
         matches.resize(n);
+#if defined(__AVX512F__) && !defined(COVER65_SCALAR)
+        // Scan the same pool for several first rows at a time.
+        constexpr int width = 5;
+        next.resize(width * (n + 8));
+        std::size_t i = 0;
+        for (; i + width <= first.size(); i += width)
+            if (batch<width>(first.data() + i, n)) return true;
+        for (; i < first.size(); ++i)
+            if (batch<1>(first.data() + i, n)) return true;
+#else
+        next.resize(n + 8);
         for (U a : first) {
             int count = disjoint(a, n);
             if (count < 4) continue;
             int r = 0, m = 0;
-            // The second row covers the first unused bit. The three
-            // remaining rows must avoid it, which makes the lists disjoint.
             U pivot = ~a & (a + 1);
             split(count, pivot, r, m);
             branches += r;
             if (m >= 3 && test(a, r, m)) return true;
         }
+#endif
         return false;
 #endif
     }
@@ -72,28 +81,48 @@ private:
     }
 
 #if defined(__AVX512F__) && !defined(COVER65_SCALAR)
-    int disjoint(U a, int n) {
-        __m512i key = _mm512_set1_epi64(a);
-        int i = 0, length = 0;
+    template<int W>
+    bool batch(const U* lead, int n) {
+        __m512i key[W];
+        U* rows[W];
+        int count[W]{};
+        for (int j = 0; j < W; ++j) {
+            key[j] = _mm512_set1_epi64(lead[j]);
+            rows[j] = next.data() + j * (n + 8);
+        }
+        int i = 0;
         for (; i + 8 <= n; i += 8) {
             __m512i v = _mm512_loadu_si512(pool.data() + i);
-            auto keep = _mm512_testn_epi64_mask(v, key);
-            _mm512_storeu_si512(next.data() + length, _mm512_maskz_compress_epi64(keep, v));
-            length += std::popcount(keep);
+            for (int j = 0; j < W; ++j) {
+                auto keep = _mm512_testn_epi64_mask(v, key[j]);
+                _mm512_storeu_si512(rows[j] + count[j], _mm512_maskz_compress_epi64(keep, v));
+                count[j] += std::popcount(keep);
+            }
         }
-        for (; i < n; ++i)
-            if (!(a & pool[i])) next[length++] = pool[i];
-        return length;
+        // Preserve the original order of both first and second choices.
+        for (int j = 0; j < W; ++j) {
+            U a = lead[j];
+            for (int k = i; k < n; ++k)
+                if (!(a & pool[k])) rows[j][count[j]++] = pool[k];
+            if (count[j] < 4) continue;
+            int r = 0, m = 0;
+            // The second row covers the first site missed by the first.
+            split(rows[j], count[j], ~a & (a + 1), r, m);
+            branches += r;
+            if (m >= 3 && test(a, r, m)) return true;
+        }
+        return false;
     }
 
-    void split(int count, U pivot, int& r, int& m) {
+    void split(const U* from, int count, U pivot, int& r, int& m) {
         __m512i p = _mm512_set1_epi64(pivot);
         for (int i = 0; i < count; i += 8) {
-            __m512i v = _mm512_loadu_si512(next.data() + i);
+            __m512i v = _mm512_loadu_si512(from + i);
             auto active = __mmask8(i + 8 <= count ? 255 : (1u << (count - i)) - 1);
             auto hit = _mm512_mask_test_epi64_mask(active, v, p);
-            // r <= i, so a store of eight lanes cannot reach the next
-            // unread block. Compress-to-memory can be slow on Zen 4.
+            // Output goes in the first slice, which may also be the
+            // input. Since r <= i, no store reaches an unread block.
+            // Eight padding words keep the next slice untouched.
             _mm512_storeu_si512(next.data() + r, _mm512_maskz_compress_epi64(hit, v));
             _mm512_storeu_si512(rest.data() + m, _mm512_maskz_compress_epi64(active ^ hit, v));
             r += std::popcount(hit);
