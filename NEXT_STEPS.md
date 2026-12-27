@@ -21,10 +21,15 @@ respectively. Reserve 3000–3299 for the current campaign.
 
 On the two-CPU host, 4001 and 4200 completed with the new second
 pivot, both negative. Next run 4101 as below, then 4002 removing
-`--dense` and 4201 replacing it with `--short-centre`. In parallel
-try seven reflected 13-mark pairs and a final pair of 12-mark
-classes, then attempt to insert zero by changing a few classes.
-No punctured certificate yet. Repeat only unlogged seeds.
+`--dense` and 4201 replacing it with `--short-centre`. Seed 4101 is in flight.
+The [punctured certificate](records/punctured207.tsv) covers every
+site except zero with sixteen colours, with G marking the hole. Run
+`python3 -m unittest tests.test_certificates.Checks.test_punctured207`
+after `make build/differences`. The prototype succeeded at seed 1,
+trial 190. Next preserve the generator and enumerate repairs freeing
+both short classes and small subsets of the fourteen full classes.
+If only one short class is freed, the other must stay short.
+Repeat only unlogged reflection seeds.
 The seven-image result and the full 13-mark library were reproduced
 on this host.
 

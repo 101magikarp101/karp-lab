@@ -58,6 +58,17 @@ class Checks(unittest.TestCase):
                 self.assertEqual(found, n < upper)
             self.assertEqual(crosscheck("\n".join(choices)), 0)
 
+    def test_punctured207(self):
+        text = Path("records/punctured207.tsv").read_text()
+        family, n, k, j, word = validate(text)
+        self.assertEqual((family, n, k, j), ("cyclic", 207, 17, 0))
+        self.assertEqual(crosscheck(text), 0)
+        self.assertEqual(word[0], "G")
+        self.assertEqual([word.count(c) for c in "0123456789ABCDEFG"],
+                         [13]*14 + [12, 12, 1])
+        for x in range(1, n):
+            self.assertEqual(int(word[x], 16) ^ 1, int(word[-x], 16))
+
     def test_cyclic_records(self):
         for k, expected in [(15, list(range(155, 181))), (16, [*range(181, 207), 208])]:
             name = f"cyclic{k}"

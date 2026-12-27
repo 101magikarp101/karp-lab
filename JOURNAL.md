@@ -564,3 +564,14 @@ Seeds 4001 (ordinary) and 4200 (short centre) used the frequency
 pivot on 50,000 trials each at batch 512. No cover. CPU times 129.859
 and 131.486 seconds, each capped at 1,200 CPU seconds, 3,000,000 KiB
 and 8,192 output blocks. Logs in experiments/reflect207.jsonl.
+
+### Puncturing order 207
+
+Sample three full pairs of opposite colours, then enumerate disjoint
+quadruples among all compatible reflected supports. Test the remaining
+twelve sites by branching on signs and pruning repeated circular
+distances. Seed 1, batch 512, limit 5,000 trials (140 CPU seconds,
+2,000,000 KiB) reached a lift on trial 190 after testing 21,454
+quadruples in 4.34 CPU seconds. Inserting zero into a short class
+failed. Saved G as a singleton and verified the other sixteen classes
+on the remaining 206 sites using both independent validators.

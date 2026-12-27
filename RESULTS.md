@@ -69,6 +69,15 @@ Run `make lean209` to verify the two possible first failures. The [batched refle
 has logged 3,075,000 trials without finding a partition. This leaves both
 possible values of $M(16)$ open.
 
+**Every proper subset of the group of order 207 admits sixteen
+Sidon colours.** In [this word](records/punctured207.tsv), G occurs
+only at zero. The other colours give fourteen 13-sets and two 12-sets,
+verified by sums and displacements modulo 207. Translate the hole
+to any omitted residue and restrict to the subset. Fifteen colours
+cannot cover 206 sites since each class has size at most 13. Thus
+each one-site deletion needs exactly sixteen colours. The singleton
+makes this a 17-colour certificate for the whole group.
+
 For the upper bound, [Gordon, §III, version 3](https://arxiv.org/abs/2408.16721v3)
 reports that the moduli admitting a 14-mark ruler are 183 and every
 integer from 225 onward. Two independent exhaustive searches in this
