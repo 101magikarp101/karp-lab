@@ -1,7 +1,10 @@
 CXX ?= c++
 CXXFLAGS ?= -O3 -std=c++20 -Wall -Wextra -Wpedantic
 LEAN ?= $(or $(wildcard .cache/lean-4.24.0-linux/bin/lean),lean)
+LEANC ?= $(patsubst %lean,%leanc,$(LEAN))
 B := build
+LB := $(B)/lean
+CHECK_LEAN = LEAN_PATH=$(abspath $(LB)) $(LEAN) --root=lean
 SOLVERS := modular core quotient reflection_tail develop reflect207 partial11 paired207 triples207
 BIN := $(addprefix $(B)/,differences prime_obstruction distances $(SOLVERS))
 .PHONY: all library207 crosschecklibrary207 crosscheckseven207 test benchmark verify15 verify16 crosscheck181 crosscheck207 crosscheck209 lean lean-search paper
@@ -93,8 +96,25 @@ paper:
 lean:
 	$(LEAN) lean/Cyclic.lean
 
-lean-search:
-	mkdir -p $(B)/lean
-	$(LEAN) --root=lean -o $(B)/lean/Search.olean lean/Search.lean
-	LEAN_PATH=$(abspath $(B)/lean) $(LEAN) --root=lean -o $(B)/lean/SearchSound.olean lean/SearchSound.lean
-	LEAN_PATH=$(abspath $(B)/lean) $(LEAN) --root=lean lean/SearchTests.lean
+$(LB):
+	mkdir -p $@
+
+$(LB)/Cyclic.olean: lean/Cyclic.lean $(CYCLIC) | $(LB)
+	$(CHECK_LEAN) -o $@ $<
+
+$(LB)/Search.olean $(LB)/Search.c &: lean/Search.lean | $(LB)
+	$(CHECK_LEAN) -o $(LB)/Search.olean -c $(LB)/Search.c $<
+
+$(LB)/Normalize.olean $(LB)/Normalize.c &: lean/Normalize.lean $(LB)/Search.olean
+	$(CHECK_LEAN) -o $(LB)/Normalize.olean -c $(LB)/Normalize.c $<
+
+$(LB)/SearchSound.olean: $(LB)/Search.olean
+$(LB)/Distances.olean: $(LB)/SearchSound.olean $(LB)/Cyclic.olean
+$(LB)/Affine.olean: $(LB)/Distances.olean $(LB)/Normalize.olean
+$(LB)/Cases.olean: $(LB)/Affine.olean
+
+$(LB)/%.olean: lean/%.lean | $(LB)
+	$(CHECK_LEAN) -o $@ $<
+
+lean-search: $(LB)/Cases.olean
+	$(CHECK_LEAN) lean/SearchTests.lean

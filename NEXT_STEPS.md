@@ -109,7 +109,7 @@ each verified milestone to `origin work`.
   [experiments/distances209.jsonl](experiments/distances209.jsonl) and
   [experiments/distances207.jsonl](experiments/distances207.jsonl).
 - Run `make lean lean-search`. Continue from
-  [the proof outline](lean/README.md#work-in-progress-on-upper-bounds)
+  [the proof outline](lean/README.md#proving-size-bounds)
   to eliminate the external `SizeBound` hypotheses in Lean.
 
 ## Verification and other directions

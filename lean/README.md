@@ -40,7 +40,7 @@ include Lean's compiler and native evaluation. The counting argument is
 a proof by induction. No C++ output or precomputed success flag enters
 the Lean proof.
 
-## Work in progress on upper bounds
+## Proving size bounds
 
 Run `make lean-search` to compile [the finite search](Search.lean) and
 check the [proofs about distance masks and pruning](SearchSound.lean).
@@ -52,19 +52,31 @@ in the target is forbidden. The proof follows the target through
 pruning and selects its first available mark at each branching step.
 It needs no assumption about the order of the target.
 
-[Small controls](SearchTests.lean) check positive and negative examples
-and print the axioms of this theorem. The completeness proof uses
-only `propext`, `Classical.choice` and `Quot.sound`.
+[Distances.lean](Distances.lean) proves distance separation from
+`Cyclic.Sidon` for orders below 256. Distances below 128 occupy distinct
+bits. A collision forces one of two modular sum equalities after a
+possible reversal of the second pair. The Sidon condition then
+identifies the two unordered pairs.
 
-The remaining steps before removing the size hypotheses are as follows.
+[Affine.lean](Affine.lean) proves that a change of coordinates with an
+explicit inverse preserves a ruler. [Normalize.lean](Normalize.lean)
+tabulates candidate inverse scales and forbidden triples. The
+[case reduction](Cases.lean) checks an inverse by multiplication
+before using it to send a pair to 0 and 1. It splits the search
+into four cases.
 
-1. Derive distance separation from `Cyclic.Sidon` and show that distinct
-   distances below 128 give disjoint masks.
-2. Prove that affine normalizations preserve the Sidon property and
-   cover all cases. In the absence of a unit difference one can translate
-   one mark to zero and restrict the domain to zero and the nonunits.
-3. Check the resulting finite searches in Lean and derive `SizeBound`,
-   starting with order 181.
+1. A third mark can be sent to 3. Require the marks 0, 1 and 3.
+2. The first case failed, but a third mark can be sent to 4. Require
+   0, 1 and 4, and exclude all triples that normalize to 0, 1 and 3.
+3. Neither type of triple occurs, but a pair can be normalized.
+   Require 0 and 1 and exclude both triple types.
+4. No pair has a usable inverse. Translate any mark to 0 and retain
+   only differences without a verified inverse. Even a missing entry
+   in the inverse table would be covered by this last search.
 
-A successful compilation of these modules alone is not an exhaustive
-search. The existing `make lean` target remains independent of them.
+The theorem `Cyclic.Search.bound_of_runs` turns four negative results
+into a size bound. The [small controls](SearchTests.lean) include a
+complete example at order 9 and a positive case in the residual domain
+at 21. Both the completeness and case reduction proofs use only
+`propext`, `Classical.choice` and `Quot.sound`. The separate evaluation
+of the large finite instances uses `native_decide`.
