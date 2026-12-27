@@ -24,6 +24,8 @@ struct Cover65 {
 #if defined(__AVX2__) && defined(__BMI2__) && !defined(__AVX512F__) && !defined(COVER65_SCALAR)
         return solve_avx2(n);
 #else
+        // Padding allows full-vector stores after register compression.
+        // Only the prefix counted by popcount is ever used as live data.
         next.resize(n + 8);
         rest.resize(n + 8);
         matches.resize(n);
@@ -76,7 +78,7 @@ private:
         for (; i + 8 <= n; i += 8) {
             __m512i v = _mm512_loadu_si512(pool.data() + i);
             auto keep = _mm512_testn_epi64_mask(v, key);
-            _mm512_mask_compressstoreu_epi64(next.data() + length, keep, v);
+            _mm512_storeu_si512(next.data() + length, _mm512_maskz_compress_epi64(keep, v));
             length += std::popcount(keep);
         }
         for (; i < n; ++i)
@@ -90,8 +92,10 @@ private:
             __m512i v = _mm512_loadu_si512(next.data() + i);
             auto active = __mmask8(i + 8 <= count ? 255 : (1u << (count - i)) - 1);
             auto hit = _mm512_mask_test_epi64_mask(active, v, p);
-            _mm512_mask_compressstoreu_epi64(next.data() + r, hit, v);
-            _mm512_mask_compressstoreu_epi64(rest.data() + m, active ^ hit, v);
+            // r <= i, so a store of eight lanes cannot reach the next
+            // unread block. Compress-to-memory can be slow on Zen 4.
+            _mm512_storeu_si512(next.data() + r, _mm512_maskz_compress_epi64(hit, v));
+            _mm512_storeu_si512(rest.data() + m, _mm512_maskz_compress_epi64(active ^ hit, v));
             r += std::popcount(hit);
             m += std::popcount(unsigned(active ^ hit));
         }

@@ -15,9 +15,12 @@ At 207, Gordon excludes 14 marks. A colouring therefore needs fifteen
 classes of size 13 and one of size 12. The [batched search](docs/cyclic16.md#reusing-the-first-two-pairs)
 has recorded 1,225,000 trials at batch size 512 without a solution.
 Batches can overlap. See the [summaries](experiments/reflect207.jsonl)
-and [journal](JOURNAL.md). Seed 2000 is in progress for 50,000 trials (512 per batch, CPU cap
-1,200 seconds, 3,000,000 KiB). On reset with no completed summary
-in the log, repeat it with the Bash block below. Then use seeds 2001–2003.
+and [journal](JOURNAL.md). Seed 2000 was stopped before a summary with
+the slow AVX-512 build. Restart seeds 2000 and 2001 with the Bash block
+below for 50,000 trials each on the optimized build, then 2002–2003.
+Skip any seeds already logged. The seed 1811 control
+(`build/reflect207 1811 1100 512 <build/207.txt`) took 3.27 CPU seconds
+for 67,945,855 branches and 285,819 full unions on this EPYC.
 The current host has two CPU equivalents and 8 GiB.
 
 An entire partition must have [trivial affine stabilizer](docs/cyclic16.md#a-necessary-asymmetry-at-207).
@@ -48,9 +51,7 @@ The library contains 493 rows. Its SHA-256 digest is
 `82b30f76bb702b2345c75359fe4b7d66487eb06b6fa2b618673230ae0af6eddb`.
 
 Run the following Bash block once per worker, changing the seed for
-each. With four CPUs, use up to four workers. The last server handled
-about 500 trials per CPU second per worker. A 150,000-trial run gives
-a checkpoint in about five minutes. Use a fresh seed for each new run.
+each. With four CPUs, use up to four workers. A 50,000-trial run should give a checkpoint in several minutes. Use a fresh seed for each new run.
 
 ```bash
 (

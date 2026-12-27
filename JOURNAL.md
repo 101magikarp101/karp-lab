@@ -234,3 +234,16 @@ and 14.20 seconds, cap 180 seconds each, 2,000,000 and 1,500,000 KiB.
 Both were deterministic. Seven images would leave roughly 5,000
 candidates per case with eight more rows to pack. This is a restricted
 route and a much larger clique computation.
+
+## 2026-12-27 · 10:13–10:16 UTC · AVX-512 on EPYC 9V74
+
+Replayed seed 1811 for 1,100 trials in batches of 512 with the full
+library (60 CPU seconds, 1,000,000 KiB per benchmark). A discarded
+prototype using a disjointness graph and bitset intersections took
+24.93 CPU seconds. The old AVX-512 union solver took 19.51. Compressing
+in registers followed by full-width stores took 3.27 seconds. All
+three had 67,945,855 branches, no solution. Both union solvers had
+285,819 full unions. The stores use the existing eight-word padding.
+I stopped the original seed 2000 run after 283 CPU seconds before
+its first summary to restart with the faster version. No partial
+trials were counted. The seed 1811 benchmark repeats old trials.
