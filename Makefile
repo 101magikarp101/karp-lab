@@ -28,7 +28,7 @@ test: all benchmark $(B)/test_cover65 $(B)/test_cover65_scalar
 	$(B)/test_cover65_scalar
 	python3 -m unittest discover -s tests -v
 
-$(B)/prime_obstruction $(B)/distances: $(B)/%: verifiers/%.cpp | $(B)
+$(B)/prime_obstruction $(B)/distances $(B)/invariant207: $(B)/%: verifiers/%.cpp | $(B)
 	$(CXX) $(CXXFLAGS) -march=native $< -o $@
 
 $(addprefix $(B)/,$(SOLVERS)): $(B)/%: solvers/%.cpp | $(B)

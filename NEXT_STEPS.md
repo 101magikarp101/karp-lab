@@ -15,8 +15,21 @@ At 207, Gordon excludes 14 marks. A colouring therefore needs fifteen
 classes of size 13 and one of size 12. The [batched search](docs/cyclic16.md#reusing-the-first-two-pairs)
 has recorded 1,225,000 trials at batch size 512 without a solution.
 Batches can overlap. See the [summaries](experiments/reflect207.jsonl)
-and [journal](JOURNAL.md). The next suggested seeds are **2000–2003**.
-No workers were left running.
+and [journal](JOURNAL.md). Seed 2000 is in progress for 50,000 trials (512 per batch, CPU cap
+1,200 seconds, 3,000,000 KiB). On reset with no completed summary
+in the log, repeat it with the Bash block below. Then use seeds 2001–2003.
+The current host has two CPU equivalents and 8 GiB.
+
+An entire partition must have [trivial affine stabilizer](docs/cyclic16.md#a-necessary-asymmetry-at-207).
+Run `make build/invariant207 && build/invariant207`, then
+`python3 experiments/affine207.py < build/207.txt` to cross-check.
+Next, try partial order-11 orbits. For six or more disjoint images of a
+row under multiplication by 55, the row must meet 13 distinct long
+orbits, since any six shifts in a cycle of length 11 intersect any
+other six. Normalize the row to a base translated by 0..22 (unit scales
+and shifts by multiples of 23 commute with 55). Enumerate omitted
+images up to cyclic rotation, then search remaining full rows for
+disjointness and check the final 12 points.
 
 ### Restart from a clean checkout
 
@@ -45,7 +58,7 @@ a checkpoint in about five minutes. Use a fresh seed for each new run.
   seed=2000
   mkdir -p runs/207
   out="runs/207/$seed"
-  build/reflect207 "$seed" 150000 512 < build/207.txt > "$out.tsv" 2> "$out.json"
+  build/reflect207 "$seed" 50000 512 < build/207.txt > "$out.tsv" 2> "$out.json"
   cat "$out.json"
   if test -s "$out.tsv"; then
     python3 -O verifiers/sums.py "$out.tsv"

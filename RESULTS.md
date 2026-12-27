@@ -73,3 +73,12 @@ therefore has at most 13 elements, and $16 \cdot 13 = 208$, giving
 $M(16) \le 209$ without relying on the published spectrum. Run
 `make crosscheck209` and `make crosscheck207` to replay the distance
 checks. We make no claim of priority.
+
+### A necessary condition at 207
+
+Any sixteen-class partition at 207 must have
+[trivial affine stabilizer](docs/cyclic16.md#a-necessary-asymmetry-at-207).
+This excludes symmetry of the entire partition even up to colour
+permutation. The paired construction deletes one point and remains a
+candidate. Run `make build/invariant207 && build/invariant207` for
+the finite part of the argument.

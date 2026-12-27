@@ -207,3 +207,60 @@ orbits met was **six**. Unit multipliers commute with multiplication
 by 55 and permute its orbits, so varying the scale cannot improve
 this minimum. This rules out this construction within the library.
 The reflection search and unrestricted partitions are separate questions.
+
+## A necessary asymmetry at 207
+
+**Any solution at 207 has trivial affine stabilizer**, even allowing a
+permutation of the classes. This concerns the partition itself. For
+example, the reflection sampler only pairs up classes away from the
+centre, so the result leaves that search open.
+
+It suffices to exclude maps of prime order, since a nonidentity symmetry
+has a power of prime order. The affine group has order $207\cdot132$.
+Every symmetry preserves the unique 12-set and permutes fifteen 13-sets.
+
+* For order 23 the multiplier must be 1. A nonidentity translation
+  of this order has no orbit small enough for the 12-set.
+* An order-11 map induces the identity modulo 9 since that affine
+  group has order 54. Modulo 23 it has exactly one fixed point
+  (translations there cannot have order 11). Thus there are nine
+  fixed points in total. The 12-set must contain an entire 11-cycle
+  inside one coset modulo 9. Its 110 directed differences would lie
+  in only 22 nonzero positions.
+* For order 3 the multiplier $u$ satisfies $u=1\pmod{23}$ and
+  $u=1\pmod{3}$. Write the map as $f(x)=ux+t$. If $u\ne1$,
+  the translation part of $f^3$ forces $3\mid t$, since
+  $1+u+u^2=3\pmod 9$. Consequently
+  $f^2(x)-2f(x)+x=(u-1)((u-1)x+t)=0\pmod{207}$, also true for
+  $u=1$. A 3-cycle violates the Sidon condition. The fixed set is
+  empty or a coset of a subgroup of size 69, which cannot accommodate
+  the 132 directed differences of the 12-set.
+* An involution permuting fifteen full rows fixes at least one of them.
+  It has a fixed site, since 207 is odd. Translating this site to zero
+  makes the involution linear, with multiplier 91, 116 or 206 by CRT.
+  The following finite check rules out an invariant full row.
+
+[The verifier](../verifiers/invariant207.cpp) takes the orbits in a
+fixed order. It appends all members of each selected orbit, testing
+every unordered sum as soon as its last summand appears, including
+doubles. It stops a branch if even two points per unused orbit cannot
+reach 13, and skips additions exceeding 13. Every invariant set is a
+union of orbits, so this search includes every possible invariant
+Sidon 13-set. All three searches returned empty.
+
+| Multiplier | Orbits | Recursive calls |
+|---:|---:|---:|
+| 91 | 108 | 3,758,943 |
+| 116 | 115 | 28,828,057 |
+| 206 | 104 | 99 |
+
+An [independent check](../experiments/affine207.py) enumerates all
+affine maps of prime order and checks the 13-mark library. If $vA+h$
+is fixed by $u$, then $uA+(u-1)h/v=A$. It therefore suffices to try
+all offsets of $uA$ against $A$ for each library row.
+
+```sh
+make build/invariant207
+build/invariant207
+python3 experiments/affine207.py < build/207.txt
+```

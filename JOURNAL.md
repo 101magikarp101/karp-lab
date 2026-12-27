@@ -210,3 +210,16 @@ Together with [the affine enumerator runs](experiments/obstructions16.jsonl),
 these give two independent exhaustive proofs that no 14-mark Sidon set exists
 modulo 209 (so $M(16) \le 209$ without relying on Gordon's published table)
 or modulo 207 (forcing class sizes $15 \times 13 + 12$).
+
+## 2026-12-27 · 10:06–10:11 UTC · full affine symmetry at 207
+
+Resumed from `374ab95` on two CPU equivalents and 8 GiB. Reproduced
+`make test verify16` and regenerated the 493-row library. An
+[orbit enumeration](docs/cyclic16.md#a-necessary-asymmetry-at-207)
+using sums excluded invariant full rows under all involutions in 6.7
+CPU seconds (limit 120 seconds, 500,000 KiB). The other prime orders
+are obstructed by the unique short row. These checks concern an entire
+partition. Next examine partial orbits of full rows under order 11.
+The library hash matched after 233.19 CPU seconds (limit 900 seconds,
+3,000,000 KiB). `experiments/affine207.py` independently found maximum
+intersection 9, 12 and 2 for multipliers 91, 116 and 206 respectively.
