@@ -164,6 +164,33 @@ error counts trials, branches after two of the five rows, and final
 lookups. Repeating a sampled prefix is possible. Neither an empty
 output nor a run limit proves nonexistence.
 
+### Reusing the first two pairs
+
+The optional third argument to `reflect207` gives the number of trials
+per batch. For example, the following run takes at most 1,100 trials.
+
+```sh
+build/reflect207 1811 1100 512 < build/207.txt > build/207.tsv
+```
+
+Each batch fixes two pairs of classes. Only their compatible rows need
+to be scanned again. Choose the third row without replacement in this
+list, then solve the same 65-site problem. Different batches may overlap.
+
+The [five-row solver](../solvers/cover65.hpp) picks a first row containing
+one distinguished site, then a second row containing the least uncovered
+site. Three rows must cover the remaining 39 sites. First take the union
+of all rows compatible with these two choices. If any site is missing,
+discard this branch. Otherwise check for three pairwise disjoint rows.
+Each has 13 sites, so disjointness suffices. The `union_hits` count
+records how often the necessary union check passed.
+
+Where available, AVX-512 evaluates this union for eight choices of the
+second row at once. The scalar implementation uses the same test.
+`make test` exercises both paths with positive and negative examples,
+including a full union that has no exact cover. The sampled runs are
+summarized in the [search log](../experiments/reflect207.jsonl).
+
 ### Why developing eleven classes did not work
 
 Multiplication by 55 has order 11 modulo 207. It fixes the nine

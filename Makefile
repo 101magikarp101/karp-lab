@@ -11,6 +11,8 @@ all: $(BIN)
 $(B):
 	mkdir -p $@
 
+$(B)/reflect207: solvers/cover65.hpp
+
 $(B)/differences: verifiers/differences.cpp | $(B)
 	$(CXX) $(CXXFLAGS) $< -o $@
 
@@ -18,7 +20,12 @@ benchmark: $(B)/differences
 	python3 -O verifiers/sums.py --through 154 --colours 14 problems/benchmarks/*.tsv
 	cat problems/benchmarks/*.tsv | $(B)/differences 154 14
 
-test: all benchmark
+$(B)/test_cover65 $(B)/test_cover65_scalar: tests/cover65.cpp solvers/cover65.hpp | $(B)
+	$(CXX) $(CXXFLAGS) -march=native $(if $(findstring _scalar,$@),-DCOVER65_SCALAR) $< -o $@
+
+test: all benchmark $(B)/test_cover65 $(B)/test_cover65_scalar
+	$(B)/test_cover65
+	$(B)/test_cover65_scalar
 	python3 -m unittest discover -s tests -v
 
 $(B)/prime_obstruction $(B)/distances: $(B)/%: verifiers/%.cpp | $(B)

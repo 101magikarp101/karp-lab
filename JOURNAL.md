@@ -153,3 +153,24 @@ For the multiplier of order 11, a scan of all affine images found no
 13-mark row meeting at most five long orbits. The independent translation
 check found a minimum of six in 102,051 translated bases. This closes
 that particular route within the library. Order 207 remains unresolved.
+
+## 2026-12-27 · 07:14–07:25 UTC · faster search at 207
+
+The four initial queues completed 44,300 recorded trials. I stopped seeds
+1701 and 1702 at their last recorded checkpoints to benchmark batching.
+Seeds 1703 and 1704 each ran to 15,000 trials. Limits were 900 CPU seconds,
+2,800,000 KiB of address space and 8 MiB per file. The
+[run summaries](experiments/reflect207.jsonl) omit partial checkpoints.
+
+A sample of 20,480 remainders had a mean of 5,772 eligible rows and
+a standard deviation of 161. Instead of sorting by this small variation,
+the [batched search](docs/cyclic16.md#reusing-the-first-two-pairs)
+reuses two pairs of classes and checks whether compatible rows cover the
+remaining sites. The prototype processed about 500 trials per CPU second
+on the four-CPU server, up from about 45. These rates include different
+amounts of reuse. A trial with a shared prefix can be correlated with
+other trials in the same batch.
+
+For seed 1811 the first 1,100 trials with batch size 512 gave 67,945,855
+branches and 285,819 full unions in both the prototype and the saved
+solver. The exact-cover tests passed with and without vector instructions.

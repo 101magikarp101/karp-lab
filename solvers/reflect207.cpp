@@ -1,6 +1,10 @@
 // Bounded construction search at 207. Failure of a sample says nothing
 // about the existence of a partition. Input is the 13-mark affine library.
+#include "cover65.hpp"
 #include <algorithm>
+#ifdef __BMI2__
+#include <immintrin.h>
+#endif
 #include <array>
 #include <bit>
 #include <cstdint>
@@ -41,6 +45,16 @@ void read() {
             if (!(in >> x) || x < 0 || x >= n) throw std::runtime_error("bad library row");
         std::string extra;
         if (in >> extra) throw std::runtime_error("extra field");
+        bool seen[n]{};
+        for (int a : row) for (int b : row) {
+            if (a == b) continue;
+            int d = (a + n - b) % n;
+            if (seen[d]) throw std::runtime_error("repeated directed difference");
+            seen[d] = true;
+        }
+        if (!std::is_sorted(row.begin(), row.end()) ||
+            std::adjacent_find(row.begin(), row.end()) != row.end())
+            throw std::runtime_error("expected increasing marks");
         bases.push_back(row);
     }
     // Negation leaves projected supports unchanged.
@@ -82,11 +96,11 @@ Mask put(Lift p, int i) {
 
 // Pick the row containing 0 and two more disjoint rows. The first row's
 // reflected class has just 12 marks. The remaining 65 sites are free pairs.
-Mask sample() {
+Mask sample(int pairs = 3) {
     word.assign(n, '.');
     int b = int(rng() % bases.size());
     Mask used = put({b, 1, n - bases[b][rng() % 13]}, 0);
-    for (int i = 1; i <= 2; ++i) {
+    for (int i = 1; i < pairs; ++i) {
         int tries = 0;
         std::size_t j;
         do {
@@ -186,26 +200,105 @@ struct Tail {
         return false;
     }
 };
+
+// A batch shares the first two pairs. Mask order is significant for
+// reproducible sampling without replacement of the third row.
+struct Batch {
+    std::vector<Mask> rows;
+    Mask used;
+    std::size_t cursor = 0;
+    Cover65 cover;
+
+    void begin() {
+        used = sample(2);
+        rows.clear();
+        for (Mask m : masks)
+            if (!(m & used)) rows.push_back(m);
+        if (rows.empty()) throw std::runtime_error("no eligible third row");
+        cursor = 0;
+    }
+
+    bool trial() {
+        std::size_t j = cursor + rng() % (rows.size() - cursor);
+        std::swap(rows[j], rows[cursor]);
+        Mask third = rows[cursor++];
+        Mask free = ((Mask(1) << 104) - 1) ^ (used | third);
+        Mask pivot = free & -free;
+        free ^= pivot;
+        // The fixed point 0 was already coloured, hence low < 64.
+#ifdef __BMI2__
+        int low = std::popcount(Small(free));
+#endif
+        auto pack = [&](Mask x) {
+#ifdef __BMI2__
+            return Small(_pext_u64(Small(x), Small(free)) |
+                         (_pext_u64(x >> 64, free >> 64) << low));
+#else
+            Small result = 0, weight = 1;
+            for (Mask m = free; m; m &= m - 1, weight <<= 1)
+                if (x & (m & -m)) result |= weight;
+            return result;
+#endif
+        };
+        cover.first.clear();
+        cover.pool.clear();
+        for (Mask x : rows) {
+            if (x & third) continue;
+            (x & pivot ? cover.first : cover.pool).push_back(pack(x));
+        }
+        if (!cover.solve()) return false;
+        // Only look up lifts on success. This keeps the inner search
+        // independent of the ordering of points within a row.
+        auto lift = [&](Mask support) {
+            auto it = std::find(masks.begin(), masks.end(), support);
+            if (it == masks.end()) throw std::logic_error("missing support");
+            return lifts[it - masks.begin()];
+        };
+        put(lift(third), 2);
+        for (int i = 0; i < 5; ++i) {
+            auto it = std::find_if(rows.begin(), rows.end(), [&](Mask x) {
+                return !(third & x) && bool(x & pivot) == (i == 0) && pack(x) == cover.answer[i];
+            });
+            if (it == rows.end()) throw std::logic_error("missing final row");
+            put(lift(*it), i + 3);
+        }
+        return true;
+    }
+};
 }
 
 int main(int argc, char** argv) try {
-    if (argc != 3) throw std::runtime_error("usage: reflect207 seed trials < library");
+    if (argc != 3 && argc != 4)
+        throw std::runtime_error("usage: reflect207 seed trials [batch-size] < library");
+    std::size_t batch_size = argc == 4 ? std::stoul(argv[3]) : 0;
+    if (argc == 4 && !batch_size) throw std::runtime_error("expected a positive batch size");
     Small seed = std::stoull(argv[1]);
     int limit = std::stoi(argv[2]);
     if (limit < 1) throw std::runtime_error("expected a positive trial count");
     read();
     rng.seed(seed);
     Tail tail;
+    Batch batch;
     int done = 0;
     bool found = false;
     while (done < limit && !found) {
         ++done;
-        tail.prepare(sample());
-        found = tail.solve();
+        if (batch_size) {
+            if (batch.cursor == batch_size || batch.cursor == batch.rows.size()) batch.begin();
+            found = batch.trial();
+        } else {
+            tail.prepare(sample());
+            found = tail.solve();
+        }
     }
     std::cerr << "{\"n\":207,\"seed\":" << seed << ",\"trials\":" << done
-              << ",\"eligible\":" << masks.size() << ",\"branches\":" << branches
-              << ",\"lookups\":" << lookups << ",\"found\":" << (found ? "true" : "false")
+              << ",\"eligible\":" << masks.size();
+    if (batch_size)
+        std::cerr << ",\"batch_size\":" << batch_size << ",\"branches\":" << batch.cover.branches
+                  << ",\"union_hits\":" << batch.cover.union_hits;
+    else
+        std::cerr << ",\"branches\":" << branches << ",\"lookups\":" << lookups;
+    std::cerr << ",\"found\":" << (found ? "true" : "false")
               << ",\"cpu_s\":" << double(std::clock()) / CLOCKS_PER_SEC << "}\n";
     if (found) std::cout << "cyclic\t207\t16\t0\t" << word << '\n';
 } catch (const std::exception& e) {

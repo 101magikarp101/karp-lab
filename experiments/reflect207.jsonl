@@ -1,0 +1,4 @@
+{"seed":1701,"trials":5200,"batch_size":0,"branches":331341459,"lookups":572056,"found":false,"cpu_s":109.693}
+{"seed":1702,"trials":9100,"batch_size":0,"branches":580389937,"lookups":1003200,"found":false,"cpu_s":193.185}
+{"seed":1703,"trials":15000,"batch_size":0,"branches":956608090,"lookups":1653795,"found":false,"cpu_s":311.25}
+{"seed":1704,"trials":15000,"batch_size":0,"branches":955800331,"lookups":1649874,"found":false,"cpu_s":312.98}

@@ -99,6 +99,11 @@ class Modular(unittest.TestCase):
         self.assertEqual(proc.stdout, "")
         self.assertNotEqual(subprocess.run(command, input="", text=True,
                                            capture_output=True).returncode, 0)
+        proc = subprocess.run(["build/reflect207", "1607", "9", "4"], input=library,
+                              text=True, capture_output=True, check=True)
+        self.assertEqual(json.loads(proc.stderr)["trials"], 9)
+        self.assertEqual(json.loads(proc.stderr)["batch_size"], 4)
+        self.assertEqual(proc.stdout, "")
 
     def test_controls(self):
         for n, k, outcome in ((73, 9, 'exists'), (83, 10, 'empty')):
