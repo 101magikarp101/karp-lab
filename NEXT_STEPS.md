@@ -38,7 +38,7 @@ The [pair-union classification](docs/cyclic16.md#which-involutions-can-preserve-
 is complete. Only reflection survives. Run `make build/checkpaired207`,
 `build/paired207 <build/207.txt`, and `build/checkpaired207 <build/207.txt`
 to reproduce it. The programs use different normalizations (300 and
-78 tails). No workers at this checkpoint.
+78 tails).
 
 The [order-three exclusion](docs/cyclic16.md#four-disjoint-triples-of-full-classes)
 is complete. Run `make build/checktriples207`, then
@@ -48,11 +48,13 @@ Both found 834 normalized multiplier triples, and 144 placements in
 Two reflection centres reduce to one by
 [translation](docs/cyclic16.md#allowing-two-reflection-centres).
 
-**Current experiment.** The b=13 search is running (repeat on reset if
-no table was saved). Test seven images of one order-11 orbit
+**Current experiment.** The primary b=13 table is complete. The b=132 run is
+next, with an independent check of (13,12) ongoing. Test seven images of one order-11 orbit
 with eight other full classes. On a clean build with the library,
 run the following for b=13 then 132 then 113 (twice as many cases).
 Skip any completed table already checkpointed to experiments/.
+Save just the header and the rows with omitted mask of popcount four
+in experiments/seven-$b.tsv, checking the other rows against partial11.tsv.
 
 ```bash
 b=13
@@ -137,7 +139,7 @@ A failed search within a quotient gives no general nonexistence result.
 
 After `make test` and library regeneration, check one anchor at a time
 with the following block, changing `b h` to 13 12, 132 3, 113 1, 113 10.
-The first is queued alongside the primary search. Each output should
+The first is in progress. Each output should
 have 30 data lines, match the primary candidate counts, and end every
 line with zero (no eight-clique). Save completed tables and update
 this file with each commit.

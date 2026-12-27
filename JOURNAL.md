@@ -379,3 +379,10 @@ seconds, cap 60 seconds and 1,500,000 KiB. Scalar and native packing
 controls and `make test verify16` passed. The [driver](experiments/checkseven.py)
 independently generates the 120 cases. It checks the bound alone,
 not the exact maximum when fewer than eight rows fit.
+
+## 2026-12-27 · 10:36–10:39 UTC · first seven-image anchor
+
+Anchor (13,12) finished in 182.84 CPU seconds, cap 1,200 CPU seconds
+and 1,500,000 KiB. Its 22 previous rows matched. All 30 new cases
+in [the first table](experiments/seven-13.tsv) gave maximum seven.
+The independent eight-row decision is running on this anchor.
