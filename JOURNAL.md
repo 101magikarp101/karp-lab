@@ -287,3 +287,14 @@ size 23 a Sidon set has at most five marks.) Of 706 two-pair prefixes
 the forced part of the 12-set was Sidon 3,560 times and the solver
 found 624 completions to six classes, repeats possible. Tail search
 and independent verification pending.
+
+## 2026-12-27 · 10:22–10:25 UTC · pair-union reduction complete
+
+The [two checks](docs/cyclic16.md#which-involutions-can-preserve-eight-pair-unions)
+rule out 91 and 116 for eight invariant pair unions. At 116 the first
+search checked 300 distinct tails in about 21 CPU seconds (cap 180,
+2,000,000 KiB). The independent sum-based verifier normalized at the
+full partner of the short row and checked 78 tails in 7.3 CPU seconds
+(cap 120, 1,500,000 KiB). Both deterministic. The full-pair counts
+matched for all three involutions. This justifies returning to the
+ordinary and short-centre families for searches with paired unions.

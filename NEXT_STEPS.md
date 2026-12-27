@@ -33,15 +33,14 @@ The [alternative central pair](docs/cyclic16.md#putting-zero-in-the-short-class)
 has 74 choices, independently checked. Run
 `python3 experiments/centres207.py <build/207.txt` to verify.
 Append `--short-centre` after 512 in the Bash block below for that mode.
-No ongoing workers at this checkpoint.
 
-**Current experiment.** Run `make build/paired207` then
-`build/paired207 <build/207.txt` (about 15 CPU seconds). It tests
-whether the classes can be grouped into eight pairs each with union
-invariant under the same involution. Preliminary counts in JOURNAL.md.
-Next, at the leaf of fill(), solve the remaining 65 two-element orbits
-by projecting ordinary rows under 116 and using Cover65. Check the
-counts and any conclusions independently before asserting exclusion.
+The [pair-union classification](docs/cyclic16.md#which-involutions-can-preserve-eight-pair-unions)
+is complete. Only reflection survives. Run `make build/checkpaired207`,
+`build/paired207 <build/207.txt`, and `build/checkpaired207 <build/207.txt`
+to reproduce it. The programs use different normalizations (300 and
+78 tails). No workers at this checkpoint. Next run seeds 2003 and
+2102 and look for a way to solve multiple tails together or to go
+beyond involutions.
 
 ### Restart from a clean checkout
 

@@ -87,3 +87,10 @@ The [partial orbit check](docs/cyclic16.md#partial-orbits-of-eleven-full-rows)
 further excludes any eight of the eleven images of one full class under
 an order-11 affine action. Two enumerations agree on 88 cases using
 the complete 493-base library.
+
+If the classes can be paired so that every pair union is invariant
+under the same affine involution, [two searches](docs/cyclic16.md#which-involutions-can-preserve-eight-pair-unions)
+leave only reflection. The seven pairs of full classes must be
+exchanged by the reflection. There are 6,483 possible central supports
+up to scaling. This does not require a general solution to have such
+a pairing.

@@ -333,3 +333,77 @@ ones, all 6,483 supports distinct up to scaling. These counts use the
 python3 experiments/centres207.py < build/207.txt
 build/reflect207 2100 100 512 --short-centre < build/207.txt
 ```
+
+## Which involutions can preserve eight pair unions?
+
+Suppose the sixteen classes can be paired so each of the eight unions
+is invariant under the **same** affine involution. The following
+finite checks show that only reflection is possible. After centring
+the involution, seven pairs must be $A,-A$ and the other pair must
+have one of the [6,483 central supports](#putting-zero-in-the-short-class)
+up to scaling. This restriction allows a pair whose two classes are
+not exchanged. In particular, the short class need not be invariant.
+
+As in the [stabilizer argument](#a-necessary-asymmetry-at-207),
+translate to make the involution linear with multiplier $u$. Write
+$F$ for its fixed subgroup. We use the complete 493-base library. To
+normalize a 13-set $vA+t$, scale by $v^{-1}$ then translate by an
+element of $F$. Both operations commute with $u$. Thus we need only
+consider $A+h$ for $0\le h<207/|F|$ as the first class of a full pair.
+
+Call a full pair ordinary if it consists of a class and its disjoint
+image. For a full class $X$, the sites $uX\setminus X$ are forced
+into its partner. An ordinary pair results exactly when there are
+thirteen such sites. Two computations agree on these counts, including
+the choice of normalized first class.
+
+| Multiplier | Fixed sites | Ordinary | Exceptional |
+|---:|---:|---:|---:|
+| 91 | 9 | 4,002 | 0 |
+| 116 | 23 | 580 | 14 |
+| 206 | 1 | 57,188 | 0 |
+
+For 91, all nine fixed sites would be in the union containing the
+short class. Each class can meet the subgroup in at most three points
+by directed differences, so this is impossible. For 206, the result
+is exactly the reflection construction. For 116, each exceptional
+pair meets eight fixed sites and each individual class meets at most
+five. Thus exactly **two** exceptional pairs are needed, leaving seven
+fixed sites to the pair with the short class. This accounts for six
+classes and 77 sites. Five ordinary pairs must cover the other 130 sites.
+
+### Two exhaustive checks for 116
+
+The [first search](../solvers/paired207.cpp) indexes normalized full
+classes by $X\mathbin{\triangle}uX$. Two disjoint classes have invariant
+union exactly when these keys agree. Matching against all affine
+images gives the exceptional pairs. Scaling and translating by fixed
+sites yields 10,626 distinct exceptional unions. Keep the first pair
+normalized and choose any disjoint second union. There are 706 such
+prefixes. For the remaining pair choose its full class $X$ from all
+images, requiring at least two fixed sites and at most nine nonfixed
+orbits. Its partner must contain the other fixed sites and all
+$uX\setminus X$. Add whole unused two-element orbits until it has
+size twelve, checking differences. There are 624 completions with
+repeats, giving 300 distinct remainders. The five-row solver checked
+1,962,734 projected candidate rows across them, exploring 24,037,373
+two-row branches with no cover.
+
+The [second search](../verifiers/paired207.cpp) constructs each full
+partner directly by adding unused orbits to the forced sites and
+checking unordered sums. It normalizes the full class paired with
+the short one instead. It chooses two disjoint exceptional unions
+outside this class and fills the short row using sums. This gives 78
+remainders. The count differs because the first search distinguishes
+the two exceptional pairs, a class in the first pair, and both
+orientations of the short pair under the involution. The second
+search uses the original 130 sites for each tail, successively choosing
+a union covering the least unused site and filtering by disjointness.
+It checked 510,165 candidate unions in total and found no cover.
+Both searches use the same complete library for full classes.
+
+```sh
+make build/paired207 build/checkpaired207
+build/paired207 < build/207.txt
+build/checkpaired207 < build/207.txt
+```

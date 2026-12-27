@@ -11,7 +11,10 @@ all: $(BIN)
 $(B):
 	mkdir -p $@
 
-$(B)/reflect207: solvers/cover65.hpp
+$(B)/reflect207 $(B)/paired207: solvers/cover65.hpp
+
+$(B)/checkpaired207: verifiers/paired207.cpp | $(B)
+	$(CXX) $(CXXFLAGS) -march=native $< -o $@
 
 $(B)/differences: verifiers/differences.cpp | $(B)
 	$(CXX) $(CXXFLAGS) $< -o $@
