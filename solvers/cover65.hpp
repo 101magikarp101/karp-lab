@@ -51,13 +51,48 @@ struct Cover65 {
         first = _mm512_cmple_epu8_mask(counts, _mm512_set1_epi8(cut));
         second = _mm512_cmple_epu8_mask(counts, _mm512_set1_epi8(cut+5));
 #else
-        int counts[64]{};
-        for (int k = 0; k < count; ++k)
-            for (U m = rows[k]; m; m &= m-1) ++counts[std::countr_zero(m)];
-        for (int i = 0; i < 64; ++i) {
-            if (counts[i] <= cut) first |= U(1) << i;
-            if (counts[i] <= cut+5) second |= U(1) << i;
+        // cut <= 245 implies count <= 1035 < 2^11, so 11 bit-planes never overflow.
+        auto csa = [](U& s, U& c, U x, U y, U z) {
+            U u = x ^ y;
+            s = u ^ z;
+            c = (x & y) | (u & z);
+        };
+        U p[11]{};
+        auto ripple = [&](int start, U carry) {
+            for (int b = start; carry; ++b) {
+                U next = p[b] & carry;
+                p[b] ^= carry;
+                carry = next;
+            }
+        };
+        int i = 0;
+        for (; i + 16 <= count; i += 16) {
+            U c0[8], c1[4], c2[2], c3;
+            for (int k = 0; k < 8; ++k)
+                csa(p[0], c0[k], p[0], rows[i + 2*k], rows[i + 2*k + 1]);
+            for (int k = 0; k < 4; ++k)
+                csa(p[1], c1[k], p[1], c0[2*k], c0[2*k + 1]);
+            for (int k = 0; k < 2; ++k)
+                csa(p[2], c2[k], p[2], c1[2*k], c1[2*k + 1]);
+            csa(p[3], c3, p[3], c2[0], c2[1]);
+            ripple(4, c3);
         }
+        for (; i + 2 <= count; i += 2) {
+            U c0;
+            csa(p[0], c0, p[0], rows[i], rows[i + 1]);
+            ripple(1, c0);
+        }
+        if (i < count) ripple(0, rows[i]);
+        auto le_mask = [&](int t) {
+            U le = ~U(0);
+            for (int b = 0; b < 11; ++b) {
+                if ((t >> b) & 1) le |= ~p[b];
+                else              le &= ~p[b];
+            }
+            return le;
+        };
+        first = le_mask(cut);
+        second = le_mask(cut + 5);
 #endif
         U choices = ~a & first;
         if (!choices) choices = ~a & second;
@@ -285,17 +320,19 @@ private:
     }
 #elif defined(__AVX2__) && defined(__BMI2__) && !defined(COVER65_SCALAR)
     bool solve_avx2(int n) {
-        next.resize(n + 8);
+        next.resize(n + 20);
         rest.resize(n + 8);
         matches.resize(n);
         int chunks = (n + 255) >> 8;
-        int stride64 = chunks * 4;
-        pconf64.assign(64 * stride64, 0);
+        // Chunk-major layout keeps all 64 site masks for one 256-row chunk in 2 KiB.
+        pconf64.assign(chunks * 64 * 4, 0);
         for (int i = 0; i < n; ++i) {
-            int word = i >> 6;
+            int c = i >> 8;
+            int w = (i >> 6) & 3;
             U bit = U(1) << (i & 63);
+            U* cbase = pconf64.data() + (c * 64) * 4 + w;
             for (U x = pool[i]; x; x &= x - 1)
-                pconf64[std::countr_zero(x) * stride64 + word] |= bit;
+                cbase[std::countr_zero(x) * 4] |= bit;
         }
         alignas(32) U tail_arr[4]{};
         int rem_n = n - ((chunks - 1) << 8);
@@ -306,43 +343,76 @@ private:
         __m256i last_valid = _mm256_load_si256(reinterpret_cast<const __m256i*>(tail_arr));
         __m256i all_ones = _mm256_set1_epi64x(-1);
         const __m256i* pconf = reinterpret_cast<const __m256i*>(pconf64.data());
+        const U* poolp = pool.data();
+        U* nextp = next.data();
+        U* restp = rest.data();
 
         for (U a : first) {
             int bits[64];
             int nb = 0;
             for (U x = a; x; x &= x - 1) bits[nb++] = std::countr_zero(x);
-            U pivot = rare ? 0 : ~a & (a + 1);
             int r = 0, m = 0;
             U cov_a = a;
-            for (int c = 0; c < chunks; ++c) {
-                __m256i bad = nb ? _mm256_loadu_si256(pconf + bits[0] * chunks + c)
-                                 : _mm256_setzero_si256();
-                for (int t = 1; t < nb; ++t)
-                    bad = _mm256_or_si256(bad, _mm256_loadu_si256(pconf + bits[t] * chunks + c));
-                __m256i valid = (c + 1 == chunks) ? last_valid : all_ones;
-                __m256i good = _mm256_andnot_si256(bad, valid);
-                if (_mm256_testz_si256(good, good)) continue;
-                alignas(32) U gw[4];
-                _mm256_store_si256(reinterpret_cast<__m256i*>(gw), good);
-                int base = c << 8;
-                for (int w = 0; w < 4; ++w) {
-                    for (U gm = gw[w]; gm; gm &= gm - 1) {
-                        U row = pool[base + (w << 6) + std::countr_zero(gm)];
-                        cov_a |= row;
-                        if (row & pivot) next[r++] = row;
-                        else rest[m++] = row;
+            if (!rare) {
+                U pivot = ~a & (a + 1);
+                for (int c = 0; c < chunks; ++c) {
+                    const __m256i* pc = pconf + c * 64;
+                    __m256i bad = nb ? _mm256_loadu_si256(pc + bits[0])
+                                     : _mm256_setzero_si256();
+                    for (int t = 1; t < nb; ++t)
+                        bad = _mm256_or_si256(bad, _mm256_loadu_si256(pc + bits[t]));
+                    __m256i valid = (c + 1 == chunks) ? last_valid : all_ones;
+                    __m256i good = _mm256_andnot_si256(bad, valid);
+                    if (_mm256_testz_si256(good, good)) continue;
+                    alignas(32) U gw[4];
+                    _mm256_store_si256(reinterpret_cast<__m256i*>(gw), good);
+                    int base = c << 8;
+                    for (int w = 0; w < 4; ++w) {
+                        const U* pw = poolp + base + (w << 6);
+                        for (U gm = gw[w]; gm; gm &= gm - 1) {
+                            U row = pw[std::countr_zero(gm)];
+                            cov_a |= row;
+                            nextp[r] = row;
+                            restp[m] = row;
+                            int hit = (row & pivot) != 0;
+                            r += hit;
+                            m += hit ^ 1;
+                        }
                     }
                 }
-            }
-            if (rare) {
-                // With pivot zero all compatible rows were put in rest.
-                pivot = rare_pivot(a, rest.data(), m);
+            } else {
+                for (int c = 0; c < chunks; ++c) {
+                    const __m256i* pc = pconf + c * 64;
+                    __m256i bad = nb ? _mm256_loadu_si256(pc + bits[0])
+                                     : _mm256_setzero_si256();
+                    for (int t = 1; t < nb; ++t)
+                        bad = _mm256_or_si256(bad, _mm256_loadu_si256(pc + bits[t]));
+                    __m256i valid = (c + 1 == chunks) ? last_valid : all_ones;
+                    __m256i good = _mm256_andnot_si256(bad, valid);
+                    if (_mm256_testz_si256(good, good)) continue;
+                    alignas(32) U gw[4];
+                    _mm256_store_si256(reinterpret_cast<__m256i*>(gw), good);
+                    int base = c << 8;
+                    for (int w = 0; w < 4; ++w) {
+                        const U* pw = poolp + base + (w << 6);
+                        for (U gm = gw[w]; gm; gm &= gm - 1) {
+                            U row = pw[std::countr_zero(gm)];
+                            cov_a |= row;
+                            restp[m++] = row;
+                        }
+                    }
+                }
+                if (cov_a != ~U(0) || m < 4) continue;
+                U pivot = rare_pivot(a, restp, m);
                 int count = m;
                 m = 0;
                 for (int k = 0; k < count; ++k) {
-                    U row = rest[k];
-                    if (row & pivot) next[r++] = row;
-                    else rest[m++] = row;
+                    U row = restp[k];
+                    nextp[r] = row;
+                    restp[m] = row;
+                    int hit = (row & pivot) != 0;
+                    r += hit;
+                    m += hit ^ 1;
                 }
             }
             if (cov_a != ~U(0) || r == 0 || m < 3) continue;
@@ -352,32 +422,47 @@ private:
         return false;
     }
 
-    bool test_avx2(U a, int r, int m) {
-        for (int i = r; i < ((r + 7) & ~7); ++i) next[i] = 0;
+    // Share one scan of rest across up to 20 second rows (5 YMM pairs).
+    template<int W>
+    bool unions_avx2(U a, int r, int m, int start) {
         __m256i zero = _mm256_setzero_si256();
         __m256i ones = _mm256_set1_epi64x(-1);
         __m256i va = _mm256_set1_epi64x(a);
+        __m256i b[W], c[W];
+        for (int j = 0; j < W; ++j) {
+            b[j] = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(next.data() + start + 4 * j));
+            c[j] = _mm256_or_si256(b[j], va);
+        }
         const U* rp = rest.data();
-        for (int j = 0; j < r; j += 8) {
-            __m256i b0 = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(next.data() + j));
-            __m256i b1 = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(next.data() + j + 4));
-            __m256i c0 = _mm256_or_si256(b0, va);
-            __m256i c1 = _mm256_or_si256(b1, va);
-            for (int k = 0; k < m; ++k) {
-                __m256i v = _mm256_set1_epi64x(rp[k]);
-                __m256i m0 = _mm256_cmpeq_epi64(_mm256_and_si256(v, b0), zero);
-                __m256i m1 = _mm256_cmpeq_epi64(_mm256_and_si256(v, b1), zero);
-                c0 = _mm256_or_si256(c0, _mm256_and_si256(v, m0));
-                c1 = _mm256_or_si256(c1, _mm256_and_si256(v, m1));
+        for (int k = 0; k < m; ++k) {
+            __m256i v = _mm256_set1_epi64x(rp[k]);
+            for (int j = 0; j < W; ++j) {
+                __m256i mask = _mm256_cmpeq_epi64(_mm256_and_si256(v, b[j]), zero);
+                c[j] = _mm256_or_si256(c[j], _mm256_and_si256(v, mask));
             }
-            int h0 = _mm256_movemask_pd(_mm256_castsi256_pd(_mm256_cmpeq_epi64(c0, ones)));
-            int h1 = _mm256_movemask_pd(_mm256_castsi256_pd(_mm256_cmpeq_epi64(c1, ones)));
-            unsigned hits = unsigned(h0) | (unsigned(h1) << 4);
-            for (; hits; hits &= hits - 1) {
-                int i = j + std::countr_zero(hits);
+        }
+        for (int j = 0; j < W; ++j) {
+            unsigned h = unsigned(_mm256_movemask_pd(_mm256_castsi256_pd(_mm256_cmpeq_epi64(c[j], ones))));
+            for (; h; h &= h - 1) {
+                int i = start + 4 * j + std::countr_zero(h);
                 if (i < r && complete(a, next[i], m)) return true;
             }
         }
+        return false;
+    }
+
+    bool test_avx2(U a, int r, int m) {
+        int pad = ((r + 19) / 20) * 20;
+        for (int i = r; i < pad; ++i) next[i] = 0;
+        int j = 0;
+        for (; j + 20 <= r; j += 20)
+            if (unions_avx2<5>(a, r, m, j)) return true;
+        int rem = r - j;
+        if (rem > 16) return unions_avx2<5>(a, r, m, j);
+        if (rem > 12) return unions_avx2<4>(a, r, m, j);
+        if (rem > 8)  return unions_avx2<3>(a, r, m, j);
+        if (rem > 4)  return unions_avx2<2>(a, r, m, j);
+        if (rem > 0)  return unions_avx2<1>(a, r, m, j);
         return false;
     }
 #else

@@ -628,3 +628,19 @@ caps 90–120 CPU seconds, 2,000,000 KiB. The integrated solver used
 17.21 CPU seconds (cap 150 seconds, 2,000,000 KiB), table digest
 bfd7ae91050669ff14b766fabbc7896a4ebe5a0d89a15c899875a6f273e4566f.
 Await independent verification before promoting.
+
+## 2026-12-27 · 15:33 UTC · AVX2 Cover65 and bit-sliced frequency pivot
+
+Replaced the scalar fallback in `Cover65::rare_pivot` with a portable
+11-plane bit-sliced carry-save adder (CSA) column counter and bit-sliced
+threshold comparator, and updated the AVX2 path in
+[solvers/cover65.hpp](solvers/cover65.hpp) to use a chunk-major incidence
+layout, branchless pivot splitting, and 20-lane shared union scans.
+
+On the 4-CPU AVX2 Xeon host (seed 1811, 4,096 trials, batch 512,
+excluded from search totals), CPU time fell from 22.04 to 17.96 seconds
+in ordinary mode and from 32.39 to 18.62 seconds with `--rare`, with
+identical counts (260,393,241 / 1,084,308 and 190,566,339 / 1,247,388).
+Native, scalar, and UBSan+ASan builds all passed 1,019 exact-cover and
+1,197 pivot controls, and `make test verify16` passed.
+
