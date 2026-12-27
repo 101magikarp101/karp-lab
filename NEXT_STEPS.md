@@ -54,11 +54,7 @@ Two reflection centres reduce to one by
 Both also completed (113,1), saved temporarily in
 experiments/seven-113-1.tsv. Primary b=113 is finishing (113,10).
 The independent check of (113,10) is also running. Combine both 113 blocks
-into experiments/seven-113.tsv at completion. When one CPU becomes available,
-run `(ulimit -t 1200 -v 1500000 -f 8192; make crosschecklibrary207)`
-for the new independent orbit-completeness check. Keep the JSON
-summary from build/distance-rows207.jsonl and confirm agreement
-before recording it as verified. Test seven images of one order-11 orbit
+into experiments/seven-113.tsv at completion. Test seven images of one order-11 orbit
 with eight other full classes. On a clean build with the library,
 run the following for b=13 then 132 then 113 (twice as many cases).
 Skip any completed table already checkpointed to experiments/.
@@ -124,6 +120,8 @@ each verified milestone to `origin work`.
 
 ### Independent checks
 
+- The [independent 13-mark enumeration](docs/obstruction.md#completeness-of-the-13-mark-library-at-207)
+  matched the saved 493 bases. Replay it with `make crosschecklibrary207`.
 - Both [14-mark circular-distance exclusions](docs/obstruction.md#fourteen-marks-at-207-and-209)
   (`make crosscheck209` and `make crosscheck207`) are complete and logged in
   [experiments/distances209.jsonl](experiments/distances209.jsonl) and

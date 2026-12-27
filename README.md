@@ -24,6 +24,7 @@ Use GNU C++20 and Python 3.12 from the repository root. Lean is optional.
 | `make test` | Published benchmarks and regression tests |
 | `make verify15` | All orders through 180 and the minimum-third search at 181 |
 | `make crosscheck181` | A second enumeration by circular distances at 181 |
+| `make crosschecklibrary207` | Independent enumeration of all 493 affine classes at 207 |
 | `make verify16` | Every saved sixteen-colour certificate |
 | `make crosscheck209` | Circular-distance exclusion of 14 marks at 209 (and `crosscheck207` at 207) |
 | `make lean` | The positive results and the counting argument in Lean 4.24.0 |

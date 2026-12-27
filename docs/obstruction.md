@@ -114,3 +114,23 @@ build/distances 207 14 --units
 For each order, check that the three cases ran in order `3`, `4`, `0`
 and that the final line reports the requested order, 14 marks, an empty
 witness and result `empty`.
+
+## Completeness of the 13-mark library at 207
+
+Run `make crosschecklibrary207` to repeat the circular-distance search
+with 13 marks and list **all** its witnesses. The same unit argument
+applies because $13 \cdot 12 = 156 > 74$. The three normalized cases
+gave 2,883, 17 and 0 witnesses, respectively. The
+[search summary](../experiments/distance-rows207.jsonl) counts nodes
+at depths 2 through 12. A witness here represents a set in the chosen
+coordinates. Different witnesses can belong to one affine orbit.
+
+The [comparison script](../experiments/library207.py) checks the sums
+of every witness and every stored row. For each unit scale, it translates
+each image point to zero whenever the result contains 1 as well. The
+lexicographically least sorted image from these choices is a canonical
+representative. These images suffice because every row has a unit
+difference. The 2,900 witnesses give exactly the 493 distinct rows
+of the [saved library](../experiments/library207.txt) after normalization.
+This independently confirms completeness of the library used by the
+[structural checks at 207](cyclic16.md#a-necessary-asymmetry-at-207).

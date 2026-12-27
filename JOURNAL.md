@@ -449,3 +449,16 @@ definition-level checks on six small controls including composites.
 to the comparison script validated distinct canonical representatives.
 That self-test alone does not establish completeness. Next use
 `make crosschecklibrary207` to compare an independent full enumeration.
+
+## 2026-12-27 · 14:33–14:39 UTC · library and proof checks
+
+Pulled `53c7633` on a four-CPU EPYC with 16 GiB. All 18 tests and
+both certificate checks passed. The [distance enumeration](experiments/distance-rows207.jsonl)
+at 207 finished in 218.32 CPU seconds with a limit of 1,200 seconds,
+1,500,000 KiB of address space and 8 MiB per file. All 2,900 witnesses
+passed the sum test. The resulting 493 affine orbits matched the
+saved library exactly.
+
+Lean checked the [search completeness theorem](lean/SearchSound.lean)
+and the small controls. The theorem concerns targets that satisfy the
+distance and triple conditions. It does not yet supply a size bound.

@@ -2,6 +2,7 @@
 
 from hashlib import sha256
 from itertools import combinations_with_replacement
+import json
 from math import gcd
 from pathlib import Path
 import sys
@@ -51,7 +52,7 @@ def restore(path):
     print(f"{path} matches {SHA}")
 
 
-def compare(lines):
+def compare(lines, summary=None):
     expected = list(read(SOURCE.read_text().splitlines()))
     keys = {canonical(a) for a in expected}
     if len(expected) != 493 or len(keys) != 493 or keys != set(expected):
@@ -61,15 +62,20 @@ def compare(lines):
     for a in read(lines):
         total += 1
         seen.add(canonical(a))
+    if summary is not None:
+        log = [json.loads(line) for line in summary.read_text().splitlines()]
+        if (len(log) != 4 or [r["forced"] for r in log[:-1]] != [3, 4, 0] or
+                log[-1] != dict(p=207, goal=13, witnesses=total, complete=True)):
+            raise ValueError("incomplete or inconsistent distance search")
     if seen != keys:
         raise ValueError(f"missing {len(keys-seen)}, extra {len(seen-keys)}")
     print(f"PASS {total} input witnesses in exactly {len(seen)} affine orbits")
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--compare"]:
-        compare(sys.stdin)
+    if sys.argv[1:2] == ["--compare"] and len(sys.argv) in (2, 3):
+        compare(sys.stdin, Path(sys.argv[2]) if len(sys.argv) == 3 else None)
     elif not sys.argv[1:]:
         restore(Path("build/207.txt"))
     else:
-        raise SystemExit("usage: python3 experiments/library207.py [--compare]")
+        raise SystemExit("usage: python3 experiments/library207.py [--compare [summary.jsonl]]")

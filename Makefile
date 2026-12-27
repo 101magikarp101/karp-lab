@@ -16,7 +16,7 @@ $(B):
 
 crosschecklibrary207: library207 $(B)/distances
 	$(B)/distances 207 13 --list > $(B)/distance-rows207.txt 2> $(B)/distance-rows207.jsonl
-	python3 experiments/library207.py --compare < $(B)/distance-rows207.txt
+	python3 experiments/library207.py --compare $(B)/distance-rows207.jsonl < $(B)/distance-rows207.txt
 
 $(B)/partial11: solvers/clique8.hpp
 
