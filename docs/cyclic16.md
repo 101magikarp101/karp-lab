@@ -58,3 +58,13 @@ The two entries in `profile` count the rows of length `size` and
 no limit. The two counts in `eligible` include repeated projections.
 A failed search in any of these restricted families gives no lower bound
 on the number of colours needed.
+
+### Fixing the first translated row
+
+At 200 and 208 we again used groups of four translations. With
+`--anchor` the solver takes the first row directly from the library.
+If a cover uses an affine image $uA+t$, the inverse affine map sends
+this row back to $A$ and permutes the translation cosets. The other rows
+are still affine images of their respective bases. For each such first
+row we can discard duplicate projected supports before searching the
+remaining sites. The replay selects this option for `anchored` entries.

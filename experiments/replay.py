@@ -21,6 +21,8 @@ def replay(data, directory):
     rows = sum(data["profile"])
     command = ["build/quotient", n, data["period"], rows, size, *files, cap,
                data["seed"], data["attempts"], data["nodes"] + 1, data.get("core", "-")]
+    if data.get("anchored"):
+        command.append("--anchor")
     proc = subprocess.run(list(map(str, command)), text=True, capture_output=True)
     if proc.returncode:
         raise SystemExit(proc.stderr)

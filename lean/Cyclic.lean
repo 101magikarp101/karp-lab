@@ -55,14 +55,16 @@ theorem impossible {n k b : Nat} (bound : SizeBound n b) (h : k * b < n) :
 
 /- The TSV files supply witnesses only. No header or result from a search
    is trusted. The propositions below specify every order and colour limit. -/
-private def words : List String :=
+private def words : List (Nat × String) :=
   let input := (include_str "../problems/benchmarks/yang.tsv") ++
                (include_str "../records/cyclic15.tsv") ++
                (include_str "../records/cyclic16.tsv")
-  (input.splitOn "\n").map fun line => (line.splitOn "\t").getD 4 ""
+  (input.splitOn "\n").map fun line =>
+    let fields := line.splitOn "\t"
+    (((fields.getD 1 "").toNat?).getD 0, fields.getD 4 "")
 
 private def rowsFor (n k : Nat) : List (List Nat) :=
-  let sites := (words.getD (n - 1) "").toList.zipIdx
+  let sites := ((words.lookup n).getD "").toList.zipIdx
   ("0123456789ABCDEF".toList.take k).map fun label =>
     (sites.filter fun site => site.1 == label).map Prod.snd
 
@@ -77,13 +79,16 @@ theorem fifteen (upper : SizeBound 181 12) : FirstFailure 15 181 :=
   ⟨through180, impossible upper (by decide)⟩
 
 private theorem checked16 :
-    ∀ n ∈ List.range 200, 181 ≤ n → Valid n 16 (rowsFor n 16) := by
+    ∀ n ∈ List.range 201, 181 ≤ n → Valid n 16 (rowsFor n 16) := by
   native_decide
 
-theorem through199 (n : Nat) (pos : 0 < n) (lt : n < 200) : Colourable n 16 := by
+theorem through200 (n : Nat) (pos : 0 < n) (lt : n < 201) : Colourable n 16 := by
   by_cases h : n < 181
   · obtain ⟨rows, count, rest⟩ := through180 n pos h
     exact ⟨rows, Nat.le_trans count (by decide), rest⟩
   · exact ⟨_, checked16 n (List.mem_range.mpr lt) (by omega)⟩
+
+theorem at208 : Colourable 208 16 := by
+  exact ⟨rowsFor 208 16, by native_decide⟩
 
 end Cyclic

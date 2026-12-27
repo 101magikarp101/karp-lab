@@ -34,9 +34,9 @@ build/prime_obstruction 181 13
 ## Sixteen cyclic colours · 27 December 2026
 
 The [additional words](records/cyclic16.tsv) cover orders 181 through
-199. Together with the earlier certificates they give
-**$200 \le M(16) \le 209$**. Run `make verify16` to check every order
-through 199 by both methods. The [construction notes](docs/cyclic16.md)
+200 and order 208. Together with the earlier certificates they give
+**$201 \le M(16) \le 209$**. Run `make verify16` to check every order
+through 200 and the separate word at 208 by both methods. The [construction notes](docs/cyclic16.md)
 explain the reflections, translations and search replay.
 
 For the upper bound, [Gordon, §III, version 3](https://arxiv.org/abs/2408.16721v3)

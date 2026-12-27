@@ -3,7 +3,11 @@ from itertools import combinations, combinations_with_replacement
 import json
 from math import gcd
 import subprocess
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
+
+from verifiers.sums import validate
 
 
 def slow(n, k):
@@ -50,6 +54,18 @@ class Modular(unittest.TestCase):
                 expected = {canonical(n, row) for row in slow(n, k)} - {None}
                 found = {tuple(map(int, s.split())) for s in proc.stdout.splitlines()}
                 self.assertEqual(expected, found, (n, k))
+
+    def test_anchored_translation(self):
+        with TemporaryDirectory() as tmp:
+            library = Path(tmp) / 'rows'
+            library.write_text("0 1 3\n0 1 4\n0 1 5\n")
+            args = ['build/quotient', '12', '6', '2', '3', library, '-',
+                    '0', '1601', '10', '100', '-', '--anchor']
+            proc = subprocess.run(args, capture_output=True, check=True, text=True)
+            self.assertTrue(json.loads(proc.stderr)['anchored'])
+            self.assertEqual(validate(proc.stdout)[:4], ('cyclic', 12, 4, 0))
+            args[2] = '0'
+            self.assertNotEqual(subprocess.run(args, capture_output=True).returncode, 0)
 
     def test_controls(self):
         for n, k, outcome in ((73, 9, 'exists'), (83, 10, 'empty')):

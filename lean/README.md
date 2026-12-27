@@ -13,8 +13,9 @@ second summands. The test includes pairs with equal summands.
 
 - `Cyclic.through180` gives a partition into at most 15 classes for every
   positive order up to 180.
-- `Cyclic.through199` gives the corresponding result with 16 classes
-  through 199. It reuses the first theorem through 180.
+- `Cyclic.through200` gives the corresponding result with 16 classes
+  through 200. It reuses the first theorem through 180.
+- `Cyclic.at208` checks order 208 separately.
 - `Cyclic.impossible` proves the general counting argument. If each
   Sidon class has size at most $b$ and $kb<n$, then $k$ classes cannot
   cover the group.
@@ -24,8 +25,8 @@ second summands. The test includes pairs with equal summands.
   outside Lean. The theorem takes it as an explicit argument.
 
 The words are embedded from the three TSV files at elaboration time.
-Lean uses the fifth field of each line, in increasing order of modulus,
-as a source of witnesses. The theorem statements supply the orders and
+Lean looks up each modulus in the second field and takes its witness
+from the fifth field. The theorem statements supply the orders and
 colour bounds independently. Use `make verify15` and `make verify16` for
 the additional checks on the file format and metadata.
 

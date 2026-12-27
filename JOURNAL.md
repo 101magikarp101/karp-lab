@@ -70,3 +70,14 @@ and through 199 with sixteen. The [Lean notes](lean/README.md) describe
 the use of native evaluation and the explicit size hypothesis in the
 first-failure theorem. Replacing the first sixteen-colour word with a
 three-character string in a temporary copy caused the proof to fail.
+
+## 2026-12-27 · 06:52–06:59 UTC · translation searches
+
+At 208 the translations of orders 16 and 8 failed on the first 390 bases.
+I stopped the original four-translate search after about 65 seconds to
+use affine symmetry. Fixing the first row and removing duplicate supports
+found a cover at the 82nd eligible base in 0.15 CPU seconds after library
+generation. At 200, a run with 3,500 short bases failed and a run with
+12,000 succeeded. Both used seed 1601 and a limit of 40 million nodes.
+The [saved searches](experiments/cyclic16.jsonl) reproduced both words
+from regenerated libraries. Both independent validators accepted them.

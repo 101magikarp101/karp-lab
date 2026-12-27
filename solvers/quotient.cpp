@@ -234,11 +234,11 @@ bool cover(U rem,int x,int y){
     }
     return false;
 }
-bool attempt(int x,int y){
+bool attempt(int x,int y,int anchor){
     int i=-1,t=x ? 0:1;
     Mask full=(Mask(1)<<orbits)-1, used=0;
-    if(orbits>64 || x+y>=6) {
-        i=int(rng()%libs[t].masks.size());
+    if(anchor>=0 || orbits>64 || x+y>=6) {
+        i=anchor>=0 ? anchor:int(rng()%libs[t].masks.size());
         used=libs[t].masks[i];
         if(t) --y;else --x;
     }
@@ -249,6 +249,10 @@ bool attempt(int x,int y){
         auto &v=depth[x+y].pool[a];
         v.clear();
         for(Mask z:libs[a].masks) if(!(z&used)) v.push_back(compress(z,left));
+        if(anchor>=0){
+            std::sort(v.begin(),v.end());
+            v.erase(std::unique(v.begin(),v.end()),v.end());
+        }
         std::shuffle(v.begin(),v.end(),rng);
     }
     last.build(depth[x+y].pool[y?1:0]);
@@ -265,8 +269,9 @@ bool attempt(int x,int y){
 }
 }
 int main(int argc,char**argv)try{
-    if(argc!=12) throw std::runtime_error(
-        "quotient n period(0=reflection) rows long_size long_file short_file base_cap seed attempts steps core_or_dash");
+    const bool anchored=argc==13 && std::string(argv[12])=="--anchor";
+    if(argc!=12 && !anchored) throw std::runtime_error(
+        "quotient n period(0=reflection) rows long_size long_file short_file base_cap seed attempts steps core_or_dash [--anchor]");
     n=std::stoi(argv[1]);period=std::stoi(argv[2]);
     int rows=std::stoi(argv[3]), size=std::stoi(argv[4]),cap=std::stoi(argv[7]);
     U seed=std::stoull(argv[8]), attempts=std::stoull(argv[9]);
@@ -277,19 +282,32 @@ int main(int argc,char**argv)try{
     prepare(std::string(argv[11])=="-" ? std::string(n,'.'):argv[11]);
     int y=size*rows-orbits,x=rows-y;
     if(x<0 || y<0 || basecol+rows*group>36)throw std::runtime_error("bad size profile");
+    if(anchored && (!period || rows<2 || orbits-(x ? size:size-1)>64))
+        throw std::runtime_error("anchoring needs a translation and a tail of 1..64 sites");
     if(x) read(libs[0],argv[5],size,cap);
     if(y) read(libs[1],argv[6],size-1,cap);
+    // Affine maps permute translation cosets. The first row of its size
+    // can be returned to a base by applying its inverse map to all rows.
+    std::vector<int> anchors;
+    if(anchored){
+        const auto& lifts=libs[x ? 0:1].lifts;
+        for(std::size_t i=0;i<lifts.size();++i)
+            if(lifts[i].scale==1 && lifts[i].offset==0) anchors.push_back(int(i));
+        attempts=std::min<U>(attempts,anchors.size());
+    }
     double prep=double(std::clock())/CLOCKS_PER_SEC;
     U done=0;
     bool found=false;
     if((!x || !libs[0].masks.empty()) && (!y || !libs[1].masks.empty())){
         while(done<attempts && steps<limit) {
             ++done;
-            found=attempt(x,y);
-            if(found || (orbits<=64 && rows<6))break;
+            found=attempt(x,y,anchored ? anchors[done-1]:-1);
+            if(found || (!anchored && orbits<=64 && rows<6))break;
         }
     }
-    std::cerr<<"{\"n\":"<<n<<",\"period\":"<<period<<",\"q\":"<<orbits
+    std::cerr<<"{";
+    if(anchored) std::cerr<<"\"anchored\":true,";
+    std::cerr<<"\"n\":"<<n<<",\"period\":"<<period<<",\"q\":"<<orbits
              <<",\"size\":"<<size<<",\"profile\":["<<x<<","<<y<<"],\"seed\":"<<seed
              <<",\"eligible\":["<<libs[0].masks.size()<<","<<libs[1].masks.size()
              <<"],\"attempts\":"<<done<<",\"nodes\":"<<steps<<",\"comparisons\":"<<comparisons

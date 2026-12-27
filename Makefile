@@ -43,8 +43,8 @@ verify15: $(B)/differences $(B)/prime_obstruction
 .PHONY: verify16
 CYCLIC := problems/benchmarks/yang.tsv records/cyclic15.tsv records/cyclic16.tsv
 verify16: $(B)/differences
-	python3 -O verifiers/sums.py --through 199 --colours 16 $(CYCLIC)
-	cat $(CYCLIC) | $(B)/differences 199 16
+	python3 -O verifiers/sums.py --through 200 --colours 16 $(CYCLIC)
+	cat $(CYCLIC) | $(B)/differences 200 16
 
 crosscheck181: $(B)/distances
 	$(B)/distances 181 13 > $(B)/distances181.jsonl
