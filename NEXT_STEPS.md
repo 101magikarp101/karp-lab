@@ -51,8 +51,12 @@ Two reflection centres reduce to one by
 [translation](docs/cyclic16.md#allowing-two-reflection-centres).
 
 **Current experiment.** Both programs completed (13,12) and (132,3).
-The primary b=113 search and independent (113,1) check are running.
-Next check (113,10) independently. Test seven images of one order-11 orbit
+Both also completed (113,1), saved temporarily in
+experiments/seven-113-1.tsv. Primary b=113 is finishing (113,10).
+The independent check of (113,10) is next. Combine both 113 blocks
+into experiments/seven-113.tsv at completion. For the library itself,
+add a distance enumeration mode that emits every witness, then compare
+against `python3 experiments/library207.py --compare`. Test seven images of one order-11 orbit
 with eight other full classes. On a clean build with the library,
 run the following for b=13 then 132 then 113 (twice as many cases).
 Skip any completed table already checkpointed to experiments/.
@@ -78,12 +82,16 @@ Run these commands from the repository root on branch `work`. If
 
 ```sh
 git pull --ff-only origin work
-make test verify16
-build/modular 207 13 0 > build/207.txt
+make test verify16 library207
 sha256sum build/207.txt
 ```
 
-The library contains 493 rows. Its SHA-256 digest is
+The [saved library](experiments/library207.txt) contains 493 rows.
+`make library207` checks all unordered sums and restores the byte
+format used by the original enumerator, preserving an existing file.
+To regenerate from scratch run
+`build/modular 207 13 0 >build/207.regenerated` then
+`cmp build/207.regenerated build/207.txt` (233 CPU seconds on the EPYC). Its SHA-256 digest is
 `82b30f76bb702b2345c75359fe4b7d66487eb06b6fa2b618673230ae0af6eddb`.
 
 Run the following Bash block once per worker, changing the seed for
@@ -142,14 +150,14 @@ A failed search within a quotient gives no general nonexistence result.
 
 After `make test` and library regeneration, check one anchor at a time
 with the following block, changing `b h` to 13 12, 132 3, 113 1, 113 10.
-The first two passed. Each output should
+The first three passed. Each output should
 have 30 data lines, match the primary candidate counts, and end every
 line with zero (no eight-clique). Keep the primary counts and log the independent
 comparison in JOURNAL.md. The driver checks counts against primary
 tables already saved in experiments/.
 
 ```bash
-b=113 h=1
+b=113 h=10
 (ulimit -t 60 -v 1500000 -f 8192
  time python3 experiments/checkseven.py "$b" "$h" >"build/check-$b-$h.tsv")
 ```

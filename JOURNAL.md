@@ -426,3 +426,15 @@ by at most six bits, or by at most eight bits. Ranked counts were
 were 113,036, 258 and 7,615. Neither control found an exact cover.
 These small samples do not establish a gain in success probability.
 Seed 2200 is excluded from the running total.
+
+## 2026-12-27 · 10:46 UTC · third anchor and library restoration
+
+Both checks completed (113,1). All 30 patterns gave seven additional
+rows in the first search and no eight-clique in the second. Candidate
+counts agreed exactly (159,643 total). Independent CPU time 144.37
+seconds, limits as before. The primary 113 run continues on (113,10).
+
+Stored the 493 bases in 20 KB of plain text. `make library207`
+checks their sums and digest, and avoids spending 233 CPU seconds
+regenerating on each fresh machine. Restored to a new path and
+checked with `cmp` against this run's complete enumeration.

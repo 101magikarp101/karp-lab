@@ -13,6 +13,10 @@ which a cyclic group cannot be partitioned into at most $k$ Sidon sets.
 
 ## Reproduce the results
 
+For order-207 experiments, `make library207` restores the 493 affine
+bases in the original search order. To regenerate independently of
+the stored rows see [the restart guide](NEXT_STEPS.md#restart-from-a-clean-checkout).
+
 Use GNU C++20 and Python 3.12 from the repository root. Lean is optional.
 
 | Command | What it checks |
