@@ -368,3 +368,14 @@ exactly. No change yet to the certified seven-image upper bound.
 Seed 2005 finished in 154.23 CPU seconds without a cover, cap 1,200
 seconds and 3,000,000 KiB. Total 1,675,000 completed batched trials.
 The seven-image search is under way on anchor (13,12).
+
+## 2026-12-27 · 10:37–10:38 UTC · independent eight-row decision
+
+Built a [second test](verifiers/seven207.cpp) using translated
+availability masks, filtering on the first two rows, and an exact
+six-clique check on the surviving list. On anchor (13,12) omission
+mask 15 it reproduced 5,009 rows and no eight-clique in 3.82 CPU
+seconds, cap 60 seconds and 1,500,000 KiB. Scalar and native packing
+controls and `make test verify16` passed. The [driver](experiments/checkseven.py)
+independently generates the 120 cases. It checks the bound alone,
+not the exact maximum when fewer than eight rows fit.

@@ -18,6 +18,9 @@ $(B)/test_clique8 $(B)/test_clique8_scalar: tests/clique8.cpp solvers/clique8.hp
 
 $(B)/reflect207 $(B)/paired207: solvers/cover65.hpp
 
+$(B)/seven207 $(B)/seven207_scalar: verifiers/seven207.cpp | $(B)
+	$(CXX) $(CXXFLAGS) -march=native $(if $(findstring _scalar,$@),-DSEVEN_SCALAR) $< -o $@
+
 $(B)/checktriples207: verifiers/triples207.cpp | $(B)
 	$(CXX) $(CXXFLAGS) -march=native $< -o $@
 
@@ -34,7 +37,9 @@ benchmark: $(B)/differences
 $(B)/test_cover65 $(B)/test_cover65_scalar: tests/cover65.cpp solvers/cover65.hpp | $(B)
 	$(CXX) $(CXXFLAGS) -march=native $(if $(findstring _scalar,$@),-DCOVER65_SCALAR) $< -o $@
 
-test: all benchmark $(B)/test_clique8 $(B)/test_clique8_scalar $(B)/test_cover65 $(B)/test_cover65_scalar
+test: all benchmark $(B)/seven207 $(B)/seven207_scalar $(B)/test_clique8 $(B)/test_clique8_scalar $(B)/test_cover65 $(B)/test_cover65_scalar
+	$(B)/seven207 --test
+	$(B)/seven207_scalar --test
 	$(B)/test_clique8
 	$(B)/test_clique8_scalar
 	$(B)/test_cover65

@@ -132,3 +132,20 @@ each verified milestone to `origin work`.
 Use one thread per search with at most four concurrent workers. For
 example, run `ulimit -t 1800 -v 5000000 -f 65536` in a Bash subshell.
 A failed search within a quotient gives no general nonexistence result.
+
+### Independent seven-image check in progress
+
+After `make test` and library regeneration, check one anchor at a time
+with the following block, changing `b h` to 13 12, 132 3, 113 1, 113 10.
+The first is queued alongside the primary search. Each output should
+have 30 data lines, match the primary candidate counts, and end every
+line with zero (no eight-clique). Save completed tables and update
+this file with each commit.
+
+```bash
+b=13 h=12
+(ulimit -t 60 -v 1500000 -f 8192
+ time python3 experiments/checkseven.py "$b" "$h" >"build/check-$b-$h.tsv")
+```
+
+The CPU limit applies separately to each invocation of the verifier.
