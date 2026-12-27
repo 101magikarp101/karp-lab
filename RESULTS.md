@@ -65,7 +65,7 @@ Run `make verify16` to check all 207 saved colourings by both methods.
 The [construction notes](docs/cyclic16.md) explain the group actions
 and how to replay each search. The [Lean check](lean/README.md) covers
 the same positive instances. The [batched reflection search at 207](docs/cyclic16.md#reusing-the-first-two-pairs)
-has logged 1,675,000 trials without finding a partition. This leaves both
+has logged 2,875,000 trials without finding a partition. This leaves both
 possible values of $M(16)$ open.
 
 For the upper bound, [Gordon, §III, version 3](https://arxiv.org/abs/2408.16721v3)

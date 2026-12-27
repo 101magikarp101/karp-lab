@@ -191,6 +191,20 @@ second row at once. The scalar implementation uses the same test.
 including a full union that has no exact cover. The sampled runs are
 summarized in the [search log](../experiments/reflect207.jsonl).
 
+An entry with `first_seed` and `last_seed` combines a contiguous
+range of completed runs, including both endpoints. For each seed
+use `limit` trials and the stated batch size. Add `--dense` when
+`dense` is true and `--short-centre` when `short_centres` is present.
+The trial, branch and union counts are sums across the range.
+For example, this repeats the start of the ordinary range.
+
+```sh
+build/reflect207 3000 150000 512 < build/207.txt > build/3000.tsv
+```
+
+An interrupted run without a complete summary is excluded. Counts
+describe sampled prefixes, which need not be distinct.
+
 ### Why developing eleven classes did not work
 
 Multiplication by 55 has order 11 modulo 207. It fixes the nine

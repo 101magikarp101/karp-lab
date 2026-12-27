@@ -8,21 +8,16 @@ to `origin work`. Do not post to any other service.
 
 Run `make verify16` to check all orders through 206 and the separate
 certificate at 208. A single sixteen-colour partition at 207 would
-establish $M(16)=209$ using Gordon's published spectrum. Ruling out
+establish $M(16)=209$ using the verified size bound at 209. Ruling out
 every such partition would instead give $M(16)=207$.
 
-At 207, Gordon excludes 14 marks. A colouring therefore needs fifteen
-classes of size 13 and one of size 12. The [batched search](docs/cyclic16.md#reusing-the-first-two-pairs)
-has recorded 1,675,000 trials at batch size 512 without a solution.
-Batches can overlap. See the [summaries](experiments/reflect207.jsonl)
-and [journal](JOURNAL.md). Seeds 2000–2005 and 2101–2103 completed.
-The next seeds are 2201 (append `--dense` after 512 in the Bash block),
-2006 (ordinary) and 2104 (--short-centre). The dense control on 2200
-scored 16,384 proposals for 1,024 trials. Count only completed trials.
-The seed 1811 control
-(`build/reflect207 1811 1100 512 <build/207.txt`) took 3.27 CPU seconds
-for 67,945,855 branches and 285,819 full unions on this EPYC.
-Check the CPU and memory quotas on the current host before selecting worker counts.
+The 14-mark exclusion forces fifteen classes of size 13 and one of
+size 12. The [batched search](docs/cyclic16.md#reusing-the-first-two-pairs)
+has recorded 2,875,000 trials at batch size 512 without a solution.
+Batches can overlap. The [summaries](experiments/reflect207.jsonl)
+include the seed ranges and flags. New ordinary, dense and short-centre
+workers can use disjoint ranges starting at 4000, 4100 and 4200
+respectively. Reserve 3000–3299 for the current campaign.
 
 An entire partition must have [trivial affine stabilizer](docs/cyclic16.md#a-necessary-asymmetry-at-207).
 Run `make build/invariant207 && build/invariant207`, then
@@ -74,14 +69,15 @@ To regenerate from scratch run
 `cmp build/207.regenerated build/207.txt` (233 CPU seconds on the EPYC). Its SHA-256 digest is
 `82b30f76bb702b2345c75359fe4b7d66487eb06b6fa2b618673230ae0af6eddb`.
 
-Run the following Bash block once per worker, changing the seed for
-each. With four CPUs, use up to four workers. A 50,000-trial run should give a checkpoint in several minutes. Use a fresh seed for each new run.
+Check the CPU and memory quotas first. Run the following Bash block
+once per worker, choosing a fresh seed each time. With four CPUs,
+use up to four concurrent workers, including any Lean size checks.
 
 ```bash
 (
   set -eC
   ulimit -t 1800 -v 3000000 -f 8192
-  seed=2006
+  seed=4000
   mkdir -p runs/207
   out="runs/207/$seed"
   build/reflect207 "$seed" 50000 512 < build/207.txt > "$out.tsv" 2> "$out.json"
