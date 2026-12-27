@@ -14,7 +14,7 @@ by deleting at most six of its ones and adding new ones. See the [two independen
 No helper queues launched by the main thread.
 
 - Main thread coordinates, checks results and develops exact bounds.
-- A · [Unrestricted](queue/z18-A.md) through 11025. Best 14 conflicts. Next 11026 adaptive tabu.
+- A · [Unrestricted](queue/z18-A.md) through 11029. Best 12 conflicts. Next 11030 dynamic penalties.
 - B · [Structured search](queue/z18-B.md) finished 12000–12019, best 12 conflicts. Next exact benchmark Klein action, unused seed 12020.
 - C · [Exact trades](queue/z18-C.md) independently excluded through six deletions and six whole rows or columns. Next seven lines.
 
