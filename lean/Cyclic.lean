@@ -88,7 +88,9 @@ theorem through202 (n : Nat) (pos : 0 < n) (lt : n < 203) : Colourable n 16 := b
     exact ⟨rows, Nat.le_trans count (by decide), rest⟩
   · exact ⟨_, checked16 n (List.mem_range.mpr lt) (by omega)⟩
 
-theorem at208 : Colourable 208 16 := by
-  exact ⟨rowsFor 208 16, by native_decide⟩
+theorem additional (n : Nat) (h : n ∈ [204, 205, 206, 208]) : Colourable n 16 := by
+  have valid : ∀ m ∈ [204, 205, 206, 208], Valid m 16 (rowsFor m 16) := by
+    native_decide
+  exact ⟨_, valid n h⟩
 
 end Cyclic

@@ -33,11 +33,15 @@ build/prime_obstruction 181 13
 
 ## Sixteen cyclic colours · 27 December 2026
 
-The [additional words](records/cyclic16.tsv) cover orders 181 through
-202 and order 208. Together with the earlier certificates they give
-**$203 \le M(16) \le 209$**. Run `make verify16` to check every order
-through 202 and the separate word at 208 by both methods. The [construction notes](docs/cyclic16.md)
-explain the reflections, translations and search replay.
+The [additional words](records/cyclic16.tsv) cover orders 181–202,
+204–206 and 208. Together with the earlier certificates they give
+**$203 \le M(16) \le 209$**. The remaining candidates for the first
+failure are 203, 207 and 209.
+
+Run `make verify16` to check all 206 saved colourings by both methods.
+The [construction notes](docs/cyclic16.md) explain the group actions
+and how to replay each search. The [Lean check](lean/README.md) covers
+the same positive instances.
 
 For the upper bound, [Gordon, §III, version 3](https://arxiv.org/abs/2408.16721v3)
 reports that the moduli admitting a 14-mark ruler are 183 and every

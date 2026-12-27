@@ -1,7 +1,7 @@
 CXX ?= c++
 CXXFLAGS ?= -O3 -std=c++20 -Wall -Wextra -Wpedantic
 B := build
-BIN := $(B)/differences $(B)/prime_obstruction $(B)/distances $(B)/modular $(B)/core $(B)/quotient $(B)/reflection_tail
+BIN := $(B)/differences $(B)/prime_obstruction $(B)/distances $(B)/modular $(B)/core $(B)/quotient $(B)/reflection_tail $(B)/develop
 .PHONY: all test benchmark
 all: $(BIN)
 
@@ -59,4 +59,7 @@ lean:
 	lean lean/Cyclic.lean
 
 $(B)/reflection_tail: solvers/reflection_tail.cpp | $(B)
+	$(CXX) $(CXXFLAGS) -march=native $< -o $@
+
+$(B)/develop: solvers/develop.cpp | $(B)
 	$(CXX) $(CXXFLAGS) -march=native $< -o $@

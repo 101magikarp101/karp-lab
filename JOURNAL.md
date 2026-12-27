@@ -95,3 +95,19 @@ Both words passed the sum, displacement and Lean checks. Running
 `python3 experiments/replay.py 201 202` rebuilds both completions from
 their cores in about 22 CPU seconds. Each replay had a limit of 600 CPU
 seconds and 5,000,000 KiB of address space.
+
+## 2026-12-27 · 06:57–07:04 UTC · groups of order four
+
+At 204, looking up the last 12-mark row in libraries of up to 15,000
+bases failed. Lifting the twelve complementary cosets directly worked
+on the 389th tested complement. At 205 a multiplier of order four gave
+51 free orbits and the fixed point 0. At 206 a reflection and a half
+turn gave 51 free orbits and one pair. The [construction notes](docs/cyclic16.md)
+explain how deleting repeated sites resolves these short orbits.
+
+The deterministic searches used 135, 178 and 185 bases respectively.
+Generating the libraries took 139, 126 and 130 CPU seconds, each within
+a 240-second limit. The solver then reproduced all three words from the
+libraries in under eight CPU seconds in total. Both validators and Lean
+accepted the three results. The same four-image approach with multiplier
+91 at order 202 produced no cover from 35 bases.

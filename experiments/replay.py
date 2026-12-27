@@ -28,12 +28,19 @@ def quotient(data, directory):
 
 def replay(data, directory):
     n = data["n"]
-    if data.get("method") == "reflection_tail":
+    source = None
+    if data.get("method") == "develop":
+        library = subprocess.run(["build/modular", str(n), "13", "0"],
+                                 text=True, stdout=subprocess.PIPE, check=True)
+        command = ["build/develop", n]
+        counters = ("rows", "anchors", "tested")
+        source = library.stdout
+    elif data.get("method") == "reflection_tail":
         command = ["build/reflection_tail", data["core"]]
         counters = ("rows", "nodes")
     else:
         command, counters = quotient(data, directory)
-    proc = subprocess.run(list(map(str, command)), text=True, capture_output=True)
+    proc = subprocess.run(list(map(str, command)), text=True, input=source, capture_output=True)
     if proc.returncode:
         raise SystemExit(proc.stderr)
     actual = json.loads(proc.stderr)

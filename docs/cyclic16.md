@@ -10,7 +10,7 @@ modulus in the claimed range by sums and again by displacements.
 The [words](../records/cyclic16.tsv) give one colour per residue starting
 at zero. Each line can be checked without the search code. The
 [search log](../experiments/cyclic16.jsonl) records the choices used to
-find the words. There are two constructions.
+find the words. All the constructions use orbits of affine maps.
 
 ### Translations
 
@@ -32,8 +32,9 @@ is $f(A) \setminus \{0\}$. Deleting the centre preserves the Sidon
 property, and the two classes cover a union of whole orbits. The remaining
 sites now come in free pairs at both odd and even orders.
 
-For the quotient solver, `period = 0` indicates reflection. The `core` string fixes the
-initial classes and uses dots for uncoloured sites. The solver projects
+For the quotient solver, `period = 0` indicates reflection. The `core`
+string fixes the initial classes and uses dots for uncoloured sites.
+The solver projects
 each remaining legal row to the pairs it meets, rejecting any row that
 uses a pair twice. Each selected row and its reflection then fill exactly
 those pairs.
@@ -67,6 +68,41 @@ disjoint one, look up the exact complement.
 Entries with `method = reflection_tail` store the sampled core directly.
 Their `rows` count includes every orientation retained by this rule.
 
+### Four images of a row
+
+For 204 through 206 the [development solver](../solvers/develop.cpp)
+uses the following groups of four transformations. Each transformation
+preserves Sidon sets because its multiplier is a unit.
+
+| Order | Generators | Orbits of size four | Other orbit |
+|---:|---|---:|---|
+| 204 | $x \mapsto x+51$ | 51 | None |
+| 205 | $x \mapsto 32x$ | 51 | The singleton $\{0\}$ |
+| 206 | $x \mapsto -x$ and $x \mapsto x+103$ | 51 | The pair $\{0,103\}$ |
+
+At 205, $32^2 \equiv -1 \pmod{205}$, so the multiplier has order four.
+At 206 the two involutions commute. In each case we seek four rows whose
+projections partition the orbits and which contain at most one site
+per orbit. Taking four images of each row gives sixteen classes. On a
+short orbit, keep each site in just the first class that receives it.
+Deleting repeated sites preserves the Sidon property.
+
+At 204 three 13-mark rows leave twelve cosets. For the last row we
+choose one site in each of these cosets by backtracking, rejecting
+antipodes and repeated circular distances. We may fix the first choice
+because translation by 51 preserves all the cosets.
+
+At 205 and 206 all four rows initially have size 13. Some row must
+meet the orbit of 0. Multiplication by a unit permutes the orbits and
+preserves this distinguished orbit. We can therefore normalize the
+multiplier of that row to 1. After choosing it and two more disjoint
+rows, the solver looks up the fourth by its exact support.
+
+For `method = develop`, the replay generates the 13-mark library with
+`build/modular n 13 0` and passes it to `build/develop n`. The log counts
+distinct projected rows, possible first supports and tested complements.
+Generating each library took about two CPU minutes in the original runs.
+
 ## Replaying a search
 
 Build the programs with `make`, then choose one or more saved orders.
@@ -81,8 +117,8 @@ requires an exact match to the saved word. Use GNU C++20 with
 libstdc++ for the same shuffle order. Verification of the words is
 independent of this ordering.
 
-For the quotient solver, the two entries in `profile` count the rows of length `size` and
-`size - 1` in the quotient. The library limit is `base_cap`, with
+For the quotient solver, `profile` counts the rows of lengths `size`
+and `size - 1` in the quotient. The library limit is `base_cap`, with
 `short_cap` overriding it for the shorter rows when present. Zero means
 no limit. The two counts in `eligible` include repeated projections.
 A failed search in any of these restricted families gives no lower bound

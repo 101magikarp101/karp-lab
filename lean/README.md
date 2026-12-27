@@ -15,7 +15,7 @@ second summands. The test includes pairs with equal summands.
   positive order up to 180.
 - `Cyclic.through202` gives the corresponding result with 16 classes
   through 202. It reuses the first theorem through 180.
-- `Cyclic.at208` checks order 208 separately.
+- `Cyclic.additional` checks orders 204, 205, 206 and 208 separately.
 - `Cyclic.impossible` proves the general counting argument. If each
   Sidon class has size at most $b$ and $kb<n$, then $k$ classes cannot
   cover the group.
