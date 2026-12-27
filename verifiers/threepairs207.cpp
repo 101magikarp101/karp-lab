@@ -1,4 +1,4 @@
-// Three full pairs of Sidon classes. Each pair is invariant under u,
+// Three pairs of Sidon classes. Each pair is invariant under u,
 // and we require the combined region to be invariant under all four
 // multipliers. Input is the complete 493-row library.
 #include "paired_rows207.hpp"
@@ -54,6 +54,7 @@ void majority(U** selected) {
 using Func=void(*)(U**);
 Func funcs[]={nullptr,majority<1>,majority<3>,majority<5>,majority<7>,majority<9>,majority<11>,majority<13>,majority<15>,majority<17>};
 std::vector<Pair> all, norm;
+bool short_pair=false;
 
 List cells;
 U left[n],right[n];
@@ -110,6 +111,25 @@ void setup() {
             if (k==1) norm.push_back(p);
         }
 }
+// For a 77-site region normalize the short pair instead. Scale its
+// full class to a translated base and complete its partner by sums.
+void short_anchors() {
+    norm.clear();
+    Family seen;
+    for (const Row& r : library) for (int h=0; h<n; ++h) {
+        Set a=translate(r,h), req=missing(a);
+        if (req.count()>12) continue;
+        Candidate b;
+        if (!b.insert(req)) throw std::runtime_error("bad required orbit");
+        List partners;
+        pad(a|req,b,12-int(req.count()),0,partners);
+        for (auto& s : partners) {
+            Set m=a|s;
+            if (seen.insert(m).second) norm.push_back(encode(m));
+        }
+    }
+}
+
 constexpr int H=1<<23;
 int heads[H];
 int bucket(U v) {return (v*0x9e3779b97f4a7c15ULL)>>(64-23);}
@@ -120,10 +140,10 @@ long long candidates,queries,hits;
 // missing halves. Disjointness plus the XOR condition suffices.
 void match(Pair a,Pair b) {
     ++candidates;
-    if (a.overlaps(b) || b.size()>a.size()) return;
+    if (a.overlaps(b) || (!short_pair && b.size()>a.size())) return;
     Pair ab=a.join(b);
     U need=ab.cut();
-    if (std::popcount(need)>a.size()) return;
+    if (!short_pair && std::popcount(need)>a.size()) return;
     ++queries;
     for (int j=heads[bucket(need)]; j!=-1; j=chain[j]) {
         Pair c=all[j];
@@ -150,7 +170,8 @@ void search() {
                 index_bits[2*id+((b.l>>id)&1)][wi]|=bit;
             }
         }
-        // Normalize a row with most partial cells. For each such
+        // Normalize the short pair if present, otherwise choose
+        // a pair with most partial cells. For each such
         // cell one of the other two rows supplies the opposite half.
         // Drop the last cell if their number is even. One other row
         // must supply a strict majority of this odd list.
@@ -211,7 +232,8 @@ void test() {
 
 }
 int main(int argc,char** argv) {
-    if (argc!=2) throw std::runtime_error("expected 91, 116, 206 or --test");
+    short_pair = argc==3 && std::string(argv[2])=="--short";
+    if (argc!=2 && !short_pair) throw std::runtime_error("expected multiplier [--short] or --test");
     if (std::string(argv[1])=="--test") {
         test();
         return 0;
@@ -230,6 +252,7 @@ int main(int argc,char** argv) {
     if (library.size()!=493) throw std::runtime_error("expected full library");
     init(v);
     setup();
+    if (short_pair) short_anchors();
     std::map<int,int> counts;
     for (auto a:norm) ++counts[a.size()];
     std::cerr<<"rows="<<all.size()<<" norm="<<norm.size()<<" sec="<<double(clock())/CLOCKS_PER_SEC;
@@ -241,7 +264,7 @@ int main(int argc,char** argv) {
     for (auto z : found) {
         Set m;
         for (U x=z;x;x&=x-1) m|=cells[std::countr_zero(x)];
-        if (m.count()!=78) throw std::runtime_error("bad combined row");
+        if (m.count()!=(short_pair?77:78)) throw std::runtime_error("bad combined row");
         std::string key;
         for (int k=1; k<n; ++k) if (std::gcd(k,n)==1) {
             Set image;

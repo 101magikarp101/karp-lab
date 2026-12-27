@@ -732,3 +732,12 @@ output blocks per worker), all negative:
 Logged in [experiments/reflect207.jsonl](experiments/reflect207.jsonl).
 Total logged batched trials: 4,025,000 (with possible overlap).
 
+
+## 2026-12-27 · 15:47 UTC · complement search ready
+
+The CRT search matched the ten regions for 91 with 10,328,155 lookups
+in 61.56 CPU seconds (cap 420, 2,000,000 KiB). The 206 check is in
+progress. Prepared a direct five-pair solver with the shared full and
+short pair generators and a 77-site variant of the majority search.
+Seed 4006 completed 50,000 ordinary trials with the frequency pivot
+in 115.593 CPU seconds, no cover. Same limits as 4001.

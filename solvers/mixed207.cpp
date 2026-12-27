@@ -33,39 +33,6 @@ void short_region() {
     std::cerr << "25-site closures=" << count << '\n';
 }
 
-// The short pair is the second union in this search. A full set
-// forces the missing mates. Any residual space is filled by whole
-// orbits, now also permitting fixed sites.
-void extend(int u, const Mask& a, Mask b, Mask diff, int start,
-            std::unordered_set<Mask>& out) {
-    if (b.count()==12) {
-        out.insert(a|b);
-        return;
-    }
-    for (int x=start; x<n; ++x) {
-        int y=u*x%n;
-        if (x>y || a[x] || a[y] || b[x] || b[y]) continue;
-        if (x<y && b.count()==11) continue;
-        Mask next=b, d=diff;
-        if (add(next,d,x) && (x==y || add(next,d,y)))
-            extend(u,a,next,d,x+1,out);
-    }
-}
-
-std::unordered_set<Mask> short_pairs(int u, int period) {
-    std::unordered_set<Mask> out;
-    for (const auto& base : bases) for (int t=0; t<period; ++t) {
-        Mask a = row(base,1,t);
-        Mask forced = transform(a,u) & ~a;
-        if (forced.count()>12) continue;
-        Mask b,diff;
-        for (auto x=forced._Find_first(); x<n; x=forced._Find_next(x))
-            if (!add(b,diff,x)) throw std::runtime_error("bad required set");
-        extend(u,a,b,diff,0,out);
-    }
-    return out;
-}
-
 void mixed(int u, bool short_pair) {
     // u and v generate all four multipliers. Normalize just the first
     // union by scaling, since translating can move the common centre.

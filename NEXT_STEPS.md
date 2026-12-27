@@ -13,16 +13,17 @@ every such partition would instead give $M(16)=207$.
 
 The 14-mark exclusion forces fifteen classes of size 13 and one of
 size 12. The [batched search](docs/cyclic16.md#reusing-the-first-two-pairs)
-has recorded 4,025,000 trials at batch size 512 without a solution.
+has recorded 4,075,000 trials at batch size 512 without a solution.
 Batches can overlap. The [summaries](experiments/reflect207.jsonl)
 include the seed ranges and flags. New ordinary, dense and short-centre
-workers can use disjoint ranges starting at 4006, 4105 and 4204
+workers can use disjoint ranges starting at 4007, 4105 and 4204
 respectively (or 5004, 5102 and 5202 in the 5000–5299 AVX2 queue).
 Reserve 3000–3299 and 5000–5299 for active campaigns.
 
-On the two-CPU host 4104 finished without a cover. Next run
-4006 as below. Then 4204 adding `--short-centre` and 4105 adding
-`--dense`. Reserve one core for the independent three-pair checks.
+On the two-CPU host 4006 finished without a cover. Next run
+4204 as below, then 4007 removing `--short-centre` and 4105
+replacing it with `--dense`. Both cores are currently assigned to
+mixed-region checks.
 The [punctured certificate](records/punctured207.tsv) covers every
 site except zero with sixteen colours, with G marking the hole. Run
 `python3 -m unittest tests.test_certificates.Checks.test_punctured207`
@@ -41,7 +42,7 @@ Run `make crosscheckmixed207 crosscheckshort207`. One or two
 minority pairs reduce to a single involution for existence. The
 alignment argument works for any region size. The three-pair
 program found 0, 10 and 50 supports for 116, 91 and 206, respectively.
-The independent CRT check matched 116. Run the others next.
+The independent CRT check matched 116 and 91. The 206 run is active.
 
 ```bash
 make library207 build/threepairs207 build/checkthreepairs207
@@ -56,10 +57,22 @@ build/threepairs207 --test
 )
 ```
 
-Use a higher cap on slow machines for the CRT check. Test all
-complements for five remaining pairs under a second multiplier. Then
-try a region of three pairs containing
-the short class, or a four-four split if feasible.
+Use a higher cap on slow machines for the CRT check. Next run
+the full five-pair completions and the 77-site short variant.
+
+```bash
+make build/fivepairs207 build/threepairs207 library207
+(
+  ulimit -t 300 -v 2000000 -f 8192
+  build/fivepairs207 experiments/three-{91,116,206}.txt <build/207.txt >build/five.tsv
+  for u in 116 91 206; do
+    build/threepairs207 "$u" --short <build/207.txt >"build/short-$u.txt" || exit 1
+  done
+)
+```
+
+Independently check both before promoting. Then try a four-four split
+if feasible.
 Repeat only unlogged reflection seeds.
 The seven-image result and the full 13-mark library were reproduced
 on this host.
@@ -122,10 +135,10 @@ use up to four concurrent workers, including any Lean size checks.
 (
   set -eC
   ulimit -t 1800 -v 3000000 -f 8192
-  seed=4006
+  seed=4204
   mkdir -p runs/207
   out="runs/207/$seed"
-  build/reflect207 "$seed" 50000 512 --rare < build/207.txt > "$out.tsv" 2> "$out.json"
+  build/reflect207 "$seed" 50000 512 --rare --short-centre < build/207.txt > "$out.tsv" 2> "$out.json"
   cat "$out.json"
   if test -s "$out.tsv"; then
     python3 -O verifiers/sums.py "$out.tsv"
