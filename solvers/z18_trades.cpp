@@ -2,6 +2,7 @@
 // for all rectangles in the augmented matrix, including multi-hole ones.
 #include <algorithm>
 #include <array>
+#include <cstdint>
 #include <bit>
 #include <bitset>
 #include <ctime>
@@ -82,16 +83,71 @@ void pop(int x,size_t size) {
     grid[x/18]&=~(1<<(x%18));
     constraints.resize(size);
 }
+// Pack up to 128 demands, starting from the most recent insertion.
+using Bits=__uint128_t;
+Bits hits[324];
+int choices[128][15],widths[128];
+int first(Bits m) {
+    if(uint64_t(m)) return countr_zero(uint64_t(m));
+    return 64+countr_zero(uint64_t(m>>64));
+}
+bool packedCover(Bits m,int left) {
+    ++calls;
+    if(!m) return true;
+    if(!left) return false;
+    int pivot=first(m);
+    int ids[15],n=0;
+    Bits rests[15];
+    for(int i=0;i<widths[pivot];++i) {
+        int p=choices[pivot][i];
+        Bits rest=m & ~hits[p];
+        if(!rest) { removed.set(p); return true; }
+        if(left==1) continue;
+        bool skip=false;
+        for(int j=0;j<n;) {
+            if(!(rests[j]&~rest)) { skip=true; break; }
+            if(!(rest&~rests[j])) {
+                --n;
+                rests[j]=rests[n];
+                ids[j]=ids[n];
+            } else ++j;
+        }
+        if(!skip) { ids[n]=p; rests[n++]=rest; }
+    }
+    for(int i=0;i<n;++i) if(packedCover(rests[i],left-1)) {
+        removed.set(ids[i]);
+        return true;
+    }
+    return false;
+}
+bool solve() {
+    if(constraints.size()>128) return cover(budget);
+    fill_n(hits,324,Bits(0));
+    Bits m=0;
+    int i=0;
+    for(auto it=constraints.rbegin();it!=constraints.rend();++it) {
+        Bits bit=Bits(1)<<i;
+        m|=bit;
+        widths[i]=0;
+        for(int p=it->_Find_first();p<324;p=it->_Find_next(p)) {
+            hits[p]|=bit;
+            choices[i][widths[i]++]=p;
+        }
+        ++i;
+    }
+    return packedCover(m,budget);
+}
 bool test(int depth) {
     removed.reset();
     ++tried[depth];
-    if(!cover(budget)) return false;
+    if(!solve()) return false;
     ++feasible[depth];
     return true;
 }
 bool extend(int depth,Vertices pool) {
     while(depth+int(pool.count())>=target) {
         int i=pool._Find_first();
+        if(!depth && i%8==0) cerr<<"root "<<i<<" calls "<<calls<<" cpu "<<double(clock())/CLOCKS_PER_SEC<<endl;
         pool.reset(i);
         Vertices next=pool&adj[i];
         if(depth+1+int(next.count())<target) continue;
@@ -130,6 +186,7 @@ int main(int argc,char** argv) {
         pop(hole[i],0);
         if(i%16==15) cerr<<i+1<<" rows "<<calls<<" calls "<<double(clock())/CLOCKS_PER_SEC<<" s\n";
     }
+    cerr<<"edges "<<feasible[2]<<endl;
     bool ok=extend(0,Vertices().set());
     for(int i=1;i<=target;++i) cerr<<i<<" feasible "<<feasible[i]<<" tested "<<tried[i]<<'\n';
     cerr<<"cover calls "<<calls<<" cpu "<<double(clock())/CLOCKS_PER_SEC<<" found "<<ok<<endl;

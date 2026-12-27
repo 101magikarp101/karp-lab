@@ -11,24 +11,37 @@ using Mask = uint64_t;
 struct Hole {
     Mask full=0, hit[196]{}, suffix[197]{};
     array<int,15> edge[64];
-    // A cover may use a position outside the sorted suffix here.
-    // This relaxation can only retain extra prefixes.
-    bool possible(Mask m,int budget) const {
-        if(!m) return true;
-        if(!budget) return false;
+    struct Entry { Mask m; int budget, value; };
+    static constexpr unsigned slots=32768;
+    Entry cache[slots];
+
+    // Maximum suffix start allowing a cover with at most t positions.
+    // Cache collisions only evict entries. Try positions in descending
+    // order so an earlier dominating choice also has a better index.
+    int limit(Mask m,int t) {
+        if(!m) return 196;
+        if(!t) return -1;
+        Entry& entry=cache[(m*11400714819323198485ULL)>>49];
+        if(entry.m==m && entry.budget==t) return entry.value;
+        int best=-1;
+        const auto& row=edge[countr_zero(m)];
         Mask options[15];
         int n=0;
-        for(int p:edge[countr_zero(m)]) {
+        for(int i=14;i>=0;--i) {
+            int p=row[i];
+            if(p<=best) break;
             Mask rest=m & ~hit[p];
-            if(!rest) return true;
-            if(budget==1) continue;
-            bool dominated=false;
-            for(int i=0;i<n;++i)
-                if(!(options[i] & ~rest)) { dominated=true; break; }
-            if(!dominated) options[n++]=rest;
+            if(!rest) { best=p; break; }
+            if(t==1) continue;
+            bool redundant=false;
+            for(int j=0;j<n;++j)
+                if(!(options[j] & ~rest)) { redundant=true; break; }
+            if(redundant) continue;
+            options[n++]=rest;
+            best=max(best,min(p,limit(rest,t-1)));
         }
-        for(int i=0;i<n;++i) if(possible(options[i],budget-1)) return true;
-        return false;
+        entry={m,t,best};
+        return best;
     }
 } holes[128];
 struct Live { int h; Mask m; };
@@ -46,7 +59,7 @@ void visit(int start,int left,const Live* live,int n) {
             Hole& z=holes[h];
             m &= ~z.hit[p];
             if ((m & ~z.suffix[p+1])) continue;
-            if (!z.possible(m,left-1)) continue;
+            if (left==1 ? m!=0 : z.limit(m,left-1)<=p) continue;
             next[k++]={h,m};
         }
         if (k>=threshold) visit(p+1,left-1,next,k);
@@ -96,7 +109,7 @@ int main(int argc,char** argv) {
     for(int h=0;h<128;++h) {
         auto& z=holes[h];
         for(int p=195;p>=0;--p) z.suffix[p]=z.suffix[p+1]|z.hit[p];
-        int c=0; while(c<=d && !z.possible(z.full,c)) ++c;
+        int c=0; while(c<=d && z.limit(z.full,c)<0) ++c;
         mincost=min(mincost,c);
         if(c<=d) root[n++]={h,z.full};
     }

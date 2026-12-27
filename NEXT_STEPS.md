@@ -16,7 +16,7 @@ No helper queues launched by the main thread.
 - Main thread coordinates, checks results and develops exact bounds.
 - A · [Unrestricted](queue/z18-A.md) through 11003. Next 11004 alternating free/pt.
 - B · [Benchmark group](queue/z18-B.md) is Klein four. Running 12000–12004, first unchecked 12000.
-- C · [Exact trades](queue/z18-C.md) independently excluded through five deletions. Next six, threshold seven.
+- C · [Exact trades](queue/z18-C.md) through five. Faster checks ready for six after inconclusive first pilot.
 
 ## Completed · Order 207 solved — $M(16) = 209$
 
