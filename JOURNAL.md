@@ -362,3 +362,9 @@ with known optima spanning the compression widths. Scalar and native
 builds passed 512 controls each, including 500 brute comparisons.
 `make test verify16` passed and the old 88-case table reproduced
 exactly. No change yet to the certified seven-image upper bound.
+
+## 2026-12-27 · 10:36 UTC · seed 2005
+
+Seed 2005 finished in 154.23 CPU seconds without a cover, cap 1,200
+seconds and 3,000,000 KiB. Total 1,675,000 completed batched trials.
+The seven-image search is under way on anchor (13,12).
