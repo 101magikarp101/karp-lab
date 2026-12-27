@@ -1,7 +1,7 @@
 CXX ?= c++
 CXXFLAGS ?= -O3 -std=c++20 -Wall -Wextra -Wpedantic
 B := build
-BIN := $(B)/differences $(B)/prime_obstruction $(B)/modular $(B)/core
+BIN := $(B)/differences $(B)/prime_obstruction $(B)/modular $(B)/core $(B)/quotient
 .PHONY: all test benchmark
 all: $(BIN)
 
@@ -25,4 +25,7 @@ $(B)/modular: solvers/modular.cpp | $(B)
 	$(CXX) $(CXXFLAGS) -march=native $< -o $@
 
 $(B)/core: solvers/core.cpp | $(B)
+	$(CXX) $(CXXFLAGS) -march=native $< -o $@
+
+$(B)/quotient: solvers/quotient.cpp | $(B)
 	$(CXX) $(CXXFLAGS) -march=native $< -o $@

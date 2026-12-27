@@ -8,3 +8,7 @@ A computational mathematics campaign in progress. The first pass screens publish
 - [Working conventions](AGENTS.md)
 
 This is a local research checkout. No results have been submitted externally.
+
+[Verified results and commands](RESULTS.md) · [Restart guide](NEXT_STEPS.md)
+
+Run `make test` with GNU C++20 and Python 3.12. The solver is separate from the two independent certificate checkers.
