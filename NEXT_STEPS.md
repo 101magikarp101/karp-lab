@@ -15,7 +15,7 @@ No helper queues launched by the main thread.
 
 - Main thread coordinates, checks results and develops exact bounds.
 - A · [Unrestricted](queue/z18-A.md) through 11025. Best 14 conflicts. Next 11026 adaptive tabu.
-- B · [Structured search](queue/z18-B.md) through 12014. Next 12015 sym.
+- B · [Structured search](queue/z18-B.md) proves maxima 194 (z4_2), 195 (z2xz2). Through 12014, next 12015.
 - C · [Exact trades](queue/z18-C.md) independently excluded through six deletions and six whole rows or columns. Next seven lines.
 
 ## Completed · Order 207 solved — $M(16) = 209$
