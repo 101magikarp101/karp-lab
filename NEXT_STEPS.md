@@ -15,7 +15,7 @@ No helper queues launched by the main thread.
 
 - Main thread coordinates, checks results and develops exact bounds.
 - A · [Unrestricted](queue/z18-A.md) through 11011. Next 11012 alternating free/pt.
-- B · [Structured search](queue/z18-B.md) through 12004. Next 12005 sym.
+- B · [Structured search](queue/z18-B.md) excludes automorphisms of prime orders ≥5. Through 12004, next 12005.
 - C · [Exact trades](queue/z18-C.md) through five. Faster checks ready for six after inconclusive first pilot.
 
 ## Completed · Order 207 solved — $M(16) = 209$
