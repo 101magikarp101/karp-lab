@@ -839,5 +839,20 @@ complement checks above, all mixed two-involution splits with at most
 three minority pairs (25, 26, 51, 52, 77, and 78 sites) are now
 independently verified.
 
+## 2026-12-27 · 16:15 UTC · 4-CPU AVX2 reflection wave 5 (200,000 trials)
+
+Completed four concurrent 50,000-trial runs at batch size 512 on the
+4-CPU AVX2 Xeon host (caps: 1,800 CPU seconds, 3,000,000 KiB, 8,192
+output blocks per worker), all negative:
+
+- Seed 5010 (ordinary): 202.212 CPU seconds.
+- Seed 5011 (ordinary): 194.025 CPU seconds.
+- Seed 5012 (ordinary): 195.969 CPU seconds.
+- Seed 5204 (`--short-centre`): 195.635 CPU seconds.
+
+Logged in [experiments/reflect207.jsonl](experiments/reflect207.jsonl).
+Total logged batched trials: 4,675,000 (with possible overlap).
+
+
 
 
