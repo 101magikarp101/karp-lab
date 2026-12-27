@@ -42,3 +42,23 @@ circular distance exhausted three cases at 181 in 18.54 CPU seconds.
 The [argument and counts](docs/obstruction.md#independent-check-by-circular-distances)
 give a second check of the upper bound. The run was deterministic, with a
 limit of 1,800 CPU seconds and 5,000,000 KiB of address space.
+
+## 2026-12-27 · 06:44–06:53 UTC · sixteen colours through 199
+
+Checked the 13- and 14-mark spectra in Gordon, version 3, §III. Both
+validators accepted [the new words](records/cyclic16.tsv). The first
+uncovered order is now 200.
+
+For multiples of four through 192, translation by a quarter of the order
+sufficed. At 196 none of the three 13-mark bases projected to 13 distinct
+sites modulo 49. A reflection worked there. At odd orders we placed 0
+in just one class of the first reflected pair. Sampling three initial
+pairs usually left five rows to find. At 199 we sampled four pairs and
+used 85,000 bases for the remaining 12-mark rows.
+
+The sampling and quotient searches used seed 1601. We kept the exact
+initial words in the [log](experiments/cyclic16.jsonl). At 198 the first
+two cores failed with 12,000 bases each. The third worked in 5.50 CPU
+seconds. A separate trial with 36,000 bases also succeeded. Searches
+used at most four concurrent workers, each with a budget of 1,800 CPU
+seconds and 5,000,000 KiB of address space. The libraries are disposable.

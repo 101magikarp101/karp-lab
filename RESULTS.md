@@ -30,3 +30,17 @@ cat problems/benchmarks/yang.tsv records/cyclic15.tsv | build/differences 180 15
 python3 -O verifiers/sums.py --through 180 --colours 15 problems/benchmarks/yang.tsv records/cyclic15.tsv
 build/prime_obstruction 181 13
 ```
+
+## Sixteen cyclic colours · 27 December 2026
+
+The [additional words](records/cyclic16.tsv) cover orders 181 through
+199. Together with the earlier certificates they give
+**$200 \le M(16) \le 209$**. Run `make verify16` to check every order
+through 199 by both methods. The [construction notes](docs/cyclic16.md)
+explain the reflections, translations and search replay.
+
+For the upper bound, [Gordon, §III, version 3](https://arxiv.org/abs/2408.16721v3)
+reports that the moduli admitting a 14-mark ruler are 183 and every
+integer from 225 onward. At 209 a class therefore has at most 13 elements,
+and $16 \cdot 13 = 208$. This upper bound relies on the published
+spectrum. We make no claim of priority.
