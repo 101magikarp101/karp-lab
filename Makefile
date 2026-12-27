@@ -33,7 +33,7 @@ $(B)/reflect207 $(B)/punctured207: solvers/reflect_rows207.hpp
 
 $(B)/paired207 $(B)/mixed207: solvers/paired_rows207.hpp
 
-$(B)/reflect207 $(B)/paired207: solvers/cover65.hpp
+$(B)/reflect207 $(B)/paired207 $(B)/mixed207: solvers/cover65.hpp
 
 $(B)/seven207 $(B)/seven207_scalar: verifiers/seven207.cpp | $(B)
 	$(CXX) $(CXXFLAGS) -march=native $(if $(findstring _scalar,$@),-DSEVEN_SCALAR) $< -o $@
@@ -162,3 +162,8 @@ crosscheckrepair207: library207 $(B)/differences $(B)/repair207 $(B)/checkrepair
 crosscheckmixed207: library207 $(B)/mixed207 $(B)/checkmixed207
 	$(B)/mixed207 < $(B)/207.txt > $(B)/mixed.tsv
 	$(B)/checkmixed207 $(B)/mixed.tsv < $(B)/207.txt
+
+.PHONY: crosscheckshort207
+crosscheckshort207: library207 $(B)/mixed207 $(B)/checkmixed207
+	$(B)/mixed207 --short < $(B)/207.txt > $(B)/mixed-short.tsv
+	$(B)/checkmixed207 $(B)/mixed-short.tsv --short < $(B)/207.txt

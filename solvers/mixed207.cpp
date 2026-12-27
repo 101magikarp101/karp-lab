@@ -1,6 +1,7 @@
-// Two full pairs invariant under u whose combined support is invariant
+// Two pairs invariant under u whose combined support is invariant
 // under the Klein four-group. Report all possible re-pairings up to units.
 #include "paired_rows207.hpp"
+#include "cover65.hpp"
 
 namespace {
 std::map<std::string,int> types;
@@ -32,7 +33,40 @@ void short_region() {
     std::cerr << "25-site closures=" << count << '\n';
 }
 
-void mixed(int u) {
+// The short pair is the second union in this search. A full set
+// forces the missing mates. Any residual space is filled by whole
+// orbits, now also permitting fixed sites.
+void extend(int u, const Mask& a, Mask b, Mask diff, int start,
+            std::unordered_set<Mask>& out) {
+    if (b.count()==12) {
+        out.insert(a|b);
+        return;
+    }
+    for (int x=start; x<n; ++x) {
+        int y=u*x%n;
+        if (x>y || a[x] || a[y] || b[x] || b[y]) continue;
+        if (x<y && b.count()==11) continue;
+        Mask next=b, d=diff;
+        if (add(next,d,x) && (x==y || add(next,d,y)))
+            extend(u,a,next,d,x+1,out);
+    }
+}
+
+std::unordered_set<Mask> short_pairs(int u, int period) {
+    std::unordered_set<Mask> out;
+    for (const auto& base : bases) for (int t=0; t<period; ++t) {
+        Mask a = row(base,1,t);
+        Mask forced = transform(a,u) & ~a;
+        if (forced.count()>12) continue;
+        Mask b,diff;
+        for (auto x=forced._Find_first(); x<n; x=forced._Find_next(x))
+            if (!add(b,diff,x)) throw std::runtime_error("bad required set");
+        extend(u,a,b,diff,0,out);
+    }
+    return out;
+}
+
+void mixed(int u, bool short_pair) {
     // u and v generate all four multipliers. Normalize just the first
     // union by scaling, since translating can move the common centre.
     int v = u == 206 ? 91 : 206;
@@ -56,12 +90,20 @@ void mixed(int u) {
         if (it == keys.end()) return;
         for (const Mask& b : it->second) if ((a&b).none()) record(a|b,u);
     };
-    for (auto& base : bases) for (int h=0; h<n; ++h) {
-        Mask a = row(base,1,h), b = transform(a,u);
-        if ((a&b).any()) continue;
-        for (int w : units) if (w < w*u%n) check(transform(a|b,w));
+    if (short_pair) {
+        int period=n/std::gcd(n,u-1);
+        auto list=short_pairs(u,period);
+        for (auto& pair : list) for (int w : units) if (w < w*u%n)
+            for (int h=0; h<n; h+=period) check(transform(pair,w,h));
+        std::cerr << "normalized short pairs=" << list.size() << '\n';
+    } else {
+        for (auto& base : bases) for (int h=0; h<n; ++h) {
+            Mask a = row(base,1,h), b = transform(a,u);
+            if ((a&b).any()) continue;
+            for (int w : units) if (w < w*u%n) check(transform(a|b,w));
+        }
+        if (u==116) for (const auto& p : images) check(p.first);
     }
-    if (u==116) for (const auto& p : images) check(p.first);
     std::cerr << "u=" << u << " distinct keys=" << keys.size() << '\n';
 }
 
@@ -117,9 +159,58 @@ void exclude(const Mask& core, int u) {
         }
     }
 }
+// A remaining reflection-invariant complement has 78 free sites.
+// Distinguish one and use the five-row solver on each 65-site tail.
+void six(const Mask& core) {
+    using Small = std::uint64_t;
+    using Bits = __uint128_t;
+    auto site = [](int x) { return Bits(1)<<std::min(x,n-x); };
+    Bits free=0;
+    for (int x=1;x<=103;++x) if (!core[x]) free|=site(x);
+    Bits bit = free&-free;
+    std::vector<Bits> pivot, other;
+    for (int w : units) if (w<=103)
+        for (auto& a : bases) for (int h=0; h<n; ++h) {
+            Bits m=0;
+            for (int x : a) {
+                Bits q=site((x*w+h)%n);
+                if (!(q&free) || (q&m)) {
+                    m=0;
+                    break;
+                }
+                m |= q;
+            }
+            if (m) (m&bit ? pivot : other).push_back(m);
+        }
+    std::cerr<<"pivot="<<pivot.size()<<" others="<<other.size()<<std::endl;
+    Cover65 cover;
+    cover.rare=true;
+    long long total=0;
+    for (Bits m : pivot) {
+        Bits left=free^m, next=left&-left;
+        left^=next;
+        Small code[104]{};
+        int pos=0;
+        for (int x=1; x<=103; ++x) if (left&site(x)) code[x]=Small(1)<<pos++;
+        if (pos!=64) throw std::logic_error("bad count");
+        cover.first.clear();
+        cover.pool.clear();
+        for (Bits a : other) if (!(a&m)) {
+            Small r=0;
+            for (int k : {0,64}) for (Small b=a>>k;b;b&=b-1) r|=code[k+std::countr_zero(b)];
+            (a&next?cover.first:cover.pool).push_back(r);
+            ++total;
+        }
+        if (cover.solve()) throw std::runtime_error("possible cover");
+    }
+    std::cerr<<"rows="<<total<<" branches="<<cover.branches<<" hits="<<cover.union_hits<<std::endl;
 }
 
-int main() {
+}
+
+int main(int argc, char** argv) {
+    bool short_pair = argc==2 && std::string(argv[1])=="--short";
+    if (argc!=1 && !short_pair) throw std::runtime_error("usage: mixed207 [--short]");
     Row a;
     while (std::cin >> a[0]) {
         for (int j=1; j<13; ++j)
@@ -134,10 +225,22 @@ int main() {
     for (auto [x,y] : special) for (int w : units) for (int h=0; h<n; h+=9)
         images.emplace(transform(x|y,w,h),Pair{});
     short_region();
-    for (int u : {91,116,206}) mixed(u);
+    for (int u : {91,116,206}) mixed(u,short_pair);
     for (const auto& [s,t] : types) {
         std::cout << t << '\t' << s << '\n';
         if (t==7) continue;
+        if (short_pair) {
+            Mask core(s);
+            int f9=0, f23=0;
+            for (int x=0; x<n; ++x) if (!core[x]) {
+                f9 += x%23==0;
+                f23 += x%9==0;
+            }
+            if (!(t&1) && !f9) throw std::runtime_error("possible 91 case");
+            if (!(t&2) && f23%8==0) throw std::runtime_error("possible 116 case");
+            if (!(t&4)) six(core);
+            continue;
+        }
         if (t!=4) throw std::runtime_error("unexpected type");
         for (int u : {91,116}) exclude(Mask(s),u);
     }

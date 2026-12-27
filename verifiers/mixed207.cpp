@@ -5,6 +5,9 @@
 #include <cstdint>
 #include <fstream>
 #include <map>
+#ifdef __AVX512F__
+#include <immintrin.h>
+#endif
 
 namespace {
 using U = std::uint64_t;
@@ -32,7 +35,7 @@ struct Parts {
     U partial() const { return left ^ right; }
 };
 
-void collect(int flag) {
+void collect(int flag, bool short_pair) {
     // A cell comprises one or two orbits under u. For one orbit,
     // occupancy sets both flags. For two, use one flag per orbit.
     U left[n]{}, right[n]{};
@@ -46,14 +49,17 @@ void collect(int flag) {
         }
     }
     std::vector<Parts> rows;
-    auto append = [&](Set both) {
+    auto project = [&](Set both) {
         Parts p;
         for (auto x=both._Find_first(); x<n; x=both._Find_next(x)) {
             p.left |= left[x];
             p.right |= right[x];
         }
         if (!p.partial()) throw std::runtime_error("single full pair");
-        rows.push_back(p);
+        return p;
+    };
+    auto append = [&](Set both) {
+        rows.push_back(project(both));
     };
     if (u==116) for (const auto& s : special) append(s);
     for (auto& base : library)
@@ -68,13 +74,31 @@ void collect(int flag) {
             }
     std::sort(rows.begin(),rows.end(),[](auto a,auto b){return a.partial()<b.partial();});
     std::unordered_set<U> supports;
-    for (std::size_t i=0; i<rows.size(); ++i) {
-        Parts a=rows[i];
-        for (std::size_t j=i+1; j<rows.size() && rows[j].partial()==a.partial(); ++j) {
-            Parts b=rows[j];
-            if ((a.left&b.left) || (a.right&b.right)) continue;
-            supports.insert(a.left|b.left);
+    auto match = [&](Parts a, auto it) {
+        while (it!=rows.end() && it->partial()==a.partial()) {
+            Parts b=*it++;
+            if (!(a.left&b.left) && !(a.right&b.right)) supports.insert(a.left|b.left);
         }
+    };
+    if (short_pair) {
+        // Normalize the 13-set in the short pair by scaling. Its
+        // partner contains every missing mate and whole extra orbits.
+        for (auto& base : library) for (int h=0; h<n; ++h) {
+            Set a=translate(base,h), forced=missing(a);
+            if (forced.count()>12) continue;
+            Candidate b;
+            if (!b.insert(forced)) throw std::logic_error("bad forced set");
+            List partners;
+            pad(a|forced,b,12-int(forced.count()),0,partners);
+            for (auto& s : partners) {
+                Parts z=project(a|s);
+                auto it=std::lower_bound(rows.begin(),rows.end(),z,
+                         [](auto x, auto y){return x.partial()<y.partial();});
+                match(z,it);
+            }
+        }
+    } else {
+        for (auto it=rows.begin(); it!=rows.end(); ++it) match(*it,it+1);
     }
     std::cerr << "u=" << u << " pairs=" << rows.size() << " supports=" << supports.size() << '\n';
     while (!supports.empty()) {
@@ -89,7 +113,7 @@ void collect(int flag) {
                 scaled |= U(1)<<i;
                 image |= cells[i];
             }
-            if (image.count()!=52) throw std::runtime_error("unexpected size");
+            if (image.count()!=(short_pair?51:52)) throw std::runtime_error("unexpected size");
             supports.erase(scaled);
             std::string s=image.to_string();
             if (key.empty() || s<key) key=s;
@@ -137,10 +161,95 @@ void check_complement(Set region) {
     }
     std::cerr << "u=" << u << " required sets tested=" << attempts << '\n';
 }
+// Search all six pairs independently. Choose an initial site fixed
+// by the induced action of 91 on opposite pairs. Test one of each
+// two first rows exchanged by that action. The remaining 65 sites
+// use a distinguished site and a 64-bit mask on the others.
+using Bits = __uint128_t;
+int filter_rows(const U* src, int count, U* dest, U used) {
+    int i=0, length=0;
+#ifdef __AVX512F__
+    auto v=_mm512_set1_epi64(used);
+    for (; i+8<=count; i+=8) {
+        auto r=_mm512_loadu_si512(src+i);
+        auto ok=_mm512_testn_epi64_mask(v,r);
+        _mm512_storeu_si512(dest+length,_mm512_maskz_compress_epi64(ok,r));
+        length += std::popcount(unsigned(ok));
+    }
+#endif
+    for (; i<count; ++i) {
+        dest[length]=src[i];
+        length += !(used&src[i]);
+    }
+    return length;
+}
+
+void six(Set core) {
+    Bits bit[n]{}, image[n]{}, free=0, pivot=0;
+    for (int x=1; x<=103; ++x) if (!core[x]) {
+        bit[x]=bit[n-x]=Bits(1)<<x;
+        free |= bit[x];
+        if (x%9==0) pivot=bit[x];
+    }
+    if (!pivot) throw std::runtime_error("no fixed pivot");
+    for (int i=1; i<n; ++i) image[i]=bit[(91*i)%n];
+    std::vector<Bits> first, pool;
+    for (int k=1; k<=103; ++k) if (std::gcd(k,n)==1)
+        for (const auto& a : library) for (int h=0; h<n; ++h) {
+            Bits m=0, mate=0;
+            for (int x : a) {
+                int y=(k*x+h)%n;
+                m |= bit[y];
+                mate |= image[y];
+            }
+            if (std::popcount(U(m))+std::popcount(U(m>>64))!=13) continue;
+            if (!(m&pivot)) pool.push_back(m);
+            else if (m<=mate) first.push_back(m);
+        }
+
+    std::cerr << "first=" << first.size() << " remaining=" << pool.size() << std::endl;
+    std::vector<U> a, b, c(pool.size()), d(pool.size());
+    long long tails=0;
+    for (auto m : first) {
+        Bits left=free^m;
+        U code[104]{};
+        int p=0;
+        Bits special_bit=0;
+        for (int x=1; x<=103; ++x) if (left&bit[x]) {
+            if (p==64) special_bit=bit[x];
+            else code[x]=U(1)<<p++;
+        }
+        if (!special_bit) throw std::logic_error("wrong tail");
+        a.clear();
+        b.clear();
+        for (auto r : pool) if (!(r&m)) {
+            U z=0;
+            for (int h : {0,64})
+                for (U y=r>>h; y; y&=y-1) z |= code[h+std::countr_zero(y)];
+            (r&special_bit ? a : b).push_back(z);
+        }
+        tails += a.size()+b.size();
+        for (auto x : a) {
+            U q=~x & (x+1);
+            int size=filter_rows(b.data(),b.size(),c.data(),x);
+            for (int i=0; i<size; ++i) if (c[i]&q) {
+                int t=filter_rows(c.data(),size,d.data(),c[i]);
+                if (t<3) continue;
+                for (int j=0; j<t-2; ++j)
+                    for (int k=j+1; k<t-1; ++k) if (!(d[j]&d[k]))
+                        for (int l=k+1; l<t; ++l)
+                            if (!((d[j]|d[k])&d[l]))
+                                throw std::runtime_error("six-pair cover");
+            }
+        }
+    }
+    std::cerr << "remaining candidates=" << tails << " no cover\n";
+}
 }
 
 int main(int argc, char** argv) {
-    if (argc!=2) throw std::runtime_error("expected primary table path");
+    bool short_pair = argc==3 && std::string(argv[2])=="--short";
+    if (argc!=2 && !short_pair) throw std::runtime_error("expected table path [--short]");
     Row r;
     while (std::cin >> r[0]) {
         for (int i=1; i<13; ++i)
@@ -167,7 +276,7 @@ int main(int argc, char** argv) {
     for (int v : {91,116,206}) {
         init(v);
         full_pairs();
-        collect(flag);
+        collect(flag,short_pair);
         flag *= 2;
     }
     std::ifstream table(argv[1]);
@@ -177,6 +286,18 @@ int main(int argc, char** argv) {
         if (!(table>>type>>key) || s!=key || t!=type)
             throw std::runtime_error("table mismatch");
         if (t==7) continue;
+        if (short_pair) {
+            Set core(s);
+            for (auto [v,mask] : {std::pair{91,1},std::pair{116,2},std::pair{206,4}}) {
+                if (t&mask) continue;
+                init(v);
+                auto count=(fixed & ~core).count();
+                if (v==206) six(core);
+                else if (!count || (v==116 && count%8==0))
+                    throw std::runtime_error("possible fixed-site coverage");
+            }
+            continue;
+        }
         if (t!=4) throw std::runtime_error("unknown type");
         for (int v : {91,116}) {
             init(v);

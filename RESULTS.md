@@ -66,7 +66,7 @@ The [construction notes](docs/cyclic16.md) explain the group actions
 and how to replay each search. The [Lean proof](lean/README.md#checking-order-209) covers
 the same positive instances and proves the size bound at 209.
 Run `make lean209` to verify the two possible first failures. The [batched reflection search at 207](docs/cyclic16.md#reusing-the-first-two-pairs)
-has logged 3,425,000 trials without finding a partition. This leaves both
+has logged 3,475,000 trials without finding a partition. This leaves both
 possible values of $M(16)$ open.
 
 **Every proper subset of the group of order 207 admits sixteen
@@ -82,10 +82,10 @@ show that a full sixteen-colouring can preserve at most seven of the
 fourteen full classes of this word.
 
 [Two affine involutions](docs/cyclic16.md#mixing-two-affine-involutions-at-207)
-reduce to a single involution for existence if only one pair or two
-full pairs use the first map. Two enumerations agree on all 2,384
-possible four-class regions up to scaling and exclude completion of
-the three exceptional regions.
+reduce to a single involution for existence if at most two pairs
+use the first map. Two enumerations agree on all 2,384 regions of
+size 52 and all 17 of size 51 up to scaling. They exclude completion
+of the exceptional regions for the other map.
 
 For the upper bound, [Gordon, §III, version 3](https://arxiv.org/abs/2408.16721v3)
 reports that the moduli admitting a 14-mark ruler are 183 and every

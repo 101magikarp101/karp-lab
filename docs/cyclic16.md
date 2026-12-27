@@ -673,20 +673,35 @@ maximum packing size. Its SHA-256 digest is
 ## Mixing two affine involutions at 207
 
 Suppose we have eight pairs of classes. The union of each pair is
-invariant under one of two affine involutions. **If only one pair
-uses the first involution, or only two full pairs do, existence
-reduces to the single-involution case.** This statement allows
+invariant under one of two affine involutions. **If at most two pairs
+use the first involution, existence reduces to the single-involution
+case.** This statement allows
 replacing classes inside a region while preserving its set of sites.
 
-Let $S$ be the union of the pairs assigned to the first map. The
-complement is invariant under the second map, so both maps preserve
-$S$. Its size in these cases is 25, 26 or 52, coprime to 207. The
-commutator is a translation since the multipliers commute. Its order
-divides both 207 and $|S|$, hence the maps commute. If the multipliers
-coincide, their product is likewise a translation so they coincide.
-Otherwise they generate a group of order four. The average of the
-four images of zero is fixed by both maps since four is invertible.
-Translate it to zero. The multipliers are now $K=\{1,91,116,206\}$.
+### Aligning two affine involutions
+
+Let $S$ be the union of the pairs assigned to the first map. Both
+maps preserve $S$, since the second preserves its complement. Even
+for arbitrary region sizes, the maps can be centred simultaneously
+after translating the two regions' classes separately.
+
+Indeed, in any odd cyclic group let $H$ be the subgroup of translations
+preserving $S$. Every multiplier preserves $H$. The commutator of
+the two maps is a translation in $H$, so their induced maps commute
+modulo $H$. In the quotient take the average of the images of zero
+under the identity, the two maps and their product, counted with
+multiplicity. Four is invertible, and each induced map permutes these
+four terms. Thus the average is fixed by both. Lift it to a site $c$.
+For either map $f(x)=ux+t$ put $d=f(c)-c$. Then $d\in H$ and $ud=-d$
+by involutivity. Translate all classes in its region by $-d/2\in H$.
+This preserves the occupied set and conjugates $f$ to a map fixing
+$c$, since its displacement there becomes $d-(1-u)d/2=0$.
+
+Translate $c$ to zero. Equal multipliers now give the same involution.
+For distinct multipliers at 207 the generated group is
+$K=\{1,91,116,206\}$.
+
+### Regions of 25, 26 and 52 sites
 
 A 25-site region must contain zero, the only singleton orbit. Scale
 its 13-set to a library row plus an offset. Take the union of all
@@ -742,3 +757,49 @@ Run `make crosscheckmixed207`. The table `build/mixed.tsv` records
 a bit mask (1 for 91, 2 for 116, 4 for 206) followed by the least
 binary string over all scales, with site zero at the right. SHA-256
 `bfd7ae91050669ff14b766fabbc7896a4ebe5a0d89a15c899875a6f273e4566f`.
+
+### The 51-site region
+
+Suppose one of the two pairs in the first region includes the short
+class. The 51 sites form a union of $K$-orbits. In the first program
+normalize the full pair by scaling as before. To enumerate the other
+pair with multiplier $u$, first choose its 13-set. The 12-set must
+contain all missing mates and may otherwise contain only whole
+$u$-orbits, including fixed points. Generate these using directed
+differences. For this generation alone we normalize by translations
+in the fixed subgroup and by units, then restore those translations
+and scales before matching. This gives 2,759, 1,610 and 6,483 distinct
+normalized short-pair supports for 91, 116 and 206 respectively.
+The second program instead normalizes the 13-set in the short pair
+by scaling, constructs the 12-set by sums, and looks up full pairs
+by incomplete $K$-orbits.
+
+The programs agree on all **17** possible regions up to scaling.
+
+| Pairings admitted | Regions | Fixed sites outside for 91 | Fixed sites outside for 116 |
+|---|---:|---:|---:|
+| All three | 12 | 8 | 8 |
+| 206 only | 4 | 6 | 10 |
+| 116 only | 1 | 6 | 22 |
+
+The first twelve allow re-pairing. For the next four the second map
+cannot be 91 because no full pair for 91 covers a fixed site. It
+cannot be 116 because ten is not divisible by eight. For the last
+region 91 is again excluded. This leaves six ordinary reflected pairs
+to test, with 78 sites after projection.
+
+The first search lists 76,722 projected rows. It tries the 12,683
+containing the least free site and invokes the five-row solver on
+each tail. They have 72,456,260 rows in total, with no cover. The
+second search chooses the largest free site divisible by nine. The
+action of 91 fixes this opposite pair and preserves the region, so
+it suffices to try the lesser of each first row and its image.
+The resulting 6,006 tails have 34,676,952 candidate rows. Choose
+a row covering the largest remaining site and another covering
+the least uncovered site. Direct filtering finds no three disjoint
+rows to complete any such choice. Thus no exceptional 51-site region
+extends to a solution with the other map.
+
+Run `make crosscheckshort207`. The output table `build/mixed-short.tsv`
+uses the same format as the 52-site table. SHA-256
+`5781e19438f278e4ac2443df4addcca8529d55d749e625189db8c051d972addd`.

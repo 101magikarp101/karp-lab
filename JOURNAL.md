@@ -660,3 +660,19 @@ integrating the concurrent AVX2 checkpoint.
 
 Seeds 4202 and 4004 ran 50,000 trials each with packed row indices,
 no cover. CPU seconds 101.035 and 98.7194, same caps as 4001.
+
+## 2026-12-27 · 15:38 UTC · the short pair in a 51-site region
+
+The affine maps can always be centred together by averaging modulo
+the translation subgroup preserving the region, then shifting each
+region's classes within its own support. See docs/cyclic16.md.
+Two computations found the same 17 scale classes of 51-site regions.
+Only one complement needed a six-pair cover search. Both searches
+ruled it out. The prototype used 5.63 CPU seconds for classification
+and 28.30 for the tail, with 120 and 150 second caps. Final primary
+calculation 39.52 seconds (cap 150), verifier 80.12 (cap 300), each
+2,000,000 KiB. Verifier checked the prototype table, then cmp
+confirmed the primary table identical. make test verify16 passed
+and make crosscheckmixed207 gave the same 52-site table and digest.
+Seed 4103 ran 50,000 dense trials without a cover, 124.414 CPU
+seconds with the same caps as 4001.
