@@ -644,3 +644,19 @@ identical counts (260,393,241 / 1,084,308 and 190,566,339 / 1,247,388).
 Native, scalar, and UBSan+ASan builds all passed 1,019 exact-cover and
 1,197 pivot controls, and `make test verify16` passed.
 
+
+## 2026-12-27 · 15:34 UTC · mixed regions verified
+
+The orbit-based verifier matches all 2,384 scale classes. It checked
+78,573, 78,573 and 78,672 unscaled supports for the three multipliers.
+Only two normalized 13-sets fit inside a 25-site invariant region.
+Both complements gave 75 unordered sums in a separate Python check
+(cap 20 seconds, 500,000 KiB). The two C++ checks rejected both by
+differences and sums. make crosscheckmixed207 took 35.46 CPU seconds
+including compilation, per-process caps 180 CPU seconds, 2,000,000 KiB.
+The paired207 and checkpaired207 controls reproduced the earlier 300
+and 78 tails. All 20 regressions and both range checks passed before
+integrating the concurrent AVX2 checkpoint.
+
+Seeds 4202 and 4004 ran 50,000 trials each with packed row indices,
+no cover. CPU seconds 101.035 and 98.7194, same caps as 4001.

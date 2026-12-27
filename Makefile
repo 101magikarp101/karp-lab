@@ -41,6 +41,11 @@ $(B)/seven207 $(B)/seven207_scalar: verifiers/seven207.cpp | $(B)
 $(B)/checktriples207: verifiers/triples207.cpp | $(B)
 	$(CXX) $(CXXFLAGS) -march=native $< -o $@
 
+$(B)/checkmixed207 $(B)/checkpaired207: verifiers/paired_rows207.hpp
+
+$(B)/checkmixed207: verifiers/mixed207.cpp | $(B)
+	$(CXX) $(CXXFLAGS) -march=native $< -o $@
+
 $(B)/checkpaired207: verifiers/paired207.cpp | $(B)
 	$(CXX) $(CXXFLAGS) -march=native $< -o $@
 
@@ -152,3 +157,8 @@ crosscheckrepair207: library207 $(B)/differences $(B)/repair207 $(B)/checkrepair
 	python3 -m unittest tests.test_certificates.Checks.test_punctured207
 	$(B)/repair207 records/punctured207.tsv < $(B)/207.txt > $(B)/repair207.tsv
 	$(B)/checkrepair207 records/punctured207.tsv $(B)/repair207.tsv < $(B)/207.txt
+
+.PHONY: crosscheckmixed207
+crosscheckmixed207: library207 $(B)/mixed207 $(B)/checkmixed207
+	$(B)/mixed207 < $(B)/207.txt > $(B)/mixed.tsv
+	$(B)/checkmixed207 $(B)/mixed.tsv < $(B)/207.txt

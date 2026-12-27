@@ -14,6 +14,24 @@ void record(const Mask& m, int u) {
     types[key] |= u==91 ? 1 : u==116 ? 2 : 4;
 }
 
+// An odd invariant set contains the unique singleton orbit, zero.
+void short_region() {
+    int count=0;
+    for (const Row& a : bases) for (int h=0; h<n; ++h) {
+        Mask m = row(a,1,h);
+        Mask closure = m | transform(m,91) | transform(m,116) | transform(m,206);
+        closure.set(0);
+        if (closure.count()>25) continue;
+        if (closure.count()<25) throw std::runtime_error("spare places");
+        ++count;
+        Mask b, diff;
+        for (int x=0; x<n; ++x)
+            if (closure[x] && !m[x] && !add(b,diff,x)) break;
+        if (b.count()==12) throw std::runtime_error("single short pair");
+    }
+    std::cerr << "25-site closures=" << count << '\n';
+}
+
 void mixed(int u) {
     // u and v generate all four multipliers. Normalize just the first
     // union by scaling, since translating can move the common centre.
@@ -115,6 +133,7 @@ int main() {
     for (int u : {91,116,206}) classify(u);
     for (auto [x,y] : special) for (int w : units) for (int h=0; h<n; h+=9)
         images.emplace(transform(x|y,w,h),Pair{});
+    short_region();
     for (int u : {91,116,206}) mixed(u);
     for (const auto& [s,t] : types) {
         std::cout << t << '\t' << s << '\n';

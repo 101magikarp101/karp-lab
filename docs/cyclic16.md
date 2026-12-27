@@ -669,3 +669,76 @@ Run `make crosscheckrepair207`. The 3,003 candidate counts range from
 `build/repair207.tsv` are the released-label mask, candidate count and
 maximum packing size. Its SHA-256 digest is
 `85ec5badaa16682a30cd285118b930a84ad72e420b00fdac7af90232b2d4be82`.
+
+## Mixing two affine involutions at 207
+
+Suppose we have eight pairs of classes. The union of each pair is
+invariant under one of two affine involutions. **If only one pair
+uses the first involution, or only two full pairs do, existence
+reduces to the single-involution case.** This statement allows
+replacing classes inside a region while preserving its set of sites.
+
+Let $S$ be the union of the pairs assigned to the first map. The
+complement is invariant under the second map, so both maps preserve
+$S$. Its size in these cases is 25, 26 or 52, coprime to 207. The
+commutator is a translation since the multipliers commute. Its order
+divides both 207 and $|S|$, hence the maps commute. If the multipliers
+coincide, their product is likewise a translation so they coincide.
+Otherwise they generate a group of order four. The average of the
+four images of zero is fixed by both maps since four is invertible.
+Translate it to zero. The multipliers are now $K=\{1,91,116,206\}$.
+
+A 25-site region must contain zero, the only singleton orbit. Scale
+its 13-set to a library row plus an offset. Take the union of all
+$K$-orbits it meets and include zero. Only base 275 (zero-based),
+offsets 72 and 99, gives size at most 25. Each has size exactly 25.
+In both cases the other twelve points give just 75 distinct unordered
+sums out of 78. No 26-site region arising from a full pair is
+$K$-invariant either.
+
+For 52 sites, classify supports up to multiplication by a unit.
+We ask for each $u$ whether the region splits into two disjoint
+$u$-invariant pairs of full classes. The [first program](../solvers/mixed207.cpp)
+uses the [pair classification](#which-involutions-can-preserve-eight-pair-unions)
+and scales the first pair, retaining every possible offset. For a
+second generator $v$, two disjoint $u$-invariant supports $A,B$
+have $K$-invariant union exactly when
+$A\mathbin{\triangle}vA=B\mathbin{\triangle}vB$. Neither side
+ever vanishes. A lookup by this key gives all candidate regions.
+
+The [independent check](../verifiers/mixed207.cpp) generates the
+exceptional pairs directly by sums, then lists the full pairs at
+all positions. A $K$-orbit consists of one or two orbits under $u$.
+Two disjoint pairs must partially occupy exactly the same $K$-orbits
+to complete one another. Sort by that list, test disjointness within
+each group and reduce the resulting supports by scaling.
+
+| Multiplier | Full pair unions | Regions before scaling | Scale classes |
+|---:|---:|---:|---:|
+| 91 | 2,377,188 | 78,573 | 2,381 |
+| 116 | 891,066 | 78,573 | 2,381 |
+| 206 | 3,774,408 | 78,672 | 2,384 |
+
+Both programs compare the actual sets. The same 2,381 scale classes
+admit all three pairings, so replace the two pairs by a pairing for
+the second map. Three regions have only the 206 pairing. The numbers
+of sites outside each region fixed by 91 and 116 respectively are
+$(5,15),(9,7),(7,21)$. Ordinary pairs cover no fixed sites, and
+each exceptional full pair for 116 covers eight. This forces one,
+zero or two exceptional pairs respectively for 116. For 91 there
+are no exceptional pairs, and only the first case leaves at most
+six fixed sites for the short pair.
+
+In all cases the remaining fixed sites and the mates of singly
+occupied moving orbits of the full class in the short pair are forced
+into its partner. Try every such full class avoiding the region.
+The first program places exceptional pairs first and fills remaining
+places in the short row by circular differences. The verifier chooses
+the full class first and checks unordered sums. Neither finds a
+possible short pair. This rules out the three exceptional regions
+without imposing any extra restrictions on the ordinary pairs.
+
+Run `make crosscheckmixed207`. The table `build/mixed.tsv` records
+a bit mask (1 for 91, 2 for 116, 4 for 206) followed by the least
+binary string over all scales, with site zero at the right. SHA-256
+`bfd7ae91050669ff14b766fabbc7896a4ebe5a0d89a15c899875a6f273e4566f`.

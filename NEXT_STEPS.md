@@ -13,15 +13,15 @@ every such partition would instead give $M(16)=207$.
 
 The 14-mark exclusion forces fifteen classes of size 13 and one of
 size 12. The [batched search](docs/cyclic16.md#reusing-the-first-two-pairs)
-has recorded 3,325,000 trials at batch size 512 without a solution.
+has recorded 3,425,000 trials at batch size 512 without a solution.
 Batches can overlap. The [summaries](experiments/reflect207.jsonl)
 include the seed ranges and flags. New ordinary, dense and short-centre
-workers can use disjoint ranges starting at 4004, 4103 and 4202
+workers can use disjoint ranges starting at 4005, 4103 and 4203
 respectively. Reserve 3000–3299 for the current campaign.
 
-On the two-CPU host 4102 and 4003 completed, both negative. Seed
-4202 is in flight as below. Next try 4004 removing `--short-centre`
-and 4103 replacing it with `--dense`.
+On the two-CPU host 4202 and 4004 completed, both negative. Next
+run 4103 as below, 4005 removing `--dense` and 4203 replacing it
+with `--short-centre`. Rebuild after the AVX2 changes.
 The [punctured certificate](records/punctured207.tsv) covers every
 site except zero with sixteen colours, with G marking the hole. Run
 `python3 -m unittest tests.test_certificates.Checks.test_punctured207`
@@ -32,15 +32,16 @@ is complete. Run `make crosscheckrepair207`. Every solution must
 replace at least seven full classes of this word.
 The packed incidence filter passed all controls in four builds.
 Run `build/reflect207 1811 4096 512 --rare <build/207.txt` to check
-190,566,339 branches and 1,247,388 union hits. The first mixed-involution calculation
-found 2,384 scale classes of 52-site regions, of which three cannot
-be re-paired for another involution. None of their complements could
-fit the required short pair. **Independent check pending.** Replay
-`make build/mixed207 library207` and
-`build/mixed207 <build/207.txt >build/mixed.tsv`.
-Next verify by sorting partial orbits of the four-element group and
-using unordered sums. Also test whether a single short pair can be
-invariant under two distinct affine involutions.
+190,566,339 branches and 1,247,388 union hits.
+
+The [mixed-involution check](docs/cyclic16.md#mixing-two-affine-involutions-at-207)
+now matches for all 2,384 regions. Run `make crosscheckmixed207`.
+One minority pair or two full minority pairs reduce to the single
+involution case. Next consider a 51-site minority region containing
+a full pair and the short pair. A nontrivial commutator implies
+17 cosets of order three, already excluded by the residual four-class
+check. Otherwise combine the projected keys of full and short pairs
+under each multiplier, then check the six remaining full pairs.
 Repeat only unlogged reflection seeds.
 The seven-image result and the full 13-mark library were reproduced
 on this host.
@@ -103,10 +104,10 @@ use up to four concurrent workers, including any Lean size checks.
 (
   set -eC
   ulimit -t 1800 -v 3000000 -f 8192
-  seed=4202
+  seed=4103
   mkdir -p runs/207
   out="runs/207/$seed"
-  build/reflect207 "$seed" 50000 512 --rare --short-centre < build/207.txt > "$out.tsv" 2> "$out.json"
+  build/reflect207 "$seed" 50000 512 --rare --dense < build/207.txt > "$out.tsv" 2> "$out.json"
   cat "$out.json"
   if test -s "$out.tsv"; then
     python3 -O verifiers/sums.py "$out.tsv"
