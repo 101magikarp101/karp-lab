@@ -6,7 +6,7 @@
 #include <bit>
 #include <cstdint>
 #include <vector>
-#if defined(__AVX512F__) && !defined(COVER65_SCALAR)
+#if (defined(__AVX512F__) || (defined(__AVX2__) && defined(__BMI2__))) && !defined(COVER65_SCALAR)
 #include <immintrin.h>
 #endif
 
@@ -21,6 +21,9 @@ struct Cover65 {
     bool solve() {
         int n = int(pool.size());
         if (n < 4 || first.empty()) return false;
+#if defined(__AVX2__) && defined(__BMI2__) && !defined(__AVX512F__) && !defined(COVER65_SCALAR)
+        return solve_avx2(n);
+#else
         next.resize(n + 8);
         rest.resize(n + 8);
         matches.resize(n);
@@ -36,10 +39,14 @@ struct Cover65 {
             if (m >= 3 && test(a, r, m)) return true;
         }
         return false;
+#endif
     }
 
 private:
     std::vector<U> next, rest, matches;
+#if defined(__AVX2__) && defined(__BMI2__) && !defined(__AVX512F__) && !defined(COVER65_SCALAR)
+    std::vector<U> pconf64;
+#endif
 
     // If the union covers the residue, still require three *disjoint*
     // rows. The union test alone is only a necessary condition.
@@ -102,6 +109,92 @@ private:
                 coverage = _mm512_mask_or_epi64(coverage, keep, coverage, v);
             }
             unsigned hits = _mm512_cmpeq_epi64_mask(coverage, _mm512_set1_epi64(-1));
+            for (; hits; hits &= hits - 1) {
+                int i = j + std::countr_zero(hits);
+                if (i < r && complete(a, next[i], m)) return true;
+            }
+        }
+        return false;
+    }
+#elif defined(__AVX2__) && defined(__BMI2__) && !defined(COVER65_SCALAR)
+    bool solve_avx2(int n) {
+        next.resize(n + 8);
+        rest.resize(n + 8);
+        matches.resize(n);
+        int chunks = (n + 255) >> 8;
+        int stride64 = chunks * 4;
+        pconf64.assign(64 * stride64, 0);
+        for (int i = 0; i < n; ++i) {
+            int word = i >> 6;
+            U bit = U(1) << (i & 63);
+            for (U x = pool[i]; x; x &= x - 1)
+                pconf64[std::countr_zero(x) * stride64 + word] |= bit;
+        }
+        alignas(32) U tail_arr[4]{};
+        int rem_n = n - ((chunks - 1) << 8);
+        for (int w = 0; w < 4; ++w) {
+            int left = rem_n - w * 64;
+            tail_arr[w] = left >= 64 ? ~U(0) : (left > 0 ? (U(1) << left) - 1 : 0);
+        }
+        __m256i last_valid = _mm256_load_si256(reinterpret_cast<const __m256i*>(tail_arr));
+        __m256i all_ones = _mm256_set1_epi64x(-1);
+        const __m256i* pconf = reinterpret_cast<const __m256i*>(pconf64.data());
+
+        for (U a : first) {
+            int bits[64];
+            int nb = 0;
+            for (U x = a; x; x &= x - 1) bits[nb++] = std::countr_zero(x);
+            U pivot = ~a & (a + 1);
+            int r = 0, m = 0;
+            U cov_a = a;
+            for (int c = 0; c < chunks; ++c) {
+                __m256i bad = nb ? _mm256_loadu_si256(pconf + bits[0] * chunks + c)
+                                 : _mm256_setzero_si256();
+                for (int t = 1; t < nb; ++t)
+                    bad = _mm256_or_si256(bad, _mm256_loadu_si256(pconf + bits[t] * chunks + c));
+                __m256i valid = (c + 1 == chunks) ? last_valid : all_ones;
+                __m256i good = _mm256_andnot_si256(bad, valid);
+                if (_mm256_testz_si256(good, good)) continue;
+                alignas(32) U gw[4];
+                _mm256_store_si256(reinterpret_cast<__m256i*>(gw), good);
+                int base = c << 8;
+                for (int w = 0; w < 4; ++w) {
+                    for (U gm = gw[w]; gm; gm &= gm - 1) {
+                        U row = pool[base + (w << 6) + std::countr_zero(gm)];
+                        cov_a |= row;
+                        if (row & pivot) next[r++] = row;
+                        else rest[m++] = row;
+                    }
+                }
+            }
+            if (cov_a != ~U(0) || r == 0 || m < 3) continue;
+            branches += r;
+            if (test_avx2(a, r, m)) return true;
+        }
+        return false;
+    }
+
+    bool test_avx2(U a, int r, int m) {
+        for (int i = r; i < ((r + 7) & ~7); ++i) next[i] = 0;
+        __m256i zero = _mm256_setzero_si256();
+        __m256i ones = _mm256_set1_epi64x(-1);
+        __m256i va = _mm256_set1_epi64x(a);
+        const U* rp = rest.data();
+        for (int j = 0; j < r; j += 8) {
+            __m256i b0 = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(next.data() + j));
+            __m256i b1 = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(next.data() + j + 4));
+            __m256i c0 = _mm256_or_si256(b0, va);
+            __m256i c1 = _mm256_or_si256(b1, va);
+            for (int k = 0; k < m; ++k) {
+                __m256i v = _mm256_set1_epi64x(rp[k]);
+                __m256i m0 = _mm256_cmpeq_epi64(_mm256_and_si256(v, b0), zero);
+                __m256i m1 = _mm256_cmpeq_epi64(_mm256_and_si256(v, b1), zero);
+                c0 = _mm256_or_si256(c0, _mm256_and_si256(v, m0));
+                c1 = _mm256_or_si256(c1, _mm256_and_si256(v, m1));
+            }
+            int h0 = _mm256_movemask_pd(_mm256_castsi256_pd(_mm256_cmpeq_epi64(c0, ones)));
+            int h1 = _mm256_movemask_pd(_mm256_castsi256_pd(_mm256_cmpeq_epi64(c1, ones)));
+            unsigned hits = unsigned(h0) | (unsigned(h1) << 4);
             for (; hits; hits &= hits - 1) {
                 int i = j + std::countr_zero(hits);
                 if (i < r && complete(a, next[i], m)) return true;
