@@ -16,7 +16,7 @@ No helper queues launched by the main thread.
 - Main thread coordinates, checks results and develops exact bounds.
 - A · [Unrestricted](queue/z18-A.md) through 11019. Next 11020 experimental solver.
 - B · [Structured search](queue/z18-B.md) through 12014. Next 12015 sym.
-- C · [Exact trades](queue/z18-C.md) independently excluded through six deletions. Three-line pilot negative. Next 4–5 lines and independent check.
+- C · [Exact trades](queue/z18-C.md) independently excluded through six deletions and through five whole rows or columns. Next six lines.
 
 ## Completed · Order 207 solved — $M(16) = 209$
 
