@@ -529,3 +529,9 @@ rows in total and no eight-row extension. The recovered distance run
 same node counts at all depths as the logged run. Its 2,900 witnesses
 again gave exactly 493 canonical affine orbits. All 18 tests, the
 native and scalar controls and `make verify16 library207` passed.
+
+## 2026-12-27 · 15:10 UTC · ordinary seed 4000
+
+50,000 trials, 512 per batch, no partition. CPU time 139.42 seconds
+under a 1,200-second cap with 3,000,000 KiB and 8 MiB per file.
+Total 2,925,000 trials with possible overlap.

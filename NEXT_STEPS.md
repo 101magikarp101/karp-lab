@@ -13,14 +13,14 @@ every such partition would instead give $M(16)=207$.
 
 The 14-mark exclusion forces fifteen classes of size 13 and one of
 size 12. The [batched search](docs/cyclic16.md#reusing-the-first-two-pairs)
-has recorded 2,875,000 trials at batch size 512 without a solution.
+has recorded 2,925,000 trials at batch size 512 without a solution.
 Batches can overlap. The [summaries](experiments/reflect207.jsonl)
 include the seed ranges and flags. New ordinary, dense and short-centre
-workers can use disjoint ranges starting at 4000, 4100 and 4200
+workers can use disjoint ranges starting at 4001, 4100 and 4200
 respectively. Reserve 3000–3299 for the current campaign.
 
-On this two-CPU host, seed 4000 is running for 50,000 trials (batch
-512, CPU cap 1,200 seconds, 3,000,000 KiB). Restart only unlogged
+On this two-CPU host, seed 4000 completed 50,000 trials (batch
+512, CPU cap 1,200 seconds, 3,000,000 KiB). Next run 4100 with --dense. Restart only unlogged
 seeds. A benchmark is testing whether selecting a rare second pivot
 in the five-row solver improves throughput. Use seed 1811 with 4,096
 trials and batch size 512 for comparisons. The seven-image result
@@ -84,7 +84,7 @@ use up to four concurrent workers, including any Lean size checks.
 (
   set -eC
   ulimit -t 1800 -v 3000000 -f 8192
-  seed=4000
+  seed=4001
   mkdir -p runs/207
   out="runs/207/$seed"
   build/reflect207 "$seed" 50000 512 < build/207.txt > "$out.tsv" 2> "$out.json"
