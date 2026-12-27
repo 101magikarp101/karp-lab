@@ -15,7 +15,7 @@ No helper queues launched by the main thread.
 
 - Main thread coordinates, checks results and develops exact bounds.
 - A · [Unrestricted](queue/z18-A.md) through 11033. Best 12 conflicts. Next 11034 vary defect concentration.
-- B · [Benchmark action](queue/z18-B.md) has unique optimum 196 up to permutations. Next mixed Klein action. Unused seed 12020.
+- B · [Klein actions](queue/z18-B.md) with two fixed points per involution have unique optimum 196. Next regular C3 quotients. Unused seed 12020.
 - C · [Exact trades](queue/z18-C.md) excluded through six deletions and seven rows or columns. A 11015, 11026, 11028 resist six-line repair. First sweep closed. Confirm neutral 6 6.
 
 ## Completed · Order 207 solved — $M(16) = 209$
