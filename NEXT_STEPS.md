@@ -12,12 +12,63 @@ establish $M(16)=209$ using Gordon's published spectrum. Ruling out
 every such partition would instead give $M(16)=207$.
 
 At 207, Gordon excludes 14 marks. A colouring therefore needs fifteen
-classes of size 13 and one of size 12. Regenerate the affine library with
-`build/modular 207 13 0 > build/207.txt`. The 493 bases are a starting
-point for search. See the [sampler and commands](docs/cyclic16.md#the-remaining-order-207)
-and [completed batches](experiments/reflect207.jsonl). Seeds 1607–1609
-also appear in the [journal](JOURNAL.md). To reuse the first two pairs
-across trials, pass a batch size of 512 after the seed and trial count.
+classes of size 13 and one of size 12. The [batched search](docs/cyclic16.md#reusing-the-first-two-pairs)
+has recorded 1,225,000 trials at batch size 512 without a solution.
+Batches can overlap. See the [summaries](experiments/reflect207.jsonl)
+and [journal](JOURNAL.md). The next suggested seeds are **2000–2003**.
+No workers were left running.
+
+### Restart from a clean checkout
+
+Run these commands from the repository root on branch `work`. If
+`build/207.txt` already has the hash below, skip the library generation.
+
+```sh
+git pull --ff-only origin work
+make test verify16
+build/modular 207 13 0 > build/207.txt
+sha256sum build/207.txt
+```
+
+The library contains 493 rows. Its SHA-256 digest is
+`82b30f76bb702b2345c75359fe4b7d66487eb06b6fa2b618673230ae0af6eddb`.
+
+Run the following Bash block once per worker, changing the seed for
+each. With four CPUs, use up to four workers. The last server handled
+about 500 trials per CPU second per worker. A 150,000-trial run gives
+a checkpoint in about five minutes. Use a fresh seed for each new run.
+
+```bash
+(
+  set -eC
+  ulimit -t 1800 -v 3000000 -f 8192
+  seed=2000
+  mkdir -p runs/207
+  out="runs/207/$seed"
+  build/reflect207 "$seed" 150000 512 < build/207.txt > "$out.tsv" 2> "$out.json"
+  cat "$out.json"
+  if test -s "$out.tsv"; then
+    python3 -O verifiers/sums.py "$out.tsv"
+    build/differences < "$out.tsv"
+  fi
+)
+```
+
+Only count trials from completed summaries. Keep raw output under
+`runs/`. On success, stop the other queues, check the order and colour
+count, and save the verified word in `records/cyclic16.tsv`. Record the
+seed and replay instructions. Update the coverage tests, `make verify16`
+and the Lean theorems to cover all orders through 208. Commit and push
+each verified milestone to `origin work`.
+
+### Independent checks still to run
+
+- Repeat the [14-mark exclusions](docs/obstruction.md#fourteen-marks-at-207-and-209)
+  with `build/distances 209 14 --units` and `build/distances 207 14 --units`.
+  Reserve a CPU for each active check.
+- Run `make lean lean-search`. Continue from
+  [the proof outline](lean/README.md#work-in-progress-on-upper-bounds).
+  The first missing lemma concerns membership after `trim`.
 
 ## Verification and other directions
 

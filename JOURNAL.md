@@ -174,3 +174,20 @@ other trials in the same batch.
 For seed 1811 the first 1,100 trials with batch size 512 gave 67,945,855
 branches and 285,819 full unions in both the prototype and the saved
 solver. The exact-cover tests passed with and without vector instructions.
+
+## 2026-12-27 · 07:16–07:33 UTC · order 207 checkpoint
+
+The batched prototypes recorded **1,225,000 trials** across seeds
+1802–1805 without a partition. The [log](experiments/reflect207.jsonl)
+keeps one row per seed. CPU times exclude the initial library load.
+Seeds 1802 and 1803 finished their limits of 450,000 and 65,000 trials.
+I stopped 1804 and 1805 before their limits of 450,000 and 520,000
+and counted only their last complete checkpoints. Seed 1806 ran with
+a limit of 500,000 trials and stopped before its first summary. Its
+work is excluded. No search workers remain active.
+
+The unrestricted affine enumerator also reproduced the published
+14-mark exclusions at [207 and 209](docs/obstruction.md#fourteen-marks-at-207-and-209).
+The independent distance verifier passed the small composite controls.
+Lean checked the [pair pruning lemma](lean/README.md#work-in-progress-on-upper-bounds).
+The full distance runs and the Lean size bounds remain open tasks.
