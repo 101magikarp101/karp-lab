@@ -717,3 +717,18 @@ capped at 300 CPU seconds and 2,000,000 KiB. A direct CRT check took
 8.53 CPU seconds for 116 (cap 100, same memory) and also found no
 such support. Other independent checks pending. Seed 4104 finished
 50,000 dense trials in 118.319 CPU seconds, no cover, same caps as 4001.
+
+## 2026-12-27 · 15:46 UTC · 4-CPU AVX2 reflection wave 2 (200,000 trials)
+
+Completed four more concurrent 50,000-trial runs at batch size 512 on
+the 4-CPU AVX2 Xeon host (caps: 1,800 CPU seconds, 3,000,000 KiB, 8,192
+output blocks per worker), all negative:
+
+- Seed 5002 (ordinary): 206.912 CPU seconds.
+- Seed 5003 (ordinary, `--rare`): 223.217 CPU seconds.
+- Seed 5101 (`--dense --rare`): 251.017 CPU seconds.
+- Seed 5201 (`--short-centre`): 214.574 CPU seconds.
+
+Logged in [experiments/reflect207.jsonl](experiments/reflect207.jsonl).
+Total logged batched trials: 4,025,000 (with possible overlap).
+

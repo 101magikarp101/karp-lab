@@ -13,11 +13,11 @@ every such partition would instead give $M(16)=207$.
 
 The 14-mark exclusion forces fifteen classes of size 13 and one of
 size 12. The [batched search](docs/cyclic16.md#reusing-the-first-two-pairs)
-has recorded 3,825,000 trials at batch size 512 without a solution.
+has recorded 4,025,000 trials at batch size 512 without a solution.
 Batches can overlap. The [summaries](experiments/reflect207.jsonl)
 include the seed ranges and flags. New ordinary, dense and short-centre
 workers can use disjoint ranges starting at 4006, 4105 and 4204
-respectively (or 5002, 5101 and 5201 in the 5000–5299 AVX2 queue).
+respectively (or 5004, 5102 and 5202 in the 5000–5299 AVX2 queue).
 Reserve 3000–3299 and 5000–5299 for active campaigns.
 
 On the two-CPU host 4104 finished without a cover. Next run
