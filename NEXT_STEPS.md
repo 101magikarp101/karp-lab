@@ -16,7 +16,7 @@ No helper queues launched by the main thread.
 - Main thread coordinates, checks results and develops exact bounds.
 - A · [Pilots](queue/z18-A.md) ended without a witness. Next 11002 free, 11003 pt, one thread, 60 s each per queue recipe.
 - B · Symmetry search, start at 12000.
-- C · [Exact trades](queue/z18-C.md) independently checked through four. Next five deletions, threshold six.
+- C · [Exact trades](queue/z18-C.md) independently excluded through five deletions. Next six, threshold seven.
 
 ## Completed · Order 207 solved — $M(16) = 209$
 
