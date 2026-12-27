@@ -121,6 +121,18 @@ class Modular(unittest.TestCase):
         self.assertEqual(json.loads(proc.stderr)["batch_size"], 4)
         self.assertEqual(proc.stdout, "")
 
+    def test_dense(self):
+        library = "0 1 3 7 12 22 36 62 92 108 131 156 176\n"
+        command = ["build/reflect207", "2200", "9", "4", "--dense"]
+        for args in (command, command + ["--short-centre"]):
+            proc = subprocess.run(args, input=library, text=True,
+                                  capture_output=True, check=True)
+            result = json.loads(proc.stderr)
+            self.assertTrue(result["dense"])
+            self.assertEqual(result["trials"], 9)
+            self.assertGreaterEqual(result["scored"], 9)
+            self.assertLessEqual(5*result["pivot_rows"], result["tail_rows"])
+
     def test_short_centre(self):
         library = "0 1 3 7 12 22 36 62 92 108 131 156 176\n"
         command = ["build/reflect207", "2100", "9", "4", "--short-centre"]

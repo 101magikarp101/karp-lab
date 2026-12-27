@@ -244,6 +244,47 @@ struct Batch {
     Mask used;
     std::size_t cursor = 0;
     Cover65 cover;
+    std::size_t dense = 0;
+    std::vector<Mask> order, live;
+    std::vector<std::size_t> expected;
+    Small scored = 0, total = 0, min_total = 0;
+
+    // Use incidence bitsets to count possible tail rows before committing
+    // to any third row. A larger count is only a search heuristic.
+    void rank() {
+        std::size_t n = dense > rows.size()/16 ? rows.size() : dense*16;
+        std::vector<std::pair<int,int>> scores;
+        for (std::size_t i=0; i<n; ++i)
+            std::swap(rows[i],rows[i + rng() % (rows.size()-i)]);
+        std::size_t stride = (rows.size()+63)/64;
+        std::vector<Small> incidence(104*stride);
+        auto sites = [](Mask m, auto visit) {
+            for (int k : {0,64})
+                for (Small bits = Small(m >> k); bits; bits &= bits-1)
+                    visit(k + std::countr_zero(bits));
+        };
+        for (std::size_t i=0; i<rows.size(); ++i)
+            sites(rows[i],[&](int j){incidence[j*stride+i/64] |= Small(1)<<(i%64);});
+        for (std::size_t i=0; i<n; ++i) {
+            std::array<const Small*,13> col;
+            int index=0, bad=0;
+            sites(rows[i],[&](int j){col[index++]=incidence.data()+j*stride;});
+            for (std::size_t j=0; j<stride; ++j) {
+                Small any=0;
+                for (auto ptr : col) any |= ptr[j];
+                bad += std::popcount(any);
+            }
+            scores.emplace_back(bad,int(i));
+        }
+        scored += n;
+        std::sort(scores.begin(),scores.end());
+        order.clear();
+        expected.clear();
+        for (std::size_t i = 0; i < std::min(dense,n); ++i) {
+            order.push_back(rows[scores[i].second]);
+            expected.push_back(rows.size() - scores[i].first);
+        }
+    }
 
     void begin() {
         used = sample(2);
@@ -251,15 +292,39 @@ struct Batch {
         for (Mask m : masks)
             if (!(m & used)) rows.push_back(m);
         if (rows.empty()) throw std::runtime_error("no eligible third row");
+        if (dense) rank();
         cursor = 0;
     }
 
     bool trial() {
-        std::size_t j = cursor + rng() % (rows.size() - cursor);
-        std::swap(rows[j], rows[cursor]);
-        Mask third = rows[cursor++];
+        if (!dense) {
+            std::size_t j = cursor + rng() % (rows.size() - cursor);
+            std::swap(rows[j], rows[cursor]);
+        }
+        Mask third = (dense ? order : rows)[cursor++];
         Mask free = ((Mask(1) << 104) - 1) ^ (used | third);
         Mask pivot = free & -free;
+        if (dense) {
+            // Use the least frequent site among the remaining 65.
+            live.clear();
+            int counts[104]{};
+            for (Mask m : rows) if (!(m & third)) {
+                live.push_back(m);
+                for (int k : {0,64})
+                    for (Small x=Small(m>>k); x; x&=x-1)
+                        ++counts[k+std::countr_zero(x)];
+            }
+            if (live.size() != expected.at(cursor-1))
+                throw std::logic_error("incidence count disagrees with direct filtering");
+            int least = int(live.size())+1;
+            for (int i=1; i<104; ++i)
+                if ((free & (Mask(1)<<i)) && counts[i]<least) {
+                    least = counts[i];
+                    pivot = Mask(1)<<i;
+                }
+            total += live.size();
+            min_total += least;
+        }
         free ^= pivot;
         // The fixed point 0 was already coloured, hence low < 64.
 #ifdef __BMI2__
@@ -278,7 +343,7 @@ struct Batch {
         };
         cover.first.clear();
         cover.pool.clear();
-        for (Mask x : rows) {
+        for (Mask x : dense ? live : rows) {
             if (x & third) continue;
             (x & pivot ? cover.first : cover.pool).push_back(pack(x));
         }
@@ -304,9 +369,14 @@ struct Batch {
 }
 
 int main(int argc, char** argv) try {
-    bool alternate = argc == 5 && std::string(argv[4]) == "--short-centre";
-    if (argc != 3 && argc != 4 && !alternate)
-        throw std::runtime_error("usage: reflect207 seed trials [batch-size [--short-centre]] < library");
+    bool alternate = false, dense = false;
+    if (argc < 3)
+        throw std::runtime_error("usage: reflect207 seed trials [batch-size [--short-centre] [--dense]] < library");
+    for (int i=4; i<argc; ++i) {
+        if (std::string(argv[i])=="--short-centre") alternate = true;
+        else if (std::string(argv[i])=="--dense") dense = true;
+        else throw std::runtime_error("unknown option");
+    }
     std::size_t batch_size = argc >= 4 ? std::stoul(argv[3]) : 0;
     if (argc >= 4 && !batch_size) throw std::runtime_error("expected a positive batch size");
     Small seed = std::stoull(argv[1]);
@@ -317,6 +387,7 @@ int main(int argc, char** argv) try {
     rng.seed(seed);
     Tail tail;
     Batch batch;
+    if (dense) batch.dense = batch_size;
     int done = 0;
     bool found = false;
     while (done < limit && !found) {
@@ -332,6 +403,8 @@ int main(int argc, char** argv) try {
     std::cerr << "{\"n\":207,\"seed\":" << seed << ",\"trials\":" << done
               << ",\"eligible\":" << masks.size();
     if (alternate) std::cerr << ",\"short_centres\":" << short_centres.size();
+    if (dense) std::cerr << ",\"dense\":true,\"scored\":" << batch.scored << ",\"tail_rows\":" << batch.total
+                         << ",\"pivot_rows\":" << batch.min_total;
     if (batch_size)
         std::cerr << ",\"batch_size\":" << batch_size << ",\"branches\":" << batch.cover.branches
                   << ",\"union_hits\":" << batch.cover.union_hits;

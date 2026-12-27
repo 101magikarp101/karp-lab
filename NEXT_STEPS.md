@@ -16,7 +16,9 @@ classes of size 13 and one of size 12. The [batched search](docs/cyclic16.md#reu
 has recorded 1,675,000 trials at batch size 512 without a solution.
 Batches can overlap. See the [summaries](experiments/reflect207.jsonl)
 and [journal](JOURNAL.md). Seeds 2000–2005 and 2101–2103 completed.
-The next seeds are 2006 (ordinary) and 2104 (--short-centre).
+The next seeds are 2201 (append `--dense` after 512 in the Bash block),
+2006 (ordinary) and 2104 (--short-centre). The dense control on 2200
+scored 16,384 proposals for 1,024 trials. Count only completed trials.
 The seed 1811 control
 (`build/reflect207 1811 1100 512 <build/207.txt`) took 3.27 CPU seconds
 for 67,945,855 branches and 285,819 full unions on this EPYC.
@@ -49,8 +51,8 @@ Two reflection centres reduce to one by
 [translation](docs/cyclic16.md#allowing-two-reflection-centres).
 
 **Current experiment.** Both programs completed (13,12) and (132,3).
-The primary b=113 search is next or running. Check (113,1) and
-(113,10) independently. Test seven images of one order-11 orbit
+The primary b=113 search and independent (113,1) check are running.
+Next check (113,10) independently. Test seven images of one order-11 orbit
 with eight other full classes. On a clean build with the library,
 run the following for b=13 then 132 then 113 (twice as many cases).
 Skip any completed table already checkpointed to experiments/.

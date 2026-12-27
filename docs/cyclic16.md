@@ -491,3 +491,23 @@ For 207 the [single-involution classification](#which-involutions-can-preserve-e
 therefore covers existence with two reflection centres too. This
 argument does not align three centres in general, since the complement
 of one region need no longer have a single symmetry.
+
+### Ranking third rows
+
+The optional `--dense` flag scores up to sixteen times the batch
+size in third rows, sampled without replacement. Index all compatible
+rows by the sites they touch. For each proposed third row, take
+the union of the thirteen corresponding index sets. Its complement
+counts the rows available on the remaining 65 sites. Rank proposals
+by decreasing count, breaking ties by sampling order, and test the
+first batch. The solver checks each selected count against direct
+filtering and distinguishes a least frequent site in the tail.
+
+```sh
+build/reflect207 2200 1024 512 --dense < build/207.txt
+```
+
+The control scored 16,384 proposals for 1,024 actual trials. Only
+actual trials belong in the trial count. Larger candidate lists can
+increase both the chance of a cover and the work needed to check a
+tail. A high count alone is no guarantee of a cover.

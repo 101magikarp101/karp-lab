@@ -406,3 +406,23 @@ Independent check in progress. Next use both translations of base 113.
 Second check passed all 30 cases with 157,172 candidate rows in
 total and no eight-row extension. CPU time 134.62 seconds in total,
 per-case cap 60 seconds and 1,500,000 KiB.
+
+## 2026-12-27 · 10:42–10:44 UTC · rank by remaining rows
+
+The [optional ranking](docs/cyclic16.md#ranking-third-rows) on seed
+2200, 1,024 trials and batch size 512, scored 16,384 proposals. It
+tested 6,260,168 eligible tail rows, with 1,123,582 meeting the
+least frequent site. The union test passed 410,341 times vs 277,005
+without ranking. CPU times 3.84 vs 3.38 seconds, cap 90 seconds and
+1,500,000 KiB. The saved version independently checked scores,
+reproduced the counts in 3.58 seconds, and matched the ordinary 1811
+control. `make test verify16` passed.
+
+In a discarded diagnostic (cap 120 seconds and 1,500,000 KiB), count
+ordered four-row disjoint branches using the least remaining site,
+then count final nonpivot rows whose masks differ from the complement
+by at most six bits, or by at most eight bits. Ranked counts were
+136,842 branches, 299 and 9,673 near completions. Ordinary counts
+were 113,036, 258 and 7,615. Neither control found an exact cover.
+These small samples do not establish a gain in success probability.
+Seed 2200 is excluded from the running total.
