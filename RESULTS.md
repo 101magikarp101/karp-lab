@@ -37,7 +37,14 @@ The 27 December search covered arXiv, DataCite, Crossref, GitHub and
 It located modular calculations through 14 colours and separate interval
 results. This comparison makes no claim of priority.
 
-Run `make verify15` or use the following commands.
+Run `make lean181` to check the [Lean theorem](lean/Bound181.lean)
+`Cyclic.firstFailure15` without a size hypothesis. Lean checks the
+words for all 180 orders, proves the distance search complete and
+evaluates the cases at 181. The [build notes](lean/README.md#checking-order-181)
+describe compiler trust and reproduction.
+
+Run `make verify15` for the separate Python and C++ checks, or use the
+following commands.
 
 ```sh
 make

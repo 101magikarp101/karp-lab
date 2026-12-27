@@ -22,9 +22,9 @@ second summands. The test includes pairs with equal summands.
   Sidon class has size at most $b$ and $kb<n$, then $k$ classes cannot
   cover the group.
 - `Cyclic.fifteen` combines these arguments **assuming** that a Sidon
-  subset at 181 has at most 12 elements. The two
-  [exhaustive searches](../docs/obstruction.md) check this premise
-  outside Lean. The theorem takes it as an explicit argument.
+  subset at 181 has at most 12 elements. The theorem takes that
+  premise as an explicit argument. The separate `make lean181` target
+  proves the premise and applies the theorem.
 - `Cyclic.sixteen` proves that the first failure is 207 or 209 **assuming**
   the published bound of 13 marks at 209. If a colouring exists at 207,
   the separate certificate at 208 leaves 209 as the first failure.
@@ -80,3 +80,22 @@ complete example at order 9 and a positive case in the residual domain
 at 21. Both the completeness and case reduction proofs use only
 `propext`, `Classical.choice` and `Quot.sound`. The separate evaluation
 of the large finite instances uses `native_decide`.
+
+
+## Checking order 181
+
+On Linux with GNU Make 4.3 or later, run `make lean181` from the
+repository root. This builds the search, checks the positive
+certificates and evaluates all four cases for 13 marks. The
+[largest case](Triple181.lean) and [remaining cases](Bound181.lean)
+are checked separately so the build can reuse completed work.
+
+The Makefile runs `lean -c` on the search and table definitions, then
+uses the matching `leanc` to compile shared libraries. Lean loads
+these generated definitions for the large evaluations. No handwritten
+C or C++ is linked into them. Use `make LB=build/fresh-lean lean181`
+to repeat the proof with an empty build directory.
+
+The resulting theorem is `Cyclic.firstFailure15 : FirstFailure 15 181`.
+It takes no size hypothesis. The compiler trust described above applies
+to both the colourings and the finite exclusions.

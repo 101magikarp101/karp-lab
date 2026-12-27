@@ -1,55 +1,146 @@
 \documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,booktabs,hyperref}
-\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue}
-\title{The first cyclic group requiring more than fifteen Sidon colours}
-\author{Karp Lab computational research draft}
-\date{27 December 2026}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,xcolor,hyperref}
+\definecolor{ink}{HTML}{173D50}
+\definecolor{link}{HTML}{0C626C}
+\hypersetup{
+  pdftitle={The first cyclic group requiring more than fifteen Sidon colours},
+  pdfauthor={Karp Lab},colorlinks=true,urlcolor=link,citecolor=link,linkcolor=ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\newcommand{\heading}[1]{\par\medskip{\large\bfseries\color{ink}#1}\par}
+\newcommand{\running}[1]{%
+  {\small\sffamily\color{ink}\textbf{KARP LAB}\quad
+   #1\hfill 27 December 2026}\par
+  \vspace{-7pt}{\color{ink}\rule{\linewidth}{0.55pt}}\par}
 \begin{document}
-\maketitle
-\begin{abstract}
-We give explicit partitions into at most fifteen Sidon sets for each cyclic group of order 155 through 180. Together with earlier certificates through 154 and the modular Golomb ruler spectrum, this determines the first failure at 181. The constructions use translation orbits and a reflection whose exceptional three classes have invariant union. All positive certificates are finite words. We also provide an independent exhaustive replay of the known obstruction.
-\end{abstract}
-\section{Statement and proof}
-Let $M(k)$ be the least positive $n$ such that $\mathbb Z/n\mathbb Z$ has no partition into at most $k$ Sidon sets. In each class all sums of unordered pairs, allowing equal summands, must be distinct. Equivalently all ordered differences of distinct marks must be distinct. Indeed $a-b=c-d$ is equivalent to $a+d=c+b$, and cancelling a common summand rules out degenerate collisions. This parameter is distinct from the threshold on integer intervals.
+\running{Computational research draft}
+{\LARGE\bfseries\color{ink}
+The first cyclic group requiring more than\\[2pt]
+fifteen Sidon colours\par}
+\medskip
+\textbf{Theorem.} The least order of a cyclic group that cannot be
+partitioned into at most fifteen Sidon sets is \(M(15)=181\).
 
-\medskip\noindent\textbf{Theorem.} $M(15)=181$.
+A subset of \(\mathbb Z/n\mathbb Z\) is \emph{Sidon} if all unordered
+two-term sums are distinct modulo \(n\), including doubles. Equivalently,
+all differences of ordered pairs of distinct marks are distinct.
+Indeed, \(a-b=c-d\) is equivalent to \(a+d=c+b\), and one may cancel
+a common summand. The condition is imposed separately in each colour.
 
-\medskip\noindent\textit{Proof.}
-Yang~\cite{yang}, Appendix A, gives colourings with at most fourteen classes for every order through 154. For each of the next 26 orders a word is supplied in \texttt{records/cyclic15.tsv}. Its character at position $i$ starting at zero gives the colour of residue $i$, using digits and the letters A through E. The verification below checks every pair within each class. In particular no monotonicity with respect to the modulus is assumed.
+\heading{1\quad Proof}
+Yang~\cite{yang} gives colourings with at most fourteen classes at every
+order through 154. For each order from 155 through 180 we supply a word
+in \texttt{records/cyclic15.tsv}. Its character at position \(i\), starting
+at zero, gives the colour of residue \(i\). The alphabet consists of the
+digits and letters A through E. We checked each order separately, since a
+colouring for one modulus need not work for a smaller modulus.
 
-Gordon~\cite{gordon}, Section III, gives the spectrum of moduli supporting a 13-mark modular Golomb ruler as $\{168,183\}\cup[193,\infty)\cap\mathbb Z$. Hence each Sidon class at 181 has size at most twelve. Fifteen such classes cannot cover more than 180 residues.\hfill$\square$
+Gordon~\cite{gordon} gives the moduli admitting a 13-mark modular Golomb
+ruler as \(168\), \(183\) and every integer at least \(193\).
+In particular, a Sidon class at 181 has at most twelve marks. Fifteen
+such classes cover at most \(15\cdot12=180\) residues. This proves the
+theorem. The independent verification on page 2 also proves the size
+bound directly.\hfill\(\square\)
 
-\section{How the certificates were found}
-A row is a Sidon subset. In a free group action on uncoloured sites preserving the Sidon property, a row meeting each orbit at most once can be developed by the group. These translates are disjoint and fill precisely the orbits touched. It therefore suffices to cover the quotient by projected rows exactly once. We generated rows up to the affine maps $x\mapsto ux+t$ with $u$ a unit, restoring the images before projecting. The final row is recovered by looking up the exact complementary support.
+\heading{2\quad Finding the colourings}
+Call a Sidon set a row. We generate rows up to maps \(x\mapsto ux+t\)
+with \(u\) a unit, then restore affine images before projection.
+For a free group action preserving the Sidon property, the images of
+a row meeting each orbit at most once are disjoint and fill exactly
+the orbits it meets. We therefore search for an exact cover of the
+orbits by projected rows. The last row is a lookup by complement.
 
 \begin{center}
-\begin{tabular}{ll}
+\begin{tabular}{@{}ll@{}}
 \toprule
-Action & Orders in the certificate \\
+Action & Orders in the certificate\\
 \midrule
-Translation by $n/5$ & 155, 160, 165, 170, 175, 180\\
-Translation by $n/3$ & 171, 174, 177\\
-Reflection & all other orders from 155 through 180\\
+Translation by \(n/5\) & 155, 160, 165, 170, 175, 180\\
+Translation by \(n/3\) & 171, 174, 177\\
+Reflection & All other orders from 155 through 180\\
 \bottomrule
 \end{tabular}
 \end{center}
-For the reflection $f(x)=h-x$ take $h=0$ at odd orders and $h=1$ at even orders. One cannot simply require a large class to be invariant, since two reflected pairs have equal sums. Instead we use three individually asymmetric classes with invariant union, absorbing any fixed point. Start with equal-sized rows $A,B$ aligned on a large common subset by affine normalization. Choose the reflection axis so that $A$ and $f(B)$ are disjoint. Form the third class by taking
+
+For the reflection \(f(x)=h-x\), take \(h=0\) at odd orders and \(h=1\)
+at even orders. Align two equal-sized rows \(A,B\) on a large common
+subset so that \(A\) and \(f(B)\) are disjoint. Put \(S=A\cup B\).
+Test the following third class directly for the Sidon property.
 \[
- ((A\cup B)\cup f(A\cup B)\cup\operatorname{Fix}(f))\setminus(A\cup f(B)).
+  C=\bigl(S\cup f(S)\cup\operatorname{Fix}(f)\bigr)
+       \setminus\bigl(A\cup f(B)\bigr).
 \]
-Test this class directly. After translating the axis back to the chosen $h$, the remaining sites form free pairs. Six quotient rows now supply the other twelve colours.
+The three classes have invariant union and absorb every fixed point.
+Six projected rows on the remaining reflection pairs then give the
+other twelve colours.
 
-At order 179 the initial search aligning seven points of two 12-sets gave no suitable core. Reducing the alignment to six and permitting a pair internal to a row or an absorbed fixed point gave ten candidate outputs. The selected core has sizes $12,12,11$. The 72 remaining pairs admit six projected 12-sets. No failure of this restricted search is used in the proof.
+\newpage
+\running{Fifteen cyclic Sidon colours}
+\textbf{Example at 179.} Aligning seven marks of two 12-sets yielded
+no usable initial triple in the search. Aligning six, and allowing
+an internal reflected pair or a fixed point, yielded ten candidates.
+The chosen classes have sizes \(12,12,11\). The remaining 72 pairs
+admit six projected 12-sets. Only the final word is needed to check
+existence.
 
-\section{Reproduction and limitations}
-From the repository root run \texttt{make verify15}. The Python check enumerates sums including doubles. A separate C++ check enumerates directed displacements. Both require coverage of every order. The positive proof needs only the two data files and either checker. Neither the search engine nor floating-point arithmetic is required.
+\heading{3\quad Verification}
+From the repository root, run \texttt{make verify15}. The Python
+checker enumerates all sums, including doubles. A separate C++ checker
+enumerates directed differences. Both check coverage at every order
+from 1 to 180 using the words in \texttt{problems/benchmarks/yang.tsv}
+and \texttt{records/cyclic15.tsv}.
 
-For an independent replay of the known upper obstruction run \texttt{build/prime\_obstruction 181 13}. Over this prime field, map a pair of marks to $0,1$ and minimize the third residue $e$ over all ordered triples. A progression excludes 2 and reversing the pair gives $3\le e\le91$. Reject triples normalizing to a smaller third entry. Grow increasing prefixes $X$, retaining individually compatible extensions. When adding $x$, reject a later $y$ if it creates a forbidden triple, $x+y=a+b$ or $y-x=a-b$ for distinct $a,b\in X$. This exhausts new collisions involving both marks. Recursion over all surviving choices returns no 13-set. Details and counts accompany the code in \texttt{docs/obstruction.md}.
+\textbf{Minimum third mark.}
+The same command runs an exhaustive search for 13 marks at 181.
+Over this prime field, map a pair of marks to \(0,1\) and minimize the
+third residue \(e\) over all ordered triples. A progression excludes
+\(2\), and reversing the first pair gives \(3\le e\le91\).
+Reject triples that normalize to a smaller third entry.
 
-This draft records an AI-assisted computation. The source comparison is dated 27 December 2026. We make no claim of uniqueness of constructions or of exhaustive bibliographic priority.
+Grow increasing prefixes \(X\), retaining individually compatible
+extensions. When adding \(x\), reject a later \(y\) if it creates
+a forbidden triple or satisfies \(x+y=a+b\) or \(y-x=a-b\) for
+distinct \(a,b\in X\). These tests cover every new collision involving
+both marks. Exhausting all surviving choices gives no 13-set.
+
+\textbf{Circular distances.}
+Run \texttt{make crosscheck181} for an independent search. Each
+unordered pair of distinct marks contributes one distance
+\[
+  d(a,b)=\min\bigl(|a-b|,181-|a-b|\bigr).
+\]
+Repeating a distance would repeat a directed difference.
+First search for a set containing \(0,1,3\). In the absence of any
+triple that normalizes to those marks, search for \(0,1,4\).
+Finally, exclude both triple types and require just \(0,1\).
+All three cases are empty. The counts and pruning arguments are
+in \texttt{docs/obstruction.md}.
+
+\textbf{Formal verification.}
+Run \texttt{make lean181} with Lean 4.24.0 and the matching compiler.
+The theorem \texttt{Cyclic.firstFailure15} checks the positive
+certificates, proves the distance search complete and applies the
+counting argument. The code also handles the case of no usable
+inverse by translating a mark to zero and checking the residual
+domain. It uses \texttt{native\_decide}, so the finite evaluations
+trust Lean's compiler. The proof requires no external size bound
+or C++ output.
+
+This AI-assisted draft makes no claim of uniqueness or priority.
+The source comparison is dated 27 December 2026.
+
 \begin{thebibliography}{9}
-\bibitem{yang} Y.-G. Yang. \emph{Exact certificates for modular Sidon-Ramsey numbers, cyclic lifts and anti-Ramsey partitions}. \href{https://hexagonmath.org/2612.07030v1}{Hexagon 2612.07030v1}, 24 December 2026, Appendix A. Transcribed data under CC BY 4.0.
-\bibitem{gordon} D. M. Gordon. \emph{Modular Golomb rulers and almost difference sets}. \href{https://arxiv.org/abs/2408.16721}{arXiv:2408.16721}, Section III.
+\bibitem{yang} Y.-G. Yang.
+\emph{Exact certificates for modular Sidon-Ramsey numbers, cyclic
+lifts and anti-Ramsey partitions}.
+\href{https://hexagonmath.org/2612.07030v1}{Hexagon 2612.07030v1},
+24 December 2026, Appendix A. Transcribed data under CC BY 4.0.
+\bibitem{gordon} D. M. Gordon.
+\emph{Modular Golomb rulers and almost difference sets}.
+\href{https://arxiv.org/abs/2408.16721v3}{arXiv:2408.16721v3},
+Section III.
 \end{thebibliography}
 \end{document}

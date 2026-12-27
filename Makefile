@@ -113,8 +113,26 @@ $(LB)/Distances.olean: $(LB)/SearchSound.olean $(LB)/Cyclic.olean
 $(LB)/Affine.olean: $(LB)/Distances.olean $(LB)/Normalize.olean
 $(LB)/Cases.olean: $(LB)/Affine.olean
 
-$(LB)/%.olean: lean/%.lean | $(LB)
+$(addprefix $(LB)/,SearchSound.olean Distances.olean Affine.olean Cases.olean): $(LB)/%.olean: lean/%.lean | $(LB)
 	$(CHECK_LEAN) -o $@ $<
 
 lean-search: $(LB)/Cases.olean
 	$(CHECK_LEAN) lean/SearchTests.lean
+
+# Only C emitted by Lean is linked into the evaluation library.
+$(LB)/libSearch.so: $(LB)/Search.c
+	$(LEANC) -DLEAN_EXPORTING -O3 -fPIC -shared -o $@ $<
+
+$(LB)/libNormalize.so: $(LB)/Search.c $(LB)/Normalize.c
+	$(LEANC) -DLEAN_EXPORTING -O3 -fPIC -shared -o $@ $^
+
+.SECONDARY: $(LB)/Triple181.olean
+
+$(LB)/Triple%.olean: lean/Triple%.lean $(LB)/libSearch.so
+	$(CHECK_LEAN) --plugin=$(abspath $(LB)/libSearch.so) -o $@ $<
+
+$(LB)/Bound%.olean: lean/Bound%.lean $(LB)/Triple%.olean $(LB)/Cases.olean $(LB)/libNormalize.so
+	$(CHECK_LEAN) --plugin=$(abspath $(LB)/libNormalize.so) -o $@ $<
+
+.PHONY: lean181
+lean181: $(LB)/Bound181.olean

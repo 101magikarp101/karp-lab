@@ -108,9 +108,9 @@ each verified milestone to `origin work`.
   (`make crosscheck209` and `make crosscheck207`) are complete and logged in
   [experiments/distances209.jsonl](experiments/distances209.jsonl) and
   [experiments/distances207.jsonl](experiments/distances207.jsonl).
-- Run `make lean lean-search`. Continue from
-  [the proof outline](lean/README.md#proving-size-bounds)
-  to eliminate the external `SizeBound` hypotheses in Lean.
+- Run `make lean181` for the complete proof of $M(15)=181$. Use the
+  [four-case reduction](lean/README.md#proving-size-bounds) at 209
+  and 207 to remove the remaining external size bounds.
 
 ## Verification and other directions
 
