@@ -44,28 +44,27 @@ the Lean proof.
 
 Run `make lean-search` to compile [the finite search](Search.lean) and
 check the [proofs about distance masks and pruning](SearchSound.lean).
-The main lemma so far is `Cyclic.Search.Safe.legal_pair`. If a target
-has distinct distances and respects the forbidden triples, choosing
-one target mark leaves each other unused target mark individually legal.
-This result does not yet remove either size hypothesis from `Cyclic.lean`.
+The theorem `Cyclic.Search.Safe.run_ok` proves that the search finds
+any safe target of at least the requested size, provided it lies in
+the domain and contains all required marks. Safety here means that
+distinct unordered pairs have disjoint distance masks and no triple
+in the target is forbidden. The proof follows the target through
+pruning and selects its first available mark at each branching step.
+It needs no assumption about the order of the target.
 
-The next proof steps are as follows.
+[Small controls](SearchTests.lean) check positive and negative examples
+and print the axioms of this theorem. The completeness proof uses
+only `propext`, `Classical.choice` and `Quot.sound`.
 
-1. Maintain the invariant that the pool contains `encode n prev x` for
-   every remaining target mark `x`. Prove that `trim` preserves it using
-   `Safe.legal_pair`. Use the distinct marks to bound the target length
-   by the pool length.
-2. Prove that `choose` reaches the first target item in the pool. Its
-   suffix still contains every other target item. Induct on the required
-   count in `search` and the forced list in `force` to show that a valid
-   target containing the required marks implies `run = true`.
-3. Derive distance separation from `Cyclic.Sidon` for the relevant odd
-   orders. Prove that distinct distances below 128 give disjoint masks.
-   Relate the forbidden triples to invertible affine normalizations.
-4. Prove that the normalized cases cover every target. One way to handle
-   the absence of a unit difference is to translate one mark to zero and
-   restrict the domain to zero and the nonunits. Check each case with
-   Lean before deriving `SizeBound`. Start with order 181.
+The remaining steps before removing the size hypotheses are as follows.
+
+1. Derive distance separation from `Cyclic.Sidon` and show that distinct
+   distances below 128 give disjoint masks.
+2. Prove that affine normalizations preserve the Sidon property and
+   cover all cases. In the absence of a unit difference one can translate
+   one mark to zero and restrict the domain to zero and the nonunits.
+3. Check the resulting finite searches in Lean and derive `SizeBound`,
+   starting with order 181.
 
 A successful compilation of these modules alone is not an exhaustive
 search. The existing `make lean` target remains independent of them.

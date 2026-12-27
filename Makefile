@@ -93,4 +93,5 @@ lean:
 lean-search:
 	mkdir -p $(B)/lean
 	$(LEAN) --root=lean -o $(B)/lean/Search.olean lean/Search.lean
-	LEAN_PATH=$(abspath $(B)/lean) $(LEAN) --root=lean lean/SearchSound.lean
+	LEAN_PATH=$(abspath $(B)/lean) $(LEAN) --root=lean -o $(B)/lean/SearchSound.olean lean/SearchSound.lean
+	LEAN_PATH=$(abspath $(B)/lean) $(LEAN) --root=lean lean/SearchTests.lean
