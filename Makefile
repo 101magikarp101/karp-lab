@@ -2,7 +2,7 @@ CXX ?= c++
 CXXFLAGS ?= -O3 -std=c++20 -Wall -Wextra -Wpedantic
 LEAN ?= $(or $(wildcard .cache/lean-4.24.0-linux/bin/lean),lean)
 B := build
-SOLVERS := modular core quotient reflection_tail develop reflect207 partial11 paired207
+SOLVERS := modular core quotient reflection_tail develop reflect207 partial11 paired207 triples207
 BIN := $(addprefix $(B)/,differences prime_obstruction distances $(SOLVERS))
 .PHONY: all test benchmark verify15 verify16 crosscheck181 crosscheck207 crosscheck209 lean lean-search paper
 

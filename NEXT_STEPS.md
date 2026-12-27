@@ -13,10 +13,10 @@ every such partition would instead give $M(16)=207$.
 
 At 207, Gordon excludes 14 marks. A colouring therefore needs fifteen
 classes of size 13 and one of size 12. The [batched search](docs/cyclic16.md#reusing-the-first-two-pairs)
-has recorded 1,425,000 trials at batch size 512 without a solution.
+has recorded 1,525,000 trials at batch size 512 without a solution.
 Batches can overlap. See the [summaries](experiments/reflect207.jsonl)
-and [journal](JOURNAL.md). Seeds 2000–2002 and 2101 completed.
-The next seeds are 2003 (ordinary) and 2102 (--short-centre).
+and [journal](JOURNAL.md). Seeds 2000–2003 and 2101–2102 completed.
+The next seeds are 2004 (ordinary) and 2103 (--short-centre).
 The seed 1811 control
 (`build/reflect207 1811 1100 512 <build/207.txt`) took 3.27 CPU seconds
 for 67,945,855 branches and 285,819 full unions on this EPYC.
@@ -38,9 +38,15 @@ The [pair-union classification](docs/cyclic16.md#which-involutions-can-preserve-
 is complete. Only reflection survives. Run `make build/checkpaired207`,
 `build/paired207 <build/207.txt`, and `build/checkpaired207 <build/207.txt`
 to reproduce it. The programs use different normalizations (300 and
-78 tails). No workers at this checkpoint. Next run seeds 2003 and
-2102 and look for a way to solve multiple tails together or to go
-beyond involutions.
+78 tails). No workers at this checkpoint.
+
+**Current experiment.** Run `make build/triples207` and
+`build/triples207 <build/207.txt` to check the order-three obstruction
+outlined in JOURNAL.md. Still preliminary. Next verify independently
+by indexing projected supports for translation, generating the
+third row directly on forced moving sites for the multiplier, and
+checking the 12-point complement by differences. Run seeds 2004
+and 2103 as resources allow.
 
 ### Restart from a clean checkout
 
@@ -64,7 +70,7 @@ each. With four CPUs, use up to four workers. A 50,000-trial run should give a c
 (
   set -eC
   ulimit -t 1800 -v 3000000 -f 8192
-  seed=2000
+  seed=2004
   mkdir -p runs/207
   out="runs/207/$seed"
   build/reflect207 "$seed" 50000 512 < build/207.txt > "$out.tsv" 2> "$out.json"

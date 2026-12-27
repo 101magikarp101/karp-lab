@@ -298,3 +298,21 @@ full partner of the short row and checked 78 tails in 7.3 CPU seconds
 (cap 120, 1,500,000 KiB). Both deterministic. The full-pair counts
 matched for all three involutions. This justifies returning to the
 ordinary and short-centre families for searches with paired unions.
+
+## 2026-12-27 · 10:25–10:28 UTC · preliminary order-three enumeration
+
+Seeds 2003 and 2102 completed 50,000 batched trials each, no cover,
+same limits as 2002 and 2101. Running total 1,525,000 trials.
+
+At order three a fixed-point-free translation partitions the group
+into 69 triples. If four disjoint unions of three full classes are
+translation-invariant, 17 triples remain for three full classes and
+the short one. The [first enumeration](solvers/triples207.cpp) found
+192 disjoint placements modulo normalization there but no valid short
+complement. For a multiplier fixing 69 sites all the moving orbits
+are also translation triples. Every invariant union of three full
+classes found (834 ordered normalized triples) consisted of three
+translates by 69. The symmetric difference between two projections
+onto moving triples can have size at most three because each row may
+double up in only one triple. Deterministic run, 9.71 CPU seconds,
+120-second limit and 1,500,000 KiB. Independent check pending.
