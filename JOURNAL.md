@@ -775,3 +775,19 @@ regions have the expected size and are invariant under the three
 multipliers. The 77-site enumeration and the five-pair exclusions
 still need independent checks. Caps 300 CPU seconds per process for
 these searches and 2,000,000 KiB for all runs. No local jobs active.
+
+## 2026-12-27 · 15:57 UTC · 4-CPU AVX2 reflection wave 3 (200,000 trials)
+
+Completed four concurrent 50,000-trial runs at batch size 512 on the
+4-CPU AVX2 Xeon host with the per-batch incidence filter (caps: 1,800
+CPU seconds, 3,000,000 KiB, 8,192 output blocks per worker), all
+negative:
+
+- Seed 5004 (ordinary): 201.891 CPU seconds.
+- Seed 5005 (ordinary): 199.161 CPU seconds.
+- Seed 5006 (ordinary): 200.579 CPU seconds.
+- Seed 5202 (`--short-centre`): 197.968 CPU seconds.
+
+Logged in [experiments/reflect207.jsonl](experiments/reflect207.jsonl).
+Total logged batched trials: 4,275,000 (with possible overlap).
+
