@@ -214,7 +214,16 @@ discard this branch. Otherwise check for three pairwise disjoint rows.
 Each has 13 sites, so disjointness suffices. The `union_hits` count
 records how often the necessary union check passed.
 
-On AVX-512, one scan of the row pool filters candidates for five
+On AVX-512 with VBMI2, for 512 through 65,536 pool entries the
+solver builds a bitset for each of the 64 sites. For a first row
+take the union of the twelve bitsets corresponding to its explicit
+sites. Complementing this union gives exactly its compatible rows.
+The solver packs their indices in increasing order in 16-bit lanes
+before gathering the rows. Padding bits are set in every site column,
+so the padding never selects a row. The control cases include final
+indices 65,534, 65,535 and 65,536, the last using the fallback.
+
+In the AVX-512 fallback, one scan of the row pool filters candidates for five
 choices of the first row. Each choice has its own padded slice of the
 scratch buffer. Processing the slices in order preserves the search
 order, including a partial final batch. The solver evaluates the union

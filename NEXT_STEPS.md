@@ -30,9 +30,10 @@ trial 190. See the [replay commands](docs/cyclic16.md#deleting-one-site-at-207).
 The [local repair check](docs/cyclic16.md#how-many-full-classes-must-change)
 is complete. Run `make crosscheckrepair207`. Every solution must
 replace at least seven full classes of this word.
-A prototype incidence filter saved about 7% at 4096 trials on seed
-1811. Test packed 16-bit indices around the length boundary before
-adoption. Explore splitting the eight pairs between two distinct
+The packed incidence filter passed all controls in four builds.
+Run `build/reflect207 1811 4096 512 --rare <build/207.txt` to check
+190,566,339 branches and 1,247,388 union hits. Seed 4102 is running
+on the previous build. Explore splitting the eight pairs between two distinct
 involutions, where each of the two regions has both symmetries.
 Repeat only unlogged reflection seeds.
 The seven-image result and the full 13-mark library were reproduced

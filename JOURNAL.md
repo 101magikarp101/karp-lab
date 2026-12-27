@@ -601,3 +601,9 @@ Compressing 16-bit row indices before gathering took 5.03 vs
 vector gave 9.94 vs 10.73 CPU seconds for 4,096 trials. Counts
 agreed exactly (190,566,339 branches, 1,247,388 union hits at 4,096).
 Prototype caps 90 seconds and 2,000,000 KiB. Controls excluded.
+
+The integrated incidence path used 9.53 CPU seconds on the 4,096
+trial control (160 CPU second cap, 2,000,000 KiB). Branch and union
+counts matched. The new length controls cover 511 to 65,537 rows
+at selected boundaries. Native, scalar, AVX2 and UBSan passed 1,019
+exact-cover and 1,197 pivot controls. make test verify16 passed.

@@ -76,6 +76,12 @@ struct Cover65 {
         rest.resize(n + 8);
         matches.resize(n);
 #if defined(__AVX512F__) && !defined(COVER65_SCALAR)
+#if defined(__AVX512VBMI2__) && defined(__AVX512BW__) && defined(__AVX2__)
+        // Each stored pool index fits in 16 bits, including at n = 65536.
+        if (n >= 512 && n <= 65536 &&
+            std::all_of(first.begin(), first.end(), [](U a){ return std::popcount(a)==12; }))
+            return indexed(n);
+#endif
         // Scan the same pool for several first rows at a time.
         constexpr int width = 5;
         next.resize(width * (n + 8));
@@ -128,6 +134,66 @@ private:
     }
 
 #if defined(__AVX512F__) && !defined(COVER65_SCALAR)
+#if defined(__AVX512VBMI2__) && defined(__AVX512BW__) && defined(__AVX2__)
+    // Bit i in a site column means pool[i] uses that site. Set the
+    // padding bits in all columns so no invalid index can be gathered.
+    bool indexed(int n) {
+        int stride = ((n+511)/512)*8;
+        std::vector<U> table(64*stride), available(stride);
+        for (int i=0; i<n; ++i) {
+            U bit = U(1) << (i%64);
+            for (U x=pool[i]; x; x &= x-1)
+                table[std::countr_zero(x)*stride + i/64] |= bit;
+        }
+        for (int i=0; i<64; ++i) {
+            auto col = table.data() + i*stride;
+            if (n%64) col[n/64] |= ~U(0) << (n%64);
+            std::fill(col+(n+63)/64, col+stride, ~U(0));
+        }
+
+        next.resize(n+8);
+        std::vector<std::uint16_t> indices(n+32), sequence(stride*64);
+        for (int i=0; i<stride*64; ++i) sequence[i] = std::uint16_t(i);
+        for (U a : first) {
+            const U* col[12];
+            int p = 0;
+            for (U x=a; x; x &= x-1)
+                col[p++] = table.data() + std::countr_zero(x)*stride;
+            for (int i=0; i<stride; i+=8) {
+                __m512i bad = _mm512_loadu_si512(col[0]+i);
+                for (int j=1; j<12; ++j)
+                    bad = _mm512_or_si512(bad, _mm512_loadu_si512(col[j]+i));
+                _mm512_storeu_si512(available.data()+i, _mm512_xor_si512(bad,_mm512_set1_epi64(-1)));
+            }
+            // Each store writes 32 lanes. Every entry, including
+            // scratch space read by a partial gather, is either a
+            // valid index or zero. Only count rows are used below.
+            int count = 0;
+            for (int k=0; k<stride; ++k) {
+                for (int h : {0,32}) {
+                    unsigned bits = unsigned(available[k] >> h);
+                    auto pos = _mm512_loadu_si512(sequence.data()+k*64+h);
+                    _mm512_storeu_si512(indices.data()+count, _mm512_maskz_compress_epi16(bits,pos));
+                    count += std::popcount(bits);
+                }
+            }
+            if (count < 4) continue;
+            for (int x=0; x<count; x+=8) {
+                auto pos = _mm_loadu_si128(reinterpret_cast<const __m128i*>(indices.data()+x));
+                auto j = _mm256_cvtepu16_epi32(pos);
+                auto v = _mm512_mask_i32gather_epi64(_mm512_setzero_si512(),255,j,pool.data(),8);
+                _mm512_storeu_si512(next.data()+x,v);
+            }
+            int r = 0, m = 0;
+            U pivot = rare ? rare_pivot(a,next.data(),count) : ~a & (a+1);
+            split(next.data(),count,pivot,r,m);
+            branches += r;
+            if (m >= 3 && test(a,r,m)) return true;
+        }
+        return false;
+    }
+#endif
+
     template<int W>
     bool batch(const U* lead, int n) {
         __m512i key[W];

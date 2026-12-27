@@ -84,6 +84,19 @@ int main() {
         check(cover, rows, false);
     }
 
+    // A long prefix of incompatible rows leaves only four good
+    // indices, the last of which may be the largest 16-bit index.
+    for (int size : {511,512,513,543,544,545,575,576,577,65535,65536,65537}) {
+        for (bool rare : {false,true}) {
+            cover.rare = rare;
+            std::vector<Mask> rows(size-4, (b ^ 1) | (Mask(1) << 52));
+            rows.insert(rows.end(), {a,b,c,d,e});
+            check(cover,rows,true);
+            rows.back() = c;
+            check(cover,rows,false);
+        }
+    }
+
     // Check column counts by direct summation, including final vector
     // padding, saturated lanes, and the large-count fallback.
     std::mt19937_64 bits(207);
@@ -124,5 +137,5 @@ int main() {
             check(cover, rows, expected);
         }
     }
-    std::cout << "PASS 971 exact-cover and 1197 pivot controls\n";
+    std::cout << "PASS 1019 exact-cover and 1197 pivot controls\n";
 }
