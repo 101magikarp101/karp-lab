@@ -16,7 +16,7 @@ No helper queues launched by the main thread.
 - Main thread coordinates, checks results and develops exact bounds.
 - A · Unrestricted search, start at 11000.
 - B · Symmetry search, start at 12000.
-- C · Exact trades, begin at five deletions.
+- C · [Exact trades](queue/z18-C.md) independently checked through four. Next five deletions, threshold six.
 
 ## Completed · Order 207 solved — $M(16) = 209$
 
