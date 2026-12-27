@@ -18,3 +18,4 @@
 {"n":207,"seed":8016,"trials":150000,"eligible":3774408,"rare":true,"batch_size":512,"branches":7010279315,"union_hits":46379388,"found":false,"cpu_s":161.464}
 {"n":207,"seed":8017,"trials":150000,"eligible":3774408,"rare":true,"batch_size":512,"branches":7020493625,"union_hits":46357283,"found":false,"cpu_s":165.561}
 {"n":207,"seed":8205,"trials":150000,"eligible":3774408,"rare":true,"short_centres":74,"batch_size":512,"branches":7007124989,"union_hits":45907820,"found":false,"cpu_s":163.447}
+{"n":207,"seed":8018,"trials":40035,"eligible":3774408,"rare":true,"batch_size":512,"branches":1877813218,"union_hits":12372211,"found":true,"cpu_s":49.001}
