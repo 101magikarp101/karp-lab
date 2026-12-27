@@ -61,3 +61,41 @@ few candidates cannot reach the target size.
 All three cases were empty at 181 for 13 marks. As a further check, the
 first two cases agree at every prefix size from 3 onward with the
 corresponding branches of the minimum-third search.
+
+## Fourteen marks at 207 and 209
+
+The [affine enumerator](../solvers/modular.cpp) found no 14-mark set
+at either order. See the [two summaries](../experiments/obstructions16.jsonl).
+These runs reproduce exclusions in the published spectrum. To replay them,
+run the following commands after `make`.
+
+```sh
+build/modular 207 14 0
+build/modular 209 14 0
+```
+
+The last argument removes the orbit limit. In both summaries, `raw` is
+zero, `stopped_early` is false and `all_have_unit_by_count` is true.
+Indeed, a 14-mark Sidon set has 182 distinct nonzero directed differences.
+Only 74 nonzero residues at 207 and 28 at 209 are nonunits. Thus some
+ordered pair can be mapped to 0 and 1 by an invertible affine map.
+The enumerator minimizes the third mark over all such pairs. It excludes
+progressions with any step and excludes earlier triple types only under
+unit multipliers. The least normalized third mark of a valid set therefore
+survives these exclusions.
+
+For an independent check, the circular-distance verifier accepts
+`--units` at odd orders up to 255. It rejects parameters where the count
+does not guarantee a unit difference. In the three cases above, triple
+types use only unit multipliers, and the last case chooses a pair with a
+unit difference. The distance test itself needs only odd order.
+The full runs below are pending. Small composite cases are in `make test`.
+
+```sh
+build/distances 209 14 --units
+build/distances 207 14 --units
+```
+
+For each order, check that the three cases ran in order 3, 4, 0 and
+that the final line reports the requested order, 14 marks, an empty
+witness and result `empty`.

@@ -46,6 +46,22 @@ class Modular(unittest.TestCase):
             self.assertNotEqual(subprocess.run(['build/distances', modulus, '4'],
                                                capture_output=True).returncode, 0)
 
+    def test_odd_composite_decision(self):
+        for n in (9, 15, 21, 25):
+            for k in (4, 5):
+                with self.subTest(n=n, k=k):
+                    out = subprocess.check_output(["build/distances", str(n), str(k), "--units"])
+                    result = json.loads(out.splitlines()[-1])
+                    if result["result"] == "exists":
+                        self.assertIn(tuple(result["witness"]), slow(n, k))
+                    else:
+                        self.assertEqual(result["result"], "empty")
+                        self.assertFalse(any(slow(n, k)))
+        for n, k in ((15, 3), (18, 5), (257, 5)):
+            proc = subprocess.run(["build/distances", str(n), str(k), "--units"],
+                                  capture_output=True)
+            self.assertNotEqual(proc.returncode, 0)
+
     def test_orbits(self):
         for n in range(7, 23):
             for k in (3, 4, 5):

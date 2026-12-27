@@ -1,16 +1,16 @@
-// Independent prime-order search using only undirected circular distances.
+// Independent search at odd orders using only undirected circular distances.
 // See docs/obstruction.md for the three cases and the candidate invariant.
 #include <algorithm>
-#include <array>
 #include <bitset>
 #include <cstdint>
 #include <ctime>
 #include <iostream>
+#include <numeric>
 #include <stdexcept>
 #include <string>
 
 namespace {
-constexpr int Max = 191;
+constexpr int Max = 255;
 using Distances = __uint128_t;
 using Points = std::bitset<Max>;
 
@@ -29,6 +29,7 @@ std::uint64_t visits[Max];
 void exclude(int t) {
     for (int a = 0; a < p; ++a) {
         for (int d = 1; d < p; ++d) {
+            if (std::gcd(d, p) != 1) continue;
             int b = (a + d) % p;
             int c = (a + t * d) % p;
             banned[a][b].set(c);
@@ -89,13 +90,20 @@ bool run(int forced) {
 }
 
 int main(int argc, char** argv) try {
-    if (argc != 3) throw std::runtime_error("usage: distances prime marks");
+    bool unit_count = argc == 4 && std::string(argv[3]) == "--units";
+    if (argc != 3 && !unit_count)
+        throw std::runtime_error("usage: distances modulus marks [--units]");
     p = std::stoi(argv[1]);
     goal = std::stoi(argv[2]);
-    if (p < 5 || p > Max || goal < 3 || goal > Max)
-        throw std::runtime_error("outside supported range");
-    for (int d = 2; d * d <= p; ++d)
-        if (p % d == 0) throw std::runtime_error("modulus must be prime");
+    if (p < 5 || p > (unit_count ? Max : 191) || p % 2 == 0 || goal < 3 || goal > Max)
+        throw std::runtime_error("outside supported odd range");
+    int nonunits = 0;
+    for (int d = 1; d < p; ++d) nonunits += std::gcd(d, p) != 1;
+    if (!unit_count && nonunits) throw std::runtime_error("use --units for composite orders");
+    // Every ordered pair has a distinct nonzero difference. At least one
+    // must be a unit before we are allowed to fix 0 and 1.
+    if (goal * (goal - 1) <= nonunits)
+        throw std::runtime_error("count does not guarantee a unit difference");
     for (int a = 0; a < p; ++a) {
         for (int b = 0; b < p; ++b) {
             int d = std::abs(a - b);
