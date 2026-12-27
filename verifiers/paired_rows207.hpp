@@ -108,7 +108,7 @@ void full_pairs() {
                 }
         }
     }
-    std::cout << "u=" << u << " normal=" << normal << " exceptional=" << exceptional << std::endl;
+    std::cerr << "u=" << u << " normal=" << normal << " exceptional=" << exceptional << std::endl;
 }
 
 } // namespace

@@ -34,3 +34,5 @@
 {"n":207,"seed":5001,"trials":50000,"eligible":3774408,"rare":true,"batch_size":512,"branches":2347303685,"union_hits":15564313,"found":false,"cpu_s":215.656}
 {"n":207,"seed":5100,"trials":50000,"eligible":3774408,"rare":true,"dense":true,"scored":802816,"tail_rows":303940682,"pivot_rows":54559294,"batch_size":512,"branches":2443822635,"union_hits":22072242,"found":false,"cpu_s":252.576}
 {"n":207,"seed":5200,"trials":50000,"eligible":3774408,"short_centres":74,"batch_size":512,"branches":3179897384,"union_hits":13367290,"found":false,"cpu_s":204.533}
+{"n":207,"seed":4005,"trials":50000,"eligible":3774408,"rare":true,"batch_size":512,"branches":2340019181,"union_hits":15458056,"found":false,"cpu_s":116.226}
+{"n":207,"seed":4203,"trials":50000,"eligible":3774408,"rare":true,"short_centres":74,"batch_size":512,"branches":2349303291,"union_hits":15562628,"found":false,"cpu_s":111.207}

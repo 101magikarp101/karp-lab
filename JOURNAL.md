@@ -691,3 +691,19 @@ output blocks per worker), all negative:
 Logged in [experiments/reflect207.jsonl](experiments/reflect207.jsonl).
 Total logged batched trials: 3,675,000 (with possible overlap).
 
+
+## 2026-12-27 · 15:42 UTC · three-pair search design
+
+For three full pairs, normalize a pair with the largest number of
+partially occupied Klein four-group orbits. One other pair must cover
+a majority of any odd list of its missing halves. After choosing it,
+look up the third pair by the remaining partial orbits. For the first
+131,072 second candidates at multiplier 206 two implementations of
+the column-count filter gave 10,530,359 candidates and 565,566
+lookups in 4.44 and 3.02 CPU seconds (120 and 75 second caps).
+No support in this partial control. The tracked program passed
+589,824 majority checks and matched direct enumeration on 260 toy
+rows (65 second cap). Each cap includes a 2,000,000 KiB memory limit.
+
+Seeds 4005 and 4203 completed 50,000 trials each in 116.226 and
+111.207 CPU seconds, no cover. Same caps as 4001.

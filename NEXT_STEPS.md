@@ -13,16 +13,16 @@ every such partition would instead give $M(16)=207$.
 
 The 14-mark exclusion forces fifteen classes of size 13 and one of
 size 12. The [batched search](docs/cyclic16.md#reusing-the-first-two-pairs)
-has recorded 3,675,000 trials at batch size 512 without a solution.
+has recorded 3,775,000 trials at batch size 512 without a solution.
 Batches can overlap. The [summaries](experiments/reflect207.jsonl)
 include the seed ranges and flags. New ordinary, dense and short-centre
-workers can use disjoint ranges starting at 4005, 4104 and 4203
+workers can use disjoint ranges starting at 4006, 4104 and 4204
 respectively (or 5002, 5101 and 5201 in the 5000–5299 AVX2 queue).
 Reserve 3000–3299 and 5000–5299 for active campaigns.
 
-On the two-CPU host 4103 finished without a cover and 4005 is
-running as below. Next use 4203 adding `--short-centre` and 4104
-adding `--dense` to the base command.
+On the two-CPU host 4005 and 4203 finished without a cover.
+Next run 4104 as below. Then 4006 removing `--dense` and 4204
+replacing it with `--short-centre`.
 The [punctured certificate](records/punctured207.tsv) covers every
 site except zero with sixteen colours, with G marking the hole. Run
 `python3 -m unittest tests.test_certificates.Checks.test_punctured207`
@@ -39,13 +39,23 @@ The [mixed-involution check](docs/cyclic16.md#mixing-two-affine-involutions-at-2
 now matches for all 2,384 regions of size 52 and 17 of size 51.
 Run `make crosscheckmixed207 crosscheckshort207`. One or two
 minority pairs reduce to a single involution for existence. The
-alignment argument works for any region size. Next investigate
-three full minority pairs. Project the four-element group to its
-60 orbits, distinguish the two halves under the minority multiplier
-and match triples with zero XOR of their partially occupied orbits.
-Normalize one union by scaling, prefer a smallest partial count.
-Estimate resources before extending to a three-pair region containing
-the short class or to a four-four split.
+alignment argument works for any region size. The first three-pair
+program passed the small direct checks. Start the full runs as follows.
+
+```bash
+make library207 build/threepairs207
+build/threepairs207 --test
+(
+  ulimit -t 300 -v 2000000 -f 8192
+  for u in 116 91 206; do
+    build/threepairs207 "$u" <build/207.txt >"build/three-$u.txt" || exit 1
+  done
+)
+```
+
+No completed three-pair result yet. Independently check the output
+before drawing conclusions. Then try a region of three pairs containing
+the short class, or a four-four split if feasible.
 Repeat only unlogged reflection seeds.
 The seven-image result and the full 13-mark library were reproduced
 on this host.
@@ -108,10 +118,10 @@ use up to four concurrent workers, including any Lean size checks.
 (
   set -eC
   ulimit -t 1800 -v 3000000 -f 8192
-  seed=4005
+  seed=4104
   mkdir -p runs/207
   out="runs/207/$seed"
-  build/reflect207 "$seed" 50000 512 --rare < build/207.txt > "$out.tsv" 2> "$out.json"
+  build/reflect207 "$seed" 50000 512 --rare --dense < build/207.txt > "$out.tsv" 2> "$out.json"
   cat "$out.json"
   if test -s "$out.tsv"; then
     python3 -O verifiers/sums.py "$out.tsv"

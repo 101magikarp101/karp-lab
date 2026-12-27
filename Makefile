@@ -167,3 +167,6 @@ crosscheckmixed207: library207 $(B)/mixed207 $(B)/checkmixed207
 crosscheckshort207: library207 $(B)/mixed207 $(B)/checkmixed207
 	$(B)/mixed207 --short < $(B)/207.txt > $(B)/mixed-short.tsv
 	$(B)/checkmixed207 $(B)/mixed-short.tsv --short < $(B)/207.txt
+
+$(B)/threepairs207: verifiers/threepairs207.cpp verifiers/paired_rows207.hpp | $(B)
+	$(CXX) $(CXXFLAGS) -march=native $< -o $@
