@@ -1,5 +1,6 @@
 // Given the full affine library at 207, test partial order-11 developments.
 // Require 15 full rows in all. This relaxation ignores the last 12 sites.
+#include "clique8.hpp"
 #include <algorithm>
 #include <array>
 #include <bit>
@@ -89,7 +90,8 @@ bool canonical(int m) {
 }
 
 int main(int argc, char** argv) {
-    int missing = argc == 2 ? std::stoi(argv[1]) : 3;
+    int filter = argc == 3 ? std::stoi(argv[2]) : -1;
+    int missing = argc >= 2 ? std::stoi(argv[1]) : 3;
     if (missing < 0 || missing > 4) throw std::invalid_argument("expected 0..4 omissions");
     Row a;
     while (std::cin >> a[0]) {
@@ -102,7 +104,7 @@ int main(int argc, char** argv) {
     if (bases.size() != 493) throw std::invalid_argument("expected complete library");
     std::cout << "base\tshift\tomitted\tcandidates\tmax_extra\n";
     for (int b = 0; b < int(bases.size()); ++b)
-        for (int t = 0; t < 23; ++t) if (anchor(bases[b], t)) {
+        for (int t = 0; t < 23; ++t) if ((filter < 0 || b == filter) && anchor(bases[b], t)) {
             index_rows(missing);
             for (int m = 0; m < 2048; ++m) {
                 int count = std::popcount(unsigned(m));
@@ -114,7 +116,7 @@ int main(int argc, char** argv) {
                     rows.insert(rows.end(), bins[h].begin(), bins[h].end());
                     if (!h) break;
                 }
-                int best = extend(left);
+                int best = count == 4 ? Clique8{}.solve(rows) : extend(left);
                 std::cout << b << '\t' << t << '\t' << m << '\t' << rows.size()
                           << '\t' << best << std::endl;
                 if (best == left) return 2; // investigate the surviving case

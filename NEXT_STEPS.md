@@ -44,11 +44,27 @@ The [order-three exclusion](docs/cyclic16.md#four-disjoint-triples-of-full-class
 is complete. Run `make build/checktriples207`, then
 `build/triples207 <build/207.txt` and `build/checktriples207 <build/207.txt`.
 Both found 834 normalized multiplier triples, and 144 placements in
-17 translation cosets with no valid complement. Next run seed 2005 on the ordinary search
-and 2104 with --short-centre. After reset repeat only unlogged jobs. Two reflection
-centres reduce to one by [translation](docs/cyclic16.md#allowing-two-reflection-centres).
-Unrolling the union loop showed only small and variable gains. An open structural check is whether seven
-images of one order-11 orbit can coexist with eight other full rows.
+17 translation cosets with no valid complement. Seed 2005 (ordinary, 50,000 trials, batch 512, cap
+1,200 seconds and 3,000,000 KiB) is in progress. Repeat only if
+unlogged. Two reflection centres reduce to one by
+[translation](docs/cyclic16.md#allowing-two-reflection-centres).
+
+**Current experiment.** Test seven images of one order-11 orbit
+with eight other full classes. On a clean build with the library,
+run the following for b=13 then 132 then 113 (twice as many cases).
+Skip any completed table already checkpointed to experiments/.
+
+```bash
+b=13
+(ulimit -t 1200 -v 1500000 -f 8192
+ build/partial11 4 "$b" <build/207.txt >"build/seven-$b.tsv")
+```
+
+Expect 52 data rows for each of 13 and 132 and 104 for 113.
+Exit 2 means an eight-row extension may need checking with the
+residual short class. Use a separate implementation to verify before
+claiming a better bound. The previous Python checker only handles
+0–3 omissions.
 
 ### Restart from a clean checkout
 

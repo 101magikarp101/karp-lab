@@ -11,6 +11,11 @@ all: $(BIN)
 $(B):
 	mkdir -p $@
 
+$(B)/partial11: solvers/clique8.hpp
+
+$(B)/test_clique8 $(B)/test_clique8_scalar: tests/clique8.cpp solvers/clique8.hpp | $(B)
+	$(CXX) $(CXXFLAGS) -march=native $(if $(findstring _scalar,$@),-DCLIQUE_SCALAR) $< -o $@
+
 $(B)/reflect207 $(B)/paired207: solvers/cover65.hpp
 
 $(B)/checktriples207: verifiers/triples207.cpp | $(B)
@@ -29,7 +34,9 @@ benchmark: $(B)/differences
 $(B)/test_cover65 $(B)/test_cover65_scalar: tests/cover65.cpp solvers/cover65.hpp | $(B)
 	$(CXX) $(CXXFLAGS) -march=native $(if $(findstring _scalar,$@),-DCOVER65_SCALAR) $< -o $@
 
-test: all benchmark $(B)/test_cover65 $(B)/test_cover65_scalar
+test: all benchmark $(B)/test_clique8 $(B)/test_clique8_scalar $(B)/test_cover65 $(B)/test_cover65_scalar
+	$(B)/test_clique8
+	$(B)/test_clique8_scalar
 	$(B)/test_cover65
 	$(B)/test_cover65_scalar
 	python3 -m unittest discover -s tests -v

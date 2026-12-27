@@ -348,3 +348,17 @@ the AVX-512 union loop by 2, 4 or 3 on the usual 1,100-trial 1811
 control cost 3.87, 3.84 and 4.15 CPU seconds against 4.31 in the same
 session and 3.27 in an earlier baseline (60 CPU seconds, 1,000,000
 KiB each). Same branch and union counts. Kept the simpler loop.
+
+## 2026-12-27 · 10:32–10:35 UTC · packing seven-image remainders
+
+On anchor (13,12) omitting images 0 through 3, two prototypes found
+a maximum of seven further rows out of 5,009 candidates. A list-based
+clique search used 18.3 CPU seconds and a [compressed version](solvers/clique8.hpp)
+5.75 (limits 45 seconds, 1,500,000 KiB). It packs the subgraph of
+each first vertex's later neighbors into consecutive bits, then
+intersects adjacency sets. A first test with a large dense multipartite
+graph was stopped after a few seconds. Replaced it by sparse controls
+with known optima spanning the compression widths. Scalar and native
+builds passed 512 controls each, including 500 brute comparisons.
+`make test verify16` passed and the old 88-case table reproduced
+exactly. No change yet to the certified seven-image upper bound.
