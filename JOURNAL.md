@@ -191,3 +191,22 @@ The unrestricted affine enumerator also reproduced the published
 The independent distance verifier passed the small composite controls.
 Lean checked the [pair pruning lemma](lean/README.md#work-in-progress-on-upper-bounds).
 The full distance runs and the Lean size bounds remain open tasks.
+
+## 2026-12-27 · 07:41–07:47 UTC · independent 14-mark exclusions at 207 and 209
+
+Pulled `7d4ed5d` on a 4-CPU Xeon server (15 GiB RAM, AVX2/BMI2, no AVX-512)
+and reproduced `make test verify16` and `make lean lean-search` with Lean
+4.24.0. Rebuilt `build/207.txt` with `build/modular 207 13 0` in 295.96 CPU
+seconds; the SHA-256 digest matched `82b30f76...f6eddb` (493 orbits).
+
+Completed both pending circular-distance exclusions under `ulimit -t 1800 -v 3000000 -f 8192`:
+
+- `build/distances 209 14 --units` exhausted cases `3`, `4` and `0` in
+  286.21 CPU seconds and returned `empty` ([log](experiments/distances209.jsonl)).
+- `build/distances 207 14 --units` exhausted cases `3`, `4` and `0` in
+  310.03 CPU seconds and returned `empty` ([log](experiments/distances207.jsonl)).
+
+Together with [the affine enumerator runs](experiments/obstructions16.jsonl),
+these give two independent exhaustive proofs that no 14-mark Sidon set exists
+modulo 209 (so $M(16) \le 209$ without relying on Gordon's published table)
+or modulo 207 (forcing class sizes $15 \times 13 + 12$).

@@ -4,7 +4,7 @@ LEAN ?= $(or $(wildcard .cache/lean-4.24.0-linux/bin/lean),lean)
 B := build
 SOLVERS := modular core quotient reflection_tail develop reflect207
 BIN := $(addprefix $(B)/,differences prime_obstruction distances $(SOLVERS))
-.PHONY: all test benchmark verify15 verify16 crosscheck181 lean lean-search paper
+.PHONY: all test benchmark verify15 verify16 crosscheck181 crosscheck207 crosscheck209 lean lean-search paper
 
 all: $(BIN)
 
@@ -49,6 +49,14 @@ verify16: $(B)/differences
 crosscheck181: $(B)/distances
 	$(B)/distances 181 13 > $(B)/distances181.jsonl
 	python3 -c 'import json; r=json.loads(open("build/distances181.jsonl").readlines()[-1]); print(r); exit(r != dict(p=181,goal=13,result="empty",witness=[]))'
+
+crosscheck207: $(B)/distances
+	$(B)/distances 207 14 --units > $(B)/distances207.jsonl
+	python3 -c 'import json; r=json.loads(open("build/distances207.jsonl").readlines()[-1]); print(r); exit(r != dict(p=207,goal=14,result="empty",witness=[]))'
+
+crosscheck209: $(B)/distances
+	$(B)/distances 209 14 --units > $(B)/distances209.jsonl
+	python3 -c 'import json; r=json.loads(open("build/distances209.jsonl").readlines()[-1]); print(r); exit(r != dict(p=209,goal=14,result="empty",witness=[]))'
 
 paper:
 	pdflatex -halt-on-error -interaction=batchmode -output-directory=paper paper/cyclic15.tex

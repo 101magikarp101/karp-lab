@@ -57,12 +57,19 @@ give $M(16)=209$. Otherwise the first failure is 207.
 Run `make verify16` to check all 207 saved colourings by both methods.
 The [construction notes](docs/cyclic16.md) explain the group actions
 and how to replay each search. The [Lean check](lean/README.md) covers
-the same positive instances. The [search at 207](docs/cyclic16.md#the-remaining-order-207)
-sampled 18,500 prefixes without finding a partition. This leaves both
+the same positive instances. The [batched reflection search at 207](docs/cyclic16.md#reusing-the-first-two-pairs)
+has logged 1,225,000 trials without finding a partition. This leaves both
 possible values of $M(16)$ open.
 
 For the upper bound, [Gordon, §III, version 3](https://arxiv.org/abs/2408.16721v3)
 reports that the moduli admitting a 14-mark ruler are 183 and every
-integer from 225 onward. At 209 a class therefore has at most 13 elements,
-and $16 \cdot 13 = 208$. This upper bound relies on the published
-spectrum. We make no claim of priority.
+integer from 225 onward. Two independent exhaustive searches in this
+repository—the [affine enumerator](experiments/obstructions16.jsonl) and
+the [circular-distance verifier](docs/obstruction.md#fourteen-marks-at-207-and-209)
+([209 log](experiments/distances209.jsonl),
+[207 log](experiments/distances207.jsonl))—now directly confirm that no
+14-mark Sidon set exists modulo 209 or modulo 207. At 209 a class
+therefore has at most 13 elements, and $16 \cdot 13 = 208$, giving
+$M(16) \le 209$ without relying on the published spectrum. Run
+`make crosscheck209` and `make crosscheck207` to replay the distance
+checks. We make no claim of priority.

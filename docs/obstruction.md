@@ -88,14 +88,29 @@ For an independent check, the circular-distance verifier accepts
 `--units` at odd orders up to 255. It rejects parameters where the count
 does not guarantee a unit difference. In the three cases above, triple
 types use only unit multipliers, and the last case chooses a pair with a
-unit difference. The distance test itself needs only odd order.
-The full runs below are pending. Small composite cases are in `make test`.
+unit difference. The distance test itself needs only odd order. Small
+composite controls are in `make test`.
+
+Both full runs completed with `result: empty` after exhausting cases
+`3`, `4` and `0` in order:
+
+- Order 209 ([log](../experiments/distances209.jsonl)): 286.21 CPU
+  seconds total (`251.13`, `263.62`, `286.21` cumulative across the
+  three cases). This independently certifies $M(16) \le 209$ without
+  relying on the published spectrum.
+- Order 207 ([log](../experiments/distances207.jsonl)): 310.03 CPU
+  seconds total (`213.37`, `235.40`, `310.03` cumulative). Together with
+  `build/modular 207 14 0`, this independently confirms that any
+  16-colour partition at 207 must use fifteen 13-sets and one 12-set.
+
+To replay either check from the repository root, run `make crosscheck209`
+or `make crosscheck207`, or invoke the binary directly:
 
 ```sh
 build/distances 209 14 --units
 build/distances 207 14 --units
 ```
 
-For each order, check that the three cases ran in order 3, 4, 0 and
-that the final line reports the requested order, 14 marks, an empty
+For each order, check that the three cases ran in order `3`, `4`, `0`
+and that the final line reports the requested order, 14 marks, an empty
 witness and result `empty`.

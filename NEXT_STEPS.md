@@ -61,14 +61,15 @@ seed and replay instructions. Update the coverage tests, `make verify16`
 and the Lean theorems to cover all orders through 208. Commit and push
 each verified milestone to `origin work`.
 
-### Independent checks still to run
+### Independent checks
 
-- Repeat the [14-mark exclusions](docs/obstruction.md#fourteen-marks-at-207-and-209)
-  with `build/distances 209 14 --units` and `build/distances 207 14 --units`.
-  Reserve a CPU for each active check.
+- Both [14-mark circular-distance exclusions](docs/obstruction.md#fourteen-marks-at-207-and-209)
+  (`make crosscheck209` and `make crosscheck207`) are complete and logged in
+  [experiments/distances209.jsonl](experiments/distances209.jsonl) and
+  [experiments/distances207.jsonl](experiments/distances207.jsonl).
 - Run `make lean lean-search`. Continue from
-  [the proof outline](lean/README.md#work-in-progress-on-upper-bounds).
-  The first missing lemma concerns membership after `trim`.
+  [the proof outline](lean/README.md#work-in-progress-on-upper-bounds)
+  to eliminate the external `SizeBound` hypotheses in Lean.
 
 ## Verification and other directions
 

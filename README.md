@@ -7,9 +7,9 @@ which a cyclic group cannot be partitioned into at most $k$ Sidon sets.
   the proof. We supply [the colourings](records/cyclic15.tsv) and
   [two independent searches at 181](docs/obstruction.md).
 - **$M(16)$ is either 207 or 209.** The [certificates](records/cyclic16.tsv)
-  cover every order through 206 and also 208. The [published upper
-  bound](RESULTS.md) leaves
-  only order 207 to decide.
+  cover every order through 206 and also 208. Two independent exhaustive
+  searches at [209](docs/obstruction.md#fourteen-marks-at-207-and-209)
+  rule out a 14-mark Sidon set, leaving only order 207 to decide.
 
 ## Reproduce the results
 
@@ -19,8 +19,9 @@ Use GNU C++20 and Python 3.12 from the repository root. Lean is optional.
 |---|---|
 | `make test` | Published benchmarks and regression tests |
 | `make verify15` | All orders through 180 and the minimum-third search at 181 |
-| `make crosscheck181` | A second enumeration by circular distances |
+| `make crosscheck181` | A second enumeration by circular distances at 181 |
 | `make verify16` | Every saved sixteen-colour certificate |
+| `make crosscheck209` | Circular-distance exclusion of 14 marks at 209 (and `crosscheck207` at 207) |
 | `make lean` | The positive results and the counting argument in Lean 4.24.0 |
 
 The [Lean notes](lean/README.md) explain the external size bounds
