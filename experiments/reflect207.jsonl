@@ -66,3 +66,7 @@
 {"n":207,"seed":5020,"trials":50000,"eligible":3774408,"batch_size":512,"branches":3182017280,"union_hits":13435646,"found":false,"cpu_s":203.542}
 {"n":207,"seed":5021,"trials":50000,"eligible":3774408,"batch_size":512,"branches":3188572898,"union_hits":13403831,"found":false,"cpu_s":204.247}
 {"n":207,"seed":5207,"trials":50000,"eligible":3774408,"short_centres":74,"batch_size":512,"branches":3181376523,"union_hits":13271225,"found":false,"cpu_s":195.714}
+{"n":207,"seed":5022,"trials":50000,"eligible":3774408,"batch_size":512,"branches":3192320311,"union_hits":13516764,"found":false,"cpu_s":201.721}
+{"n":207,"seed":5023,"trials":50000,"eligible":3774408,"batch_size":512,"branches":3187816842,"union_hits":13439990,"found":false,"cpu_s":195.5}
+{"n":207,"seed":5024,"trials":50000,"eligible":3774408,"batch_size":512,"branches":3189701986,"union_hits":13568183,"found":false,"cpu_s":203.482}
+{"n":207,"seed":5208,"trials":50000,"eligible":3774408,"short_centres":74,"batch_size":512,"branches":3192345582,"union_hits":13359932,"found":false,"cpu_s":201.409}
