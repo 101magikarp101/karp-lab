@@ -994,3 +994,19 @@ and one 12-set):
 
 
 
+
+## 2026-12-27 · Transition to the 18 by 18 Zarankiewicz problem
+
+The two-page LaTeX paper and PDF are already in paper/ at 288ed26.
+Rechecked all 208 positive certificates by modular sums and directed
+differences in JavaScript and compared the 207 word to the LaTeX.
+No fresh Lean or TeX build in this session.
+
+For the 196 benchmark, all 128 zeros are blocked. There are 3,480
+rectangles with a single zero. The recursive deletion search found 296
+three-deletion sets counted per eligible zero, involving 72 zeros.
+The four-deletion histogram is in queue/z18.md. Independent enumeration
+built each zero's rectangles from pairs of triples and tested coverage
+by bit masks. Direct enumeration and a join of deletion pairs reproduced
+the same counts. Deterministic, single-threaded V8, one benchmark,
+no random seeds. No 197 construction or general upper bound claimed.

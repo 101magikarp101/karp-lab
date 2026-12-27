@@ -39,6 +39,10 @@ The [Lean notes](lean/README.md) explain the proof and its reliance on
 the Lean compiler for finite evaluation. The positive certificates can
 be checked without the solvers.
 
+## Active search
+
+[The 18 by 18 Zarankiewicz problem and worker assignments](queue/z18.md)
+
 ## Research notes
 
 - [Results and provenance](RESULTS.md)

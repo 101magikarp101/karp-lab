@@ -142,3 +142,11 @@ maps. [Two enumerations](docs/cyclic16.md#four-disjoint-triples-of-full-classes)
 also exclude a translation-invariant union of the short class and
 three full classes for a shift of order three. The unrestricted
 partition question remains open.
+
+## Local obstruction for the 18 by 18 Zarankiewicz benchmark
+
+Any improvement on the [196 matrix](problems/benchmarks/z18_4_196.txt)
+must remove at least five of its ones. The [calculation](verifiers/z18_local.js)
+and an independent bit-mask enumeration agree on the
+[deletion counts](queue/z18.md#exact-local-calculation). This
+statement concerns only the specified starting matrix.

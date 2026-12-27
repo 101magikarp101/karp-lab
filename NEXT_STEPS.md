@@ -4,7 +4,21 @@ Start with `git status -sb`, `make test` and [RESULTS.md](RESULTS.md).
 The files in `runs/` and `.cache/` are optional. The user authorized pushes
 to `origin work`. Do not post to any other service.
 
-## Priority 1 · Order 207 solved — $M(16) = 209$
+## Priority 1 · Balanced Zarankiewicz problem
+
+Target 197 ones in an 18 by 18 binary matrix avoiding an all-one
+4 by 4 submatrix. See [worker prompts and protocol](queue/z18.md).
+Run `git pull --ff-only origin work`, `make z18` and
+`node verifiers/z18_local.js`. The 196 benchmark cannot improve
+by deleting at most four of its ones and adding new ones.
+No helper queues launched by the main thread.
+
+- Main thread coordinates, checks results and develops exact bounds.
+- A · Unrestricted search, start at 11000.
+- B · Symmetry search, start at 12000.
+- C · Exact trades, begin at five deletions.
+
+## Completed · Order 207 solved — $M(16) = 209$
 
 Order 207 is **solved** by [records/cyclic16.tsv](records/cyclic16.tsv)
 (seed `8018`, trial `40,035`, batch size `512`, `--rare`, found by
@@ -20,10 +34,9 @@ this establishes **$M(16) = 209$**.
 - Run `make lean` to verify all 208 positive certificates in Lean 4.24.0,
   and `make lean209` to check the full unconditional theorem
   `Cyclic.firstFailure16 : FirstFailure 16 209`.
-- Stop any remaining order-207 reflection workers (`queue/SOLVED_207.tsv`
-  is present on `origin work`). Next targets are the research draft
-  update for $M(16)=209$, $M(17)$, $H(9,12)$, or $SR(12)$ (see
-  [RESEARCH.md](RESEARCH.md)).
+- Keep all 207 queues stopped. The [two-page paper](paper/cyclic16.pdf)
+  and [LaTeX source](paper/cyclic16.tex) are in place. Run `make paper`
+  to rebuild both cyclic papers.
 The [punctured certificate](records/punctured207.tsv) covers every
 site except zero with sixteen colours, with G marking the hole. Run
 `python3 -m unittest tests.test_certificates.Checks.test_punctured207`
@@ -122,32 +135,7 @@ To regenerate from scratch run
 `cmp build/207.regenerated build/207.txt` (233 CPU seconds on the EPYC). Its SHA-256 digest is
 `82b30f76bb702b2345c75359fe4b7d66487eb06b6fa2b618673230ae0af6eddb`.
 
-Check the CPU and memory quotas first. Run the following Bash block
-once per worker, choosing a fresh seed each time. With four CPUs,
-use up to four concurrent workers, including any Lean size checks.
-
-```bash
-(
-  set -eC
-  ulimit -t 1800 -v 3000000 -f 8192
-  seed=4204
-  mkdir -p runs/207
-  out="runs/207/$seed"
-  build/reflect207 "$seed" 50000 512 --rare --short-centre < build/207.txt > "$out.tsv" 2> "$out.json"
-  cat "$out.json"
-  if test -s "$out.tsv"; then
-    python3 -O verifiers/sums.py "$out.tsv"
-    build/differences < "$out.tsv"
-  fi
-)
-```
-
-Only count trials from completed summaries. Keep raw output under
-`runs/`. On success, stop the other queues, check the order and colour
-count, and save the verified word in `records/cyclic16.tsv`. Record the
-seed and replay instructions. Update the coverage tests, `make verify16`
-and the Lean theorems to cover all orders through 208. Commit and push
-each verified milestone to `origin work`.
+The search is complete. Use the replay command above for 207.
 
 ### Independent checks
 
