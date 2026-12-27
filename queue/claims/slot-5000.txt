@@ -1,0 +1,6 @@
+slot: 5000
+role: lead
+claimed_utc: 2026-12-27T16:54:00Z
+host: 4-vCPU Intel Xeon @ 2.30GHz (AVX2/BMI2)
+status: active
+notes: Seeds 5000-5033, 5100-5101, 5200-5211 logged in experiments/reflect207.jsonl; subsequent blocks append to experiments/workers/slot-5000.jsonl

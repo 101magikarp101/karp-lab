@@ -17,8 +17,10 @@ has recorded 6,075,000 trials at batch size 512 without a solution.
 Batches can overlap. The [summaries](experiments/reflect207.jsonl)
 include the seed ranges and flags. New ordinary, dense and short-centre
 workers can use disjoint ranges starting at 4007, 4105 and 4204
-respectively (or 5034, 5102 and 5212 in the 5000–5299 AVX2 queue).
-Reserve 3000–3299 and 5000–5299 for active campaigns.
+respectively (or claim an isolated 1,000-seed slot via
+[queue/PLAN.md](queue/PLAN.md) and `experiments/claim_slot.sh` +
+`experiments/worker207.sh`). Reserve 3000–3299 and 5000–5999 for active
+campaigns.
 
 On the two-CPU host 4006 finished without a cover. Next run
 4204 as below, then 4007 removing `--short-centre` and 4105
