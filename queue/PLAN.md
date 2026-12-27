@@ -27,9 +27,9 @@
    # Expected: 82b30f76bb702b2345c75359fe4b7d66487eb06b6fa2b618673230ae0af6eddb
    ```
 
-4. **Run the self-contained auto-pushing worker loop (minimal token usage):**
+4. **Run the self-contained auto-pushing worker loop as a daemon (`IsDaemon: true`)** so it never hits the 10-minute non-daemon command timeout and burns zero tokens between blocks:
    ```sh
-   bash experiments/worker207.sh <BASE> 150000 12
+   bash experiments/worker207.sh <BASE> 150000 24
    ```
    - Runs **150,000 trials per core** per block (~10 min on 4 AVX2 vCPUs = **600,000 trials/block**; ~5 min on 2 AVX-512 cores = 300,000 trials/block), for **12 blocks** (~2 hours total, ~7.2M trials per 4-vCPU VM).
    - Automatically uses `--rare` on AVX-512+GFNI hosts and omits `--rare` on AVX2 hosts where ordinary mode is faster.

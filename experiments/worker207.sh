@@ -42,7 +42,12 @@ if grep -q -m1 'avx512vbmi' /proc/cpuinfo 2>/dev/null && grep -q -m1 'gfni' /pro
   EXTRA_FLAGS+=(--rare)
 fi
 
-mkdir -p runs/207 experiments/workers queue/claims
+mkdir -p runs/207 experiments/workers queue/claims .cache
+exec 9>".cache/worker-${SLOT}.lock"
+if ! flock -n 9; then
+  echo "[slot $SLOT] another worker207.sh instance is already running for this slot; exiting." >&2
+  exit 1
+fi
 
 git_sync() {
   local tries=0
