@@ -3,7 +3,9 @@
 Run `make lean` from the repository root with
 [Lean 4.24.0](https://github.com/leanprover/lean4/releases/tag/v4.24.0).
 The [toolchain file](../lean-toolchain) selects this version for Elan.
-The proof uses only the Lean standard library.
+The proof uses only the Lean standard library. The Makefile also
+recognizes a local release in `.cache/lean-4.24.0-linux/`. To select
+a different installation, use `make lean LEAN=/path/to/lean`.
 
 [The development](Cyclic.lean) represents a partition by lists of residues.
 Their concatenation must be a permutation of $0,\ldots,n-1$. This rules

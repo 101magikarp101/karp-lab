@@ -129,3 +129,27 @@ of complementary supports. I stopped the other queues after 2,091 and
 Both independent checks and Lean accepted the result. Given the published
 size bound at 209, Lean also checked the reduction to exactly two
 possibilities for the first failure, 207 and 209.
+
+## 2026-12-27 · 07:05–07:10 UTC · bounded searches at 207
+
+The uncapped 13-mark library produced 493 bases in 161.71 CPU seconds.
+The [reflection search](docs/cyclic16.md#the-remaining-order-207)
+gave 3,774,408 eligible images before removing duplicate projections.
+None of these three batches found a partition.
+
+| Seed | Sampled prefixes | Branches | Last-row lookups | CPU seconds |
+|---:|---:|---:|---:|---:|
+| 1607 | 3,500 | 223,298,535 | 385,731 | 66.30 |
+| 1608 | 7,500 | 478,068,249 | 826,534 | 159.79 |
+| 1609 | 7,500 | 478,604,773 | 826,608 | 158.66 |
+
+The prototype used CPU limits of 240, 210 and 210 seconds, respectively,
+and 5,000,000 KiB of address space per worker. The saved solver uses
+portable packing and dynamically sized buffers. I repeated the first
+100 trials of each seed with it. All three branch and lookup counts
+matched. These are sampled trials with possible repeats.
+
+For the multiplier of order 11, a scan of all affine images found no
+13-mark row meeting at most five long orbits. The independent translation
+check found a minimum of six in 102,051 translated bases. This closes
+that particular route within the library. Order 207 remains unresolved.

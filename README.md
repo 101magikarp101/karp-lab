@@ -8,7 +8,7 @@ which a cyclic group cannot be partitioned into at most $k$ Sidon sets.
   [two independent searches at 181](docs/obstruction.md).
 - **$M(16)$ is either 207 or 209.** The [certificates](records/cyclic16.tsv)
   cover every order through 206 and also 208. The [published upper
-  bound](RESULTS.md#sixteen-cyclic-colours--27-december-2026) leaves
+  bound](RESULTS.md) leaves
   only order 207 to decide.
 
 ## Reproduce the results

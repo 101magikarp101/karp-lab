@@ -67,6 +67,39 @@ class Modular(unittest.TestCase):
             args[2] = '0'
             self.assertNotEqual(subprocess.run(args, capture_output=True).returncode, 0)
 
+    def test_short_orbits(self):
+        words = {int(line.split()[1]): line.split()[-1] for line in
+                 Path("records/cyclic16.tsv").read_text().splitlines()}
+        for n in (204, 205, 206):
+            # Supply the first row of each group of four colours. At 204
+            # the solver reconstructs the fourth row from its cosets.
+            labels = "048" if n == 204 else "048C"
+            library = "".join(" ".join(str(i) for i, c in enumerate(words[n]) if c == label)
+                              + "\n" for label in labels)
+            proc = subprocess.run(["build/develop", str(n)], input=library,
+                                  text=True, capture_output=True, check=True)
+            self.assertEqual(validate(proc.stdout)[:4], ("cyclic", n, 16, 0))
+
+    def test_reflection_tail(self):
+        data = next(d for d in map(json.loads, Path("experiments/cyclic16.jsonl")
+                                   .read_text().splitlines()) if d["n"] == 203)
+        core = data["core"]
+        proc = subprocess.run(["build/reflection_tail", core],
+                              capture_output=True, check=True, text=True)
+        self.assertEqual(validate(proc.stdout)[:4], ("cyclic", 203, 16, 0))
+        broken = "." + core[1:].replace(".", "0", 1)
+        self.assertNotEqual(subprocess.run(["build/reflection_tail", broken],
+                                           capture_output=True).returncode, 0)
+
+    def test_bounded_search(self):
+        command = ["build/reflect207", "1607", "1"]
+        library = "0 1 3 7 12 22 36 62 92 108 131 156 176\n"
+        proc = subprocess.run(command, input=library, text=True, capture_output=True, check=True)
+        self.assertEqual(json.loads(proc.stderr)["eligible"], 7656)
+        self.assertEqual(proc.stdout, "")
+        self.assertNotEqual(subprocess.run(command, input="", text=True,
+                                           capture_output=True).returncode, 0)
+
     def test_controls(self):
         for n, k, outcome in ((73, 9, 'exists'), (83, 10, 'empty')):
             out = subprocess.check_output(['build/prime_obstruction', str(n), str(k)])

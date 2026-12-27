@@ -14,8 +14,10 @@ every such partition would instead give $M(16)=207$.
 At 207, Gordon excludes 14 marks. A colouring therefore needs fifteen
 classes of size 13 and one of size 12. Regenerate the affine library with
 `build/modular 207 13 0 > build/207.txt`. The 493 bases are a starting
-point for search. See the [construction notes](docs/cyclic16.md) and
-[search journal](JOURNAL.md).
+point for search. See the [sampler and commands](docs/cyclic16.md#the-remaining-order-207)
+and [completed batches](JOURNAL.md). Seeds 1607–1609 have been tried.
+A next experiment could rank the 65-pair remainders by the number of
+eligible rows before running the exact cover search.
 
 ## Verification and other directions
 

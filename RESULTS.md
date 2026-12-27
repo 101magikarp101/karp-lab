@@ -2,7 +2,10 @@
 
 ## Reproduced constructions · 27 December 2026
 
-Both [unordered sums](verifiers/sums.py) and [directed displacements](verifiers/differences.cpp) accepted all 180 imported certificates. See [sources and formats](problems/README.md) and run `make benchmark`.
+Both [unordered sums](verifiers/sums.py) and
+[directed displacements](verifiers/differences.cpp) accepted all 180
+imported certificates. See the [sources and formats](problems/README.md)
+and run `make benchmark`.
 
 | Input | Count | Scope |
 |---|---:|---|
@@ -10,9 +13,11 @@ Both [unordered sums](verifiers/sums.py) and [directed displacements](verifiers/
 | Roldán-Pensado, Raggi and Garibay | 13 | Interval partitions for 8–20 colours, including [154] with 12 |
 | Xiu, Fan and Liang | 13 | Disjoint rulers, including H(9,12)≤115 and H(11,13)≤148 |
 
-These are reproductions. They do not check nonexistence claims. The H(9,13) row in Xiu et al. Table IV reaches 136, one larger than the comparison value in Table II. No claim that the shorter object is impossible.
+These reproductions establish existence only. The $H(9,13)$ row in
+Table IV of Xiu et al. reaches 136, one larger than the comparison
+value in Table II. The check leaves the shorter length unresolved.
 
-## Upper control for the cyclic problem
+## Upper bound at 181
 
 Two [exhaustive searches at 181](docs/obstruction.md) rule out a 13-set.
 Run `make verify15` for the minimum-third search and `make crosscheck181`
@@ -22,7 +27,17 @@ for every smaller order.
 
 ## Fifteen cyclic colours · 27 December 2026
 
-[Newly computed colourings](records/cyclic15.tsv) with [search parameters](experiments/cyclic15.jsonl), together with Yang's first 154, cover every order through 180, so **M(15) = 181** by the upper control. Run `make verify15`. See the [draft PDF](paper/cyclic15.pdf) and [source](paper/cyclic15.tex). No priority claim. Fresh searches for modular Sidon–Ramsey in arXiv, DataCite, Crossref, GitHub and [Yang's Hexagon works](https://hexagonmath.org/users/user_ff1f07bc-561e-4c2d-9ed1-6b9488112b7d) on 27 December still located the modular calculations through 14 colours and separate interval work.
+[The colourings for 155–180](records/cyclic15.tsv) extend Yang's first
+154 orders. These constructions and the upper bound at 181 establish
+**$M(15)=181$**. See the [search parameters](experiments/cyclic15.jsonl),
+[draft PDF](paper/cyclic15.pdf) and [LaTeX source](paper/cyclic15.tex).
+
+The 27 December search covered arXiv, DataCite, Crossref, GitHub and
+[Yang's Hexagon works](https://hexagonmath.org/users/user_ff1f07bc-561e-4c2d-9ed1-6b9488112b7d).
+It located modular calculations through 14 colours and separate interval
+results. This comparison makes no claim of priority.
+
+Run `make verify15` or use the following commands.
 
 ```sh
 make
@@ -42,7 +57,9 @@ give $M(16)=209$. Otherwise the first failure is 207.
 Run `make verify16` to check all 207 saved colourings by both methods.
 The [construction notes](docs/cyclic16.md) explain the group actions
 and how to replay each search. The [Lean check](lean/README.md) covers
-the same positive instances.
+the same positive instances. The [search at 207](docs/cyclic16.md#the-remaining-order-207)
+sampled 18,500 prefixes without finding a partition. This leaves both
+possible values of $M(16)$ open.
 
 For the upper bound, [Gordon, §III, version 3](https://arxiv.org/abs/2408.16721v3)
 reports that the moduli admitting a 14-mark ruler are 183 and every

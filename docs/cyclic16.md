@@ -130,3 +130,53 @@ and `size - 1` in the quotient. The library limit is `base_cap`, with
 no limit. The two counts in `eligible` include repeated projections.
 A failed search in any of these restricted families gives no lower bound
 on the number of colours needed.
+
+## The remaining order, 207
+
+The largest possible class has size 13 by Gordon's spectrum. Since
+$207=15 \cdot 13+12$, the class sizes are forced. Under reflection,
+place 0 in one 13-mark row and delete it from its image. Then seven
+more pairs of full 13-mark rows must cover the remaining sites.
+
+### A bounded reflection search
+
+The [sampler](../solvers/reflect207.cpp) fixes the first row as above
+and samples two further disjoint projected rows. That leaves 65 pairs
+for five projected rows. Exactly one of the five rows covers the first
+remaining pair. By handling that choice separately, the solver can
+store the other 64 coordinates in one machine word. It chooses rows
+covering the first uncovered pair at each step, then looks up the
+exact complement.
+
+From the repository root, build the library once and choose a seed and
+a number of trials. This example repeats the first batch.
+
+```sh
+make
+build/modular 207 13 0 > build/207.txt
+build/reflect207 1607 3500 < build/207.txt > build/207.tsv
+```
+
+A successful run writes one word to standard output. Check any such
+word with both `python3 -O verifiers/sums.py build/207.tsv` and
+`build/differences < build/207.tsv`. The JSON summary on standard
+error counts trials, branches after two of the five rows, and final
+lookups. Repeating a sampled prefix is possible. Neither an empty
+output nor a run limit proves nonexistence.
+
+### Why developing eleven classes did not work
+
+Multiplication by 55 has order 11 modulo 207. It fixes the nine
+multiples of 23, leaving eighteen orbits of length 11. Suppose eleven
+classes came from the images of one row under this action. These
+classes must each have size 13, since there is just one shorter class.
+Disjointness forces the row to meet thirteen different long orbits
+and no fixed site. Only five long orbits remain, yet four of the
+remaining classes must still have size 13.
+
+Run `python3 experiments/order11.py < build/207.txt` to check all 207
+translations of each of the 493 bases. The minimum number of long
+orbits met was **six**. Unit multipliers commute with multiplication
+by 55 and permute its orbits, so varying the scale cannot improve
+this minimum. This rules out this construction within the library.
+The reflection search and unrestricted partitions are separate questions.
