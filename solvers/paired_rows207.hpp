@@ -71,7 +71,7 @@ void classify(int u) {
     std::cerr << "u=" << u << " ordinary=" << ordinary << " extra=" << extra << std::endl;
 }
 
-bool add(Mask& b, Mask& diff, int x) {
+inline bool add(Mask& b, Mask& diff, int x) {
     for (auto y = b._Find_first(); y < n; y = b._Find_next(y)) {
         int d = (x+n-y)%n;
         if (diff[d]) return false;

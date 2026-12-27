@@ -170,3 +170,6 @@ crosscheckshort207: library207 $(B)/mixed207 $(B)/checkmixed207
 
 $(B)/threepairs207: verifiers/threepairs207.cpp verifiers/paired_rows207.hpp | $(B)
 	$(CXX) $(CXXFLAGS) -march=native $< -o $@
+
+$(B)/checkthreepairs207: solvers/threepairs207.cpp solvers/paired_rows207.hpp | $(B)
+	$(CXX) $(CXXFLAGS) -march=native $< -o $@

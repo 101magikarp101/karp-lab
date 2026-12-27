@@ -707,3 +707,13 @@ rows (65 second cap). Each cap includes a 2,000,000 KiB memory limit.
 
 Seeds 4005 and 4203 completed 50,000 trials each in 116.226 and
 111.207 CPU seconds, no cover. Same caps as 4001.
+
+## 2026-12-27 · 15:44 UTC · preliminary 78-site supports
+
+The first program completed 116, 91 and 206 in 6.75, 20.43 and
+47.05 CPU seconds. It gave 0, 10 and 50 supports up to scales.
+The saved three-116.txt is intentionally empty. Each program was
+capped at 300 CPU seconds and 2,000,000 KiB. A direct CRT check took
+8.53 CPU seconds for 116 (cap 100, same memory) and also found no
+such support. Other independent checks pending. Seed 4104 finished
+50,000 dense trials in 118.319 CPU seconds, no cover, same caps as 4001.
