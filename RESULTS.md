@@ -58,7 +58,8 @@ build/prime_obstruction 181 13
 **$M(16) = 209$.** The [additional words](records/cyclic16.tsv) cover
 every cyclic order from 181 through 208. Together with the earlier
 certificates for 1–180 and the 14-mark exclusion at 209 below, these
-establish **$M(16) = 209$**.
+establish **$M(16) = 209$**. See the [draft PDF](paper/cyclic16.pdf) and
+[LaTeX source](paper/cyclic16.tex).
 
 The final open order 207 was solved by the
 [batched reflection search](docs/cyclic16.md#reusing-the-first-two-pairs)

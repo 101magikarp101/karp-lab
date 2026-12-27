@@ -1,0 +1,163 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,xcolor,hyperref}
+\definecolor{ink}{HTML}{173D50}
+\definecolor{link}{HTML}{0C626C}
+\hypersetup{
+  pdftitle={The first cyclic group requiring more than sixteen Sidon colours},
+  pdfauthor={Karp Lab},colorlinks=true,urlcolor=link,citecolor=link,linkcolor=ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\newcommand{\heading}[1]{\par\medskip{\large\bfseries\color{ink}#1}\par}
+\newcommand{\running}[1]{%
+  {\small\sffamily\color{ink}\textbf{KARP LAB}\quad
+   #1\hfill 27 December 2026}\par
+  \vspace{-7pt}{\color{ink}\rule{\linewidth}{0.55pt}}\par}
+\begin{document}
+\running{Computational research draft}
+{\LARGE\bfseries\color{ink}
+The first cyclic group requiring more than\\[2pt]
+sixteen Sidon colours\par}
+\medskip
+\textbf{Theorem.} The least order of a cyclic group that cannot be
+partitioned into at most sixteen Sidon sets is \(M(16)=209\).
+
+A subset of \(\mathbb Z/n\mathbb Z\) is \emph{Sidon} if all unordered
+two-term sums are distinct modulo \(n\), including doubles. Equivalently,
+all differences of ordered pairs of distinct marks are distinct modulo \(n\).
+The condition is imposed separately in each colour class, and empty classes
+are permitted.
+
+\heading{1\quad Proof}
+Yang~\cite{yang} supplies colourings with at most fourteen classes for
+every order from \(1\) through \(154\), and our earlier
+certificates~\cite{cyclic15} in \texttt{records/cyclic15.tsv} cover orders
+\(155\) through \(180\) with at most fifteen classes. For every order from
+\(181\) through \(208\) we supply an explicit sixteen-colour word in
+\texttt{records/cyclic16.tsv}. Its character at position \(i\), starting
+at zero, gives the colour of residue \(i\) from the sixteen-symbol alphabet
+\texttt{0}--\texttt{9} and \texttt{A}--\texttt{F}. Each order is verified
+independently because a modular colouring does not restrict to smaller
+moduli.
+
+Gordon~\cite{gordon} reports that the moduli admitting a 14-mark modular
+Golomb ruler are \(183\) and every integer from \(225\) onward. In
+particular, every Sidon subset of \(\mathbb Z/209\mathbb Z\) has size at
+most \(13\), so sixteen classes cover at most \(16\cdot13=208<209\)
+residues. Two independent exhaustive searches in this repository, together
+with a formal proof in Lean~4.24.0, confirm the 13-mark bound at \(209\)
+directly without relying on the published spectrum. This establishes
+\(M(16)=209\).\hfill\(\square\)
+
+\heading{2\quad Finding the colourings}
+Orders \(181\) through \(208\) fall into five construction regimes,
+recorded with exact seeds and counts in \texttt{experiments/cyclic16.jsonl}.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Method & Orders in \texttt{records/cyclic16.tsv}\\
+\midrule
+Translation by \(n/4\) (\texttt{quotient}) & 184, 188, 192, 200, 208\\
+Reflection with invariant core (\texttt{quotient}) & 181--183, 185--187, 189--191, 193--199\\
+Reflection with random core (\texttt{reflection\_tail}) & 201, 202, 203\\
+Affine-quotient development (\texttt{develop}) & 204, 205, 206\\
+Batched reflection exact cover (\texttt{reflect207}) & 207\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Resolving order 207.}
+Exhaustive search also excludes any 14-mark Sidon set modulo \(207\)
+(\texttt{make crosscheck207}), forcing every sixteen-colour partition of
+\(\mathbb Z/207\mathbb Z\) to have class-size profile fifteen \(13\)-sets
+and one \(12\)-set (\texttt{lean/Profile.lean}). Complete enumeration of
+\(13\)-mark Sidon sets modulo \(207\) yields exactly \(493\) canonical
+affine orbits, confirmed by two independent enumerators
+(\texttt{make crosschecklibrary207}). Across all \(493\) bases, there are
+only five Hamming-\(1\) neighbours in total, making local repair stiff.
+
+\newpage
+\running{Sixteen cyclic Sidon colours}
+Several structural reductions narrowed the search at \(207\): no full
+partition admits a nontrivial affine stabilizer; no partial order-\(11\)
+orbit of seven or more full classes extends; reflection \(x\mapsto -x\) is
+the unique single affine involution that can stabilize eight pair unions;
+and mixed two-involution splits with at most three minority pairs are
+exhaustively ruled out.
+
+Under reflection \(x\mapsto -x\), we fix a central pair consisting of a
+\(13\)-set and a \(12\)-set whose union is reflection-invariant and
+contains \(0\), leaving \(91\) reflection pairs to tile with seven
+reflected pairs of \(13\)-sets. Selecting two initial pairs fixes
+\(26\) further reflection pairs, reducing the remainder to an exact cover
+of \(65\) pairs by five projected \(13\)-sets. A bit-sliced carry-save
+adder and SIMD batched exact-cover solver (\texttt{solvers/reflect207.cpp},
+\texttt{solvers/cover65.hpp}) searched batches of \(512\) five-pair
+subproblems in parallel across multiple workers. At seed \(8018\), trial
+\(40{,}035\) (\texttt{--rare}, batch size \(512\), \(49.001\) CPU~s on
+AVX-512; after \(16{,}315{,}035\) logged batched trials across the
+campaign), the solver produced the following verified partition of
+\(\mathbb Z/207\mathbb Z\):
+\begin{quote}\small\ttfamily
+026FE53DDBD037B3B5AE419327D54FFD5C8F2D180DC3400F0F64659086F81BBD19758\\
+85590A3ECAB1668A67ADEB929F63EB533D76C224AF27E838AFCB67B9770ABDF2B1844\\
+994680CAA09E79184757E1E1152DC190C3E9D4CEE54C632805FB4A2A621CACC24FE73
+\end{quote}
+Classes \texttt{0} and \texttt{2} through \texttt{F}
+each contain \(13\) residues, and class \texttt{1} contains \(12\)
+residues.
+
+\heading{3\quad Verification}
+From the repository root, run \texttt{make verify16}. A Python verifier
+(\texttt{verifiers/sums.py}) checks all unordered sums including doubles,
+and an independent C++ verifier (\texttt{verifiers/differences.cpp}) checks
+all directed differences modulo \(n\). Both verify complete coverage of
+orders \(1\) through \(208\) using \texttt{problems/benchmarks/yang.tsv},
+\texttt{records/cyclic15.tsv} and \texttt{records/cyclic16.tsv}. Running
+\texttt{python3 experiments/replay.py 207} deterministically reproduces the
+order-\(207\) word byte-for-byte from the \(493\)-row library.
+
+\textbf{Exclusion of 14 marks at 209.}
+Because \(209=11\cdot 19\) is composite, pairs whose difference is a
+multiple of \(11\) or \(19\) cannot be normalized to \(\{0,1\}\) by a unit
+multiplier. Two independent C++ searches exclude any \(14\)-mark Sidon set
+modulo \(209\): an affine enumerator
+(\texttt{experiments/obstructions16.jsonl}) and a circular-distance search
+(\texttt{make crosscheck209}), which splits into three normalized cases
+(containing \(\{0,1,3\}\), \(\{0,1,4\}\) avoiding type-3 triples, or
+\(\{0,1\}\) avoiding both) plus a fourth residual domain containing only
+zero and non-unit differences. All four cases are empty.
+
+\textbf{Formal verification.}
+Run \texttt{make lean}, \texttt{make lean-search} and \texttt{make lean209}
+with Lean~4.24.0. The theorem \texttt{Cyclic.through208} verifies all
+\(208\) positive colourings, \texttt{lean/SearchSound.lean} and
+\texttt{lean/Cases.lean} prove completeness of the distance search and
+four-case affine reduction using only the standard axioms, and
+\texttt{Cyclic.firstFailure16 : FirstFailure 16 209} in
+\texttt{lean/Bound209.lean} proves \(M(16)=209\) without an external size
+hypothesis. As at \(181\), the finite evaluations use
+\texttt{native\_decide}, so compiler trust applies to Lean's evaluator, and
+no C++ output enters the proof.
+
+This AI-assisted draft makes no claim of uniqueness or priority. The source
+comparison is dated 27 December 2026.
+
+\begin{thebibliography}{9}
+\bibitem{yang} Y.-G. Yang.
+\emph{Exact certificates for modular Sidon-Ramsey numbers, cyclic lifts and
+anti-Ramsey partitions}.
+\href{https://hexagonmath.org/2612.07030v1}{Hexagon 2612.07030v1},
+24 December 2026, Appendix~A. Transcribed data under CC BY 4.0.
+\bibitem{gordon} D. M. Gordon.
+\emph{Modular Golomb rulers and almost difference sets}.
+\href{https://arxiv.org/abs/2408.16721v3}{arXiv:2408.16721v3},
+Section~III.
+\bibitem{cyclic15} Karp Lab.
+\emph{The first cyclic group requiring more than fifteen Sidon colours}.
+Local draft \texttt{paper/cyclic15.pdf}, 27 December 2026.
+\end{thebibliography}
+\end{document}

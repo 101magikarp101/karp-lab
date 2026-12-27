@@ -7,7 +7,7 @@ LB := $(B)/lean
 CHECK_LEAN = LEAN_PATH=$(abspath $(LB)) $(LEAN) --root=lean
 SOLVERS := modular core quotient reflection_tail develop reflect207 punctured207 repair207 mixed207 fivepairs207 partial11 paired207 triples207
 BIN := $(addprefix $(B)/,differences prime_obstruction distances $(SOLVERS))
-.PHONY: all library207 crosschecklibrary207 crosscheckseven207 test benchmark verify15 verify16 crosscheck181 crosscheck207 crosscheck209 lean lean-search paper
+.PHONY: all library207 crosschecklibrary207 crosscheckseven207 test benchmark verify15 verify16 crosscheck181 crosscheck207 crosscheck209 lean lean-search paper z18
 
 all: $(BIN)
 
@@ -102,8 +102,11 @@ crosscheck209: $(B)/distances
 	python3 -c 'import json; r=json.loads(open("build/distances209.jsonl").readlines()[-1]); print(r); exit(r != dict(p=209,goal=14,result="empty",witness=[]))'
 
 paper:
-	pdflatex -halt-on-error -interaction=batchmode -output-directory=paper paper/cyclic15.tex
-	pdflatex -halt-on-error -interaction=batchmode -output-directory=paper paper/cyclic15.tex
+	for f in cyclic15 cyclic16; do \
+	  pdflatex -halt-on-error -interaction=batchmode -output-directory=paper paper/$$f.tex && \
+	  pdflatex -halt-on-error -interaction=batchmode -output-directory=paper paper/$$f.tex || exit 1; \
+	done
+	rm -f paper/*.aux paper/*.log paper/*.out
 
 lean:
 	$(LEAN) lean/Cyclic.lean
@@ -176,3 +179,13 @@ $(B)/threepairs207: verifiers/threepairs207.cpp verifiers/paired_rows207.hpp | $
 
 $(B)/checkthreepairs207: solvers/threepairs207.cpp solvers/paired_rows207.hpp | $(B)
 	$(CXX) $(CXXFLAGS) -march=native $< -o $@
+
+# Zarankiewicz z(18,18;4,4): two verifiers, solver self-test, 196 benchmark.
+$(B)/check_z18_4: verifiers/z18_4.cpp | $(B)
+	$(CXX) $(CXXFLAGS) -o $@ $<
+$(B)/z18_4: solvers/z18_4.cpp | $(B)
+	$(CXX) $(CXXFLAGS) -march=native -o $@ $<
+z18: $(B)/check_z18_4 $(B)/z18_4
+	$(B)/z18_4 --test
+	python3 verifiers/z18_4.py --min-weight 196 problems/benchmarks/z18_4_196.txt
+	$(B)/check_z18_4 --min-weight 196 problems/benchmarks/z18_4_196.txt

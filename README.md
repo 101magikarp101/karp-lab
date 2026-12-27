@@ -12,6 +12,7 @@ which a cyclic group cannot be partitioned into at most $k$ Sidon sets.
   Two independent exhaustive searches at
   [209](docs/obstruction.md#fourteen-marks-at-207-and-209) rule out a
   14-mark Sidon set, and Lean checks the [full theorem](lean/Bound209.lean).
+  The [two-page draft](paper/cyclic16.pdf) summarises the proof.
 
 ## Reproduce the results
 
