@@ -5,6 +5,7 @@
 #include <fstream>
 #include <iostream>
 #include <vector>
+#include <string>
 #include <ctime>
 using namespace std;
 using U=unsigned;
@@ -48,19 +49,22 @@ bool fillLines(int used,int deficit,int high,U floorMask) {
 }
 int main(int argc,char** argv) {
     if(argc!=3) return 2;
+    // Explicit orientation modes need no symmetry on a near miss.
+    bool plain=string(argv[2])=="rows" || string(argv[2])=="columns";
+    bool transpose=string(argv[2])=="columns";
     int d=stoi(argv[1]);
     if(d<1 || d>18) return 2;
     for(int i=0;i<18;++i) for(int j=0;j<18;++j) {
         char c;
         if(!(cin>>c) || (c!='0' && c!='1')) return 2;
-        if(c=='1') orig[i]|=1u<<j;
+        if(c=='1') orig[transpose?j:i]|=1u<<(transpose?i:j);
     }
     // Require a duality, and validate all row reductions independently.
     ifstream maps(argv[2]);
     vector<vector<int>> permutations;
     bool dual=false;
     int tr;
-    while(maps>>tr) {
+    while(!plain && (maps>>tr)) {
         vector<int> a(18),b(18);
         for(auto* v:{&a,&b}) {
             U seen=0;
@@ -77,7 +81,7 @@ int main(int argc,char** argv) {
         if(tr) dual=true;
         else permutations.push_back(a);
     }
-    if(!dual) return 2;
+    if(!plain && !dual) return 2;
     for(U x=0;x<endmask;++x) bysize[popcount(x)].push_back(x);
     for(U s=0;s<endmask;++s) if(popcount(s)==d) {
         bool skip=false;
@@ -99,8 +103,12 @@ int main(int argc,char** argv) {
         for(int i=0;i<fixedCount;++i) for(int j=0;j<i;++j)
         for(int k=0;k<j;++k) {
             U y=line[i]&line[j]&line[k];
-            if(popcount(y)>3) common.push_back(y);
+            if(popcount(y)>3) {
+                common.push_back(y);
+                for(int l=0;l<k;++l) if(popcount(y&line[l])>=4) skip=true;
+            }
         }
+        if(skip) continue;
         sort(common.begin(),common.end(),[](U x,U y){return popcount(x)>popcount(y);});
         if(fillLines(fixedCount,deficit,18,0)) {
             for(auto x:line) {

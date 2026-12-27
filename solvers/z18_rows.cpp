@@ -85,6 +85,13 @@ int main(int argc,char** argv) {
         }
         if(group.empty()) return 2;
     }
+    // Near misses may already contain rectangles. Each must meet
+    // the replaced row set, or it survives unchanged.
+    vector<Mask> conflicts;
+    for(int i=0;i<18;++i) for(int j=0;j<i;++j)
+    for(int h=0;h<j;++h) for(int l=0;l<h;++l)
+        if(popcount(base[i]&base[j]&base[h]&base[l])>=4)
+            conflicts.push_back((1u<<i)|(1u<<j)|(1u<<h)|(1u<<l));
     for(Mask s=0;s<(1u<<18);++s) if(popcount(s)==k) {
         bool skip=false;
         for(const auto& a:group) {
@@ -92,6 +99,7 @@ int main(int argc,char** argv) {
             for(int i=0;i<18;++i) if(s>>i&1) t|=1u<<a[i];
             if(t>s) skip=true; // largest representative, unlike verifier
         }
+        for(Mask edge:conflicts) if(!(s&edge)) skip=true;
         if(skip) continue;
         ++subsets;
         int n=0,need=197;
