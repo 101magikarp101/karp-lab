@@ -1,6 +1,10 @@
 // Exact replacement of k arbitrary rows. A new row must avoid each
 // column quadruple already covered by three of the fixed rows.
 #include <bit>
+#include <array>
+#include <vector>
+#include <fstream>
+#include <set>
 #include <algorithm>
 #include <iostream>
 #include <ctime>
@@ -46,7 +50,7 @@ bool complete(int n,int need,Mask ceiling) {
     return visit(visit,0,(1u<<18)-1);
 }
 int main(int argc,char** argv) {
-    if(argc!=3) return 2;
+    if(argc!=3 && argc!=4) return 2;
     int k=stoi(argv[1]),tr=stoi(argv[2]);
     if(k<1 || k>18 || tr<0 || tr>1) return 2;
     for(int r=0;r<18;++r) for(int c=0;c<18;++c) {
@@ -54,7 +58,41 @@ int main(int argc,char** argv) {
         if(!(cin>>ch) || (ch!='1' && ch!='0')) return 2;
         if(ch=='1') base[tr?c:r]|=1u<<(tr?r:c);
     }
+    vector<array<int,18>> group;
+    if(argc==4) {
+        ifstream f(argv[3]);
+        int swapSides;
+        while(f>>swapSides) {
+            array<int,18> a,b;
+            for(auto& p:a) if(!(f>>p) || p<0 || p>=18) return 2;
+            for(auto& p:b) if(!(f>>p) || p<0 || p>=18) return 2;
+            if(swapSides) continue;
+            if(tr) swap(a,b);
+            if(set<int>(a.begin(),a.end()).size()!=18) return 2;
+            // Verify that permuting rows preserves the column multiset.
+            multiset<Mask> before,after;
+            for(int j=0;j<18;++j) {
+                Mask x=0,y=0;
+                for(int i=0;i<18;++i) if(base[i]>>j&1) {
+                    x|=1u<<i;
+                    y|=1u<<a[i];
+                }
+                before.insert(x);
+                after.insert(y);
+            }
+            if(before!=after) return 2;
+            group.push_back(a);
+        }
+        if(group.empty()) return 2;
+    }
     for(Mask s=0;s<(1u<<18);++s) if(popcount(s)==k) {
+        bool skip=false;
+        for(const auto& a:group) {
+            Mask t=0;
+            for(int i=0;i<18;++i) if(s>>i&1) t|=1u<<a[i];
+            if(t>s) skip=true; // largest representative, unlike verifier
+        }
+        if(skip) continue;
         ++subsets;
         int n=0,need=197;
         for(int i=0;i<18;++i) if(!(s>>i&1)) {
