@@ -177,4 +177,5 @@ int main(int argc,char** argv) {
     }
     cout<<"seed "<<argv[1]<<" seconds "<<elapsed()<<" best "<<s.best
         <<" steps "<<s.steps<<" moves "<<s.moves<<" large "<<s.large<<endl;
+    return 0;
 }
