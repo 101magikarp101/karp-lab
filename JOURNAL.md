@@ -62,3 +62,11 @@ two cores failed with 12,000 bases each. The third worked in 5.50 CPU
 seconds. A separate trial with 36,000 bases also succeeded. Searches
 used at most four concurrent workers, each with a budget of 1,800 CPU
 seconds and 5,000,000 KiB of address space. The libraries are disposable.
+
+## 2026-12-27 · 06:50–06:55 UTC · Lean check
+
+Lean 4.24.0 accepted the positive range through 180 with fifteen colours
+and through 199 with sixteen. The [Lean notes](lean/README.md) describe
+the use of native evaluation and the explicit size hypothesis in the
+first-failure theorem. Replacing the first sixteen-colour word with a
+three-character string in a temporary copy caused the proof to fail.

@@ -53,3 +53,7 @@ crosscheck181: $(B)/distances
 paper:
 	pdflatex -halt-on-error -interaction=batchmode -output-directory=paper paper/cyclic15.tex
 	pdflatex -halt-on-error -interaction=batchmode -output-directory=paper paper/cyclic15.tex
+
+.PHONY: lean
+lean:
+	lean lean/Cyclic.lean

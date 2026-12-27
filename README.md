@@ -17,3 +17,7 @@ Research in progress. No leaderboard or paper submissions.
 [Verified results and commands](RESULTS.md) · [Restart guide](NEXT_STEPS.md)
 
 Run `make test` with GNU C++20 and Python 3.12. The solver is separate from the two independent certificate checkers.
+
+With Lean 4.24.0, `make lean` checks the constructions and the counting
+argument. The [Lean notes](lean/README.md) explain which upper bound
+remains external.
