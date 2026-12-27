@@ -14,7 +14,7 @@ by deleting at most four of its ones and adding new ones.
 No helper queues launched by the main thread.
 
 - Main thread coordinates, checks results and develops exact bounds.
-- A · [Unrestricted](queue/z18-A.md) through 11011. Next 11012 alternating free/pt.
+- A · [Unrestricted](queue/z18-A.md) through 11015. Next 11016 alternating free/pt.
 - B · [Structured search](queue/z18-B.md) through 12009. Next 12010 sym.
 - C · [Exact trades](queue/z18-C.md) through five. Six provisional, 0 of 1148 pass. Next independent symmetry check.
 
