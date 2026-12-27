@@ -607,3 +607,24 @@ trial control (160 CPU second cap, 2,000,000 KiB). Branch and union
 counts matched. The new length controls cover 511 to 65,537 rows
 at selected boundaries. Native, scalar, AVX2 and UBSan passed 1,019
 exact-cover and 1,197 pivot controls. make test verify16 passed.
+
+### Two involutions on separate regions
+
+Seeds 4102 (dense, before packed filter) and 4003 (ordinary, after)
+finished 50,000 trials each in 134.862 and 110.637 CPU seconds with
+the frequency pivot and the same caps as 4001. No partition.
+
+Preliminary mixed-pair calculation. If a region comprises one or two
+full pairs, its size is coprime to 207. A second symmetry of its
+complement also preserves this region. The commutator is a translation
+and therefore trivial. Centre the two commuting involutions at zero.
+With distinct multipliers their group has four elements. Match two
+pair unions by their symmetric differences with an image under a
+second multiplier. The C++ prototype found no single pair and 2,384
+combined supports of two pairs up to scaling. Only three were specific
+to one pairing type. None allowed the fixed sites outside to be
+covered by the required exceptional pairs and short pair. Prototype
+caps 90–120 CPU seconds, 2,000,000 KiB. The integrated solver used
+17.21 CPU seconds (cap 150 seconds, 2,000,000 KiB), table digest
+bfd7ae91050669ff14b766fabbc7896a4ebe5a0d89a15c899875a6f273e4566f.
+Await independent verification before promoting.

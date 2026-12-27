@@ -25,3 +25,5 @@
 {"n":207,"seed":4101,"trials":50000,"eligible":3774408,"rare":true,"dense":true,"scored":802816,"tail_rows":303367639,"pivot_rows":54472701,"batch_size":512,"branches":2434218957,"union_hits":21808820,"found":false,"cpu_s":156.029}
 {"n":207,"seed":4002,"trials":50000,"eligible":3774408,"rare":true,"batch_size":512,"branches":2339416500,"union_hits":15509494,"found":false,"cpu_s":108.456}
 {"n":207,"seed":4201,"trials":50000,"eligible":3774408,"rare":true,"short_centres":74,"batch_size":512,"branches":2348006740,"union_hits":15444530,"found":false,"cpu_s":118.255}
+{"n":207,"seed":4102,"trials":50000,"eligible":3774408,"rare":true,"dense":true,"scored":802816,"tail_rows":303528658,"pivot_rows":54475047,"batch_size":512,"branches":2436018208,"union_hits":21882216,"found":false,"cpu_s":134.862}
+{"n":207,"seed":4003,"trials":50000,"eligible":3774408,"rare":true,"batch_size":512,"branches":2335728592,"union_hits":15474785,"found":false,"cpu_s":110.637}

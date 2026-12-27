@@ -5,7 +5,7 @@ LEANC ?= $(patsubst %lean,%leanc,$(LEAN))
 B := build
 LB := $(B)/lean
 CHECK_LEAN = LEAN_PATH=$(abspath $(LB)) $(LEAN) --root=lean
-SOLVERS := modular core quotient reflection_tail develop reflect207 punctured207 repair207 partial11 paired207 triples207
+SOLVERS := modular core quotient reflection_tail develop reflect207 punctured207 repair207 mixed207 partial11 paired207 triples207
 BIN := $(addprefix $(B)/,differences prime_obstruction distances $(SOLVERS))
 .PHONY: all library207 crosschecklibrary207 crosscheckseven207 test benchmark verify15 verify16 crosscheck181 crosscheck207 crosscheck209 lean lean-search paper
 
@@ -30,6 +30,8 @@ $(B)/test_clique8 $(B)/test_clique8_scalar: tests/clique8.cpp solvers/clique8.hp
 	$(CXX) $(CXXFLAGS) -march=native $(if $(findstring _scalar,$@),-DCLIQUE_SCALAR) $< -o $@
 
 $(B)/reflect207 $(B)/punctured207: solvers/reflect_rows207.hpp
+
+$(B)/paired207 $(B)/mixed207: solvers/paired_rows207.hpp
 
 $(B)/reflect207 $(B)/paired207: solvers/cover65.hpp
 
