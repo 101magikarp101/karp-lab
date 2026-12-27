@@ -1,4 +1,5 @@
 import itertools
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -56,6 +57,17 @@ class Checks(unittest.TestCase):
                     found = True
                 self.assertEqual(found, n < upper)
             self.assertEqual(crosscheck("\n".join(choices)), 0)
+
+    def test_cyclic_records(self):
+        for k, expected in [(15, list(range(155, 181))), (16, [*range(181, 207), 208])]:
+            name = f"cyclic{k}"
+            lines = Path(f"records/{name}.tsv").read_text().splitlines()
+            self.assertEqual([validate(line)[:4] for line in lines],
+                             [('cyclic', n, k, 0) for n in expected])
+            log = Path(f"experiments/{name}.jsonl").read_text().splitlines()
+            searches = [json.loads(line) for line in log]
+            self.assertEqual([data['n'] for data in searches], expected)
+            self.assertTrue(all(data['found'] for data in searches))
 
     def test_data_counts(self):
         for src, expected in (("yang",154), ("rrg",13), ("xfl",13)):

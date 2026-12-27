@@ -111,3 +111,21 @@ a 240-second limit. The solver then reproduced all three words from the
 libraries in under eight CPU seconds in total. Both validators and Lean
 accepted the three results. The same four-image approach with multiplier
 91 at order 202 produced no cover from 35 bases.
+
+## 2026-12-27 · 06:57–07:05 UTC · order 203 closes the gap through 206
+
+From 85 affine bases we generated 799,680 projected 13-mark rows.
+Each trial fixed the central row, sampled two more disjoint projected
+rows and searched the remaining list for three mutually disjoint rows.
+The [completion](docs/cyclic16.md#enumerating-the-last-reflection-pairs)
+then used only the 24 remaining reflection pairs.
+
+Seed 1605 succeeded on the 153rd core, with 38 eligible rows and a pair
+of complementary supports. I stopped the other queues after 2,091 and
+1,825 cores for seeds 1603 and 1604. The limits were 1,500, 1,100 and
+1,200 CPU seconds respectively for seeds 1603, 1604 and 1605, with
+5,000,000 KiB of address space per worker.
+
+Both independent checks and Lean accepted the result. Given the published
+size bound at 209, Lean also checked the reduction to exactly two
+possibilities for the first failure, 207 and 209.

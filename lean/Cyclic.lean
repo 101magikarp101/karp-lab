@@ -79,18 +79,31 @@ theorem fifteen (upper : SizeBound 181 12) : FirstFailure 15 181 :=
   ⟨through180, impossible upper (by decide)⟩
 
 private theorem checked16 :
-    ∀ n ∈ List.range 203, 181 ≤ n → Valid n 16 (rowsFor n 16) := by
+    ∀ n ∈ List.range 207, 181 ≤ n → Valid n 16 (rowsFor n 16) := by
   native_decide
 
-theorem through202 (n : Nat) (pos : 0 < n) (lt : n < 203) : Colourable n 16 := by
+theorem through206 (n : Nat) (pos : 0 < n) (lt : n < 207) : Colourable n 16 := by
   by_cases h : n < 181
   · obtain ⟨rows, count, rest⟩ := through180 n pos h
     exact ⟨rows, Nat.le_trans count (by decide), rest⟩
   · exact ⟨_, checked16 n (List.mem_range.mpr lt) (by omega)⟩
 
-theorem additional (n : Nat) (h : n ∈ [204, 205, 206, 208]) : Colourable n 16 := by
-  have valid : ∀ m ∈ [204, 205, 206, 208], Valid m 16 (rowsFor m 16) := by
-    native_decide
-  exact ⟨_, valid n h⟩
+theorem at208 : Colourable 208 16 := by
+  exact ⟨rowsFor 208 16, by native_decide⟩
+
+/-- The known size bound at 209 reduces the threshold to one open instance. -/
+theorem sixteen (upper : SizeBound 209 13) :
+    FirstFailure 16 207 ∨ FirstFailure 16 209 := by
+  by_cases h : Colourable 207 16
+  · right
+    refine ⟨?_, impossible upper (by decide)⟩
+    intro n pos lt
+    by_cases small : n < 207
+    · exact through206 n pos small
+    · have cases : n = 207 ∨ n = 208 := by omega
+      rcases cases with rfl | rfl
+      · exact h
+      · exact at208
+  · exact Or.inl ⟨through206, h⟩
 
 end Cyclic

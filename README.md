@@ -6,9 +6,10 @@ which a cyclic group cannot be partitioned into at most $k$ Sidon sets.
 - **$M(15) = 181$.** The [two-page draft](paper/cyclic15.pdf) explains
   the proof. We supply [the colourings](records/cyclic15.tsv) and
   [two independent searches at 181](docs/obstruction.md).
-- **Sixteen colours suffice through 202**, and also at 204, 205, 206
-  and 208. See the [certificates](records/cyclic16.tsv) and
-  [construction notes](docs/cyclic16.md).
+- **$M(16)$ is either 207 or 209.** The [certificates](records/cyclic16.tsv)
+  cover every order through 206 and also 208. The [published upper
+  bound](RESULTS.md#sixteen-cyclic-colours--27-december-2026) leaves
+  only order 207 to decide.
 
 ## Reproduce the results
 
@@ -22,8 +23,8 @@ Use GNU C++20 and Python 3.12 from the repository root. Lean is optional.
 | `make verify16` | Every saved sixteen-colour certificate |
 | `make lean` | The positive results and the counting argument in Lean 4.24.0 |
 
-The [Lean notes](lean/README.md) explain the external size hypothesis
-at 181. The positive certificates can be checked without the solvers.
+The [Lean notes](lean/README.md) explain the external size bounds
+at 181 and 209. The positive certificates can be checked without the solvers.
 
 ## Research notes
 

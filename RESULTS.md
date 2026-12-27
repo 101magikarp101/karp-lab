@@ -33,12 +33,13 @@ build/prime_obstruction 181 13
 
 ## Sixteen cyclic colours · 27 December 2026
 
-The [additional words](records/cyclic16.tsv) cover orders 181–202,
-204–206 and 208. Together with the earlier certificates they give
-**$203 \le M(16) \le 209$**. The remaining candidates for the first
-failure are 203, 207 and 209.
+**$M(16) \in \{207,209\}$.** The [additional words](records/cyclic16.tsv)
+cover orders 181–206 and 208. Together with the earlier certificates,
+these show that every order through 206 admits a partition. If 207 also
+admits one, the separate certificate at 208 and the upper bound below
+give $M(16)=209$. Otherwise the first failure is 207.
 
-Run `make verify16` to check all 206 saved colourings by both methods.
+Run `make verify16` to check all 207 saved colourings by both methods.
 The [construction notes](docs/cyclic16.md) explain the group actions
 and how to replay each search. The [Lean check](lean/README.md) covers
 the same positive instances.

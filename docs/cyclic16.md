@@ -65,6 +65,13 @@ completed row by the pairs it occupies. Some row in a cover must use
 the first orbit. After choosing that row and, if necessary, a second
 disjoint one, look up the exact complement.
 
+At order 203 the first six pairs of classes come from 13-mark rows,
+with the duplicate centre removed. To find this core, we sampled three
+pairs and listed all projected rows disjoint from them. We chose three
+more mutually disjoint rows from that list. This left 24 reflection
+pairs. Of the 38 eligible 12-mark rows found on these sites, two had
+complementary supports. With their reflections they complete the cover.
+
 Entries with `method = reflection_tail` store the sampled core directly.
 Their `rows` count includes every orientation retained by this rule.
 
