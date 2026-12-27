@@ -15,7 +15,7 @@ No helper queues launched by the main thread.
 
 - Main thread coordinates, checks results and develops exact bounds.
 - A · [Unrestricted](queue/z18-A.md) through 11015. Next 11016 alternating free/pt.
-- B · [Structured search](queue/z18-B.md) through 12009. Next 12010 sym.
+- B · [Structured search](queue/z18-B.md) excludes prime orders ≥5 and order nine free on either side. Through 12009, next 12010.
 - C · [Exact trades](queue/z18-C.md) through five. Six provisional, 0 of 1148 pass. Next independent symmetry check.
 
 ## Completed · Order 207 solved — $M(16) = 209$
