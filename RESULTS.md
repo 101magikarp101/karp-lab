@@ -82,3 +82,8 @@ This excludes symmetry of the entire partition even up to colour
 permutation. The paired construction deletes one point and remains a
 candidate. Run `make build/invariant207 && build/invariant207` for
 the finite part of the argument.
+
+The [partial orbit check](docs/cyclic16.md#partial-orbits-of-eleven-full-rows)
+further excludes any eight of the eleven images of one full class under
+an order-11 affine action. Two enumerations agree on 88 cases using
+the complete 493-base library.

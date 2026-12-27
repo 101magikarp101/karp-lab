@@ -23,13 +23,14 @@ The current host has two CPU equivalents and 8 GiB.
 An entire partition must have [trivial affine stabilizer](docs/cyclic16.md#a-necessary-asymmetry-at-207).
 Run `make build/invariant207 && build/invariant207`, then
 `python3 experiments/affine207.py < build/207.txt` to cross-check.
-Next, try partial order-11 orbits. For six or more disjoint images of a
-row under multiplication by 55, the row must meet 13 distinct long
-orbits, since any six shifts in a cycle of length 11 intersect any
-other six. Normalize the row to a base translated by 0..22 (unit scales
-and shifts by multiples of 23 commute with 55). Enumerate omitted
-images up to cyclic rotation, then search remaining full rows for
-disjointness and check the final 12 points.
+The [partial order-11 check](docs/cyclic16.md#partial-orbits-of-eleven-full-rows)
+excludes eight or more images. To replay after regenerating the library,
+run `build/partial11 3 < build/207.txt > build/partial11.tsv` and
+`python3 verifiers/partial11.py build/partial11.tsv < build/207.txt`.
+Next try speeding up the five-row tail search. Benchmark on the same
+prefixes and check against the current exact solver on positive controls.
+A different option is to look for a central pair with an antipodal
+pair in the full class and zero in the short one.
 
 ### Restart from a clean checkout
 

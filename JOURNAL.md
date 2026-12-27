@@ -223,3 +223,14 @@ partition. Next examine partial orbits of full rows under order 11.
 The library hash matched after 233.19 CPU seconds (limit 900 seconds,
 3,000,000 KiB). `experiments/affine207.py` independently found maximum
 intersection 9, 12 and 2 for multipliers 91, 116 and 206 respectively.
+
+## 2026-12-27 · 10:11–10:13 UTC · partial order-11 developments
+
+Four normalized anchors allow six or more disjoint images. For all
+88 patterns retaining 8–11 images, even packing the remaining full
+rows fails. Two [searches](docs/cyclic16.md#partial-orbits-of-eleven-full-rows)
+agree on every candidate count and maximum extension. CPU times 2.61
+and 14.20 seconds, cap 180 seconds each, 2,000,000 and 1,500,000 KiB.
+Both were deterministic. Seven images would leave roughly 5,000
+candidates per case with eight more rows to pack. This is a restricted
+route and a much larger clique computation.
