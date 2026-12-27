@@ -676,3 +676,18 @@ confirmed the primary table identical. make test verify16 passed
 and make crosscheckmixed207 gave the same 52-site table and digest.
 Seed 4103 ran 50,000 dense trials without a cover, 124.414 CPU
 seconds with the same caps as 4001.
+
+## 2026-12-27 · 15:39 UTC · 4-CPU AVX2 reflection wave 1 (200,000 trials)
+
+Completed four concurrent 50,000-trial runs at batch size 512 on the
+4-CPU AVX2 Xeon host (caps: 1,800 CPU seconds, 3,000,000 KiB, 8,192
+output blocks per worker), all negative:
+
+- Seed 5000 (ordinary): 207.171 CPU seconds.
+- Seed 5001 (ordinary, `--rare`): 215.656 CPU seconds.
+- Seed 5100 (`--dense --rare`): 252.576 CPU seconds.
+- Seed 5200 (`--short-centre`): 204.533 CPU seconds.
+
+Logged in [experiments/reflect207.jsonl](experiments/reflect207.jsonl).
+Total logged batched trials: 3,675,000 (with possible overlap).
+
