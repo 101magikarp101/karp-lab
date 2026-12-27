@@ -581,3 +581,11 @@ and limit 190 in 3.23 CPU seconds. All 20 regression tests and both
 range validators passed after sharing projection code. Dense seed 4101
 with the frequency pivot completed 50,000 trials (512 per batch) in
 156.029 CPU seconds without a cover. Same caps as seed 4001.
+
+### Local obstruction for the punctured word
+
+All 3,003 choices of eight preserved full classes leave room for at
+most six more full rows. The disjointness graph program took 35.53
+CPU seconds (cap 120), and the independent direct recursion took 35.11
+(cap 300). Both were limited to 2,000,000 KiB and agreed case by case
+on 3,078,024 candidates in total. Reproduce with make crosscheckrepair207.

@@ -629,3 +629,34 @@ short class and its negative. Repeat the sign search with zero included
 to check for a full solution with these seven full pairs. Seed 1 gave
 a punctured colouring on the 21,454th quadruple and failed the extension
 test. A full solution would be emitted with sixteen labels and no G.
+
+### How many full classes must change?
+
+**At least seven of the fourteen full classes of this particular
+punctured word must change** to colour all 207 points. The same holds
+for any affine image of the word. Compare classes as sets, allowing
+arbitrary relabellings.
+
+Suppose eight full classes are preserved. There are 103 free points
+and at most eight colours left. Since no Sidon class can exceed 13,
+at least seven more full rows are necessary. For each of the
+$\binom{14}{8}=3003$ choices, the maximum is six. Dropping both short
+classes and giving up reflection symmetry still leaves this obstruction.
+
+The [first search](../solvers/repair207.cpp) bins each affine image
+of a library row by the set of full classes it meets. For each six-set
+of released labels it gathers the bins indexed by subsets and computes
+the clique number in the disjointness graph. The [independent
+check](../verifiers/repair207.cpp) instead translates by rotating
+coordinates, distributes rows to every compatible eight-set and uses
+direct recursion in increasing row order on 103-bit masks. It checks
+that the row counts agree for each case and that seven disjoint rows
+are impossible. Six always fit by restoring the released classes.
+Both use the [checked library](obstruction.md#completeness-of-the-13-mark-library-at-207).
+No solution of the full problem is assumed to resemble this word.
+
+Run `make crosscheckrepair207`. The 3,003 candidate counts range from
+844 to 1,183 and sum to 3,078,024. The three columns of
+`build/repair207.tsv` are the released-label mask, candidate count and
+maximum packing size. Its SHA-256 digest is
+`85ec5badaa16682a30cd285118b930a84ad72e420b00fdac7af90232b2d4be82`.

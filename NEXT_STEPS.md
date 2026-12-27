@@ -27,9 +27,11 @@ site except zero with sixteen colours, with G marking the hole. Run
 `python3 -m unittest tests.test_certificates.Checks.test_punctured207`
 after `make build/differences`. The prototype succeeded at seed 1,
 trial 190. See the [replay commands](docs/cyclic16.md#deleting-one-site-at-207).
-A first local check is running for repairs freeing
-both short classes and small subsets of the fourteen full classes.
-If only one short class is freed, the other must stay short.
+The [local repair check](docs/cyclic16.md#how-many-full-classes-must-change)
+is complete. Run `make crosscheckrepair207`. Every solution must
+replace at least seven full classes of this word. Seed 4002 is running.
+Next try accelerating the search on 65 sites using incidence bitsets
+and shared scans, alongside testing other partial symmetries.
 Repeat only unlogged reflection seeds.
 The seven-image result and the full 13-mark library were reproduced
 on this host.

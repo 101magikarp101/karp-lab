@@ -77,6 +77,9 @@ to any omitted residue and restrict to the subset. Fifteen colours
 cannot cover 206 sites since each class has size at most 13. Thus
 each one-site deletion needs exactly sixteen colours. The singleton
 makes this a 17-colour certificate for the whole group.
+Two [repair checks](docs/cyclic16.md#how-many-full-classes-must-change)
+show that a full sixteen-colouring can preserve at most seven of the
+fourteen full classes of this word.
 
 For the upper bound, [Gordon, §III, version 3](https://arxiv.org/abs/2408.16721v3)
 reports that the moduli admitting a 14-mark ruler are 183 and every

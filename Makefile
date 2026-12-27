@@ -5,7 +5,7 @@ LEANC ?= $(patsubst %lean,%leanc,$(LEAN))
 B := build
 LB := $(B)/lean
 CHECK_LEAN = LEAN_PATH=$(abspath $(LB)) $(LEAN) --root=lean
-SOLVERS := modular core quotient reflection_tail develop reflect207 punctured207 partial11 paired207 triples207
+SOLVERS := modular core quotient reflection_tail develop reflect207 punctured207 repair207 partial11 paired207 triples207
 BIN := $(addprefix $(B)/,differences prime_obstruction distances $(SOLVERS))
 .PHONY: all library207 crosschecklibrary207 crosscheckseven207 test benchmark verify15 verify16 crosscheck181 crosscheck207 crosscheck209 lean lean-search paper
 
@@ -24,7 +24,7 @@ crosschecklibrary207: library207 $(B)/distances
 crosscheckseven207: library207 $(B)/seven207
 	python3 experiments/checkseven.py > $(B)/check-seven.tsv
 
-$(B)/partial11: solvers/clique8.hpp
+$(B)/partial11 $(B)/repair207: solvers/clique8.hpp
 
 $(B)/test_clique8 $(B)/test_clique8_scalar: tests/clique8.cpp solvers/clique8.hpp | $(B)
 	$(CXX) $(CXXFLAGS) -march=native $(if $(findstring _scalar,$@),-DCLIQUE_SCALAR) $< -o $@
@@ -141,3 +141,12 @@ $(LB)/Bound%.olean: lean/Bound%.lean $(LB)/Triple%.olean $(LB)/Cases.olean $(LB)
 .PHONY: lean181 lean209
 lean181: $(LB)/Bound181.olean
 lean209: $(LB)/Bound209.olean
+
+$(B)/checkrepair207: verifiers/repair207.cpp | $(B)
+	$(CXX) $(CXXFLAGS) -march=native $< -o $@
+
+.PHONY: crosscheckrepair207
+crosscheckrepair207: library207 $(B)/differences $(B)/repair207 $(B)/checkrepair207
+	python3 -m unittest tests.test_certificates.Checks.test_punctured207
+	$(B)/repair207 records/punctured207.tsv < $(B)/207.txt > $(B)/repair207.tsv
+	$(B)/checkrepair207 records/punctured207.tsv $(B)/repair207.tsv < $(B)/207.txt
