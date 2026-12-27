@@ -13,18 +13,19 @@ every such partition would instead give $M(16)=207$.
 
 The 14-mark exclusion forces fifteen classes of size 13 and one of
 size 12. The [batched search](docs/cyclic16.md#reusing-the-first-two-pairs)
-has recorded 2,925,000 trials at batch size 512 without a solution.
+has recorded 2,975,000 trials at batch size 512 without a solution.
 Batches can overlap. The [summaries](experiments/reflect207.jsonl)
 include the seed ranges and flags. New ordinary, dense and short-centre
-workers can use disjoint ranges starting at 4001, 4100 and 4200
+workers can use disjoint ranges starting at 4001, 4101 and 4200
 respectively. Reserve 3000–3299 for the current campaign.
 
-On this two-CPU host, seed 4000 completed 50,000 trials (batch
-512, CPU cap 1,200 seconds, 3,000,000 KiB). Next run 4100 with --dense. Restart only unlogged
-seeds. A benchmark is testing whether selecting a rare second pivot
-in the five-row solver improves throughput. Use seed 1811 with 4,096
-trials and batch size 512 for comparisons. The seven-image result
-and the full 13-mark library were reproduced on this host.
+On the two-CPU host, seeds 4000 and 4100 completed for 50,000
+trials each. Use `--rare` to try the new second pivot. Next run
+4200 with `--short-centre --rare`, then 4001 with `--rare` and 4101
+with `--dense --rare`. Use the Bash block below, adding the indicated
+flags just after the batch size 512. Repeat only unlogged seeds.
+The seven-image result and the full 13-mark library were reproduced
+on this host.
 
 An entire partition must have [trivial affine stabilizer](docs/cyclic16.md#a-necessary-asymmetry-at-207).
 Run `make build/invariant207 && build/invariant207`, then

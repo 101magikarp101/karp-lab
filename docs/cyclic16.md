@@ -208,7 +208,7 @@ list, then solve the same 65-site problem. Different batches may overlap.
 
 The [five-row solver](../solvers/cover65.hpp) picks a first row containing
 one distinguished site, then a second row containing the least uncovered
-site. Three rows must cover the remaining 39 sites. First take the union
+site by default. Three rows must cover the remaining 39 sites. First take the union
 of all rows compatible with these two choices. If any site is missing,
 discard this branch. Otherwise check for three pairwise disjoint rows.
 Each has 13 sites, so disjointness suffices. The `union_hits` count
@@ -218,16 +218,32 @@ On AVX-512, one scan of the row pool filters candidates for five
 choices of the first row. Each choice has its own padded slice of the
 scratch buffer. Processing the slices in order preserves the search
 order, including a partial final batch. The solver evaluates the union
-test for eight choices of the second row at once. The scalar version
+test in groups of eight choices of the second row. When there are
+four through ten groups, they share a single scan of the remaining
+rows. The scalar version
 uses the same test. `make test` checks planted solutions in each slice,
 a full union that has no exact cover and random cases with a separate
 brute-force implementation. The sampled runs are
 summarized in the [search log](../experiments/reflect207.jsonl).
 
+The optional `--rare` flag changes only the second pivot. After
+choosing the first row, let $m$ be the number of disjoint candidates
+for the other four rows. Each has 13 of the remaining 52 sites, so
+the mean frequency is $m/4$. Use the first site occurring at most
+$\max(1,\lfloor m/4\rfloor-13)$ times, raising the threshold by five
+if needed. If neither threshold works or the first exceeds 245,
+revert to the least uncovered site. The numerical cutoffs are
+heuristic. Exactly one row in every completion must cover the chosen
+site. On CPUs with suitable byte operations the solver transposes
+eight supports at once, accumulating one frequency per byte with
+saturation at 255. All thresholds used in comparisons are at most
+250, so saturation preserves the choice.
+
 An entry with `first_seed` and `last_seed` combines a contiguous
 range of completed runs, including both endpoints. For each seed
 use `limit` trials and the stated batch size. Add `--dense` when
-`dense` is true and `--short-centre` when `short_centres` is present.
+`dense` is true, `--short-centre` when `short_centres` is present
+and `--rare` when `rare` is true.
 The trial, branch and union counts are sums across the range.
 For example, this repeats the start of the ordinary range.
 

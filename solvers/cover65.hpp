@@ -2,6 +2,7 @@
 // the distinguished site, then represent the other 64 sites by one word.
 #pragma once
 
+#include <algorithm>
 #include <array>
 #include <bit>
 #include <cstdint>
@@ -17,6 +18,52 @@ struct Cover65 {
     std::vector<U> first, pool;
     std::array<U, 5> answer{};
     U branches = 0, union_hits = 0;
+    bool rare = false;
+
+    // The 52 remaining sites occur in count/4 rows on average. Try
+    // a low frequency bucket, then a wider one. Any uncovered site
+    // is a valid pivot. The thresholds only affect search order.
+    static U rare_pivot(U a, const U* rows, int count) {
+        int cut = std::max(1, count/4 - 13);
+        if (cut > 245) return ~a & (a + 1);
+        U first = 0, second = 0;
+#if defined(__AVX512VBMI__) && defined(__AVX512BITALG__) && defined(__AVX512BW__) && defined(__GFNI__) && !defined(COVER65_SCALAR)
+        // Transpose the bytes in each block of eight rows. Within each
+        // word, transpose its eight-by-eight bits and count each column.
+        // Saturation at 255 is safe since both thresholds are at most 250.
+        alignas(64) static constexpr auto order = [] {
+            std::array<unsigned char,64> bytes{};
+            for (int i = 0; i < 64; ++i) bytes[i] = (i%8)*8 + i/8;
+            return bytes;
+        }();
+        auto perm = _mm512_load_si512(order.data());
+        auto basis = _mm512_set1_epi64(0x8040201008040201ULL);
+        auto counts = _mm512_setzero_si512();
+        auto accumulate = [&](__m512i v) {
+            auto tile = _mm512_permutexvar_epi8(perm, v);
+            auto columns = _mm512_gf2p8affine_epi64_epi8(basis, tile, 0);
+            counts = _mm512_adds_epu8(counts, _mm512_popcnt_epi8(columns));
+        };
+        int i = 0;
+        for (; i+8 <= count; i += 8) accumulate(_mm512_loadu_si512(rows+i));
+        if (i < count)
+            accumulate(_mm512_maskz_loadu_epi64((1u << (count-i))-1, rows+i));
+        first = _mm512_cmple_epu8_mask(counts, _mm512_set1_epi8(cut));
+        second = _mm512_cmple_epu8_mask(counts, _mm512_set1_epi8(cut+5));
+#else
+        int counts[64]{};
+        for (int k = 0; k < count; ++k)
+            for (U m = rows[k]; m; m &= m-1) ++counts[std::countr_zero(m)];
+        for (int i = 0; i < 64; ++i) {
+            if (counts[i] <= cut) first |= U(1) << i;
+            if (counts[i] <= cut+5) second |= U(1) << i;
+        }
+#endif
+        U choices = ~a & first;
+        if (!choices) choices = ~a & second;
+        if (!choices) choices = ~a;
+        return choices & -choices;
+    }
 
     bool solve() {
         int n = int(pool.size());
@@ -43,7 +90,7 @@ struct Cover65 {
             int count = disjoint(a, n);
             if (count < 4) continue;
             int r = 0, m = 0;
-            U pivot = ~a & (a + 1);
+            U pivot = rare ? rare_pivot(a, next.data(), count) : ~a & (a + 1);
             split(count, pivot, r, m);
             branches += r;
             if (m >= 3 && test(a, r, m)) return true;
@@ -106,8 +153,8 @@ private:
                 if (!(a & pool[k])) rows[j][count[j]++] = pool[k];
             if (count[j] < 4) continue;
             int r = 0, m = 0;
-            // The second row covers the first site missed by the first.
-            split(rows[j], count[j], ~a & (a + 1), r, m);
+            U pivot = rare ? rare_pivot(a, rows[j], count[j]) : ~a & (a + 1);
+            split(rows[j], count[j], pivot, r, m);
             branches += r;
             if (m >= 3 && test(a, r, m)) return true;
         }
@@ -130,23 +177,44 @@ private:
         }
     }
 
-    bool test(U a, int r, int m) {
-        // Accumulate the union of all compatible supports for eight
-        // choices of b at once. Ignore unused lanes in the final group.
-        for (int j = 0; j < r; j += 8) {
-            __m512i b = _mm512_loadu_si512(next.data() + j);
-            __m512i coverage = _mm512_or_si512(b, _mm512_set1_epi64(a));
-            for (int k = 0; k < m; ++k) {
-                __m512i v = _mm512_set1_epi64(rest[k]);
-                auto keep = _mm512_testn_epi64_mask(v, b);
-                coverage = _mm512_mask_or_epi64(coverage, keep, coverage, v);
+    // Share one scan of the remaining candidates between several
+    // groups of eight second rows. Inspect successful lanes in order.
+    template<int W>
+    bool unions(U a, int r, int m, int start = 0) {
+        __m512i b[W], coverage[W];
+        for (int j = 0; j < W; ++j) {
+            b[j] = _mm512_loadu_si512(next.data() + start + 8*j);
+            coverage[j] = _mm512_or_si512(b[j], _mm512_set1_epi64(a));
+        }
+        for (int k = 0; k < m; ++k) {
+            auto v = _mm512_set1_epi64(rest[k]);
+            for (int j = 0; j < W; ++j) {
+                auto keep = _mm512_testn_epi64_mask(v, b[j]);
+                coverage[j] = _mm512_mask_or_epi64(coverage[j], keep, coverage[j], v);
             }
-            unsigned hits = _mm512_cmpeq_epi64_mask(coverage, _mm512_set1_epi64(-1));
+        }
+        for (int j = 0; j < W; ++j) {
+            unsigned hits = _mm512_cmpeq_epi64_mask(coverage[j], _mm512_set1_epi64(-1));
             for (; hits; hits &= hits - 1) {
-                int i = j + std::countr_zero(hits);
+                int i = start + 8*j + std::countr_zero(hits);
                 if (i < r && complete(a, next[i], m)) return true;
             }
         }
+        return false;
+    }
+
+    bool test(U a, int r, int m) {
+        switch ((r+7)/8) {
+            case 4: return unions<4>(a,r,m);
+            case 5: return unions<5>(a,r,m);
+            case 6: return unions<6>(a,r,m);
+            case 7: return unions<7>(a,r,m);
+            case 8: return unions<8>(a,r,m);
+            case 9: return unions<9>(a,r,m);
+            case 10: return unions<10>(a,r,m);
+        }
+        for (int j = 0; j < r; j += 8)
+            if (unions<1>(a,r,m,j)) return true;
         return false;
     }
 #elif defined(__AVX2__) && defined(__BMI2__) && !defined(COVER65_SCALAR)
@@ -177,7 +245,7 @@ private:
             int bits[64];
             int nb = 0;
             for (U x = a; x; x &= x - 1) bits[nb++] = std::countr_zero(x);
-            U pivot = ~a & (a + 1);
+            U pivot = rare ? 0 : ~a & (a + 1);
             int r = 0, m = 0;
             U cov_a = a;
             for (int c = 0; c < chunks; ++c) {
@@ -198,6 +266,17 @@ private:
                         if (row & pivot) next[r++] = row;
                         else rest[m++] = row;
                     }
+                }
+            }
+            if (rare) {
+                // With pivot zero all compatible rows were put in rest.
+                pivot = rare_pivot(a, rest.data(), m);
+                int count = m;
+                m = 0;
+                for (int k = 0; k < count; ++k) {
+                    U row = rest[k];
+                    if (row & pivot) next[r++] = row;
+                    else rest[m++] = row;
                 }
             }
             if (cov_a != ~U(0) || r == 0 || m < 3) continue;

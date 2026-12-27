@@ -73,6 +73,40 @@ int main() {
         check(cover, rows, false);
     }
 
+    // Put the only viable second row in the last lane of each scan
+    // width, including both sides of the specialized range.
+    for (int count = 17; count <= 88; ++count) {
+        Mask decoy = (b ^ (Mask(1) << 1)) | x;
+        std::vector<Mask> rows(count-1,decoy);
+        rows.insert(rows.end(), {a,c,d,e,b});
+        check(cover, rows, true);
+        rows.pop_back();
+        check(cover, rows, false);
+    }
+
+    // Check column counts by direct summation, including final vector
+    // padding, saturated lanes, and the large-count fallback.
+    std::mt19937_64 bits(207);
+    for (int n = 4; n <= 1200; ++n) {
+        std::vector<U> data(n+8,~U(0));
+        U a = bits();
+        int cut = std::max(1,n/4-13);
+        for (int i = 0; i < n; ++i) data[i] = bits() & bits() & ~a;
+        U expected = ~a & (a+1);
+        if (cut <= 245) {
+            for (int threshold : {cut+5,cut}) {
+                for (int j = 63; j >= 0; --j) {
+                    U bit = U(1) << j;
+                    if (a & bit) continue;
+                    int count = 0;
+                    for (int i = 0; i < n; ++i) count += (data[i] & bit) != 0;
+                    if (count <= threshold) expected = bit;
+                }
+            }
+        }
+        if (Cover65::rare_pivot(a,data.data(),n) != expected)
+            throw std::runtime_error("wrong rare pivot");
+    }
     for (int trial = 0; trial < 400; ++trial) {
         std::vector<Mask> rows;
         int size = trial < 380 ? int(random() % 120) : 5000 + trial;
@@ -84,7 +118,11 @@ int main() {
             for (int j = 0; j < 65; j += 13) rows.push_back(row(j));
             std::shuffle(rows.begin(), rows.end(), random);
         }
-        check(cover, rows, trial >= 380 || brute(rows, all));
+        bool expected = trial >= 380 || brute(rows, all);
+        for (bool rare : {false,true}) {
+            cover.rare = rare;
+            check(cover, rows, expected);
+        }
     }
-    std::cout << "PASS 427 exact-cover controls on 65 sites\n";
+    std::cout << "PASS 971 exact-cover and 1197 pivot controls\n";
 }

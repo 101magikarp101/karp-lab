@@ -369,12 +369,13 @@ struct Batch {
 }
 
 int main(int argc, char** argv) try {
-    bool alternate = false, dense = false;
+    bool alternate = false, dense = false, rare = false;
     if (argc < 3)
-        throw std::runtime_error("usage: reflect207 seed trials [batch-size [--short-centre] [--dense]] < library");
+        throw std::runtime_error("usage: reflect207 seed trials [batch-size [--short-centre] [--dense] [--rare]] < library");
     for (int i=4; i<argc; ++i) {
         if (std::string(argv[i])=="--short-centre") alternate = true;
         else if (std::string(argv[i])=="--dense") dense = true;
+        else if (std::string(argv[i])=="--rare") rare = true;
         else throw std::runtime_error("unknown option");
     }
     std::size_t batch_size = argc >= 4 ? std::stoul(argv[3]) : 0;
@@ -387,6 +388,7 @@ int main(int argc, char** argv) try {
     rng.seed(seed);
     Tail tail;
     Batch batch;
+    batch.cover.rare = rare;
     if (dense) batch.dense = batch_size;
     int done = 0;
     bool found = false;
@@ -402,6 +404,7 @@ int main(int argc, char** argv) try {
     }
     std::cerr << "{\"n\":207,\"seed\":" << seed << ",\"trials\":" << done
               << ",\"eligible\":" << masks.size();
+    if (rare) std::cerr << ",\"rare\":true";
     if (alternate) std::cerr << ",\"short_centres\":" << short_centres.size();
     if (dense) std::cerr << ",\"dense\":true,\"scored\":" << batch.scored << ",\"tail_rows\":" << batch.total
                          << ",\"pivot_rows\":" << batch.min_total;

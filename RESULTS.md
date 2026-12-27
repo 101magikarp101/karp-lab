@@ -66,7 +66,7 @@ The [construction notes](docs/cyclic16.md) explain the group actions
 and how to replay each search. The [Lean proof](lean/README.md#checking-order-209) covers
 the same positive instances and proves the size bound at 209.
 Run `make lean209` to verify the two possible first failures. The [batched reflection search at 207](docs/cyclic16.md#reusing-the-first-two-pairs)
-has logged 2,925,000 trials without finding a partition. This leaves both
+has logged 2,975,000 trials without finding a partition. This leaves both
 possible values of $M(16)$ open.
 
 For the upper bound, [Gordon, §III, version 3](https://arxiv.org/abs/2408.16721v3)
