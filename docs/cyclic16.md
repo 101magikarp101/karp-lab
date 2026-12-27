@@ -310,3 +310,26 @@ build/partial11 3 < build/207.txt > build/partial11.tsv
 diff experiments/partial11.tsv build/partial11.tsv
 python3 verifiers/partial11.py build/partial11.tsv < build/207.txt
 ```
+
+### Putting zero in the short class
+
+Suppose the first two classes together cover zero and twelve opposite
+pairs. Let $A$ be the 13-set. It can contain at most one opposite
+pair, since any two such pairs have equal sum. When $0\in A$ it
+cannot contain even one, because $0+0=0$. This is the original
+construction. Otherwise it must contain exactly one opposite pair
+to fit its 13 marks in twelve pairs. The 12-set is then forced to
+be zero and the negatives of the other eleven marks.
+
+For the second case, translate the midpoint of two marks to zero.
+The [sampler](../solvers/reflect207.cpp) checks the forced 12-set by
+differences. The [independent enumeration](../experiments/centres207.py)
+tries all translations, closes under negation, adds zero and checks
+the complement by sums. There are 6,409 original choices and 74 new
+ones, all 6,483 supports distinct up to scaling. These counts use the
+493-base library, with no claim of a partition.
+
+```sh
+python3 experiments/centres207.py < build/207.txt
+build/reflect207 2100 100 512 --short-centre < build/207.txt
+```

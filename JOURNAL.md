@@ -247,3 +247,17 @@ three had 67,945,855 branches, no solution. Both union solvers had
 I stopped the original seed 2000 run after 283 CPU seconds before
 its first summary to restart with the faster version. No partial
 trials were counted. The seed 1811 benchmark repeats old trials.
+
+## 2026-12-27 · 10:16–10:19 UTC · alternative reflection centres
+
+The [central-pair classification](docs/cyclic16.md#putting-zero-in-the-short-class)
+adds 74 choices with zero in the 12-set. The C++ midpoint routine and
+the independent Python scan over all shifts agree. Seed 2100 tested
+100 prefixes (batch 512, 60 CPU seconds, 1,000,000 KiB) with 6,537,152
+branches and 26,295 full unions, no cover. This control is outside the
+logged trial count. `make test verify16` passed including the new test.
+
+A separate discarded first-row filter using incidence masks and indexed
+gathers took 4.71 CPU seconds on seed 1811 (1,100 trials, batch 512,
+same caps), with the same branch and union counts. The result does
+not justify replacing the simpler register-compression kernel.

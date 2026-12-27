@@ -15,10 +15,9 @@ At 207, Gordon excludes 14 marks. A colouring therefore needs fifteen
 classes of size 13 and one of size 12. The [batched search](docs/cyclic16.md#reusing-the-first-two-pairs)
 has recorded 1,225,000 trials at batch size 512 without a solution.
 Batches can overlap. See the [summaries](experiments/reflect207.jsonl)
-and [journal](JOURNAL.md). Seed 2000 was stopped before a summary with
-the slow AVX-512 build. Restart seeds 2000 and 2001 with the Bash block
-below for 50,000 trials each on the optimized build, then 2002–2003.
-Skip any seeds already logged. The seed 1811 control
+and [journal](JOURNAL.md). Seeds 2000 and 2001 are in progress for
+50,000 trials each on the optimized build (1,200 CPU seconds per
+worker, 3,000,000 KiB). Repeat unlogged seeds after reset. The seed 1811 control
 (`build/reflect207 1811 1100 512 <build/207.txt`) took 3.27 CPU seconds
 for 67,945,855 branches and 285,819 full unions on this EPYC.
 The current host has two CPU equivalents and 8 GiB.
@@ -30,10 +29,13 @@ The [partial order-11 check](docs/cyclic16.md#partial-orbits-of-eleven-full-rows
 excludes eight or more images. To replay after regenerating the library,
 run `build/partial11 3 < build/207.txt > build/partial11.tsv` and
 `python3 verifiers/partial11.py build/partial11.tsv < build/207.txt`.
-Next try speeding up the five-row tail search. Benchmark on the same
-prefixes and check against the current exact solver on positive controls.
-A different option is to look for a central pair with an antipodal
-pair in the full class and zero in the short one.
+The [alternative central pair](docs/cyclic16.md#putting-zero-in-the-short-class)
+has 74 choices, independently checked. Run
+`python3 experiments/centres207.py <build/207.txt` to verify.
+Next run seed 2101 by appending `--short-centre` after 512 in the Bash
+block below, and 2002 in ordinary mode. Do not double count the seed
+2100 control. Look for additional families or speed up the inner
+disjointness and union test.
 
 ### Restart from a clean checkout
 

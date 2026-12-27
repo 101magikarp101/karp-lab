@@ -121,6 +121,14 @@ class Modular(unittest.TestCase):
         self.assertEqual(json.loads(proc.stderr)["batch_size"], 4)
         self.assertEqual(proc.stdout, "")
 
+    def test_short_centre(self):
+        library = "0 1 3 7 12 22 36 62 92 108 131 156 176\n"
+        command = ["build/reflect207", "2100", "9", "4", "--short-centre"]
+        proc = subprocess.run(command, input=library, text=True,
+                              capture_output=True, check=True)
+        self.assertEqual(json.loads(proc.stderr)["short_centres"], 1)
+        self.assertEqual(proc.stdout, "")
+
     def test_controls(self):
         for n, k, outcome in ((73, 9, 'exists'), (83, 10, 'empty')):
             out = subprocess.check_output(['build/prime_obstruction', str(n), str(k)])
