@@ -268,3 +268,22 @@ Completed both 50,000-trial ordinary batches (512 per prefix, limit
 1,200 CPU seconds and 3,000,000 KiB each). No cover. The [log](experiments/reflect207.jsonl)
 now counts 1,325,000 batched trials, with overlap possible. The
 replacement run of seed 2000 includes the interrupted prefix.
+
+## 2026-12-27 · 10:19–10:22 UTC · pair unions under involutions
+
+Both seed 2002 (ordinary) and 2101 (short centre) completed 50,000
+trials with batch size 512 and no solution, limits 1,200 CPU seconds
+and 3,000,000 KiB each. Total batched trials 1,425,000.
+
+Preliminary [pair classification](solvers/paired207.cpp), deterministic
+limit 180 CPU seconds, 2,000,000 KiB. For two disjoint full rows to
+have invariant union their symmetric differences with their own images
+must coincide. Normalize one row by a scale and translation by a fixed
+point. Of 91, 116 and 206, only 116 admitted exceptional full pairs
+not exchanged by the involution. Fourteen normalized pairs each cover
+eight fixed points. To cover all 23, need two such pairs and seven
+more fixed points in the pair with the short class. (In a coset of
+size 23 a Sidon set has at most five marks.) Of 706 two-pair prefixes
+the forced part of the 12-set was Sidon 3,560 times and the solver
+found 624 completions to six classes, repeats possible. Tail search
+and independent verification pending.

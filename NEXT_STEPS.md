@@ -13,11 +13,11 @@ every such partition would instead give $M(16)=207$.
 
 At 207, Gordon excludes 14 marks. A colouring therefore needs fifteen
 classes of size 13 and one of size 12. The [batched search](docs/cyclic16.md#reusing-the-first-two-pairs)
-has recorded 1,325,000 trials at batch size 512 without a solution.
+has recorded 1,425,000 trials at batch size 512 without a solution.
 Batches can overlap. See the [summaries](experiments/reflect207.jsonl)
-and [journal](JOURNAL.md). Seeds 2000 and 2001 completed. The next
-two jobs are 2101 (--short-centre) and 2002 (ordinary), each 50,000
-trials. After reset, run any of these missing from the log. The seed 1811 control
+and [journal](JOURNAL.md). Seeds 2000–2002 and 2101 completed.
+The next seeds are 2003 (ordinary) and 2102 (--short-centre).
+The seed 1811 control
 (`build/reflect207 1811 1100 512 <build/207.txt`) took 3.27 CPU seconds
 for 67,945,855 branches and 285,819 full unions on this EPYC.
 The current host has two CPU equivalents and 8 GiB.
@@ -32,10 +32,16 @@ run `build/partial11 3 < build/207.txt > build/partial11.tsv` and
 The [alternative central pair](docs/cyclic16.md#putting-zero-in-the-short-class)
 has 74 choices, independently checked. Run
 `python3 experiments/centres207.py <build/207.txt` to verify.
-Next run seed 2101 by appending `--short-centre` after 512 in the Bash
-block below, and 2002 in ordinary mode. Do not double count the seed
-2100 control. Look for additional families or speed up the inner
-disjointness and union test.
+Append `--short-centre` after 512 in the Bash block below for that mode.
+No ongoing workers at this checkpoint.
+
+**Current experiment.** Run `make build/paired207` then
+`build/paired207 <build/207.txt` (about 15 CPU seconds). It tests
+whether the classes can be grouped into eight pairs each with union
+invariant under the same involution. Preliminary counts in JOURNAL.md.
+Next, at the leaf of fill(), solve the remaining 65 two-element orbits
+by projecting ordinary rows under 116 and using Cover65. Check the
+counts and any conclusions independently before asserting exclusion.
 
 ### Restart from a clean checkout
 
