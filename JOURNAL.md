@@ -316,3 +316,15 @@ translates by 69. The symmetric difference between two projections
 onto moving triples can have size at most three because each row may
 double up in only one triple. Deterministic run, 9.71 CPU seconds,
 120-second limit and 1,500,000 KiB. Independent check pending.
+
+## 2026-12-27 · 10:29–10:30 UTC · independent order-three check
+
+The [second enumeration](verifiers/triples207.cpp) reconstructed
+the multiplier's third row by adjoining fixed sites using distances.
+Both obtained 834 triples, all translates. For the translation
+complement, the second program found 144 unordered disjoint placements
+rather than 192. The original counted both orderings when the two
+lifts came from the same projected image. Requiring the second lift
+index to be smaller in that case gave agreement on 144 and no Sidon
+complement. Runs took 10.68 and 9.42 CPU seconds under limits 120 and
+180 seconds with 1,500,000 KiB each. [Proof](docs/cyclic16.md#four-disjoint-triples-of-full-classes).

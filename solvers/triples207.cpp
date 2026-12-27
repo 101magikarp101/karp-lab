@@ -67,8 +67,11 @@ void translation() {
                 ++triples;
                 Set block = triple_closure(all);
                 auto bs = expand(source[near[j]]), cs = expand(source[near[k]]);
-                for (auto& b : bs) if ((a & b).none())
-                    for (auto& c : cs) if (((a|b)&c).none()) {
+                for (int x = 0; x < 9; ++x) if ((a & bs[x]).none())
+                    for (int y = 0; y < (j == k ? x : 9); ++y) {
+                        auto& b = bs[x];
+                        auto& c = cs[y];
+                        if (((a|b)&c).any()) continue;
                         ++disjoint;
                         if (sidon(block ^ a ^ b ^ c)) ++valid;
                     }

@@ -94,3 +94,10 @@ leave only reflection. The seven pairs of full classes must be
 exchanged by the reflection. There are 6,483 possible central supports
 up to scaling. This does not require a general solution to have such
 a pairing.
+
+Four disjoint groups of three full classes cannot each have union
+invariant under an affine map of order three, even allowing different
+maps. [Two enumerations](docs/cyclic16.md#four-disjoint-triples-of-full-classes)
+also exclude a translation-invariant union of the short class and
+three full classes for a shift of order three. The unrestricted
+partition question remains open.

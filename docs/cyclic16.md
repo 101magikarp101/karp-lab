@@ -407,3 +407,68 @@ make build/paired207 build/checkpaired207
 build/paired207 < build/207.txt
 build/checkpaired207 < build/207.txt
 ```
+
+## Four disjoint triples of full classes
+
+**A partition cannot contain four disjoint groups of three full classes
+whose unions are each invariant under an order-three affine map.**
+The maps may differ between groups. As in the preceding finite checks,
+we use the complete 493-base library at 207.
+
+There are two types of order-three map. A translation generates the
+subgroup of shifts by multiples of 69. Any other map can be centred
+at a fixed point and then generates the same group as multiplication
+by 70. Indeed the two order-three units are 70 and 139, and the
+offset of an order-three map with either multiplier is divisible by
+69 since $1+u+u^2=3\pmod{207}$. The fixed sites of multiplication by
+70 are the multiples of 3, and the other orbits are the three-point
+cosets modulo 69 outside this fixed set.
+
+### Three classes under a multiplier
+
+For three disjoint 13-sets with invariant union under 70, order the
+classes by nondecreasing numbers of fixed sites. Scale the first
+class and translate it by a multiple of three so it is a base plus
+0, 1 or 2. These changes commute with 70. Call the rows $A,B,C$ in
+this order. A Sidon set can occupy two sites in at most one coset
+modulo 69, since a double occupancy uses difference 69. Three sites
+in one coset are impossible.
+
+Consider only the moving cosets. Each coset met by exactly one of
+$A,B$ forces a double occupancy by one of the three rows. Thus the
+two projected supports differ in at most three positions. Also $C$
+cannot introduce a new moving coset since it would need all three
+sites. Its moving part is therefore forced.
+
+The [first program](../solvers/triples207.cpp) indexes the projected
+supports of affine images modulo 69. Each multiplier and offset modulo
+69 has three lifts modulo 207, giving nine possibilities to check.
+For every admissible $A,B$, look up the possible third rows by their
+required moving projections, then test the actual sites. The
+[second program](../verifiers/triples207.cpp) distinguishes singly
+and doubly occupied columns before lifting. It rejects a second
+column forcing a double in $C$, then uses directed differences to
+complete $C$ from the forced sites by searching all unused fixed
+points. Both enumerate 834 ordered normalized triples. In every
+case the other two rows are exactly the two translates of $A$ by
+69 and 138, so the union is invariant by translation as well. This
+property is preserved on undoing the affine normalizations.
+
+### The residual four classes
+
+Four such disjoint unions would leave 51 sites in 17 cosets modulo
+69. Three more full rows must fit in them. Their projections together
+must meet all 17 cosets because the short class cannot contain an
+entire coset. Normalize one full row to a base by an affine change,
+which permutes the cosets. The first program pairs the remaining
+two projected images before lifting and tests the 12-site complement
+by sums. The second constructs disjoint lifted partners before pairing
+them, closes the three rows under translation by 69, and tests the
+complement by differences. Both count 144 placements with the final
+two full rows unordered. **None** has a Sidon complement.
+
+```sh
+make build/triples207 build/checktriples207
+build/triples207 < build/207.txt
+build/checktriples207 < build/207.txt
+```

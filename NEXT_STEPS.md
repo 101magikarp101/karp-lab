@@ -40,13 +40,17 @@ is complete. Only reflection survives. Run `make build/checkpaired207`,
 to reproduce it. The programs use different normalizations (300 and
 78 tails). No workers at this checkpoint.
 
-**Current experiment.** Run `make build/triples207` and
-`build/triples207 <build/207.txt` to check the order-three obstruction
-outlined in JOURNAL.md. Still preliminary. Next verify independently
-by indexing projected supports for translation, generating the
-third row directly on forced moving sites for the multiplier, and
-checking the 12-point complement by differences. Run seeds 2004
-and 2103 as resources allow.
+The [order-three exclusion](docs/cyclic16.md#four-disjoint-triples-of-full-classes)
+is complete. Run `make build/checktriples207`, then
+`build/triples207 <build/207.txt` and `build/checktriples207 <build/207.txt`.
+Both found 834 normalized multiplier triples, and 144 placements in
+17 translation cosets with no valid complement. Seed 2004 is in
+progress (50,000 trials batch 512, cap 1,200 CPU seconds and
+3,000,000 KiB). After reset repeat only unlogged jobs. Next investigate
+mixtures of two reflection centres separated by 69. The part belonging
+to one centre must be invariant under both reflections, hence translation
+by 69. Three pairs of full classes would then project onto 13 pairs
+of opposite nonzero cosets modulo 69.
 
 ### Restart from a clean checkout
 

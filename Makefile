@@ -13,6 +13,9 @@ $(B):
 
 $(B)/reflect207 $(B)/paired207: solvers/cover65.hpp
 
+$(B)/checktriples207: verifiers/triples207.cpp | $(B)
+	$(CXX) $(CXXFLAGS) -march=native $< -o $@
+
 $(B)/checkpaired207: verifiers/paired207.cpp | $(B)
 	$(CXX) $(CXXFLAGS) -march=native $< -o $@
 
