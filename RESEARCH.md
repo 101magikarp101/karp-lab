@@ -16,6 +16,8 @@ Search included original papers, author tables, arXiv full text and phrase searc
 
 Scores are judgements on a 1–5 scale. N rewards a less contested or genuinely different opportunity, I mathematical interest, P chance of an improvement in this environment, V independent verification and G potential to generalize. Total = 6N + 5I + 5P + 3V + G, out of 100. Work estimates below are initial budgets, not predicted runtimes to solution. Assume four CPU equivalents and 32 GiB, no cluster. **Open** means a gap in the best sources located, not a guarantee of priority. For every row the success criterion is a strict improvement to the stated best bound in the indicated direction, or an exact value. No new lower bound is inferred from a failed upper search.
 
+| Rank | Target | N | I | P | V | G | Score |
+|---:|---|---:|---:|---:|---:|---:|---:|
 | 1 | Modular Sidon–Ramsey, r = 15 | 4 | 5 | 5 | 5 | 5 | 94 |
 | 2 | Disjoint rulers H(9,12) | 4 | 4 | 5 | 5 | 5 | 89 |
 | 3 | Interval Sidon–Ramsey, k = 12 | 3 | 5 | 5 | 5 | 5 | 88 |

@@ -11,3 +11,7 @@ Both [unordered sums](verifiers/sums.py) and [directed displacements](verifiers/
 | Xiu, Fan and Liang | 13 | Disjoint rulers, including H(9,12)≤115 and H(11,13)≤148 |
 
 These are reproductions. They do not check nonexistence claims. The H(9,13) row in Xiu et al. Table IV reaches 136, one larger than the comparison value in Table II. No claim that the shorter object is impossible.
+
+## Upper control for the cyclic problem
+
+The [order-181 replay](docs/obstruction.md) rules out a 13-set, reproducing the known implication M(15) ≤ 181. A constructive lower bound needs a separate certificate for every smaller order.

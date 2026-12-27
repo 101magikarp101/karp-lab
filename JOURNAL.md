@@ -17,3 +17,11 @@ Plan to verify the cyclic range 1–154 using Yang's appendix as a benchmark, ex
 ## 2026-12-27 · 06:15–06:18 · independent models
 
 Converted and checked 180 numerical controls. Found a mismatch between Tables II and IV in Xiu et al. for H(9,13), documented with the benchmarks. A negative test initially reused a distance in *different* classes. Both checkers correctly accepted it. Moved it to positive tests and added a within-class progression as a rejection. Exhaustive two-colour tests give first failure at cyclic order 5 and interval length 8.
+
+## 2026-12-27 · 06:18–06:29 · cyclic structure
+
+An exhaustive minimum-third search reproduces the order-181 obstruction in 8.32 CPU seconds. The difficult branch is e = 3. The [proof and replay](docs/obstruction.md) use only finite integer operations.
+
+Built affine orbit libraries with `build/modular n r cap`, logging [counts and CPU time](experiments/modular-libraries.jsonl). First sweep n = 155–165 with r = 11 and cap 2000, n = 166–180 with r = 12 and no cap, then n = 155–178 with r = 11 and cap 16000. The 12-mark library changes drastically with order, from 6 at 166 to 1802 at 179. Four CPU equivalents available, used up to three concurrent single-thread queues with 1800 CPU seconds, 2 GB address space and 32 MiB per file per queue.
+
+Hypothesis for odd k = 15. Let the union of the first three colours be invariant under a reflection, then choose six reflected pairs. Align two 12-sets A and B with overlapping s-subsets and use A and f(B) as the actual colours. The complement inside their reflection closure, plus the fixed point for odd n, has to be Sidon too. The first variant with s = 7 and no internal pairs produced 40 outputs at 178 but none at 179. Reducing s to 6 and allowing a fixed point or one internal pair yielded **10 candidate cores at 179**, see [log](experiments/cores.jsonl). These are outputs, possibly equivalent, and do not yet certify a partition. Next test exact cover on the remaining reflection pairs.

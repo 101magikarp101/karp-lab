@@ -1,0 +1,45 @@
+"""Compare the actual C++ enumerators to slow, definition-level controls."""
+from itertools import combinations, combinations_with_replacement
+import json
+from math import gcd
+import subprocess
+import unittest
+
+
+def slow(n, k):
+    for row in combinations(range(n), k):
+        if len({(x+y) % n for x, y in combinations_with_replacement(row, 2)}) == k*(k+1)//2:
+            yield row
+
+
+def canonical(n, row):
+    return min((tuple(sorted((x-u)*pow(v-u, -1, n) % n for x in row))
+                for u in row for v in row if gcd(v-u, n) == 1), default=None)
+
+
+class Modular(unittest.TestCase):
+    def test_prime_decision(self):
+        for n in (5, 7, 11, 13, 17, 19, 23):
+            for k in (3, 4, 5, 6):
+                out = subprocess.check_output(['build/prime_obstruction', str(n), str(k)])
+                result = json.loads(out.splitlines()[-1])
+                self.assertTrue(result['full_domain'])
+                if result['result'] == 'exists':
+                    self.assertIn(tuple(result['witness']), slow(n, k))
+                else:
+                    self.assertEqual(result['result'], 'empty')
+                    self.assertFalse(any(slow(n, k)))
+
+    def test_orbits(self):
+        for n in range(7, 23):
+            for k in (3, 4, 5):
+                proc = subprocess.run(['build/modular', str(n), str(k), '0'],
+                                      capture_output=True, check=True)
+                expected = {canonical(n, row) for row in slow(n, k)} - {None}
+                found = {tuple(map(int, s.split())) for s in proc.stdout.splitlines()}
+                self.assertEqual(expected, found, (n, k))
+
+    def test_controls(self):
+        for n, k, outcome in ((73, 9, 'exists'), (83, 10, 'empty')):
+            out = subprocess.check_output(['build/prime_obstruction', str(n), str(k)])
+            self.assertEqual(json.loads(out.splitlines()[-1])['result'], outcome)

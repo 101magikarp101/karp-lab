@@ -1,7 +1,7 @@
 CXX ?= c++
 CXXFLAGS ?= -O3 -std=c++20 -Wall -Wextra -Wpedantic
 B := build
-BIN := $(B)/differences
+BIN := $(B)/differences $(B)/prime_obstruction $(B)/modular $(B)/core
 .PHONY: all test benchmark
 all: $(BIN)
 
@@ -17,3 +17,12 @@ benchmark: $(B)/differences
 
 test: all benchmark
 	python3 -m unittest discover -s tests -v
+
+$(B)/prime_obstruction: verifiers/prime_obstruction.cpp | $(B)
+	$(CXX) $(CXXFLAGS) -march=native $< -o $@
+
+$(B)/modular: solvers/modular.cpp | $(B)
+	$(CXX) $(CXXFLAGS) -march=native $< -o $@
+
+$(B)/core: solvers/core.cpp | $(B)
+	$(CXX) $(CXXFLAGS) -march=native $< -o $@
