@@ -1,0 +1,55 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,hyperref}
+\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue}
+\title{The first cyclic group requiring more than fifteen Sidon colours}
+\author{Karp Lab computational research draft}
+\date{27 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give explicit partitions into at most fifteen Sidon sets for each cyclic group of order 155 through 180. Together with earlier certificates through 154 and the modular Golomb ruler spectrum, this determines the first failure at 181. The constructions use translation orbits and a reflection whose exceptional three classes have invariant union. All positive certificates are finite words. We also provide an independent exhaustive replay of the known obstruction.
+\end{abstract}
+\section{Statement and proof}
+Let $M(k)$ be the least positive $n$ such that $\mathbb Z/n\mathbb Z$ has no partition into at most $k$ Sidon sets. In each class all sums of unordered pairs, allowing equal summands, must be distinct. Equivalently all ordered differences of distinct marks must be distinct. Indeed $a-b=c-d$ is equivalent to $a+d=c+b$, and cancelling a common summand rules out degenerate collisions. This parameter is distinct from the threshold on integer intervals.
+
+\medskip\noindent\textbf{Theorem.} $M(15)=181$.
+
+\medskip\noindent\textit{Proof.}
+Yang~\cite{yang}, Appendix A, gives colourings with at most fourteen classes for every order through 154. For each of the next 26 orders a word is supplied in \texttt{records/cyclic15.tsv}. Its character at position $i$ starting at zero gives the colour of residue $i$, using digits and the letters A through E. The verification below checks every pair within each class. In particular no monotonicity with respect to the modulus is assumed.
+
+Gordon~\cite{gordon}, Section III, gives the spectrum of moduli supporting a 13-mark modular Golomb ruler as $\{168,183\}\cup[193,\infty)\cap\mathbb Z$. Hence each Sidon class at 181 has size at most twelve. Fifteen such classes cannot cover more than 180 residues.\hfill$\square$
+
+\section{How the certificates were found}
+A row is a Sidon subset. In a free group action on uncoloured sites preserving the Sidon property, a row meeting each orbit at most once can be developed by the group. These translates are disjoint and fill precisely the orbits touched. It therefore suffices to cover the quotient by projected rows exactly once. We generated rows up to the affine maps $x\mapsto ux+t$ with $u$ a unit, restoring the images before projecting. The final row is recovered by looking up the exact complementary support.
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Action & Orders in the certificate \\
+\midrule
+Translation by $n/5$ & 155, 160, 165, 170, 175, 180\\
+Translation by $n/3$ & 171, 174, 177\\
+Reflection & all other orders from 155 through 180\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the reflection $f(x)=h-x$ take $h=0$ at odd orders and $h=1$ at even orders. One cannot simply require a large class to be invariant, since two reflected pairs have equal sums. Instead we use three individually asymmetric classes with invariant union, absorbing any fixed point. Start with equal-sized rows $A,B$ aligned on a large common subset by affine normalization. Choose the reflection axis so that $A$ and $f(B)$ are disjoint. Form the third class by taking
+\[
+ ((A\cup B)\cup f(A\cup B)\cup\operatorname{Fix}(f))\setminus(A\cup f(B)).
+\]
+Test this class directly. After translating the axis back to the chosen $h$, the remaining sites form free pairs. Six quotient rows now supply the other twelve colours.
+
+At order 179 the initial search aligning seven points of two 12-sets gave no suitable core. Reducing the alignment to six and permitting a pair internal to a row or an absorbed fixed point gave ten candidate outputs. The selected core has sizes $12,12,11$. The 72 remaining pairs admit six projected 12-sets. No failure of this restricted search is used in the proof.
+
+\section{Reproduction and limitations}
+From the repository root run \texttt{make verify15}. The Python check enumerates sums including doubles. A separate C++ check enumerates directed displacements. Both require coverage of every order. The positive proof needs only the two data files and either checker. Neither the search engine nor floating-point arithmetic is required.
+
+For an independent replay of the known upper obstruction run \texttt{build/prime\_obstruction 181 13}. Over this prime field, map a pair of marks to $0,1$ and minimize the third residue $e$ over all ordered triples. A progression excludes 2 and reversing the pair gives $3\le e\le91$. Reject triples normalizing to a smaller third entry. Grow increasing prefixes $X$, retaining individually compatible extensions. When adding $x$, reject a later $y$ if it creates a forbidden triple, $x+y=a+b$ or $y-x=a-b$ for distinct $a,b\in X$. This exhausts new collisions involving both marks. Recursion over all surviving choices returns no 13-set. Details and counts accompany the code in \texttt{docs/obstruction.md}.
+
+This draft records an AI-assisted computation. The source comparison is dated 27 December 2026. We make no claim of uniqueness of constructions or of exhaustive bibliographic priority.
+\begin{thebibliography}{9}
+\bibitem{yang} Y.-G. Yang. \emph{Exact certificates for modular Sidon-Ramsey numbers, cyclic lifts and anti-Ramsey partitions}. \href{https://hexagonmath.org/2612.07030v1}{Hexagon 2612.07030v1}, 24 December 2026, Appendix A. Transcribed data under CC BY 4.0.
+\bibitem{gordon} D. M. Gordon. \emph{Modular Golomb rulers and almost difference sets}. \href{https://arxiv.org/abs/2408.16721}{arXiv:2408.16721}, Section III.
+\end{thebibliography}
+\end{document}

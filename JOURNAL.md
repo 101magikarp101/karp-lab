@@ -29,3 +29,7 @@ Hypothesis for odd k = 15. Let the union of the first three colours be invariant
 ## 2026-12-27 · 06:29–06:34 · first verified extension
 
 Project each eligible row to its occupied reflection pairs or translation cosets. Require distinct projections within the row. A cover of the quotient lifts by applying the group to each chosen row. The last row is a lookup by its exact support. Translation by n/5 worked for n divisible by five, with an enlarged 11-mark library needed at 170 and 175. Translation by n/3 solved 171, 174 and 177. The 177 translation run took 2.4 CPU seconds compared with 112 for a reflection solution. The internal-pair variant at 179 worked in 46 CPU seconds. Both independent validators accepted all saved words. See experiments/cyclic15.jsonl for the actual seeds, supports of the initial three colours and work counts. No global priority assertion.
+
+## 2026-12-27 · 06:35 · modular threshold closed
+
+Order 176 completed on attempt 59 after 75.87 CPU seconds. It was included in bf42dcb while the range check still used the conservative endpoint 175. Re-ran both implementations requiring all 180 moduli, then replayed the known obstruction twice. Both complete runs returned empty at 181 for 13 marks. Hence M(15) = 181. The [two-page note](paper/cyclic15.pdf) is an unsubmitted draft.

@@ -29,3 +29,14 @@ $(B)/core: solvers/core.cpp | $(B)
 
 $(B)/quotient: solvers/quotient.cpp | $(B)
 	$(CXX) $(CXXFLAGS) -march=native $< -o $@
+
+.PHONY: verify15 paper
+verify15: $(B)/differences $(B)/prime_obstruction
+	python3 -O verifiers/sums.py --through 180 --colours 15 problems/benchmarks/yang.tsv records/cyclic15.tsv
+	cat problems/benchmarks/yang.tsv records/cyclic15.tsv | $(B)/differences 180 15
+	$(B)/prime_obstruction 181 13 > $(B)/check181.jsonl
+	python3 -c 'import json; r=json.loads(open("build/check181.jsonl").readlines()[-1]); print(r); exit(r != dict(p=181,goal=13,full_domain=True,result="empty",witness=[]))'
+
+paper:
+	pdflatex -halt-on-error -interaction=batchmode -output-directory=paper paper/cyclic15.tex
+	pdflatex -halt-on-error -interaction=batchmode -output-directory=paper paper/cyclic15.tex

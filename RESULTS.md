@@ -18,11 +18,11 @@ The [order-181 replay](docs/obstruction.md) rules out a 13-set, reproducing the 
 
 ## Fifteen cyclic colours · 27 December 2026
 
-[Newly computed colourings](records/cyclic15.tsv) with [search parameters](experiments/cyclic15.jsonl), together with Yang's first 154, give at least **176 ≤ M(15) ≤ 181**. Each line is checkable independently. The exact endpoint requires checking for gaps. No priority claim. Fresh searches for modular Sidon–Ramsey in arXiv, DataCite, Crossref, GitHub and [Yang's Hexagon works](https://hexagonmath.org/users/user_ff1f07bc-561e-4c2d-9ed1-6b9488112b7d) on 27 December still located the modular calculations through 14 colours and separate interval work.
+[Newly computed colourings](records/cyclic15.tsv) with [search parameters](experiments/cyclic15.jsonl), together with Yang's first 154, cover every order through 180, so **M(15) = 181** by the upper control. Run `make verify15`. See the [draft PDF](paper/cyclic15.pdf) and [source](paper/cyclic15.tex). No priority claim. Fresh searches for modular Sidon–Ramsey in arXiv, DataCite, Crossref, GitHub and [Yang's Hexagon works](https://hexagonmath.org/users/user_ff1f07bc-561e-4c2d-9ed1-6b9488112b7d) on 27 December still located the modular calculations through 14 colours and separate interval work.
 
 ```sh
 make
-cat problems/benchmarks/yang.tsv records/cyclic15.tsv | build/differences 175 15
-python3 -O verifiers/sums.py --through 175 --colours 15 problems/benchmarks/yang.tsv records/cyclic15.tsv
+cat problems/benchmarks/yang.tsv records/cyclic15.tsv | build/differences 180 15
+python3 -O verifiers/sums.py --through 180 --colours 15 problems/benchmarks/yang.tsv records/cyclic15.tsv
 build/prime_obstruction 181 13
 ```
