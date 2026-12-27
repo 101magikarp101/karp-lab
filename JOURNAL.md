@@ -386,3 +386,10 @@ Anchor (13,12) finished in 182.84 CPU seconds, cap 1,200 CPU seconds
 and 1,500,000 KiB. Its 22 previous rows matched. All 30 new cases
 in [the first table](experiments/seven-13.tsv) gave maximum seven.
 The independent eight-row decision is running on this anchor.
+
+## 2026-12-27 · 10:40 UTC · independent anchor (13,12)
+
+The independent program agreed on all 30 candidate counts (150,190
+in total), returning no eight-clique each time. CPU time 119.8
+seconds with a per-case cap of 60 CPU seconds, 1,500,000 KiB.
+Added automatic comparison where the primary tables already exist.
