@@ -13,10 +13,10 @@ every such partition would instead give $M(16)=207$.
 
 At 207, Gordon excludes 14 marks. A colouring therefore needs fifteen
 classes of size 13 and one of size 12. The [batched search](docs/cyclic16.md#reusing-the-first-two-pairs)
-has recorded 1,575,000 trials at batch size 512 without a solution.
+has recorded 1,625,000 trials at batch size 512 without a solution.
 Batches can overlap. See the [summaries](experiments/reflect207.jsonl)
-and [journal](JOURNAL.md). Seeds 2000–2004 and 2101–2102 completed.
-The next seeds are 2005 (ordinary) and 2103 (--short-centre).
+and [journal](JOURNAL.md). Seeds 2000–2004 and 2101–2103 completed.
+The next seeds are 2005 (ordinary) and 2104 (--short-centre).
 The seed 1811 control
 (`build/reflect207 1811 1100 512 <build/207.txt`) took 3.27 CPU seconds
 for 67,945,855 branches and 285,819 full unions on this EPYC.
@@ -44,12 +44,10 @@ The [order-three exclusion](docs/cyclic16.md#four-disjoint-triples-of-full-class
 is complete. Run `make build/checktriples207`, then
 `build/triples207 <build/207.txt` and `build/checktriples207 <build/207.txt`.
 Both found 834 normalized multiplier triples, and 144 placements in
-17 translation cosets with no valid complement. Seed 2103 (--short-centre) is in
-progress (50,000 trials batch 512, cap 1,200 CPU seconds and
-3,000,000 KiB). After reset repeat only unlogged jobs. Two reflection
+17 translation cosets with no valid complement. Next run seed 2005 on the ordinary search
+and 2104 with --short-centre. After reset repeat only unlogged jobs. Two reflection
 centres reduce to one by [translation](docs/cyclic16.md#allowing-two-reflection-centres).
-Next benchmark improvements to the union kernel on seed 1811 and try
-to reduce work per trial. An open structural check is whether seven
+Unrolling the union loop showed only small and variable gains. An open structural check is whether seven
 images of one order-11 orbit can coexist with eight other full rows.
 
 ### Restart from a clean checkout

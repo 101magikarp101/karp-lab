@@ -339,3 +339,12 @@ separation, the shift by the separation acts as a permutation since
 its double has odd order and the ambient order is odd. Thus the
 translated region is exactly the original one. Seed 2004 completed
 50,000 trials without a cover (1,200 CPU seconds, 3,000,000 KiB caps).
+
+## 2026-12-27 · 10:32–10:34 UTC · short-centre checkpoint
+
+Seed 2103 completed 50,000 trials (batch 512, limit 1,200 CPU seconds,
+3,000,000 KiB), no solution. Total 1,625,000 batched trials. Unrolling
+the AVX-512 union loop by 2, 4 or 3 on the usual 1,100-trial 1811
+control cost 3.87, 3.84 and 4.15 CPU seconds against 4.31 in the same
+session and 3.27 in an earlier baseline (60 CPU seconds, 1,000,000
+KiB each). Same branch and union counts. Kept the simpler loop.
