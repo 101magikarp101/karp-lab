@@ -462,3 +462,15 @@ saved library exactly.
 Lean checked the [search completeness theorem](lean/SearchSound.lean)
 and the small controls. The theorem concerns targets that satisfy the
 distance and triple conditions. It does not yet supply a size bound.
+
+## 2026-12-27 · 14:34–14:40 UTC · seven-image exclusion complete
+
+Repeated both shifts for base 113 in 317.56 CPU seconds. All 44 earlier
+cases and the 30 saved cases for shift 1 matched. For shift 10 the
+[30 new cases](experiments/seven-113.tsv) each allowed seven additional
+rows. The independent search agreed on all candidate counts (157,961
+total) and ruled out eight additional rows in 105.47 CPU seconds.
+The primary cap was 1,200 seconds and the independent cap was 60
+seconds per case, each with 1,500,000 KiB of address space and 8 MiB
+per file. Thus at most [six images](docs/cyclic16.md#partial-orbits-of-eleven-full-rows)
+can occur in a partition.

@@ -84,9 +84,9 @@ candidate. Run `make build/invariant207 && build/invariant207` for
 the finite part of the argument.
 
 The [partial orbit check](docs/cyclic16.md#partial-orbits-of-eleven-full-rows)
-further excludes any eight of the eleven images of one full class under
-an order-11 affine action. Two enumerations agree on 88 cases using
-the complete 493-base library.
+excludes **seven or more** of the eleven images of one full class
+under an order-11 affine action. Two searches agree on all 208 cases
+using the [independently checked library](docs/obstruction.md#completeness-of-the-13-mark-library-at-207).
 
 If the classes can be paired so that every pair union is invariant
 under the same affine involution, [two searches](docs/cyclic16.md#which-involutions-can-preserve-eight-pair-unions)

@@ -20,12 +20,30 @@ def cases(rows):
                 yield b, h, mask
 
 
+def load_counts(rows):
+    """Check that the saved tables cover exactly the generated cases."""
+    keys = list(cases(rows))
+    if len(keys) != 120 or len(set(keys)) != 120:
+        raise ValueError("unexpected number of distinct cases")
+    expected = {}
+    for b in sorted({key[0] for key in keys}):
+        path = Path(f"experiments/seven-{b}.tsv")
+        for line in path.read_text().splitlines()[1:]:
+            i, t, omitted, count, maximum = map(int, line.split())
+            key = i, t, omitted
+            if i != b or maximum != 7 or key in expected or count < maximum:
+                raise ValueError(f"invalid entry in {path} for {key}")
+            expected[key] = count
+    if set(expected) != set(keys):
+        raise ValueError("case list differs from the primary tables")
+    return expected
+
+
 def main():
     library = Path("build/207.txt")
     rows = [list(map(int, line.split())) for line in library.read_text().splitlines()]
-    keys = list(cases(rows))
-    if len(keys) != 120:
-        raise SystemExit("unexpected number of cases")
+    expected = load_counts(rows)
+    keys = sorted(expected)
     if len(sys.argv) == 3:
         anchor = tuple(map(int, sys.argv[1:]))
         keys = [k for k in keys if k[:2] == anchor]
@@ -33,18 +51,6 @@ def main():
             raise SystemExit("unknown anchor")
     elif len(sys.argv) != 1:
         raise SystemExit("usage: checkseven.py [base shift]")
-    expected = {}
-    for b, h, mask in keys:
-        if b in expected:
-            continue
-        path = Path(f"experiments/seven-{b}.tsv")
-        if path.exists():
-            expected[b] = {}
-            for line in path.read_text().splitlines()[1:]:
-                i, t, omitted, count, maximum = map(int, line.split())
-                if i != b or maximum >= 8 or (i, t, omitted) in expected[b]:
-                    raise SystemExit(f"invalid table {path}")
-                expected[b][i, t, omitted] = count
     print("base\tshift\tomitted\tcandidates\teight", flush=True)
     for key in keys:
         with library.open() as f:
@@ -53,7 +59,7 @@ def main():
         case = tuple(map(int, result.stdout.split()))
         if len(case) != 5 or case[:3] != key or case[-1]:
             raise SystemExit(f"unexpected output {case}")
-        if key[0] in expected and expected[key[0]].get(key) != case[3]:
+        if expected[key] != case[3]:
             raise SystemExit(f"candidate count differs for {key}")
         print(*case, sep="\t", flush=True)
 

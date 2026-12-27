@@ -22,13 +22,13 @@ scored 16,384 proposals for 1,024 trials. Count only completed trials.
 The seed 1811 control
 (`build/reflect207 1811 1100 512 <build/207.txt`) took 3.27 CPU seconds
 for 67,945,855 branches and 285,819 full unions on this EPYC.
-The current host has two CPU equivalents and 8 GiB.
+Check the CPU and memory quotas on the current host before selecting worker counts.
 
 An entire partition must have [trivial affine stabilizer](docs/cyclic16.md#a-necessary-asymmetry-at-207).
 Run `make build/invariant207 && build/invariant207`, then
 `python3 experiments/affine207.py < build/207.txt` to cross-check.
 The [partial order-11 check](docs/cyclic16.md#partial-orbits-of-eleven-full-rows)
-excludes eight or more images. To replay after regenerating the library,
+excludes seven or more images. To replay after regenerating the library,
 run `build/partial11 3 < build/207.txt > build/partial11.tsv` and
 `python3 verifiers/partial11.py build/partial11.tsv < build/207.txt`.
 The [alternative central pair](docs/cyclic16.md#putting-zero-in-the-short-class)
@@ -46,32 +46,14 @@ The [order-three exclusion](docs/cyclic16.md#four-disjoint-triples-of-full-class
 is complete. Run `make build/checktriples207`, then
 `build/triples207 <build/207.txt` and `build/checktriples207 <build/207.txt`.
 Both found 834 normalized multiplier triples, and 144 placements in
-17 translation cosets with no valid complement. Seed 2005 completed without a cover.
+17 translation cosets with no valid complement.
 Two reflection centres reduce to one by
 [translation](docs/cyclic16.md#allowing-two-reflection-centres).
 
-**Current experiment.** Both programs completed (13,12) and (132,3).
-Both also completed (113,1), saved temporarily in
-experiments/seven-113-1.tsv. Primary b=113 is finishing (113,10).
-The independent check of (113,10) is also running. Combine both 113 blocks
-into experiments/seven-113.tsv at completion. Test seven images of one order-11 orbit
-with eight other full classes. On a clean build with the library,
-run the following for b=13 then 132 then 113 (twice as many cases).
-Skip any completed table already checkpointed to experiments/.
-Save just the header and the rows with omitted mask of popcount four
-in experiments/seven-$b.tsv, checking the other rows against partial11.tsv.
-
-```bash
-b=113
-(ulimit -t 1200 -v 1500000 -f 8192
- build/partial11 4 "$b" <build/207.txt >"build/seven-$b.tsv")
-```
-
-Expect 52 data rows for each of 13 and 132 and 104 for 113.
-Exit 2 means an eight-row extension may need checking with the
-residual short class. Use a separate implementation to verify before
-claiming a better bound. The previous Python checker only handles
-0–3 omissions.
+All four seven-image anchors are complete. Run `make crosscheckseven207`
+to check the 120 four-omission cases independently. See the
+[replay instructions](docs/cyclic16.md#partial-orbits-of-eleven-full-rows)
+for the primary enumeration.
 
 ### Restart from a clean checkout
 
@@ -145,21 +127,3 @@ each verified milestone to `origin work`.
 Use one thread per search with at most four concurrent workers. For
 example, run `ulimit -t 1800 -v 5000000 -f 65536` in a Bash subshell.
 A failed search within a quotient gives no general nonexistence result.
-
-### Independent seven-image check in progress
-
-After `make test` and library regeneration, check one anchor at a time
-with the following block, changing `b h` to 13 12, 132 3, 113 1, 113 10.
-The first three passed. Each output should
-have 30 data lines, match the primary candidate counts, and end every
-line with zero (no eight-clique). Keep the primary counts and log the independent
-comparison in JOURNAL.md. The driver checks counts against primary
-tables already saved in experiments/.
-
-```bash
-b=113 h=10
-(ulimit -t 60 -v 1500000 -f 8192
- time python3 experiments/checkseven.py "$b" "$h" >"build/check-$b-$h.tsv")
-```
-
-The CPU limit applies separately to each invocation of the verifier.

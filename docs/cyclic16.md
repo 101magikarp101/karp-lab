@@ -267,7 +267,7 @@ python3 experiments/affine207.py < build/207.txt
 
 ### Partial orbits of eleven full rows
 
-In fact **at most seven full classes** can come from the same
+In fact **at most six full classes** can come from the same
 order-11 orbit. This finite exclusion uses the complete 13-mark
 library. It applies even when the residual 12 points need not be Sidon.
 
@@ -283,7 +283,7 @@ points and meets each long orbit at most once. Two points in one long
 orbit would produce two subsets of at least six elements inside eleven
 positions, forcing an overlap. Only four (zero-based library index,
 offset) pairs pass this test: (13,12), (113,1), (113,10), (132,3).
-Omit up to three images, identifying patterns differing by a cyclic
+Omit up to four images, identifying patterns differing by a cyclic
 shift of the exponents. For $d$ omitted images, we need $4+d$ more
 pairwise disjoint full rows avoiding the retained images.
 
@@ -293,6 +293,7 @@ pairwise disjoint full rows avoiding the retained images.
 | 1 | 4 | 13–16 | 2 | 5 |
 | 2 | 20 | 111–161 | 4 | 6 |
 | 3 | 60 | 854–1,099 | 6 | 7 |
+| 4 | 120 | 4,812–5,579 | 7 | 8 |
 
 The [enumerator](../solvers/partial11.cpp) groups all affine images by
 the mask of developed classes they intersect, then takes only masks
@@ -302,13 +303,38 @@ dropping branches too small to improve the best packing. An
 the allowed translation sets for the thirteen marks of each scaled
 base. It computes clique numbers in the disjointness graphs, using
 greedy colouring for upper bounds. Both methods use the same input
-library. All [88 counts](../experiments/partial11.tsv) agree.
+library. For up to three omissions all [88 counts](../experiments/partial11.tsv)
+agree.
+
+With four omissions the [first search](../solvers/clique8.hpp) builds
+a graph whose vertices are available rows. Two vertices are adjacent
+when their rows are disjoint. For each possible first vertex, the
+search renumbers its later neighbors, then intersects the sets of later
+neighbors as it selects rows. It found a maximum of seven in each case.
+The tables for bases [13](../experiments/seven-13.tsv),
+[113](../experiments/seven-113.tsv) and [132](../experiments/seven-132.tsv)
+use the bit mask of the omitted exponents of 55.
+
+The [second search](../verifiers/seven207.cpp) generates allowed
+translations directly. It chooses two disjoint rows in order, then
+looks for six mutually disjoint rows among the remaining candidates.
+The [driver](../experiments/checkseven.py) generates the 120 cases
+independently and compares all candidate counts. The two programs agree
+on the counts, totaling 624,966 across cases. The second search ruled
+out eight rows in every case. Neither program needs the remaining
+twelve sites to be Sidon.
+
+To reproduce the primary results, the first command with argument 3
+covers the smaller cases. Argument 4 adds the seven-image cases.
+The last command checks those cases independently.
 
 ```sh
 make build/partial11
 build/partial11 3 < build/207.txt > build/partial11.tsv
 diff experiments/partial11.tsv build/partial11.tsv
 python3 verifiers/partial11.py build/partial11.tsv < build/207.txt
+build/partial11 4 < build/207.txt > build/partial11-all.tsv
+make crosscheckseven207
 ```
 
 ### Putting zero in the short class

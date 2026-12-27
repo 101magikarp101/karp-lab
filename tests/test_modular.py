@@ -7,6 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
+from experiments.checkseven import load_counts
 from verifiers.sums import validate
 
 
@@ -22,6 +23,14 @@ def canonical(n, row):
 
 
 class Modular(unittest.TestCase):
+    def test_seven_image_tables(self):
+        rows = [list(map(int, line.split())) for line in
+                Path("experiments/library207.txt").read_text().splitlines()]
+        counts = load_counts(rows)
+        self.assertEqual(len(counts), 120)
+        self.assertEqual(sum(counts.values()), 624966)
+        self.assertEqual((min(counts.values()), max(counts.values())), (4812, 5579))
+
     def test_prime_decision(self):
         for n in (5, 7, 11, 13, 17, 19, 23):
             for k in (3, 4, 5, 6):
