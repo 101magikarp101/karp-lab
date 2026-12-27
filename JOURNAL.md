@@ -516,3 +516,16 @@ assembly took 295.59. The limits were 10,800 and 7,200 CPU seconds,
 respectively. The proof uses the same compiler trust as at 181.
 The [class-size argument](lean/Profile.lean) also passed its axiom
 check. The existence question at 207 remains open.
+
+## 2026-12-27 · 15:06–15:08 UTC · reconciliation at 207
+
+Resumed from `34bf0d8` on the two-CPU EPYC (8 GiB) after a workspace
+interruption during the previous push. The earlier local seven-image
+table for base 113 is byte-identical to the one on GitHub. Compared
+the recovered independent checks against all four current tables by
+base, shift and omitted mask. All 120 matched, with 624,966 candidate
+rows in total and no eight-row extension. The recovered distance run
+(269.41 CPU seconds, 1,200-second cap and 1,500,000 KiB) had the
+same node counts at all depths as the logged run. Its 2,900 witnesses
+again gave exactly 493 canonical affine orbits. All 18 tests, the
+native and scalar controls and `make verify16 library207` passed.
