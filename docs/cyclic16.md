@@ -133,10 +133,40 @@ on the number of colours needed.
 
 ## The remaining order, 207
 
-The largest possible class has size 13 by Gordon's spectrum. Since
+The [size bound at 207](obstruction.md#fourteen-marks-at-207-and-209)
+limits every class to 13 marks. Since
 $207=15 \cdot 13+12$, the class sizes are forced. Under reflection,
 place 0 in one 13-mark row and delete it from its image. Then seven
 more pairs of full 13-mark rows must cover the remaining sites.
+
+### Counting the projected rows
+
+Each pair $\{x,-x\}$ gives one site, represented by $1\le x\le 103$.
+A full row may use neither zero nor both points of a site if it is
+to be disjoint from its reflection. For a fixed 13-mark base, a
+translation $t$ violates this rule precisely when
+$2t=-(x+y)\pmod{207}$ for two marks of the base, allowing $x=y$.
+The 91 unordered sums are distinct and 2 is invertible. Thus exactly
+$207-91=116$ translations work.
+
+The [projection check](../experiments/projections207.py) takes each of
+the $493\cdot116$ translated rows and scales it by the 66 units up to
+sign. Every orbit has size 66, and their least masks are all different.
+This gives **3,774,408 distinct projected rows**. Units act transitively
+on sites with the same greatest common divisor with 207, so the number
+of rows through a site depends only on that divisor.
+
+| Greatest common divisor | Sites | Rows per site |
+|---:|---:|---:|
+| 1 | 66 | 476,262 |
+| 3 | 22 | 476,709 |
+| 9 | 11 | 476,478 |
+| 23 | 3 | 475,530 |
+| 69 | 1 | 478,566 |
+
+Run `make library207` followed by
+`python3 experiments/projections207.py < build/207.txt` to check these
+counts. They describe the full library before any prefix is fixed.
 
 ### A bounded reflection search
 
@@ -152,8 +182,7 @@ From the repository root, build the library once and choose a seed and
 a number of trials. This example repeats the first batch.
 
 ```sh
-make
-build/modular 207 13 0 > build/207.txt
+make all library207
 build/reflect207 1607 3500 < build/207.txt > build/207.tsv
 ```
 
