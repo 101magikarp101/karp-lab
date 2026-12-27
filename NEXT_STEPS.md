@@ -14,7 +14,7 @@ by deleting at most six of its ones and adding new ones. See the [two independen
 No helper queues launched by the main thread.
 
 - Main thread coordinates, checks results and develops exact bounds.
-- A · [Unrestricted](queue/z18-A.md) through 11019. Next 11020 experimental solver.
+- A · [Unrestricted](queue/z18-A.md) through 11021. Best 14 conflicts. Next 11022 shorter cycles.
 - B · [Structured search](queue/z18-B.md) through 12014. Next 12015 sym.
 - C · [Exact trades](queue/z18-C.md) independently excluded through six deletions and six whole rows or columns. Next seven lines.
 
