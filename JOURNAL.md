@@ -261,3 +261,10 @@ A separate discarded first-row filter using incidence masks and indexed
 gathers took 4.71 CPU seconds on seed 1811 (1,100 trials, batch 512,
 same caps), with the same branch and union counts. The result does
 not justify replacing the simpler register-compression kernel.
+
+## 2026-12-27 · 10:16–10:19 UTC · seeds 2000 and 2001
+
+Completed both 50,000-trial ordinary batches (512 per prefix, limit
+1,200 CPU seconds and 3,000,000 KiB each). No cover. The [log](experiments/reflect207.jsonl)
+now counts 1,325,000 batched trials, with overlap possible. The
+replacement run of seed 2000 includes the interrupted prefix.

@@ -13,11 +13,11 @@ every such partition would instead give $M(16)=207$.
 
 At 207, Gordon excludes 14 marks. A colouring therefore needs fifteen
 classes of size 13 and one of size 12. The [batched search](docs/cyclic16.md#reusing-the-first-two-pairs)
-has recorded 1,225,000 trials at batch size 512 without a solution.
+has recorded 1,325,000 trials at batch size 512 without a solution.
 Batches can overlap. See the [summaries](experiments/reflect207.jsonl)
-and [journal](JOURNAL.md). Seeds 2000 and 2001 are in progress for
-50,000 trials each on the optimized build (1,200 CPU seconds per
-worker, 3,000,000 KiB). Repeat unlogged seeds after reset. The seed 1811 control
+and [journal](JOURNAL.md). Seeds 2000 and 2001 completed. The next
+two jobs are 2101 (--short-centre) and 2002 (ordinary), each 50,000
+trials. After reset, run any of these missing from the log. The seed 1811 control
 (`build/reflect207 1811 1100 512 <build/207.txt`) took 3.27 CPU seconds
 for 67,945,855 branches and 285,819 full unions on this EPYC.
 The current host has two CPU equivalents and 8 GiB.

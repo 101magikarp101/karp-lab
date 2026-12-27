@@ -6,3 +6,5 @@
 {"seed":1803,"trials":65000,"batch_size":512,"branches":4141887287,"union_hits":17323095,"found":false,"cpu_s":119.886}
 {"seed":1804,"trials":360000,"batch_size":512,"branches":22948808978,"union_hits":97242609,"found":false,"cpu_s":711.047}
 {"seed":1805,"trials":350000,"batch_size":512,"branches":22319074187,"union_hits":94653724,"found":false,"cpu_s":686.304}
+{"n":207,"seed":2000,"trials":50000,"eligible":3774408,"batch_size":512,"branches":3184362981,"union_hits":13448940,"found":false,"cpu_s":162.053}
+{"n":207,"seed":2001,"trials":50000,"eligible":3774408,"batch_size":512,"branches":3208030152,"union_hits":13754222,"found":false,"cpu_s":163.767}
