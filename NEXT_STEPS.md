@@ -15,7 +15,7 @@ No helper queues launched by the main thread.
 
 - Main thread coordinates, checks results and develops exact bounds.
 - A · [Unrestricted](queue/z18-A.md) through 11003. Next 11004 alternating free/pt.
-- B · Symmetry search, start at 12000.
+- B · [Benchmark group](queue/z18-B.md) is Klein four. Running 12000–12004, first unchecked 12000.
 - C · [Exact trades](queue/z18-C.md) independently excluded through five deletions. Next six, threshold seven.
 
 ## Completed · Order 207 solved — $M(16) = 209$
