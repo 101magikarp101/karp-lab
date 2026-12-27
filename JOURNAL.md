@@ -559,3 +559,8 @@ gave the same respective counts, 11.27 and 10.97 CPU seconds (cap
 differences vary. All 971 exact-cover and 1,197 frequency controls
 passed natively, in scalar mode, with AVX2 and under UBSan. All 19
 regressions and both colour validators passed.
+
+Seeds 4001 (ordinary) and 4200 (short centre) used the frequency
+pivot on 50,000 trials each at batch 512. No cover. CPU times 129.859
+and 131.486 seconds, each capped at 1,200 CPU seconds, 3,000,000 KiB
+and 8,192 output blocks. Logs in experiments/reflect207.jsonl.
