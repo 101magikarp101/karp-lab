@@ -506,3 +506,13 @@ mode, 8.91 to 6.58 with short centres and 9.93 to 7.73 with ranking.
 These timing controls had caps of 100 seconds and 1,800,000 KiB
 per process and are excluded from search totals. All 427 controls
 passed in native, scalar, AVX2 and sanitizer builds.
+
+## 2026-12-27 · 14:42–15:01 UTC · the two possible first failures in Lean
+
+[Lean at 209](lean/Bound209.lean) ruled out 14 marks and proved
+`Cyclic.firstFailure16_cases` with no size hypothesis. The normalized
+triple of type 3 took 829.37 CPU seconds. The remaining cases and
+assembly took 295.59. The limits were 10,800 and 7,200 CPU seconds,
+respectively. The proof uses the same compiler trust as at 181.
+The [class-size argument](lean/Profile.lean) also passed its axiom
+check. The existence question at 207 remains open.

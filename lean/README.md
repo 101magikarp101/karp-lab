@@ -25,9 +25,9 @@ second summands. The test includes pairs with equal summands.
   subset at 181 has at most 12 elements. The theorem takes that
   premise as an explicit argument. The separate `make lean181` target
   proves the premise and applies the theorem.
-- `Cyclic.sixteen` proves that the first failure is 207 or 209 **assuming**
-  the published bound of 13 marks at 209. If a colouring exists at 207,
-  the separate certificate at 208 leaves 209 as the first failure.
+- `Cyclic.sixteen` reduces the first failure to 207 or 209 given a
+  bound of 13 marks at 209. The separate `make lean209` target proves
+  the bound and applies this reduction.
 
 The words are embedded from the three TSV files at elaboration time.
 Lean looks up each modulus in the second field and takes its witness
@@ -81,7 +81,6 @@ at 21. Both the completeness and case reduction proofs use only
 `propext`, `Classical.choice` and `Quot.sound`. The separate evaluation
 of the large finite instances uses `native_decide`.
 
-
 ## Checking order 181
 
 On Linux with GNU Make 4.3 or later, run `make lean181` from the
@@ -99,3 +98,18 @@ to repeat the proof with an empty build directory.
 The resulting theorem is `Cyclic.firstFailure15 : FirstFailure 15 181`.
 It takes no size hypothesis. The compiler trust described above applies
 to both the colourings and the finite exclusions.
+
+## Checking order 209
+
+Run `make lean209` to check the [largest normalized case](Triple209.lean)
+and [the rest of the proof](Bound209.lean). It follows the same four
+cases with 14 marks. The modulus is composite, so handling nonunit
+differences matters. The theorem `Cyclic.size209` proves the bound of
+13 marks. Then `Cyclic.firstFailure16_cases` proves that $M(16)$ is
+207 or 209 without an external size hypothesis. The missing decision
+is whether a sixteen-colour partition exists at 207.
+
+[Profile.lean](Profile.lean) proves the separate counting step for
+order 207. Given a size bound of 13 at that order, the list of class
+sizes in any valid partition must be a permutation of one 12 and
+fifteen 13s. Check this implication with `make lean-search`.

@@ -1,4 +1,5 @@
 import Cases
+import Profile
 
 /-! Small regression cases for the search and its proof dependencies. -/
 
@@ -6,6 +7,7 @@ open Cyclic.Search
 
 #print axioms Safe.run_ok
 #print axioms bound_of_runs
+#print axioms Cyclic.profile_of_bound
 
 example : run 7 3 #[] [0, 1, 3] (List.range 7) = true := by decide
 example : run 7 4 #[] [] (List.range 7) = false := by decide

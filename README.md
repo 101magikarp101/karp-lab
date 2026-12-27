@@ -31,6 +31,7 @@ Use GNU C++20 and Python 3.12 from the repository root. Lean is optional.
 | `make lean` | The positive results and the counting argument in Lean 4.24.0 |
 | `make lean-search` | Search completeness, affine symmetry reduction and small controls |
 | `make lean181` | All four finite cases and the full proof of $M(15)=181$ |
+| `make lean209` | The size bound at 209 and the two possible values of $M(16)$ |
 
 The [Lean notes](lean/README.md) explain the proof and its reliance on
 the Lean compiler for finite evaluation. The positive certificates can
