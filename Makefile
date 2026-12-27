@@ -4,7 +4,7 @@ LEAN ?= $(or $(wildcard .cache/lean-4.24.0-linux/bin/lean),lean)
 B := build
 SOLVERS := modular core quotient reflection_tail develop reflect207
 BIN := $(addprefix $(B)/,differences prime_obstruction distances $(SOLVERS))
-.PHONY: all test benchmark verify15 verify16 crosscheck181 lean paper
+.PHONY: all test benchmark verify15 verify16 crosscheck181 lean lean-search paper
 
 all: $(BIN)
 
@@ -56,3 +56,8 @@ paper:
 
 lean:
 	$(LEAN) lean/Cyclic.lean
+
+lean-search:
+	mkdir -p $(B)/lean
+	$(LEAN) --root=lean -o $(B)/lean/Search.olean lean/Search.lean
+	LEAN_PATH=$(abspath $(B)/lean) $(LEAN) --root=lean lean/SearchSound.lean

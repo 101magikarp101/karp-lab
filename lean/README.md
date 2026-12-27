@@ -39,3 +39,33 @@ The finite computations use `native_decide`, so the trust assumptions
 include Lean's compiler and native evaluation. The counting argument is
 a proof by induction. No C++ output or precomputed success flag enters
 the Lean proof.
+
+## Work in progress on upper bounds
+
+Run `make lean-search` to compile [the finite search](Search.lean) and
+check the [proofs about distance masks and pruning](SearchSound.lean).
+The main lemma so far is `Cyclic.Search.Safe.legal_pair`. If a target
+has distinct distances and respects the forbidden triples, choosing
+one target mark leaves each other unused target mark individually legal.
+This result does not yet remove either size hypothesis from `Cyclic.lean`.
+
+The next proof steps are as follows.
+
+1. Maintain the invariant that the pool contains `encode n prev x` for
+   every remaining target mark `x`. Prove that `trim` preserves it using
+   `Safe.legal_pair`. Use the distinct marks to bound the target length
+   by the pool length.
+2. Prove that `choose` reaches the first target item in the pool. Its
+   suffix still contains every other target item. Induct on the required
+   count in `search` and the forced list in `force` to show that a valid
+   target containing the required marks implies `run = true`.
+3. Derive distance separation from `Cyclic.Sidon` for the relevant odd
+   orders. Prove that distinct distances below 128 give disjoint masks.
+   Relate the forbidden triples to invertible affine normalizations.
+4. Prove that the normalized cases cover every target. One way to handle
+   the absence of a unit difference is to translate one mark to zero and
+   restrict the domain to zero and the nonunits. Check each case with
+   Lean before deriving `SizeBound`. Start with order 181.
+
+A successful compilation of these modules alone is not an exhaustive
+search. The existing `make lean` target remains independent of them.
