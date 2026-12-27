@@ -1,4 +1,10 @@
-# Order-207 Multi-Conversation Search Plan
+# Order-207 Multi-Conversation Search Plan — SOLVED ($M(16)=209$)
+
+**STATUS: SOLVED** on 2026-12-27 at 17:19 UTC by worker slot `8000`
+(`seed=8018`, `trials=40035`, `batch_size=512`, `--rare`). Verified by
+`verifiers/sums.py`, `build/differences`, and Lean 4.24.0, and promoted
+to [records/cyclic16.tsv](../records/cyclic16.tsv). **Do not launch new
+order-207 search workers.**
 
 **Lead conversation:** slot `5000` (4-vCPU AVX2 Xeon).  
 **Target:** find a 16-colour Sidon partition of $\mathbb Z/207$ via batched reflection (`build/reflect207`), which together with the verified size bound at 209 and the saved 208 certificate establishes $M(16)=209$.

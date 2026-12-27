@@ -263,6 +263,16 @@ build/reflect207 3000 150000 512 < build/207.txt > build/3000.tsv
 An interrupted run without a complete summary is excluded. Counts
 describe sampled prefixes, which need not be distinct.
 
+The search succeeded at **seed `8018`, trial `40,035`** (`--rare`,
+batch size 512, after 16,315,035 logged batched trials across the
+campaign), producing the order-207 certificate saved in
+[records/cyclic16.tsv](../records/cyclic16.tsv). Replay it directly or
+via `python3 experiments/replay.py 207`:
+
+```sh
+build/reflect207 8018 40035 512 --rare < build/207.txt > build/207.tsv
+```
+
 ### Why developing eleven classes did not work
 
 Multiplication by 55 has order 11 modulo 207. It fixes the nine

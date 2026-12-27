@@ -951,6 +951,46 @@ output blocks per worker), all negative:
 Logged in [experiments/reflect207.jsonl](experiments/reflect207.jsonl).
 Total logged batched trials: 6,075,000 (with possible overlap).
 
+## 2026-12-27 · 17:19–17:27 UTC · order 207 solved — $M(16) = 209$
+
+Set up conflict-free multi-conversation GitHub coordination
+([queue/PLAN.md](queue/PLAN.md), `experiments/claim_slot.sh`,
+`experiments/worker207.sh`, `experiments/consolidate207.py`,
+`experiments/lead_consolidate.sh`). Five conversations (`slot-5000`,
+`slot-6000`, `slot-7000`, `slot-8000`, `slot-9000`) ran concurrently on
+disjoint 1,000-seed blocks.
+
+At 17:19 UTC, worker `slot-8000` (4-vCPU Xeon Platinum 8581C,
+AVX-512+VBMI+GFNI) found a valid 16-colour Sidon partition of
+$\mathbb Z/207$ at **seed `8018`, trial `40,035`** (ordinary reflection
+mode, `--rare`, batch size `512`, `branches=1,877,813,218`,
+`union_hits=12,372,211`, `cpu_s=49.001`), committed to
+`queue/SOLVED_207.tsv` (`9922ba5`).
+
+Consolidated all four worker shards (`slot-6000`: 4,200,000 trials;
+`slot-7000`: 1,200,000; `slot-8000`: 3,040,035; `slot-9000`: 1,800,000)
+into [experiments/reflect207.jsonl](experiments/reflect207.jsonl), for a
+campaign total of **16,315,035** logged batched trials (plus 44,300
+unbatched) — matching the first-moment median (~17M trials).
+
+Independent verification of the order-207 certificate (fifteen 13-sets
+and one 12-set):
+
+- Unordered sums including doubles: `verifiers/sums.py --through 208 --colours 16` — `PASS 208 certificates`.
+- Directed displacements: `build/differences 208 16` — `PASS 208 certificates`.
+- Deterministic cross-architecture replay on this AVX2 Xeon host:
+  `build/reflect207 8018 40035 512 --rare < build/207.txt` reproduced
+  the exact 207-character word byte-for-byte with identical counts
+  (`branches=1,877,813,218`, `union_hits=12,372,211`, `cpu_s=182.848`).
+- Lean 4.24.0: promoted the certificate to
+  [records/cyclic16.tsv](records/cyclic16.tsv), updated
+  [lean/Cyclic.lean](lean/Cyclic.lean) (`Cyclic.through208`,
+  `Cyclic.sixteen : SizeBound 209 13 → FirstFailure 16 209`) and
+  [lean/Bound209.lean](lean/Bound209.lean)
+  (`Cyclic.firstFailure16 : FirstFailure 16 209`). `make test verify16 lean lean-search`
+  all passed.
+
+
 
 
 

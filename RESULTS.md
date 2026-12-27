@@ -55,19 +55,25 @@ build/prime_obstruction 181 13
 
 ## Sixteen cyclic colours · 27 December 2026
 
-**$M(16) \in \{207,209\}$.** The [additional words](records/cyclic16.tsv)
-cover orders 181–206 and 208. Together with the earlier certificates,
-these show that every order through 206 admits a partition. If 207 also
-admits one, the separate certificate at 208 and the upper bound below
-give $M(16)=209$. Otherwise the first failure is 207.
+**$M(16) = 209$.** The [additional words](records/cyclic16.tsv) cover
+every cyclic order from 181 through 208. Together with the earlier
+certificates for 1–180 and the 14-mark exclusion at 209 below, these
+establish **$M(16) = 209$**.
 
-Run `make verify16` to check all 207 saved colourings by both methods.
-The [construction notes](docs/cyclic16.md) explain the group actions
-and how to replay each search. The [Lean proof](lean/README.md#checking-order-209) covers
-the same positive instances and proves the size bound at 209.
-Run `make lean209` to verify the two possible first failures. The [batched reflection search at 207](docs/cyclic16.md#reusing-the-first-two-pairs)
-has logged 6,075,000 trials without finding a partition. This leaves both
-possible values of $M(16)$ open.
+The final open order 207 was solved by the
+[batched reflection search](docs/cyclic16.md#reusing-the-first-two-pairs)
+at seed `8018`, trial `40,035` (`--rare`, batch size 512, 49.001 CPU s
+on AVX-512; after 16,315,035 logged batched trials across the campaign).
+The partition has fifteen 13-sets and one 12-set and is verified by
+unordered sums including doubles (`verifiers/sums.py`), directed
+displacements (`build/differences`), and Lean (`Cyclic.through208`).
+
+Run `make verify16` to check all 208 saved colourings by both methods,
+`python3 experiments/replay.py 207` to replay seed `8018`, and
+`make lean209` to verify `Cyclic.firstFailure16 : FirstFailure 16 209`
+in Lean without an external size hypothesis. See the
+[construction notes](docs/cyclic16.md) and
+[Lean notes](lean/README.md#checking-order-209).
 
 **Every proper subset of the group of order 207 admits sixteen
 Sidon colours.** In [this word](records/punctured207.tsv), G occurs

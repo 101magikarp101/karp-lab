@@ -11,9 +11,9 @@ theorem size209 : SizeBound 209 13 := by
   apply bound_of_runs (k := 14) (by decide) (by decide) (by decide) noTriple209
   all_goals native_decide
 
-theorem firstFailure16_cases : FirstFailure 16 207 ∨ FirstFailure 16 209 :=
+theorem firstFailure16 : FirstFailure 16 209 :=
   sixteen size209
 
-#print axioms firstFailure16_cases
+#print axioms firstFailure16
 
 end Cyclic

@@ -24,4 +24,5 @@
 {"n":204,"q":51,"rows":34272,"anchors":21,"tested":389,"found":true,"cpu_s":0.220105,"method":"develop"}
 {"n":205,"q":52,"rows":385160,"anchors":1140,"tested":1294757,"found":true,"cpu_s":2.55123,"method":"develop"}
 {"n":206,"q":52,"rows":349826,"anchors":1561,"tested":2010533,"found":true,"cpu_s":4.56962,"method":"develop"}
+{"n":207,"seed":8018,"trials":40035,"eligible":3774408,"rare":true,"batch_size":512,"branches":1877813218,"union_hits":12372211,"found":true,"cpu_s":49.001,"method":"reflect207"}
 {"n":208,"period":52,"q":52,"size":13,"profile":[4,0],"seed":1601,"eligible":[429312,0],"attempts":82,"nodes":82,"comparisons":50964912,"lookups":64770,"found":true,"prep_cpu_s":0.062743,"cpu_s":0.150743,"base_cap":1200,"anchored":true}

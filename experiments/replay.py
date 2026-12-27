@@ -38,13 +38,25 @@ def replay(data, directory):
     elif data.get("method") == "reflection_tail":
         command = ["build/reflection_tail", data["core"]]
         counters = ("rows", "nodes")
+    elif data.get("method") == "reflect207":
+        subprocess.run(["python3", "experiments/library207.py"], check=True)
+        command = ["build/reflect207", data["seed"], data["trials"], data["batch_size"]]
+        if data.get("short_centres"):
+            command.append("--short-centre")
+        if data.get("dense"):
+            command.append("--dense")
+        if data.get("rare"):
+            command.append("--rare")
+        counters = ("seed", "trials", "eligible", "batch_size", "branches", "union_hits")
+        source = Path("build/207.txt").read_text()
     else:
         command, counters = quotient(data, directory)
     proc = subprocess.run(list(map(str, command)), text=True, input=source, capture_output=True)
     if proc.returncode:
         raise SystemExit(proc.stderr)
     actual = json.loads(proc.stderr)
-    for key in ("n", "q", "found", *counters):
+    check_keys = ("n", "found", *counters) if data.get("method") == "reflect207" else ("n", "q", "found", *counters)
+    for key in check_keys:
         if actual[key] != data[key]:
             raise SystemExit(f"Order {n}, {key}: got {actual[key]}, expected {data[key]}")
     return proc.stdout

@@ -15,9 +15,8 @@ second summands. The test includes pairs with equal summands.
 
 - `Cyclic.through180` gives a partition into at most 15 classes for every
   positive order up to 180.
-- `Cyclic.through206` gives the corresponding result with 16 classes
-  through 206. It reuses the first theorem through 180.
-- `Cyclic.at208` verifies order 208 separately.
+- `Cyclic.through208` gives the corresponding result with 16 classes
+  for every positive order up to 208. It reuses the first theorem through 180.
 - `Cyclic.impossible` proves the general counting argument. If each
   Sidon class has size at most $b$ and $kb<n$, then $k$ classes cannot
   cover the group.
@@ -25,9 +24,9 @@ second summands. The test includes pairs with equal summands.
   subset at 181 has at most 12 elements. The theorem takes that
   premise as an explicit argument. The separate `make lean181` target
   proves the premise and applies the theorem.
-- `Cyclic.sixteen` reduces the first failure to 207 or 209 given a
-  bound of 13 marks at 209. The separate `make lean209` target proves
-  the bound and applies this reduction.
+- `Cyclic.sixteen` establishes `FirstFailure 16 209` given a bound of
+  13 marks at 209. The separate `make lean209` target proves the bound
+  and applies this theorem with no size hypothesis.
 
 The words are embedded from the three TSV files at elaboration time.
 Lean looks up each modulus in the second field and takes its witness
@@ -105,9 +104,9 @@ Run `make lean209` to check the [largest normalized case](Triple209.lean)
 and [the rest of the proof](Bound209.lean). It follows the same four
 cases with 14 marks. The modulus is composite, so handling nonunit
 differences matters. The theorem `Cyclic.size209` proves the bound of
-13 marks. Then `Cyclic.firstFailure16_cases` proves that $M(16)$ is
-207 or 209 without an external size hypothesis. The missing decision
-is whether a sixteen-colour partition exists at 207.
+13 marks. Then `Cyclic.firstFailure16 : FirstFailure 16 209` proves
+$M(16) = 209$ without an external size hypothesis, using the same
+compiler trust as at 181.
 
 [Profile.lean](Profile.lean) proves the separate counting step for
 order 207. Given a size bound of 13 at that order, the list of class

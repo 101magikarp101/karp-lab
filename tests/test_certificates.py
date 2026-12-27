@@ -70,7 +70,7 @@ class Checks(unittest.TestCase):
             self.assertEqual(int(word[x], 16) ^ 1, int(word[-x], 16))
 
     def test_cyclic_records(self):
-        for k, expected in [(15, list(range(155, 181))), (16, [*range(181, 207), 208])]:
+        for k, expected in [(15, list(range(155, 181))), (16, list(range(181, 209)))]:
             name = f"cyclic{k}"
             lines = Path(f"records/{name}.tsv").read_text().splitlines()
             self.assertEqual([validate(line)[:4] for line in lines],

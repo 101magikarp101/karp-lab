@@ -4,27 +4,26 @@ Start with `git status -sb`, `make test` and [RESULTS.md](RESULTS.md).
 The files in `runs/` and `.cache/` are optional. The user authorized pushes
 to `origin work`. Do not post to any other service.
 
-## Priority 1 · Decide order 207
+## Priority 1 · Order 207 solved — $M(16) = 209$
 
-Run `make verify16` to check all orders through 206 and the separate
-certificate at 208. A single sixteen-colour partition at 207 would
-establish $M(16)=209$ using the verified size bound at 209. Ruling out
-every such partition would instead give $M(16)=207$.
+Order 207 is **solved** by [records/cyclic16.tsv](records/cyclic16.tsv)
+(seed `8018`, trial `40,035`, batch size `512`, `--rare`, found by
+worker slot `8000` after 16,315,035 logged batched trials across the
+multi-conversation campaign). Together with the saved colourings for
+orders 1–206 and 208 and the two independent 14-mark exclusions at 209,
+this establishes **$M(16) = 209$**.
 
-The 14-mark exclusion forces fifteen classes of size 13 and one of
-size 12. The [batched search](docs/cyclic16.md#reusing-the-first-two-pairs)
-has recorded 6,075,000 trials at batch size 512 without a solution.
-Batches can overlap. The [summaries](experiments/reflect207.jsonl)
-include the seed ranges and flags. New ordinary, dense and short-centre
-workers can use disjoint ranges starting at 4007, 4105 and 4204
-respectively (or claim an isolated 1,000-seed slot via
-[queue/PLAN.md](queue/PLAN.md) and `experiments/claim_slot.sh` +
-`experiments/worker207.sh`). Reserve 3000–3299 and 5000–5999 for active
-campaigns.
-
-On the two-CPU host 4006 finished without a cover. Next run
-4204 as below, then 4007 removing `--short-centre` and 4105
-replacing it with `--dense`. Both local queues completed. No local jobs are active.
+- Run `make verify16` to check all 208 orders (1–208) by both unordered
+  sums and directed displacements.
+- Run `python3 experiments/replay.py 207` to replay seed `8018` from
+  `build/207.txt`.
+- Run `make lean` to verify all 208 positive certificates in Lean 4.24.0,
+  and `make lean209` to check the full unconditional theorem
+  `Cyclic.firstFailure16 : FirstFailure 16 209`.
+- Stop any remaining order-207 reflection workers (`queue/SOLVED_207.tsv`
+  is present on `origin work`). Next targets are the research draft
+  update for $M(16)=209$, $M(17)$, $H(9,12)$, or $SR(12)$ (see
+  [RESEARCH.md](RESEARCH.md)).
 The [punctured certificate](records/punctured207.tsv) covers every
 site except zero with sixteen colours, with G marking the hole. Run
 `python3 -m unittest tests.test_certificates.Checks.test_punctured207`
