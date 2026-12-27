@@ -20,6 +20,8 @@ struct Candidate {
 };
 
 int p, goal;
+bool list_all;
+std::uint64_t witnesses;
 Distances edge[Max][Max];
 Points banned[Max][Max];
 int marks[Max];
@@ -53,7 +55,12 @@ bool extend(int depth, const Points& prefix, Distances used,
         auto [x, fromX] = pool[i];
         if (forced && x != forced) continue;
         marks[depth] = x;
-        if (needed == 1) return true;
+        if (needed == 1) {
+            if (!list_all) return true;
+            ++witnesses;
+            for (int j = 0; j < goal; ++j) std::cout << marks[j] << (j+1 == goal ? '\n' : ' ');
+            continue;
+        }
 
         int size = 0;
         Distances taken = used | fromX;
@@ -90,9 +97,11 @@ bool run(int forced) {
 }
 
 int main(int argc, char** argv) try {
-    bool unit_count = argc == 4 && std::string(argv[3]) == "--units";
+    list_all = argc == 4 && std::string(argv[3]) == "--list";
+    bool unit_count = list_all || (argc == 4 && std::string(argv[3]) == "--units");
+    std::ostream& log = list_all ? std::cerr : std::cout;
     if (argc != 3 && !unit_count)
-        throw std::runtime_error("usage: distances modulus marks [--units]");
+        throw std::runtime_error("usage: distances modulus marks [--units|--list]");
     p = std::stoi(argv[1]);
     goal = std::stoi(argv[2]);
     if (p < 5 || p > (unit_count ? Max : 191) || p % 2 == 0 || goal < 3 || goal > Max)
@@ -114,18 +123,23 @@ int main(int argc, char** argv) try {
     bool found = false;
     for (int t : {3, 4, 0}) {
         found = run(t);
-        std::cout << "{\"forced\":" << t << ",\"nodes\":[";
-        for (int i = 2; i < goal; ++i) std::cout << (i == 2 ? "" : ",") << visits[i];
-        std::cout << "],\"cpu_s\":" << double(std::clock()) / CLOCKS_PER_SEC << "}\n"
+        log << "{\"forced\":" << t << ",\"nodes\":[";
+        for (int i = 2; i < goal; ++i) log << (i == 2 ? "" : ",") << visits[i];
+        log << "],\"cpu_s\":" << double(std::clock()) / CLOCKS_PER_SEC << "}\n"
                   << std::flush;
         if (found) break;
         if (t) exclude(t);
     }
-    std::cout << "{\"p\":" << p << ",\"goal\":" << goal << ",\"result\":\""
+    if (list_all) {
+        log << "{\"p\":" << p << ",\"goal\":" << goal << ",\"witnesses\":" << witnesses
+            << ",\"complete\":true}\n";
+        return 0;
+    }
+    log << "{\"p\":" << p << ",\"goal\":" << goal << ",\"result\":\""
               << (found ? "exists" : "empty") << "\",\"witness\":[";
     if (found)
-        for (int i = 0; i < goal; ++i) std::cout << (i ? "," : "") << marks[i];
-    std::cout << "]}\n";
+        for (int i = 0; i < goal; ++i) log << (i ? "," : "") << marks[i];
+    log << "]}\n";
 } catch (const std::exception& e) {
     std::cerr << e.what() << '\n';
     return 1;

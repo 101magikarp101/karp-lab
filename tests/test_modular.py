@@ -46,6 +46,17 @@ class Modular(unittest.TestCase):
             self.assertNotEqual(subprocess.run(['build/distances', modulus, '4'],
                                                capture_output=True).returncode, 0)
 
+    def test_distance_list(self):
+        for n, k in ((9, 3), (13, 4), (15, 4), (19, 4), (21, 5), (23, 6)):
+            proc = subprocess.run(["build/distances", str(n), str(k), "--list"],
+                                  capture_output=True, check=True, text=True)
+            stats = [json.loads(line) for line in proc.stderr.splitlines()]
+            self.assertEqual([entry["forced"] for entry in stats[:-1]], [3, 4, 0])
+            rows = [tuple(map(int, line.split())) for line in proc.stdout.splitlines()]
+            self.assertEqual(stats[-1], dict(p=n, goal=k, witnesses=len(rows), complete=True))
+            expected = {canonical(n, row) for row in slow(n, k)}
+            self.assertEqual({canonical(n, row) for row in rows}, expected)
+
     def test_odd_composite_decision(self):
         for n in (9, 15, 21, 25):
             for k in (4, 5):

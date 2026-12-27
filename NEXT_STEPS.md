@@ -53,10 +53,12 @@ Two reflection centres reduce to one by
 **Current experiment.** Both programs completed (13,12) and (132,3).
 Both also completed (113,1), saved temporarily in
 experiments/seven-113-1.tsv. Primary b=113 is finishing (113,10).
-The independent check of (113,10) is next. Combine both 113 blocks
-into experiments/seven-113.tsv at completion. For the library itself,
-add a distance enumeration mode that emits every witness, then compare
-against `python3 experiments/library207.py --compare`. Test seven images of one order-11 orbit
+The independent check of (113,10) is also running. Combine both 113 blocks
+into experiments/seven-113.tsv at completion. When one CPU becomes available,
+run `(ulimit -t 1200 -v 1500000 -f 8192; make crosschecklibrary207)`
+for the new independent orbit-completeness check. Keep the JSON
+summary from build/distance-rows207.jsonl and confirm agreement
+before recording it as verified. Test seven images of one order-11 orbit
 with eight other full classes. On a clean build with the library,
 run the following for b=13 then 132 then 113 (twice as many cases).
 Skip any completed table already checkpointed to experiments/.

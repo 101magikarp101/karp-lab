@@ -63,7 +63,7 @@ def compare(lines):
         seen.add(canonical(a))
     if seen != keys:
         raise ValueError(f"missing {len(keys-seen)}, extra {len(seen-keys)}")
-    print(f"PASS {total} distance witnesses in exactly {len(seen)} affine orbits")
+    print(f"PASS {total} input witnesses in exactly {len(seen)} affine orbits")
 
 
 if __name__ == "__main__":

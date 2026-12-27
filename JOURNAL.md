@@ -438,3 +438,14 @@ Stored the 493 bases in 20 KB of plain text. `make library207`
 checks their sums and digest, and avoids spending 233 CPU seconds
 regenerating on each fresh machine. Restored to a new path and
 checked with `cmp` against this run's complete enumeration.
+
+## 2026-12-27 · 10:47 UTC · all-witness distance mode
+
+Added `build/distances n k --list` to continue after each solution,
+printing every witness from the three circular-distance cases and
+separate JSON statistics. The resulting affine orbits matched direct
+definition-level checks on six small controls including composites.
+`make test verify16 library207` passed. Feeding the original 493 bases
+to the comparison script validated distinct canonical representatives.
+That self-test alone does not establish completeness. Next use
+`make crosschecklibrary207` to compare an independent full enumeration.

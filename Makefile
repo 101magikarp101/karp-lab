@@ -4,7 +4,7 @@ LEAN ?= $(or $(wildcard .cache/lean-4.24.0-linux/bin/lean),lean)
 B := build
 SOLVERS := modular core quotient reflection_tail develop reflect207 partial11 paired207 triples207
 BIN := $(addprefix $(B)/,differences prime_obstruction distances $(SOLVERS))
-.PHONY: all library207 test benchmark verify15 verify16 crosscheck181 crosscheck207 crosscheck209 lean lean-search paper
+.PHONY: all library207 crosschecklibrary207 test benchmark verify15 verify16 crosscheck181 crosscheck207 crosscheck209 lean lean-search paper
 
 all: $(BIN)
 
@@ -13,6 +13,10 @@ library207: | $(B)
 
 $(B):
 	mkdir -p $@
+
+crosschecklibrary207: library207 $(B)/distances
+	$(B)/distances 207 13 --list > $(B)/distance-rows207.txt 2> $(B)/distance-rows207.jsonl
+	python3 experiments/library207.py --compare < $(B)/distance-rows207.txt
 
 $(B)/partial11: solvers/clique8.hpp
 
