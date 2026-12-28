@@ -15,7 +15,7 @@ No helper queues launched by the main thread.
 
 - Main thread coordinates, checks results and develops exact bounds.
 - A · [Unrestricted](queue/z18-A.md) through 11053. Best 12 conflicts. Next 11054 pair overlap bias.
-- B · [Structured search](queue/z18-B.md) excludes z3_3 and C3 free on either side. Next unequal fixed counts. Unused seed 12020.
+- B · [C3 unequal fixed counts](queue/z18-B.md) excluded (18,3), (15,3), (12,3). Next (9,3), (6,3). Unused seed 12020.
 - C · [Exact checks](queue/z18-C.md) minimum 7 deletions, 8 changed rows and columns. Neutral distance 14. 7 8 provisional, independent check next.
 
 ## Completed · Order 207 solved — $M(16) = 209$
