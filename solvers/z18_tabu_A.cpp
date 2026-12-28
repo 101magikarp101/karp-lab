@@ -1,3 +1,4 @@
+#include <optional>
 // Sample one line, score all one-for-zero moves and retain short-term
 // memory of both changed cells even across transpositions.
 #define main pair_main_A
@@ -64,8 +65,8 @@ struct Line {
 };
 
 int main(int argc,char** argv) {
-    if(argc<7 || argc>9) {
-        cerr<<"tabu seed seconds output tenure temperature balance [pressure [initial]]\n";
+    if(argc<7 || argc>10) {
+        cerr<<"tabu seed seconds output tenure temperature balance [pressure [initial|- [switch_percent]]]\n";
         return 2;
     }
     Worker w;
@@ -75,7 +76,9 @@ int main(int argc,char** argv) {
     double target=stod(argv[5]), balance=stod(argv[6]);
     double pressure=argc>=8?stod(argv[7]):0;
     double bias[18][18]{};
-    if(argc==9) {
+    int mix=argc==10?stoi(argv[9]):0;
+    if(mix<0 || mix>100) return 2;
+    if(argc>=9 && string(argv[8])!="-") {
         ifstream in(argv[8]);
         Grid initial{};
         int weight=0;
@@ -112,6 +115,10 @@ int main(int argc,char** argv) {
             ++w.kicks;
             flip=false;
             low=e=count44(a);
+            if(!e) {
+                w.offer(a,e);
+                break;
+            }
             stale=0;
             temp=target;
         }
@@ -135,8 +142,20 @@ int main(int argc,char** argv) {
             flip=!flip;
         }
         int r=w.rng()%18;
+        int second=mix && int(w.rng()%100)<mix?(r+1+w.rng()%17)%18:r;
+        bool two=second!=r;
+        // In a switch the pair intersection is invariant, so the
+        // same two-line score as the redistribution solver applies.
+        Word from=a[r],to=262143^from;
+        if(two) {
+            from&=~a[second];
+            to&=a[second];
+        }
         Line line(a,r);
-        int old=line.evaluate(a[r]);
+        optional<Neighborhood> hood;
+        if(two) hood.emplace(a,r,second);
+        auto score=[&](Word x){return two?hood->score(x):line.evaluate(x);};
+        int old=score(a[r]);
         Grid tr=transpose(a);
         auto lock=[&](int c)->int&{return flip?w.memory[c][r]:w.memory[r][c];};
         auto penalty=[&](int c){return flip?bias[c][r]:bias[r][c];};
@@ -145,19 +164,24 @@ int main(int argc,char** argv) {
         double value=-heat*log(-log(w.uniform()));
         Word chosen=0;
         int gain=0;
-        for(Word x=a[r];x;x&=x-1) for(Word y=262143^a[r];y;y&=y-1) {
+        for(Word x=from;x;x&=x-1) for(Word y=to;y;y&=y-1) {
             int i=countr_zero(x),j=countr_zero(y);
             Word mask=(x&-x)|(y&-y);
-            int delta=line.evaluate(a[r]^mask)-old;
+            int delta=score(a[r]^mask)-old;
             if(!seconds) {
                 Grid test=a;
                 test[r]^=mask;
+                if(two) test[second]^=mask;
                 if(count44(test)!=e+delta) abort();
             }
             if(e+delta>=w.best && max(lock(i),lock(j))>=it) continue;
-            int deg=popcount(tr[j])-popcount(tr[i])+1;
+            auto otherLock=[&](int c){return flip?w.memory[c][second]:w.memory[second][c];};
+            if(two && e+delta>=w.best && max(otherLock(i),otherLock(j))>=it) continue;
+            int deg=two?0:popcount(tr[j])-popcount(tr[i])+1;
             double v=delta+balance*2*deg-heat*log(-log(w.uniform()));
             if(pressure && !cold) v+=penalty(j)-penalty(i);
+            if(two && pressure && !cold)
+                v+=flip?bias[i][second]-bias[j][second]:bias[second][i]-bias[second][j];
             if(v<value) {
                 value=v;
                 chosen=mask;
@@ -168,6 +192,13 @@ int main(int argc,char** argv) {
             ++w.accepted;
             ++changes;
             a[r]^=chosen;
+            if(two) {
+                a[second]^=chosen;
+                for(Word x=chosen;x;x&=x-1) {
+                    int c=countr_zero(x);
+                    (flip?w.memory[c][second]:w.memory[second][c])=it+tenure;
+                }
+            }
             e+=gain;
             for(Word x=chosen;x;x&=x-1) lock(countr_zero(x))=it+tenure;
             if(e<low) {

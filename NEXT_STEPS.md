@@ -14,7 +14,7 @@ by deleting at most six of its ones and adding new ones. See the [two independen
 No helper queues launched by the main thread.
 
 - Main thread coordinates, checks results and develops exact bounds.
-- A · [Unrestricted](queue/z18-A.md) through 11041. Best 12 conflicts. Next 11042 hybrid moves.
+- A · [Unrestricted](queue/z18-A.md) through 11045. Best 12 conflicts. Next 11046 variable weight.
 - B · [Structured search](queue/z18-B.md) excludes 11-regular free C3. Next degrees 10–12. Unused seed 12020.
 - C · [Exact checks](queue/z18-C.md) show minimum 7 deletions, 8 changed rows and 8 changed columns for a gain. Nearest distinct labelled 196 at distance 14. Next symmetry-reduced 7 8 pilot.
 
