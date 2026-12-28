@@ -86,6 +86,26 @@ struct Search {
             room += std::min(left, maximum[i]);
         }
         if (weight < need || weight > room) return false;
+        // Columns with six or seven marks cannot repeat because
+        // their intersection would exceed five. Bound the marks
+        // above a baseline of five by counting distinct choices.
+        if (left >= 2 && weight > 5 * left) {
+            int spare = left;
+            int maximumWeight = 5 * left;
+            for (int d = cap; d > 5 && spare; --d) {
+                int count = 0;
+                Mask start = d == cap ? least : 0;
+                for (int w = start / 64; w < words && count < spare; ++w) {
+                    auto bits = candidates[w] & bySize[d][w];
+                    if (w == int(start / 64)) bits &= ~std::uint64_t(0) << (start % 64);
+                    count += std::popcount(bits);
+                }
+                int take = std::min(spare, count);
+                maximumWeight += take * (d - 5);
+                spare -= take;
+            }
+            if (weight > maximumWeight) return false;
+        }
         int low = std::max(3, (weight + left - 1) / left);
         for (int d = std::min(cap, weight - 3 * (left - 1)); d >= low; --d) {
             Mask begin = d == cap ? least : 0;

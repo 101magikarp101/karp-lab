@@ -372,6 +372,13 @@ indices [2829,2850), search nodes matched and CPU time fell
 from 26.03 to 21.70 seconds. A weight-44 control with 98 strips
 gave byte-identical output and receipts.
 
+The solver now also bounds the remaining weight using distinct
+columns of size six and seven. These columns cannot repeat
+because their intersection would exceed five. The same
+weight-43 control fell from 21.70 to 3.25 CPU seconds, with the
+same empty strip list. The weight-44 control still produced
+the same 98 strips byte for byte.
+
 
 Also test `--pair-five b` for mate sizes b from five to eight.
 This branch requires intersection five with a selected row of size
