@@ -16,7 +16,7 @@ No helper queues launched by the main thread.
 - Main thread coordinates, checks results and develops exact bounds.
 - A · [Unrestricted](queue/z18-A.md) through 11045. Best 12 conflicts. Next 11046 variable weight.
 - B · [Structured search](queue/z18-B.md) excludes C3 free on both sides for all degrees. Next C3 with fixed points. Unused seed 12020.
-- C · [Exact checks](queue/z18-C.md) show minimum 7 deletions, 8 changed rows and 8 changed columns for a gain. Nearest distinct labelled 196 at distance 14. Next symmetry-reduced 7 8 pilot.
+- C · [Exact checks](queue/z18-C.md) minimum 7 deletions, 8 changed rows and columns. Neutral distance 14. Next 7 8 roots 0–9 and A 11043.
 
 ## Completed · Order 207 solved — $M(16) = 209$
 

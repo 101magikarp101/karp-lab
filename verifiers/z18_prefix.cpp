@@ -7,6 +7,9 @@
 #include <stdexcept>
 #include <string>
 #include <algorithm>
+#include <vector>
+#include <set>
+#include <ctime>
 using namespace std;
 using Mask = uint64_t;
 struct Hole {
@@ -50,6 +53,51 @@ uint64_t counts[129], nodes[10];
 int threshold, original[18], ones[196], zeros[128], deletion[10];
 uint64_t attempts, valid;
 ofstream logsets;
+int depth, firstRoot=0, lastRoot=196;
+vector<int> roots;
+
+// Scan one representative as the smallest deletion from each orbit.
+// The ordering puts each orbit in a contiguous interval. A symmetry
+// carrying the smallest deletion to its representative preserves all
+// earlier orbits, so it cannot introduce an earlier deletion.
+void arrange(const char* path,int id[18][18]) {
+    ifstream maps(path);
+    vector<array<int,196>> group;
+    int tr;
+    while(maps>>tr) {
+        array<int,18> a,b;
+        for(auto* v:{&a,&b}) {
+            for(int& i:*v) if(!(maps>>i) || i<0 || i>=18) throw runtime_error("bad map");
+            if(set<int>(v->begin(),v->end()).size()!=18) throw runtime_error("not a permutation");
+        }
+        array<int,196> perm;
+        for(int i=0;i<18;++i) for(int j=0;j<18;++j) if(id[i][j]>=0) {
+            int r=a[i],c=b[j];
+            if(tr) swap(r,c);
+            if(id[r][c]<0) throw runtime_error("not a symmetry");
+            perm[id[i][j]]=id[r][c];
+        }
+        group.push_back(perm);
+    }
+    if(group.empty()) throw runtime_error("missing maps");
+    int order[196],n=0;
+    fill_n(order,196,-1);
+    for(int i=0;i<196;++i) if(order[i]<0) {
+        roots.push_back(n);
+        vector<int> orbit{i};
+        order[i]=n++;
+        for(size_t j=0;j<orbit.size();++j) for(const auto& g:group) {
+            int x=g[orbit[j]];
+            if(order[x]<0) {
+                order[x]=n++;
+                orbit.push_back(x);
+            }
+        }
+    }
+    for(int i=0;i<18;++i) for(int j=0;j<18;++j)
+        if(id[i][j]>=0) id[i][j]=order[id[i][j]];
+    cout<<"orbit roots "<<roots.size()<<" range ["<<firstRoot<<","<<min(lastRoot,int(roots.size()))<<")"<<endl;
+}
 void simultaneous(const Live* live,int n) {
     int row[18];
     copy_n(original,18,row);
@@ -86,6 +134,12 @@ void visit(int start,int left,const Live* live,int n) {
     if (!left) { ++counts[n]; if(logsets.is_open()) simultaneous(live,n); return; }
     Live next[128];
     for (int p=start;p<=196-left;++p) {
+        if(left==depth && !roots.empty()) {
+            auto it=lower_bound(roots.begin(),roots.end(),p);
+            int index=it-roots.begin();
+            if(it==roots.end() || *it!=p || index<firstRoot || index>=lastRoot) continue;
+            cout<<"root "<<index<<" position "<<p<<" cpu "<<double(clock())/CLOCKS_PER_SEC<<endl;
+        }
         int k=0;
         for (int i=0;i<n;++i) {
             if (k+n-i<threshold) break;
@@ -101,8 +155,8 @@ void visit(int start,int left,const Live* live,int n) {
     }
 }
 int main(int argc,char** argv) {
-    if (argc!=3 && argc!=4) throw runtime_error("depth threshold [sets-file] < benchmark");
-    if(argc==4) {
+    if (argc!=3 && argc!=4 && argc!=7) throw runtime_error("depth threshold [sets-file [maps begin end]] < benchmark");
+    if(argc>=4) {
         logsets.open(argv[3]);
         if(!logsets) return 2;
     }
@@ -117,6 +171,14 @@ int main(int argc,char** argv) {
         x=ch=='1'?a++:~b++;
     }
     if(a!=196 || b!=128) return 2;
+    depth=d;
+    if(argc==7) {
+        firstRoot=stoi(argv[5]);
+        lastRoot=stoi(argv[6]);
+        if(firstRoot<0 || firstRoot>=lastRoot || !depth) return 2;
+        arrange(argv[4],id);
+        if(firstRoot>=int(roots.size())) return 2;
+    }
     for(int x=0;x<324;++x) {
         int p=id[x/18][x%18];
         if(p<0) zeros[~p]=x;
@@ -147,6 +209,7 @@ int main(int argc,char** argv) {
                     z.edge[e][t++]=p;
                 }
             if(t!=15) return 2;
+            sort(z.edge[e].begin(),z.edge[e].end());
         }
     }
     Live root[128];
@@ -161,7 +224,7 @@ int main(int argc,char** argv) {
     cout<<"edges "<<edges<<" min (capped at d+1) "<<mincost<<" eligible "<<n<<endl;
     if(n>=threshold) visit(0,d,root,n);
     for(int i=threshold;i<=128;++i) if(counts[i]) cout<<i<<" -> "<<counts[i]<<'\n';
-    if(argc==4) cout<<"attempts "<<attempts<<" valid "<<valid<<endl;
+    if(argc>=4) cout<<"attempts "<<attempts<<" valid "<<valid<<endl;
     cout<<"nodes by remaining budget";
     for(int i=0;i<=d;++i) cout<<" "<<nodes[i];
     cout<<endl;
