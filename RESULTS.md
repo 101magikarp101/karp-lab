@@ -159,3 +159,12 @@ six deletions and seven whole lines on either side, and neutral distance
 side-preserving symmetries of improvements and uniqueness at 196 for
 the benchmark Klein action. These are inherited, scoped results.
 The [203 argument](docs/z18.md) awaits a second implementation.
+
+### Global upper bound, independently enumerated
+
+**196 ≤ z(18,18;4,4) ≤ 200**. [Proof, source comparison and
+reproduction](docs/z18.md). The 203 argument is superseded.
+Exact Z(m,b) for three rows and four columns forbidden includes
+Z(17,9)=96, Z(17,10)=105 and Z(m,11)=100,106,112 at m=15,16,17.
+Z(17,12)≤121 is an upper bound only. This is a computational proof,
+without formal proof assistant certification or a priority claim.

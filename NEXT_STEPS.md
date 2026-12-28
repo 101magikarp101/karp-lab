@@ -7,20 +7,21 @@ to `origin work`. Do not post to any other service.
 ## Priority 1 · Balanced Zarankiewicz problem
 
 One investigator, local only. See [plan](PLAN.md), [proof](docs/z18.md)
-and [queue](queue/z18.md). Public comparison 196–204. First enumeration
-supports 203, second check required before promotion. Run
+and [queue](queue/z18.md). Public comparison 196–204. Two independent enumerations give **196–200**. Replay
+[the proof](docs/z18.md) including both extension searches. Run
 
 ```sh
 mkdir -p runs/z18
 make -j4 CXX=g++-16 test
 make z18
-python3 verifiers/z18_profile.py
 clang++ -std=c++20 -O3 -mcpu=native solvers/z18_rect.cpp -o build/rect
 build/rect
+g++-16 -O3 -std=c++20 -march=native verifiers/z18_rect.cpp -o build/rect2
+python3 verifiers/z18_bound.py
 for f in solvers/z18_B_partial.cpp verifiers/z18_prefix.cpp verifiers/z18_union.cpp; do
   clang++ -std=c++20 -O3 -mcpu=native "$f" -o build/$(basename "$f" .cpp)
 done
-build/z18_B_partial 6 3
+build/z18_B_partial 6 6
 m=problems/benchmarks/z18_4_196.txt
 python3 solvers/z18_C_maps.py >runs/z18/maps
 build/z18_prefix 7 8 runs/z18/all runs/z18/maps 0 27 < "$m"
@@ -31,12 +32,11 @@ python3 verifiers/z18_expand.py runs/z18/maps runs/z18/all --compare runs/z18/fu
 M3 Pro 5P+6E, 18 GiB, 149 GiB free disk, initial memory_pressure -Q 49%
 free. No Linux cgroups. Use single-thread jobs, ~9 concurrent, ~100 MiB
 per union job. GNU for legacy bitset extensions. Avoid -DNDEBUG.
-C3 (9,3) completed, (6,3) active with 1800 CPU s limit. Restart incomplete
+C3 (9,3) and (6,3) complete without leaves. Next (6,6). Restart incomplete
 cases from scratch. Union active (local binary build/union), max-index
 boundaries 0,130,152,166,176,184,190,196 half-open, 1500 CPU s each.
 Logs runs/z18/u7.LO and tLO. Prefix complete s7.LO at boundaries
-0,1,2,3,6,10,27. A next 11058, B 12020. Next independently verify
-the global argument, compare local logs, then tighten 10 and 11 links
+0,1,2,3,6,10,27. A next 11058, B 12020. Next write up 200, compare local logs, study 121 in the 12-link
 and explore large construction changes.
 
 ## Completed · Order 207 solved — $M(16) = 209$

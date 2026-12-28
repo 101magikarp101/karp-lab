@@ -41,7 +41,7 @@ be checked without the solvers.
 
 ## Active search
 
-[The 18 by 18 Zarankiewicz problem and worker assignments](queue/z18.md)
+**196 ≤ z(18,18;4,4) ≤ 200.** [Proof and reproduction](docs/z18.md) · [Research log](queue/z18.md)
 
 ## Research notes
 

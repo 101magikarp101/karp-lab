@@ -1022,3 +1022,12 @@ Prefix repeat gave 28320 and 8 after expansion. Union control at 4,1
 matched 89136,420,16. Independent 7,8 in progress.
 First proposed global 203 proof in docs/z18.md. The affine check
 alone gives equality at 204. Parity then rules out saturation.
+
+## 27 December 2026 MST · Global 200
+
+The first 203 argument suggested testing larger rectangles directly.
+The 15 by 11 and 17 by 10 exclusions improved the affine bound to
+202, then 201. Deleting a row and a column before enumeration made
+the 122 case accessible. Both searches excluded it and both excluded
+97 at 17 by 9. See docs/z18.md. C3 (6,3) also completed, 370.49 CPU s,
+no leaf in either pass. No new square construction.
