@@ -294,13 +294,15 @@ at least 63. Generate its profiles with
 Keep one profile from each transposed pair. Both the direct
 intersection and column-triple modes excluded all 129 such
 profiles at weights 70 through 73.
-At 69, the column-triple and intersection checks have found
-two corners so far. Neither can supply a load-119 core. Both
-enumerations are still running. Pass `--packed` to the corner
-enumerator to propagate the allowed rows as bitsets. On the first
-120 weight-69 profiles, its ordered corners and per-profile node
-counts matched the column-triple mode and CPU time fell from
-4.47 to 0.52 seconds. Use this mode for the weight-68 queue.
+At 69, two modes finished all 225 ordered profiles, finding the
+same two corners. The row-size bound and the four-column
+capacity search both exclude them. See [the proof](docs/z18.md#a-corner-at-an-edge-joining-two-degree-12-vertices).
+The packed profile search at 68 has 324 inputs. Generate them
+by filtering the same `--mutual --local` table on weight 68.
+Pass `--packed` to the corner enumerator to propagate the
+allowed rows as bitsets. On the first 120 weight-69 profiles,
+it matched the column-triple mode and cut CPU time from 4.47
+to 0.52 seconds.
 
 
 The wing-first enumeration excludes weight 63 on all 153

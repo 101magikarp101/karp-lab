@@ -270,5 +270,7 @@ At a degree-12--degree-12 edge in a hypothetical nonregular
 corner with line sizes three through seven. A triple-union
 argument bounds each wing by 45 marks. Exact wing and core
 enumerations exclude corner weights 63 and 64, and both
-profile checks exclude weights 70 through 73. The remaining
-possible weights at such an edge are 65 through 69.
+profile checks exclude weights 69 through 73. At weight 69,
+the only two corners each leave space for at most 36 outside
+marks, and a load-119 core needs 39 there. The remaining
+possible weights at such an edge are 65 through 68.

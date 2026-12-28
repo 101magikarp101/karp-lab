@@ -1659,3 +1659,8 @@ height-ten screen at 64 and above is in flight.
   campaign. The last two shards yielded 6,547 and 693 strips with
   no regular or one-defect completion. The receipts now cover
   all 146,688 representatives and 192,255 strips.
+
+- 2026-12-28. Excluded weight 69 at a degree-12 edge. Two modes
+  matched all 225 ordered profiles and emitted the same two corners.
+  A direct check bounded each outside row by six, and the
+  four-column capacity check also rejected both extensions.
