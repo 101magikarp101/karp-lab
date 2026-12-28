@@ -1117,3 +1117,18 @@ output path. At zero iterations the program runs a 1000-step delta test
 against direct counts (11067 trace 11 passed). Six million iterations
 each, seeds 11068–11072 at traces 5,7,9,11,13 gave 14,14,14,16,16
 conflicts in 114,133,150,167,183 wall s. An iteration may stay put.
+
+## 27 December 2026 MST · Smaller traces and legal line sampling
+
+Six million fixed-trace iterations each at seeds 11073–11076, traces
+3,1,3,1 all best 14, 78–95 s. Native Clang -O3 C++20 z18_walk.cpp
+replaces a line in either orientation by a legal one up to two below
+maximum size. Starting at the benchmark, pilot 11077 2000 iterations
+ended at 186, then 11078–11080 500000 each ended 187,187,186
+(70–71 seconds each), no improvement. The starting weight counts
+towards the observed best. Arguments seed steps benchmark output.
+
+Stopped the unused distinct-support secondary square-ten pilot after
+about 13 CPU minutes. Added optional branch selection and candidate
+availability bounds to the direct 121 check. Unsplit original still
+running separately. Began independent seven-deletion replay.

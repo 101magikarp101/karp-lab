@@ -37,12 +37,12 @@ per union job. GNU for legacy bitset extensions. Avoid -DNDEBUG.
 with make paper. See docs/z18.md for the individual proof checks.
 
 1. Both minimum-nine exclusions at weight 121 passed. Minimum ten is
-   independent of the 199 proof. Also compile solvers/z18_regular.cpp and run without arguments. Resume from scratch with
+   independent of the 199 proof. Also compile solvers/z18_regular.cpp and run without arguments, or split 1–7 as in docs/z18.md. Parts 3,4,6,7 started. Resume from scratch with
    `build/more 10` and `build/rect2 restore 10`. The standalone
    square-ten pilot with distinct supports was superseded. Ignore it.
 2. Seven deletions confirmed. Both passes completed without leaves for
    C3 (9,3), (6,3) and now (6,6) in z18_B_partial. Other actions remain.
-3. Flex through 11061 best 12. Guided through 11066 best 25. Symmetric through 11072 best 14. Seeds 11073–11076 launched. B next 12020.
+3. Flex through 11061 best 12. Guided through 11066 best 25. Symmetric through 11072 best 14. Smaller traces through 11076 best 14. Walk through 11080 failed. Next 11081. B next 12020.
    Check candidates with both verifiers as in queue/z18.md.
    Keep A/B/C logs historical. Fetch before pushing origin work.
 

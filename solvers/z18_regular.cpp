@@ -13,15 +13,35 @@ Bits ok[4096],canonical[4096],contains[12];
 U rows[17];
 int rem[12];
 long long nodes[18];
+int branch=0,selected=0;
 void restrictTo(Bits& b,const Bits& mask) {
     for(int i=0;i<13;i++) b[i]&=mask[i];
 }
 bool visit(int n,U ties,Bits pool,int start) {
     nodes[n]++;
+    if(n==2) {
+        ++branch;
+        if(selected && selected!=branch) return false;
+        cerr<<"branch "<<branch<<" "<<rows[0]<<" "<<rows[1]<<endl;
+    }
     if(n==17) return true;
     for(int j=0;j<12;j++) {
         if(rem[j]<0 || rem[j]>17-n) return false;
         if(n>=2 && rem[j]==17-n) restrictTo(pool,contains[j]);
+    }
+    // Each remaining row must be distinct. Check that enough unused
+    // masks remain, even ignoring symmetry and pairwise compatibility.
+    if(n>=8) {
+        for(int i=0;i<start/64;i++) pool[i]=0;
+        pool[start/64]&=~0ULL<<(start%64);
+        int count=0;
+        for(auto w:pool) count+=popcount(w);
+        if(count<17-n) return false;
+        if(count<60) for(int j=0;j<12;j++) {
+            int hits=0;
+            for(int i=0;i<13;i++) hits+=popcount(pool[i]&contains[j][i]);
+            if(hits<rem[j] || count-hits<17-n-rem[j]) return false;
+        }
     }
     auto place=[&](U m,int next) {
         rows[n]=m;
@@ -52,7 +72,12 @@ bool visit(int n,U ties,Bits pool,int start) {
     }
     return false;
 }
-int main() {
+int main(int argc,char** argv) {
+    if(argc>2) return 2;
+    if(argc==2) {
+        selected=stoi(argv[1]);
+        if(selected<1 || selected>7) return 2;
+    }
     for(U m=0;m<4096;m++) {
         if(popcount(m)==7) seven.push_back(m);
         if(popcount(m)==8) eight.push_back(m);
@@ -69,6 +94,8 @@ int main() {
     fill(rem,rem+12,10);
     rem[0]++;
     bool found=visit(0,4092,ok[0],0);
+    if(!found && branch!=7) return 3;
+    if(selected) cout<<"branch "<<selected<<" ";
     if(found) for(auto x:rows) cout<<x<<" ";
     cout<<(found?"found":"excluded")<<" |";
     for(auto c:nodes) cout<<" "<<c;
