@@ -284,3 +284,13 @@ excluded all of them.
 At weight 66, the packed search produced 334,037 ordered
 corners. Two completion checks agreed on all 18,454 load-119
 cores. Both packing checks rejected every core.
+
+### Balanced Zarankiewicz bound at 197
+
+**196 ≤ z(18,18;4,4) ≤ 197.** The [proof and replay](docs/z18.md#excluding-weight-198)
+exclude weight 198 in both degree regimes. In the last
+nonregular case, 9,424 wing representatives at weight 65
+produced 1,931 strips and 1,379 distinct corner row lists.
+Both core searches agreed on 19 load-119 cores, and both
+packing checks excluded every one. The 196-one lower
+certificate passes both independent matrix verifiers.

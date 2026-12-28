@@ -7,8 +7,12 @@ to `origin work`. Do not post to any other service.
 ## Priority 1 · Balanced Zarankiewicz problem
 
 One investigator, local only. See [plan](PLAN.md), [proof](docs/z18.md)
-and [queue](queue/z18.md). Public comparison 196–204. Two independent enumerations give **196–198**. Replay
-[the proof](docs/z18.md) including `python3 verifiers/z18_199.py` and `python3 verifiers/z18_198.py`. Run
+and [queue](queue/z18.md). The verified interval is **196–197**. The remaining question is whether
+a 197-one square exists. The [new upper bound](docs/z18.md#excluding-weight-198)
+closes the regular case and the last degree-twelve edge weights.
+Preserve the 196-one certificate and verify any improvement with both
+matrix checkers. Historical upper-bound commands below remain useful
+for replay. Run
 
 ```sh
 mkdir -p runs/z18
@@ -362,7 +366,11 @@ its extensions and runs both packing checks before writing a
 receipt. Build `build/z18_119_d4` and `build/check_z18_119_d4_B`
 for this step. The [first surviving raw cores](experiments/z18/load119-edge65-9152-9216-cores.tsv)
 were the three extensions of one corner in [9152,9216).
-Both packing checks rejected all three.
+Both packing checks rejected all three. The completed
+table now covers all 9,424 wings. It gives 1,931 strips,
+1,379 distinct corner row lists and 19 raw cores across all
+shards. Both packing checks reject all 19. Direct future work
+toward weight 197 or a stronger obstruction at that weight.
 
 The generator now caches row-choice orbits and separates columns
 by their sizes and pairwise intersection counts before checking

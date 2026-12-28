@@ -1692,3 +1692,9 @@ height-ten screen at 64 and above is in flight.
   The two core searches agreed per corner on 18,454 completions
   and 5,848 with a size-twelve support. Both packing checks
   rejected them all.
+
+- 2026-12-28. Finished all 9,424 weight-65 wings. The 1,931 strips
+  gave 1,379 distinct corner row lists and 19 raw cores. Both
+  packing checks returned zero packs. Combined with the regular
+  and other edge-weight exclusions, the upper bound is now 197.
+  Both lower-bound checks passed on the 196-one matrix.
