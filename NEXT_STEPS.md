@@ -142,11 +142,12 @@ verifiers/z18_edge_group.py. Run the strip checker on representatives.
 Do not assume every profile or strip supports a full square.
 
 See experiments/z18/edge56-ranges.tsv for the completed 56 shards.
-The first 16,384 representatives and the next 8,192 are covered.
-Two queues are active on [24576,65536) and [65536,106496), using
-the tighter orientation. Resume at the first uncovered index of
-each queue. Cover [106496,146688) when a core becomes free.
-Verifier B9 still needs indices beginning at 1207. The compressed 56 representative table fixes
+The latest primary snapshot covers 104,448 representatives and
+enumerates 33,449 strips. Neither completion test found a square.
+Take the complement of the receipt table in [0,146688) after a
+reset. The lowest-index queue through 65,536 has finished. Live
+queues continue from the latest receipts in [65536,106496) and
+[106496,146688). The compressed 56 representative table fixes
 indices across resets. Its uncompressed SHA-256 is
 8603b68671a5a0a852fd1075ffa9a1e4b4234b4144d25f33cbcaee428088ed55.
 
@@ -167,6 +168,13 @@ Run one strip process per CPU and use disjoint ranges. The shard
 script emits only completed ranges with their strip totals. The
 program enumerates ordered strips at 198 and then tries both the
 regular and near-regular completions.
+
+Independently check the strip counts with
+`g++ -O3 -march=native -std=c++20 verifiers/z18_regular_columns.cpp -o build/check_z18_regular_columns`.
+Feed each saved `.corners` file to the checker and compare its last
+field per corner with the number of lines for that index in the
+corresponding `.strips` file. Both weight-60 controls give 1,296
+strips. A cross-check of the latest weight-56 snapshot is running.
 
 From a clean checkout, reproduce a pipeline under Bash:
 
@@ -202,7 +210,16 @@ build/check_z18_corner_11 9 <build/load119-corner9.in
 python3 verifiers/z18_load119_check9.py <build/load119-corner9.in
 ```
 
-The height-ten search at weights 64 through 67 is active.
+The height-ten search at weights 64 through 67 is active. The
+new local filter excludes weight 67 and leaves 377 profiles at
+weights 64 through 66. To resume the filtered enumeration:
+
+```bash
+python3 verifiers/z18_load119_corner.py --profiles 10 --local \
+  | awk '{w=0; for (i=1;i<=10;++i) w+=$i; if(w>=64) print}' >build/load119-corner10-local-high.in
+(ulimit -t 600 -v 2000000; build/check_z18_corner_11 10 <build/load119-corner10-local-high.in) \
+  >runs/z18/load119-corner10-local-high.log
+```
 
 1. **Certified: $196 \le z(18,18;4,4) \le 198$** (`verifiers/z18_199.py` + `verifiers/z18_198.py`).
    Additionally, for any $E \ge 197$, $P(11) \le 110$ and $P(12) \le 119$

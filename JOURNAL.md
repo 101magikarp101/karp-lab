@@ -1592,3 +1592,13 @@ reach 60. The direct column-triple count and transposed row search
 exhausted the twelve height-nine profiles in 0.078 and 0.144 user
 seconds. Thus a heavy corner is at height ten or eleven. A
 height-ten screen at 64 and above is in flight.
+
+- 2026-12-28. The weight-56 primary search has covered 104,448
+  representatives and enumerated 33,449 strips. Both completion
+  attempts remain negative. A column-based strip verifier gives
+  1,296 strips on each weight-60 control and agrees on the first
+  2,048 weight-56 representatives. A larger comparison is running.
+  For the maximum-eight load-119 core, a ten-row corner has
+  weight at most 66 and, at weight at least 64, maximum column
+  degree seven. The local filter leaves 377 profiles of weight 64
+  through 66.

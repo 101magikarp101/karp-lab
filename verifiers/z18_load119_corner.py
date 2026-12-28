@@ -14,13 +14,60 @@ def profiles(size, limit, lower, upper, triple_budget):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--profiles", type=int, choices=(9, 10, 11))
+    parser.add_argument("--local", action="store_true",
+                        help="apply the one-line triple bound")
     args = parser.parse_args()
     for height in (9, 10, 11):
         if args.profiles and height != args.profiles:
             continue
         rows = list(profiles(height, 60, 3, 7, 2 * comb(11, 3)))
         columns = list(profiles(11, 60, height - 8, height, 2 * comb(height, 3)))
+        def local(degrees, opposite):
+            for d in set(degrees):
+                total = sum(opposite[:d]) - d
+                q, remainder = divmod(total, len(degrees) - 1)
+                bound = ((len(degrees) - 1 - remainder) * comb(q, 3)
+                         + remainder * comb(q + 1, 3))
+                if bound > comb(d, 3):
+                    return False
+            return True
+
+        def selected_column_bound(row, column):
+            # Choose t incident rows of a largest column and remove
+            # that column. Each remaining column pair meets at most
+            # two of the chosen rows.
+            width = len(column) - 1
+            limit = 2 * comb(width, 2)
+            for t in range(1, max(column) + 1):
+                total = sum(row[:t]) - t
+                low, high_count = divmod(total, t)
+                low_count = t - high_count
+                demand = low_count * comb(low, 2) + high_count * comb(low + 1, 2)
+                if demand > limit:
+                    return False
+                if demand != limit or low < 2:
+                    continue
+                # Equality fixes all line-pair counts at two and
+                # the row degrees at low and low+1.
+                options = [(a, b)
+                           for a in range(low_count + 1)
+                           for b in range(high_count + 1)
+                           if (low-1)*a + low*b == 2*(width-1)]
+                if not options:
+                    return False
+                if any(not width * min(option[j] for option in options) <= total_j
+                           <= width * max(option[j] for option in options)
+                       for j, total_j in enumerate((low_count*low, high_count*(low+1)))):
+                    return False
+            return True
+
         def feasible(row, column):
+            if args.local and (
+                not local(row, column) or not local(column, row)
+                or not selected_column_bound(row, column)
+                or not selected_column_bound(column, row)
+            ):
+                return False
             row = row[::-1]
             running = 0
             for i, x in enumerate(row, 1):
