@@ -43,7 +43,7 @@ with make paper. See docs/z18.md for the individual proof checks.
    The 120 example cannot extend (see Any eleven neighbours). For a
    degree-twelve vertex of load 120 test minimum core column nine or
    ten. See docs/z18.md for the conditional 198 argument and width-ten
-   builds. Both 104 and 105 passed. See width-eleven and twelve pilots in docs/z18.md. These are still pending.
+   builds. Both 104 and 105 passed. The width-eleven pack is the remaining requirement for 198. See the shorter finish in docs/z18.md. Width twelve optional.
 2. Seven deletions confirmed. Both passes completed without leaves for
    C3 (9,3), (6,3) and now (6,6) in z18_B_partial. Other actions remain.
 3. Flex through 11061 best 12. Guided through 11066 best 25. Symmetric through 11072 best 14. Smaller traces through 11076 best 14. Walk through 11080 failed. Next 11081. B next 12020.

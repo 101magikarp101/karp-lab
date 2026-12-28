@@ -1187,3 +1187,12 @@ zero packs, 272.36 user seconds. Hence every ten neighbours at weight
 because a prefix mask was shifted instead of the row. Corrected first
 level has exactly one choice. Restarted all cases, including a separate
 four-set implementation. Earlier proofs unaffected.
+
+## 27 December 2026 MST · Reduced dependencies
+
+After the interruption all eight active local searches survived.
+The proposed 198 bound needs only the width-eleven pack in addition
+to the completed checks. Two conditional arithmetic arguments in
+docs/z18.md and verifiers/z18_198.py. Arithmetic passed independently
+of uncompleted searches. No claim yet. Width twelve runs remain useful
+for local constraints.
