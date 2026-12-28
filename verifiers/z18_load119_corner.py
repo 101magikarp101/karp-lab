@@ -67,9 +67,11 @@ def main():
                         help="both endpoints have degree twelve and maximum-eight cores")
     parser.add_argument("--incidence", action="store_true",
                         help="screen mutual profiles by incidence bounds on degree groups")
+    parser.add_argument("--orient", action="store_true",
+                        help="retain one orientation of each mutual profile")
     args = parser.parse_args()
-    if args.incidence and not args.mutual:
-        parser.error("--incidence requires --mutual")
+    if (args.incidence or args.orient) and not args.mutual:
+        parser.error("--incidence and --orient require --mutual")
     if args.mutual and args.profiles not in (None, 11):
         parser.error("--mutual applies to height eleven")
     for height in (9, 10, 11):
@@ -119,6 +121,8 @@ def main():
             return True
 
         def feasible(row, column):
+            if args.orient and row[::-1] < column[::-1]:
+                return False
             if args.local and (
                 not local(row, column) or not local(column, row)
                 or not selected_column_bound(row, column)
