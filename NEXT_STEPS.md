@@ -6,17 +6,38 @@ to `origin work`. Do not post to any other service.
 
 ## Priority 1 · Balanced Zarankiewicz problem
 
-Target 197 ones in an 18 by 18 binary matrix avoiding an all-one
-4 by 4 submatrix. See [worker prompts and protocol](queue/z18.md).
-Run `git pull --ff-only origin work`, `make z18` and
-`node verifiers/z18_local.js`. The 196 benchmark cannot improve
-by deleting at most six of its ones and adding new ones. See the [two independent checks](queue/z18-C.md).
-No helper queues launched by the main thread.
+One investigator, local only. See [plan](PLAN.md), [proof](docs/z18.md)
+and [queue](queue/z18.md). Public comparison 196–204. First enumeration
+supports 203, second check required before promotion. Run
 
-- Main thread coordinates, checks results and develops exact bounds.
-- A · [Unrestricted](queue/z18-A.md) through 11055. Best 12 conflicts. Next 11056 if resumed, positive overlap bias.
-- B · [Handoff](queue/z18-B.md#handoff-at-user-stop) stopped cleanly. Next C3 (9,3), then (6,3). Unused seed 12020.
-- C · [Exact checks](queue/z18-C.md) minimum 7 deletions, 8 changed rows and columns. Neutral distance 14. 7 8 provisional, independent check next.
+```sh
+mkdir -p runs/z18
+make -j4 CXX=g++-16 test
+make z18
+python3 verifiers/z18_profile.py
+clang++ -std=c++20 -O3 -mcpu=native solvers/z18_rect.cpp -o build/rect
+build/rect
+for f in solvers/z18_B_partial.cpp verifiers/z18_prefix.cpp verifiers/z18_union.cpp; do
+  clang++ -std=c++20 -O3 -mcpu=native "$f" -o build/$(basename "$f" .cpp)
+done
+build/z18_B_partial 6 3
+m=problems/benchmarks/z18_4_196.txt
+python3 solvers/z18_C_maps.py >runs/z18/maps
+build/z18_prefix 7 8 runs/z18/all runs/z18/maps 0 27 < "$m"
+build/z18_union 7 8 0 196 < "$m" >runs/z18/full
+python3 verifiers/z18_expand.py runs/z18/maps runs/z18/all --compare runs/z18/full
+```
+
+M3 Pro 5P+6E, 18 GiB, 149 GiB free disk, initial memory_pressure -Q 49%
+free. No Linux cgroups. Use single-thread jobs, ~9 concurrent, ~100 MiB
+per union job. GNU for legacy bitset extensions. Avoid -DNDEBUG.
+C3 (9,3) completed, (6,3) active with 1800 CPU s limit. Restart incomplete
+cases from scratch. Union active (local binary build/union), max-index
+boundaries 0,130,152,166,176,184,190,196 half-open, 1500 CPU s each.
+Logs runs/z18/u7.LO and tLO. Prefix complete s7.LO at boundaries
+0,1,2,3,6,10,27. A next 11058, B 12020. Next independently verify
+the global argument, compare local logs, then tighten 10 and 11 links
+and explore large construction changes.
 
 ## Completed · Order 207 solved — $M(16) = 209$
 

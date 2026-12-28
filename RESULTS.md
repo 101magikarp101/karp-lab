@@ -150,3 +150,12 @@ must remove at least five of its ones. The [calculation](verifiers/z18_local.js)
 and an independent bit-mask enumeration agree on the
 [deletion counts](queue/z18.md#exact-local-calculation). This
 statement concerns only the specified starting matrix.
+
+### Restart audit
+
+The [C log](queue/z18-C.md) records independent exclusions through
+six deletions and seven whole lines on either side, and neutral distance
+14. [B](queue/z18-B.md) reports exclusion of prime orders >=5 for
+side-preserving symmetries of improvements and uniqueness at 196 for
+the benchmark Klein action. These are inherited, scoped results.
+The [203 argument](docs/z18.md) awaits a second implementation.

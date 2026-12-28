@@ -153,3 +153,8 @@ Maximize the minimum area among the 165 triangles of 11 points in the closed uni
 * [Agustin, 14 Dec](https://doi.org/10.5281/zenodo.25168537) announces an interval upper bound k² + π k^(3/2)/(2√2) + O(k). The independent single-set diameter program of [Hou–Zhao](https://arxiv.org/abs/2607.01169) and [Carter–O'Bryant–Tao](https://arxiv.org/abs/2610.36207) has different constants and quantifiers. Other screens included [postage stamps](https://arxiv.org/abs/2601.21423), [suitable sets](https://arxiv.org/abs/1808.03159), [excess coverage arrays](https://arxiv.org/abs/2411.17145), [NIST](https://math.nist.gov/coveringarrays/) and [Covering Array Tools](https://coveringarraytools.org/). No individual gap from these promoted without a current comparison.
 
 **Decision.** Start #1 and #2, share the interval machinery with #3–4. This concentrates work on genuinely different proof obligations while keeping the certificate format simple. Reassess #5–7 when the structure of failures becomes known. A new number is a candidate only after two checks, a fresh source pass and an explicit description of what is conditional on external results.
+
+### Active follow-up to 13
+
+See [the rectangular profile method](docs/z18.md). Test whether
+tightening Z(17,10) and Z(17,11) jointly lowers the affine bound.

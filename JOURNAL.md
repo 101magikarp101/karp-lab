@@ -1010,3 +1010,15 @@ built each zero's rectangles from pairs of triples and tested coverage
 by bit masks. Direct enumeration and a join of deletion pairs reproduced
 the same counts. Deterministic, single-threaded V8, one benchmark,
 no random seeds. No 197 construction or general upper bound claimed.
+
+## 27 December 2026 MST · M3 Pro restart
+
+Clean clone ccf20b5. GNU 16 regression suite passed 20 tests after
+Apple Clang failed on legacy _Find_first. Native z18, both 196 checks
+and JS four-deletion histogram passed. Positive flex seeds 11056,11057
+as in A (90 seconds, .35/.85) reached 12 conflicts in 6682168 and
+6682060 steps. C3 (9,3) passes finished with no leaf in 131.68 CPU s.
+Prefix repeat gave 28320 and 8 after expansion. Union control at 4,1
+matched 89136,420,16. Independent 7,8 in progress.
+First proposed global 203 proof in docs/z18.md. The affine check
+alone gives equality at 204. Parity then rules out saturation.
