@@ -297,14 +297,15 @@ capacity search both exclude them. See [the proof](docs/z18.md#a-corner-at-an-ed
 The oriented search at 68 has 107 inputs. Generate them with
 `--mutual --local --incidence --orient --weight 68`. The other
 orientations are covered by transposing the entire candidate.
-The oriented enumeration is active in both modes.
+Both modes finished with the same 92 corners. Both core
+completion checks rejected all 92. Weight 68 is closed.
 Pass `--packed` to the corner enumerator to propagate the
 allowed rows as bitsets. On the first 120 weight-69 profiles,
 it matched the column-triple mode and cut CPU time from 4.47
 to 0.52 seconds.
 
 For weight 67, the [degree-group filter](docs/z18.md#screening-degree-profiles-by-incident-row-groups)
-leaves 402 ordered profiles before choosing one orientation.
+leaves 402 ordered profiles and 211 after choosing one orientation.
 Generate the input with
 `python3 verifiers/z18_load119_corner.py --profiles 11 --mutual --local --incidence --orient --weight 67`.
 Run the packed or column-triple mode on it in bounded ranges.

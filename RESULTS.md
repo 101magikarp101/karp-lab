@@ -275,4 +275,6 @@ enumerations exclude corner weights 63 and 64, and both
 profile checks exclude weights 69 through 73. At weight 69,
 the only two corners each leave space for at most 36 outside
 marks, and a load-119 core needs 39 there. The remaining
-possible weights at such an edge are 65 through 68.
+possible weights at such an edge are 65 through 67. At weight
+68, both corner searches returned the same 92 ordered corners
+and both core checks rejected every extension.

@@ -1670,3 +1670,8 @@ height-ten screen at 64 and above is in flight.
   match the primary search, and the last two strip lists match
   exactly. The independent completion check found no square
   in any of the 192,255 strips across all shards.
+
+- 2026-12-28. Excluded weight 68 at a degree-12 edge. The packed
+  and column-triple searches matched all 107 oriented profiles
+  and all 92 ordered corners. Both core completion checks
+  rejected every corner.
