@@ -181,3 +181,6 @@ earlier exclusions through six as well. See JOURNAL.md.
 **196 ≤ z(18,18;4,4) ≤ 199.** Two independent core enumerations,
 restoration searches and profile checks. [Details](docs/z18.md#excluding-weight-200).
 This is a computational bound. Neither endpoint is known here to be sharp.
+
+Any matrix improving 196 has load at most 111 at every degree-eleven
+vertex, by the [four-selection exclusion](docs/z18.md#stronger-degree-eleven-check).

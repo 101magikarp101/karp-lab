@@ -80,7 +80,7 @@ bool visit(int n,U ties,int left,int high) {
             col[j]=0;
             for(int i=0;i<n;i++) col[j]|=((row[i]>>j)&1)<<i;
         }
-        possible+=clique(choices,width==11?7:5);
+        possible+=clique(choices,width==11?4:5);
         return false;
     }
     if(n==height) return left==0 && (!lift || extend());

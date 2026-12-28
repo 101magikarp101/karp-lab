@@ -1104,3 +1104,16 @@ Preliminary 11062 50 3 256 best sampled 39. With incremental checks,
 11063–11066 at 10000 blocks, increment 1–4 respectively, period 256,
 best 25,26,30,30 (56.6–58.5 s). No construction. Full recount every
 16 iterations and on each saved best, including transposed best.
+
+## 27 December 2026 MST · Stronger local cap
+
+Both square-11 codes with four required selections, repetitions allowed,
+returned zero possible (6715/17425), excluding degree-11 load 112 for
+any weight at least 197. See docs/z18.md. Deterministic. Optional direct
+minimum-ten enumerator started using the pair bound there.
+
+Native Clang C++20 -O3 solvers/z18_sym.cpp, seed, trace, iterations,
+output path. At zero iterations the program runs a 1000-step delta test
+against direct counts (11067 trace 11 passed). Six million iterations
+each, seeds 11068–11072 at traces 5,7,9,11,13 gave 14,14,14,16,16
+conflicts in 114,133,150,167,183 wall s. An iteration may stay put.

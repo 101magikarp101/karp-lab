@@ -106,7 +106,7 @@ bool search(int i,int left,const Parts& parts) {
         tested++;
         candidates.clear();
         vector<U> chosen;
-        if(selectRows(0,11,0) || pack(0,B==11?7:5,chosen)) survive++;
+        if(selectRows(0,11,0) || pack(0,B==11?4:5,chosen)) survive++;
         return false;
     }
     if(i==M) return left==0 && (!lift || complete(M,minimum ? minimum : 9));
