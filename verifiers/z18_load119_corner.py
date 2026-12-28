@@ -1,7 +1,9 @@
 """Degree-profile counts for a 60-mark corner in a degree-12 load-119 core."""
 import argparse
+from collections import Counter
+from functools import lru_cache
+from itertools import combinations, combinations_with_replacement, product
 from math import comb
-from itertools import combinations_with_replacement
 
 
 def profiles(size, limit, lower, upper, triple_budget):
@@ -11,14 +13,63 @@ def profiles(size, limit, lower, upper, triple_budget):
             yield weight, d
 
 
+
+@lru_cache(maxsize=8192)
+def incidence_feasible(rows, columns):
+    """Test how many rows of each degree can meet each column."""
+    groups = sorted(Counter(rows).items())
+    targets = [degree * count for degree, count in groups]
+    frequencies = Counter(columns)
+    width = len(columns) - 1
+    patterns = {}
+    for degree in frequencies:
+        allowed = []
+        for counts in product(*(range(count + 1) for _, count in groups)):
+            if sum(counts) != degree:
+                continue
+            # Removing the selected column, each pair of other columns
+            # meets in at most two of these rows.
+            pairs = sum(comb(r - 1, 2) * count for (r, _), count in zip(groups, counts))
+            if pairs > 2 * comb(width, 2):
+                continue
+            # Each triple of selected rows lies in at most one other
+            # column. Balancing the other column sizes minimizes use.
+            total = sum((r - 1) * count for (r, _), count in zip(groups, counts))
+            q, remainder = divmod(total, width)
+            triples = (width - remainder) * comb(q, 3) + remainder * comb(q + 1, 3)
+            if triples <= comb(degree, 3):
+                allowed.append(counts)
+        if not allowed:
+            return False
+        patterns[degree] = allowed
+
+    # Bounds for a set of degree groups also give bounds for its
+    # complement, since the total number of incidences is fixed.
+    for length in range(1, len(groups) // 2 + 1):
+        for subset in combinations(range(len(groups)), length):
+            required = sum(targets[j] for j in subset)
+            lower = upper = 0
+            for degree, frequency in frequencies.items():
+                counts = [sum(row[j] for j in subset) for row in patterns[degree]]
+                lower += frequency * min(counts)
+                upper += frequency * max(counts)
+            if not lower <= required <= upper:
+                return False
+    return True
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--profiles", type=int, choices=(9, 10, 11))
     parser.add_argument("--local", action="store_true",
                         help="apply the one-line triple bound")
+    parser.add_argument("--weight", type=int, help="generate one corner weight")
     parser.add_argument("--mutual", action="store_true",
                         help="both endpoints have degree twelve and maximum-eight cores")
+    parser.add_argument("--incidence", action="store_true",
+                        help="screen mutual profiles by incidence bounds on degree groups")
     args = parser.parse_args()
+    if args.incidence and not args.mutual:
+        parser.error("--incidence requires --mutual")
     if args.mutual and args.profiles not in (None, 11):
         parser.error("--mutual applies to height eleven")
     for height in (9, 10, 11):
@@ -80,8 +131,12 @@ def main():
                 running += x
                 if running > sum(min(i, d) for d in column):
                     return False
-            return True
+            return not args.incidence or (
+                incidence_feasible(row, column) and incidence_feasible(column, row)
+            )
         for weight in sorted(set(w for w, _ in rows) & set(w for w, _ in columns)):
+            if args.weight is not None and weight != args.weight:
+                continue
             r = [p for w, p in rows if w == weight]
             c = [p for w, p in columns if w == weight]
             if args.profiles:

@@ -301,6 +301,12 @@ allowed rows as bitsets. On the first 120 weight-69 profiles,
 it matched the column-triple mode and cut CPU time from 4.47
 to 0.52 seconds.
 
+For weight 67, the [degree-group filter](docs/z18.md#screening-degree-profiles-by-incident-row-groups)
+leaves 402 ordered profiles. Generate the input with
+`python3 verifiers/z18_load119_corner.py --profiles 11 --mutual --local --incidence --weight 67`.
+Run the packed or column-triple mode on it in bounded ranges.
+Check every listed corner with both load-119 completion programs.
+
 
 The wing-first enumeration excludes weight 63 on all 153
 ordered wings (14 up to relabelling). The independent row
