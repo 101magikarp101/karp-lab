@@ -87,9 +87,18 @@ printed for verification. Example restart commands:
 ```
 
 It suffices to choose an anchor with at least two degree-12
-neighbours. The new `--min-eleven 2` suffix limits a run to that
-necessary subcase without changing task indices. An initial
-intersection-at-most-five run uses `8 1 1000 1050 --pair-at-most-five --min-eleven 2`.
+neighbours. The `--min-eleven 2` suffix limits a run to that
+necessary subcase without changing task indices. For the
+intersection-at-most-five run, compare prefix masks from
+`build/z18_119_d4 8 1 --task-map` with those from
+`build/z18_119_d4 8 1 0 1391 --pair-at-most-five --task-map`.
+The second map has 625 canonical prefixes, the first 169 of
+which have original indices below 1000, already covered. The
+first uncovered index in the new numbering is 369, mapping to
+original index 1024. Resume the current 100-task batches with
+`8 1 369 469 --pair-at-most-five --min-eleven 2` and then use
+the first unfinished range. The separate [1000,1050) control
+completed with 37 selected tasks and no leaves.
 
 Count only completed half-open ranges. For the 11-regular case, use
 [the edge anchor](docs/z18.md#an-edge-anchor-in-the-11-regular-case).
@@ -166,8 +175,8 @@ verifiers/z18_edge_group.py. Run the strip checker on representatives.
 Do not assume every profile or strip supports a full square.
 
 See experiments/z18/edge56-ranges.tsv for the completed 56 shards.
-The latest primary snapshot covers [0,136192), with
-119,334 strips. Neither completion test found a square.
+The latest primary snapshot covers [0,141312), with
+158,972 strips. Neither completion test found a square.
 Take the complement of the receipt table after reset. The live
 queue continues from the latest receipt through 146,688.
 The compressed 56 representative table fixes
@@ -202,7 +211,9 @@ matched. The checker now accepts --list. Compare complete strip
 lists via `python3 verifiers/z18_strip_compare.py row.strips column.strips`.
 Exact strip list comparison has passed for 121,856 representatives
 with 36,120 strips. The independent square completion check completed
-the earlier 33,449-strip snapshot, with zero completions. A second independent check on 57,369 additional strips is active.
+the earlier 33,449-strip snapshot, with zero completions. The second independent check on 57,369 additional strips finished.
+Together the two checks cover all 90,818 strips for [0,132096).
+The next independent check covers the 55,839 strips in [132096,139264).
 For later shards, concatenate their `.in` files into the independent
 `build/check_z18_regular_finish`, built from
 `verifiers/z18_regular_finish.cpp`.
@@ -266,6 +277,14 @@ The height-eleven screen for the 693 filtered profiles of weight
 70 through 73 is running. Generate its input via
 `python3 verifiers/z18_load119_corner.py --profiles 11 --local`
 and keep rows where the first eleven fields sum to at least 70.
+The degree-12--degree-12 edge reduction gives a square 11-by-11
+corner with every line of size three through seven and weight
+at least 63. Generate its profiles with
+`python3 verifiers/z18_load119_corner.py --profiles 11 --mutual --local`.
+Keep one profile from each transposed pair. The direct
+intersection check excluded all 129 such profiles at weights
+70 through 73. A column-triple cross-check is running.
+
 Also test `--pair-five b` for mate sizes b from five to eight.
 This branch requires intersection five with a selected row of size
 eight and imposes the maximum mate size. The first 70 tasks of the

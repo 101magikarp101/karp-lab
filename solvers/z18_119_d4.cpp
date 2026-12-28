@@ -262,6 +262,8 @@ void collect(int n, int weight, int high, int start, U ties, Pool pool) {
 }
 
 int main(int argc, char** argv) {
+    bool mapTasks = argc > 1 && string(argv[argc - 1]) == "--task-map";
+    if (mapTasks) --argc;
     if (argc >= 3 && string(argv[argc - 2]) == "--min-eleven") {
         minEleven = stoi(argv[argc - 1]);
         if (minEleven < 0 || minEleven > 5) throw invalid_argument("invalid minimum eleven count");
@@ -404,6 +406,14 @@ int main(int argc, char** argv) {
     vector<size_t> selected;
     for (size_t i = begin; i < end; ++i)
         if (!reduce || canonical(tasks[i].rows)) selected.push_back(i);
+    if (mapTasks) {
+        for (size_t i : selected) {
+            cout << i;
+            for (U row : tasks[i].rows) cout << '\t' << row;
+            cout << '\n';
+        }
+        return 0;
+    }
     atomic<size_t> nextTask{0}, doneTask{0};
     cerr << selected.size() << " selected out of " << end - begin << " tasks" << endl;
     cerr << "task range [" << begin << ',' << end << ")" << endl;

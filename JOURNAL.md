@@ -1636,3 +1636,13 @@ height-ten screen at 64 and above is in flight.
   packs. Started the other overlap branches and added fixed
   profiles split by a size-eleven column. Regular primary
   receipts cover the first 136,192 representatives.
+
+- 2026-12-28. Mapping row masks between the two task tables
+  reuses 169 previously covered canonical minimum prefixes.
+  The first remaining intersection-at-most-five task is 369.
+  A degree-12--degree-12 corner has line sizes 3--7 and weight
+  at least 63, using the exact 45-mark bound on each wing from
+  the triple unions of its zero sets. At corner weight 63
+  each wing has column profile (8,8,8,7,7,7). The direct
+  intersection check found no corner of weights 70--73 in all
+  129 mutual profiles up to transposition.

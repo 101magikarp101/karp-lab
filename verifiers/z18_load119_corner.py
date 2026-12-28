@@ -16,12 +16,18 @@ def main():
     parser.add_argument("--profiles", type=int, choices=(9, 10, 11))
     parser.add_argument("--local", action="store_true",
                         help="apply the one-line triple bound")
+    parser.add_argument("--mutual", action="store_true",
+                        help="both endpoints have degree twelve and maximum-eight cores")
     args = parser.parse_args()
+    if args.mutual and args.profiles not in (None, 11):
+        parser.error("--mutual applies to height eleven")
     for height in (9, 10, 11):
-        if args.profiles and height != args.profiles:
+        if (args.profiles and height != args.profiles) or (args.mutual and height != 11):
             continue
-        rows = list(profiles(height, 60, 3, 7, 2 * comb(11, 3)))
-        columns = list(profiles(11, 60, height - 8, height, 2 * comb(height, 3)))
+        minimum = 63 if args.mutual else 60
+        rows = list(profiles(height, minimum, 3, 7, 2 * comb(11, 3)))
+        column_cap = 7 if args.mutual else height
+        columns = list(profiles(11, minimum, height - 8, column_cap, 2 * comb(height, 3)))
         def local(degrees, opposite):
             for d in set(degrees):
                 total = sum(opposite[:d]) - d
