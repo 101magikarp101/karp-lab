@@ -21,8 +21,8 @@ using Pool = array<Set, 13>;
 vector<U> masks[13];
 int wordsD[13];
 Pool avoid4[LIMIT], canon[LIMIT], takeM[12], omitM[12];
-Pool pairAtLeast[4], belowSix[LIMIT];
-int firstRow, anchorA, anchorB;
+Pool pairAtLeast[4], belowSix[LIMIT], belowFiveFromEight;
+int firstRow, anchorA, anchorB, commonSize;
 bool smallPairs;
 
 inline void setBit(Set& s, int k) { s[k >> 6] |= 1ULL << (k & 63); }
@@ -165,8 +165,8 @@ struct Worker {
         if (deficit > weight) return false;
         if (anchorA) {
             int shared = 0;
-            for (int j = 0; j < 6; ++j) shared += colCnt[j];
-            int need = 54 - shared - 3 * (left - 1);
+            for (int j = 0; j < commonSize; ++j) shared += colCnt[j];
+            int need = 9 * commonSize - shared - 3 * (left - 1);
             if (need > 3) return false;
             if (need > 0)
                 for (int v = 4; v <= high; ++v)
@@ -256,16 +256,25 @@ int main(int argc, char** argv) {
     firstRow = argc > 1 ? stoi(argv[1]) : 9;
     int nthreads = argc > 2 ? stoi(argv[2]) : 10;
     string mode = argc > 5 ? argv[5] : "";
-    smallPairs = mode == "--pair-at-most-five";
-    bool reduce = mode == "--canonical" || smallPairs;
+    smallPairs = mode == "--pair-at-most-five" || mode == "--pair-five";
+    bool reduce = mode == "--canonical" || mode == "--pair-at-most-five";
+    bool fixedCorner = mode == "--corner" && argc == 7;
     if (mode == "--pair-six" && argc == 8) {
+        commonSize = 6;
         anchorA = stoi(argv[6]);
         anchorB = stoi(argv[7]);
         if (firstRow < 7 || firstRow > 8 || anchorB < 6 || anchorB > anchorA || anchorA > firstRow)
             throw invalid_argument("invalid anchor sizes");
     }
-    if ((argc > 5 && !reduce && !anchorA) || firstRow < 0 || firstRow > 12 || nthreads < 1)
-        throw invalid_argument("usage: z18_119_d4 first threads [begin [end [--canonical|--pair-at-most-five|--pair-six a b]]]");
+    if (mode == "--pair-five" && argc == 7) {
+        commonSize = 5;
+        anchorA = 8;
+        anchorB = stoi(argv[6]);
+        if (firstRow != 8 || anchorB < 5 || anchorB > 8)
+            throw invalid_argument("invalid size-five-intersection anchor");
+    }
+    if ((argc > 5 && !reduce && !anchorA && !fixedCorner) || firstRow < 0 || firstRow > 12 || nthreads < 1)
+        throw invalid_argument("usage: z18_119_d4 first threads [begin [end [--canonical|--pair-at-most-five|--pair-six a b|--pair-five b|--corner height]]]");
     for (U m = 0; m < LIMIT; m++) {
         int d = popcount(m);
         if (d < 4) continue;
@@ -277,20 +286,78 @@ int main(int argc, char** argv) {
             if (!(t & m & ~(m << 1))) setBit(canon[t][d], k);
         }
         for (int t = 1; anchorA && t <= 3; ++t)
-            if (popcount(m & 63u) >= t) setBit(pairAtLeast[t][d], k);
+            if (popcount(m & ((1u << commonSize) - 1)) >= t) setBit(pairAtLeast[t][d], k);
+        if (commonSize == 5 && popcount(m & 255u) < 5)
+            setBit(belowFiveFromEight[d], k);
         for (int j = 0; j < 12; j++) {
             if (m >> j & 1) setBit(takeM[j][d], k);
             else setBit(omitM[j][d], k);
         }
     }
     for (int d = 4; d <= 12; d++) wordsD[d] = (masks[d].size() + 63) >> 6;
+    if (fixedCorner) {
+        int height = stoi(argv[6]);
+        if (height < 9 || height > 11 || firstRow != 8 || nthreads != 1)
+            throw invalid_argument("corner mode needs maximum eight, one worker, and height 9 to 11");
+        int id = 0;
+        U mask;
+        while (cin >> mask) {
+            Worker worker{};
+            Pool pool = avoid4[0];
+            int weight = 119;
+            U ties = LIMIT - 2;
+            for (int i = 0; i < height; ++i) {
+                if (i && !(cin >> mask)) throw invalid_argument("incomplete corner");
+                if (mask >= 2048 || popcount(mask) < 3 || popcount(mask) > 7)
+                    throw invalid_argument("invalid corner row");
+                U row = mask | 2048u;
+                worker.rows[i] = row;
+                ties &= ~(row ^ (row << 1));
+                weight -= popcount(row);
+                for (U bits = row; bits; bits &= bits - 1)
+                    ++worker.colCnt[countr_zero(bits)];
+                for (int j = 0; j < i; ++j) {
+                    U common = row & worker.rows[j];
+                    if (popcount(common) < 4) continue;
+                    for (int d = 4; d <= firstRow; ++d)
+                        andEq(pool[d], avoid4[common][d], wordsD[d]);
+                }
+                for (int j = 0; j < i; ++j)
+                    for (int k = 0; k < j; ++k)
+                        if (popcount(row & worker.rows[j] & worker.rows[k]) >= 4)
+                            throw invalid_argument("corner contains a 3 by 3");
+            }
+            for (int d = 4; d <= firstRow; ++d)
+                andEq(pool[d], omitM[11][d], wordsD[d]);
+            atomic<bool> stop{false};
+            bool possible = worker.visit(height, weight, firstRow, 0, ties, pool, stop);
+            cout << id++ << '\t' << worker.colOk << '\t' << worker.has12
+                 << '\t' << possible << endl;
+            if (possible) {
+                cout << "possible-core";
+                for (U row : worker.rows) cout << '\t' << row;
+                cout << endl;
+                return 1;
+            }
+        }
+        return 0;
+    }
     if (anchorA) {
         pRows[0] = (1u << anchorA) - 1;
-        pRows[1] = 63u | (((1u << (anchorB - 6)) - 1) << anchorA);
+        U common = (1u << commonSize) - 1;
+        pRows[1] = common | (((1u << (anchorB - commonSize)) - 1) << anchorA);
         for (int j = 0; j < 12; ++j)
             pCol[j] = ((pRows[0] >> j) & 1) + ((pRows[1] >> j) & 1);
         U changed = (pRows[0] ^ (pRows[0] << 1)) | (pRows[1] ^ (pRows[1] << 1));
-        collect(2, 119 - anchorA - anchorB, firstRow, 0, (LIMIT - 2) & ~changed, avoid4[63]);
+        Pool initial = avoid4[common];
+        if (smallPairs) {
+            for (int d = 4; d <= firstRow; ++d) {
+                andEq(initial[d], belowSix[pRows[0]][d], wordsD[d]);
+                andEq(initial[d], belowSix[pRows[1]][d], wordsD[d]);
+                if (d > anchorB) andEq(initial[d], belowFiveFromEight[d], wordsD[d]);
+            }
+        }
+        collect(2, 119 - anchorA - anchorB, firstRow, 0, (LIMIT - 2) & ~changed, initial);
     } else {
         collect(0, 119, 12, 0, LIMIT - 2, avoid4[0]);
     }

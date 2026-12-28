@@ -155,12 +155,10 @@ verifiers/z18_edge_group.py. Run the strip checker on representatives.
 Do not assume every profile or strip supports a full square.
 
 See experiments/z18/edge56-ranges.tsv for the completed 56 shards.
-The latest primary snapshot covers 104,448 representatives and
-enumerates 33,449 strips. Neither completion test found a square.
-Take the complement of the receipt table in [0,146688) after a
-reset. The lowest-index queue through 65,536 has finished. Live
-queues continue from the latest receipts in [65536,106496) and
-[106496,146688). The compressed 56 representative table fixes
+The latest primary snapshot covers [0,129024), with 69,031 strips.
+Neither completion test found a square. Take the complement of the
+receipt table after reset. The live queue continues within
+[129024,146688). The compressed 56 representative table fixes
 indices across resets. Its uncompressed SHA-256 is
 8603b68671a5a0a852fd1075ffa9a1e4b4234b4144d25f33cbcaee428088ed55.
 
@@ -190,8 +188,12 @@ corresponding `.strips` file. Both weight-60 controls give 1,296
 strips. All 104,448 per-corner counts in the saved snapshot
 matched. The checker now accepts --list. Compare complete strip
 lists via `python3 verifiers/z18_strip_compare.py row.strips column.strips`.
-This matched 310 strips in [2048,3072). The independent square
-completion check on the 33,449 strips from the snapshot is running.
+Exact strip list comparison has passed for 121,856 representatives
+with 36,120 strips. The independent square completion check completed
+the earlier 33,449-strip snapshot, with zero completions. For later
+shards, concatenate their `.in` files into the independent
+`build/check_z18_regular_finish`, built from
+`verifiers/z18_regular_finish.cpp`.
 
 From a clean checkout, reproduce a pipeline under Bash:
 
@@ -227,16 +229,35 @@ build/check_z18_corner_11 9 <build/load119-corner9.in
 python3 verifiers/z18_load119_check9.py <build/load119-corner9.in
 ```
 
-The height-ten search at weights 64 through 67 is active. The
-new local filter excludes weight 67 and leaves 377 profiles at
-weights 64 through 66. To resume the filtered enumeration:
+Both searches now exclude any height-ten corner of weight at least 64
+from a maximum-eight load-119 core. For the direct enumeration, generate
+all 666 unfiltered profiles at weights 64 through 67. There is one
+ordered weight-64 corner and none at higher weights. The transposed
+intersection enumeration using the older 575-profile filter returns
+five ordered corners. The current 377-profile filter is a subset of
+that filter. For every resulting corner, any outside row has size at
+most six, so the seven remaining rows cannot supply the required 45
+marks. Replay the direct search and the current filtered cross-check:
 
 ```bash
+python3 verifiers/z18_load119_corner.py --profiles 10 \
+  | awk '{w=0; for(i=1;i<=10;++i) w+=$i; if(w>=64) print}' >build/load119-corner10-high.in
+build/check_z18_corner_11 10 <build/load119-corner10-high.in >runs/z18/load119-corner10-high.tsv
 python3 verifiers/z18_load119_corner.py --profiles 10 --local \
-  | awk '{w=0; for (i=1;i<=10;++i) w+=$i; if(w>=64) print}' >build/load119-corner10-local-high.in
-(ulimit -t 600 -v 2000000; build/check_z18_corner_11 10 <build/load119-corner10-local-high.in) \
-  >runs/z18/load119-corner10-local-high.log
+  | awk '{w=0; for(i=1;i<=10;++i) w+=$i; if(w<64) next; for(i=11;i<=21;++i) printf "%s ",$i; for(i=1;i<=10;++i) printf "%s ",$i; print 0}' >build/load119-corner10-transpose.in
+build/check_z18_corner_11 11 --intersections <build/load119-corner10-transpose.in >runs/z18/load119-corner10-cross.tsv
+python3 verifiers/z18_load119_finish_bound.py runs/z18/load119-corner10-high.tsv
+python3 verifiers/z18_load119_finish_bound.py --transposed runs/z18/load119-corner10-cross.tsv
 ```
+
+The height-eleven screen for the 693 filtered profiles of weight
+70 through 73 is running. Generate its input via
+`python3 verifiers/z18_load119_corner.py --profiles 11 --local`
+and keep rows where the first eleven fields sum to at least 70.
+Also test `--pair-five b` for mate sizes b from five to eight.
+This branch requires intersection five with a selected row of size
+eight and imposes the maximum mate size. The first 70 tasks of the
+(8,8) branch are active on the 421-task table.
 
 1. **Certified: $196 \le z(18,18;4,4) \le 198$** (`verifiers/z18_199.py` + `verifiers/z18_198.py`).
    Additionally, for any $E \ge 197$, $P(11) \le 110$ and $P(12) \le 119$

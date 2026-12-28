@@ -7,6 +7,7 @@
 #include <iostream>
 #include <numeric>
 #include <stdexcept>
+#include <string_view>
 #include <vector>
 
 namespace {
@@ -35,6 +36,7 @@ struct Search {
     std::array<int, width> rows{}, cols{};
     std::array<Mask, width> choice{};
     int height = width;
+    bool intersections = false;
     std::uint64_t nodes = 0, count = 0;
 
     void visit(int depth, Mask tied, Mask lower, TripleMask seen, TripleMask twice) {
@@ -53,7 +55,16 @@ struct Search {
         }
         for (Mask m : sizeMasks[rows[depth]]) {
             if (m < lower || (m & available) != m || (m & required) != required) continue;
-            if ((m & tied & ~(m << 1)) || (triples[m] & twice).any()) continue;
+            if (m & tied & ~(m << 1)) continue;
+            if (intersections) {
+                bool allowed = true;
+                for (int i = 0; i < depth && allowed; ++i)
+                    for (int j = 0; j < i && allowed; ++j)
+                        allowed = std::popcount(m & choice[i] & choice[j]) < 3;
+                if (!allowed) continue;
+            } else if ((triples[m] & twice).any()) {
+                continue;
+            }
             choice[depth] = m;
             for (Mask t = m; t; t &= t-1) --cols[std::countr_zero(t)];
             bool tiedRow = depth+1 < height && rows[depth+1] == rows[depth];
@@ -73,13 +84,15 @@ bool valid(Sequence& seq) {
 
 int main(int argc, char** argv) {
     int height = argc > 1 ? std::stoi(argv[1]) : width;
-    if (argc > 2 || height < 1 || height > width)
+    bool intersections = argc == 3 && std::string_view(argv[2]) == "--intersections";
+    if ((argc > 2 && !intersections) || height < 1 || height > width)
         throw std::runtime_error("invalid corner height");
     prepare();
     int id = 0;
     while (true) {
         Search job;
         job.height = height;
+        job.intersections = intersections;
         if (!(std::cin >> job.rows[0])) break;
         for (int i = 1; i < height; ++i)
             if (!(std::cin >> job.rows[i])) throw std::runtime_error("missing row degree");
