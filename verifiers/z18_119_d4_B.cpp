@@ -11,6 +11,7 @@
 #include <iostream>
 #include <mutex>
 #include <stdexcept>
+#include <string_view>
 #include <thread>
 #include <vector>
 using namespace std;
@@ -140,7 +141,34 @@ void collect(int n, int weight, int high, int start, U ties, Pool pool) {
     }
 }
 
+static int checkSavedCores() {
+    int id;
+    while (cin >> id) {
+        U rows[17]{};
+        int weight = 0;
+        for (U& row : rows) {
+            if (!(cin >> row) || row >= LIMIT || popcount(row) < 4 || popcount(row) > 8)
+                throw invalid_argument("invalid load-119 row");
+            weight += popcount(row);
+        }
+        if (weight != 119) throw invalid_argument("invalid load-119 weight");
+        for (int i = 2; i < 17; ++i)
+            for (int j = 1; j < i; ++j)
+                for (int k = 0; k < j; ++k)
+                    if (popcount(rows[i] & rows[j] & rows[k]) >= 4)
+                        throw invalid_argument("forbidden rectangle through the anchor");
+        long long colOk = 0, hasSupport = 0, hasTwelve = 0;
+        bool packed = canPackExcess7(rows, colOk, hasSupport, hasTwelve);
+        if (!colOk) throw invalid_argument("invalid load-119 column degrees");
+        cout << id << '\t' << hasSupport << '\t' << hasTwelve << '\t' << packed << '\n';
+        if (packed) return 1;
+    }
+    if (!cin.eof()) throw invalid_argument("invalid core index");
+    return 0;
+}
+
 int main(int argc, char** argv) {
+    if (argc == 2 && string_view(argv[1]) == "--cores") return checkSavedCores();
     firstRow = argc > 1 ? stoi(argv[1]) : 9;
     int nt = argc > 2 ? stoi(argv[2]) : 10;
     if (argc > 5 || nt < 1 || firstRow < 0 || firstRow > 12)

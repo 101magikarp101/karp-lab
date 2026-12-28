@@ -319,8 +319,12 @@ The same oriented generator has 343 profiles at weight 66.
 The packed enumeration finished with 334,037 ordered corners.
 In the first 200,000 corners, the original completion solver
 found 13 load-119 cores. Three had a size-twelve support.
-None packed enough outside columns. The independent corner
-replay and both remaining completion checks continue. Use
+None packed enough outside columns. The independent
+four-column capacity search and Verifier B confirmed those
+13 cores and the packing result. Verifier B accepts their
+indexed row masks through `build/z18_119_d4_B --cores`.
+The independent corner replay and the remaining core checks
+continue. Use
 `--corner 11` for the primary completion check.
 
 
