@@ -175,10 +175,10 @@ verifiers/z18_edge_group.py. Run the strip checker on representatives.
 Do not assume every profile or strip supports a full square.
 
 See experiments/z18/edge56-ranges.tsv for the completed 56 shards.
-The latest primary snapshot covers [0,141312), with
-158,972 strips. Neither completion test found a square.
+The latest primary snapshot covers [0,145408), with
+185,015 strips. Neither completion test found a square.
 Take the complement of the receipt table after reset. The live
-queue continues from the latest receipt through 146,688.
+queue continues through 146,688.
 The compressed 56 representative table fixes
 indices across resets. Its uncompressed SHA-256 is
 8603b68671a5a0a852fd1075ffa9a1e4b4234b4144d25f33cbcaee428088ed55.
@@ -213,7 +213,9 @@ Exact strip list comparison has passed for 121,856 representatives
 with 36,120 strips. The independent square completion check completed
 the earlier 33,449-strip snapshot, with zero completions. The second independent check on 57,369 additional strips finished.
 Together the two checks cover all 90,818 strips for [0,132096).
-The next independent check covers the 55,839 strips in [132096,139264).
+The next independent check completed 55,839 strips in [132096,139264),
+all negative. The three independent completions cover 146,657 strips
+over [0,139264).
 For later shards, concatenate their `.in` files into the independent
 `build/check_z18_regular_finish`, built from
 `verifiers/z18_regular_finish.cpp`.
@@ -281,9 +283,34 @@ The degree-12--degree-12 edge reduction gives a square 11-by-11
 corner with every line of size three through seven and weight
 at least 63. Generate its profiles with
 `python3 verifiers/z18_load119_corner.py --profiles 11 --mutual --local`.
-Keep one profile from each transposed pair. The direct
-intersection check excluded all 129 such profiles at weights
-70 through 73. A column-triple cross-check is running.
+Keep one profile from each transposed pair. Both the direct
+intersection and column-triple modes excluded all 129 such
+profiles at weights 70 through 73.
+At 69, the column-triple and intersection checks have found
+two corners so far. Neither can supply a load-119 core. Both
+enumerations are still running, along with weight 68.
+
+
+The wing-first enumeration excludes weight 63 on all 153
+ordered wings (14 up to relabelling). The independent row
+strip search is still running. At weight 64, there are 499
+wing representatives. Exhaustive enumeration gave 195 strips
+and 172 corner row lists. Both raw-core completion programs
+exclude all 172. To reproduce the branch:
+
+```bash
+g++ -O3 -march=native -std=c++20 solvers/z18_load119_wing.cpp -o build/z18_load119_wing
+g++ -O3 -march=native -std=c++20 verifiers/z18_load119_wing_finish.cpp -o build/check_z18_load119_wing_finish
+python3 verifiers/z18_load119_wings.py 44 --distinct >build/edge64-wings.in
+build/z18_load119_wing --list <build/edge64-wings.in >runs/z18/edge64-strips.tsv
+python3 verifiers/z18_load119_extract_corners.py <runs/z18/edge64-strips.tsv >build/edge64-corners.in
+build/z18_119_d4 8 1 0 1 --corner 11 <build/edge64-corners.in
+build/check_z18_load119_wing_finish <build/edge64-corners.in
+```
+
+For weight 63 use wing weight 45 and expect an empty strip list.
+For weight 65 use wing weight 43. The latter is running with CPU
+caps for both generation and the strip search.
 
 Also test `--pair-five b` for mate sizes b from five to eight.
 This branch requires intersection five with a selected row of size

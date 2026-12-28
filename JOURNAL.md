@@ -1646,3 +1646,11 @@ height-ten screen at 64 and above is in flight.
   each wing has column profile (8,8,8,7,7,7). The direct
   intersection check found no corner of weights 70--73 in all
   129 mutual profiles up to transposition.
+
+- 2026-12-28. Wing-first verification excludes all 153 ordered
+  wings at edge weight 63. At weight 64, all 499 wing classes
+  produced 195 valid strips and 172 row lists, none of which can
+  furnish a load-119 core in either completion checker.
+  The transposed intersection and column-triple checks excluded
+  all 129 mutual profiles of weights 70--73. The wing search at
+  65 and the corner searches at 68 and 69 are active.
