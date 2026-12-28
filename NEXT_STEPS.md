@@ -80,6 +80,11 @@ printed for verification. Example restart commands:
 (ulimit -t 900 -v 2000000; time build/z18_119_d4 8 1 1000 1050 --pair-at-most-five) >runs/z18/A8-pairs5.log 2>&1
 ```
 
+It suffices to choose an anchor with at least two degree-12
+neighbours. The new `--min-eleven 2` suffix limits a run to that
+necessary subcase without changing task indices. An initial
+intersection-at-most-five run uses `8 1 1000 1050 --pair-at-most-five --min-eleven 2`.
+
 Count only completed half-open ranges. For the 11-regular case, use
 [the edge anchor](docs/z18.md#an-edge-anchor-in-the-11-regular-case).
 At least one 10 by 10 block has weight at least 56 and avoids an
@@ -155,10 +160,11 @@ verifiers/z18_edge_group.py. Run the strip checker on representatives.
 Do not assume every profile or strip supports a full square.
 
 See experiments/z18/edge56-ranges.tsv for the completed 56 shards.
-The latest primary snapshot covers [0,129024), with 69,031 strips.
-Neither completion test found a square. Take the complement of the
-receipt table after reset. The live queue continues within
-[129024,146688). The compressed 56 representative table fixes
+The latest primary snapshot covers [0,134144), with
+100,217 strips. Neither completion test found a square.
+Take the complement of the receipt table after reset. The live
+queue continues from the latest receipt through 146,688.
+The compressed 56 representative table fixes
 indices across resets. Its uncompressed SHA-256 is
 8603b68671a5a0a852fd1075ffa9a1e4b4234b4144d25f33cbcaee428088ed55.
 
@@ -190,8 +196,8 @@ matched. The checker now accepts --list. Compare complete strip
 lists via `python3 verifiers/z18_strip_compare.py row.strips column.strips`.
 Exact strip list comparison has passed for 121,856 representatives
 with 36,120 strips. The independent square completion check completed
-the earlier 33,449-strip snapshot, with zero completions. For later
-shards, concatenate their `.in` files into the independent
+the earlier 33,449-strip snapshot, with zero completions. A second independent check on 57,369 additional strips is active.
+For later shards, concatenate their `.in` files into the independent
 `build/check_z18_regular_finish`, built from
 `verifiers/z18_regular_finish.cpp`.
 

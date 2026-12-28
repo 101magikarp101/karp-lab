@@ -22,7 +22,7 @@ vector<U> masks[13];
 int wordsD[13];
 Pool avoid4[LIMIT], canon[LIMIT], takeM[12], omitM[12];
 Pool pairAtLeast[4], belowSix[LIMIT], belowFiveFromEight;
-int firstRow, anchorA, anchorB, commonSize;
+int firstRow, anchorA, anchorB, commonSize, minEleven;
 bool smallPairs;
 
 inline void setBit(Set& s, int k) { s[k >> 6] |= 1ULL << (k & 63); }
@@ -112,7 +112,7 @@ struct Worker {
             if (colCnt[j] == 9) c9++;
             if (colCnt[j] == 11) c11++;
         }
-        if (c9 - c11 != 1) return false;
+        if (c9 - c11 != 1 || c11 < minEleven) return false;
         colOk++;
         fill(cols, cols + 12, 0);
         for (int i = 0; i < 17; i++)
@@ -148,7 +148,7 @@ struct Worker {
         if (stop.load(memory_order_relaxed)) return false;
         ++nodes[n];
         if (n == 17) return complete();
-        int left = 17 - n, deficit = 0;
+        int left = 17 - n, deficit = 0, canReachEleven = 0, canFinishNine = 0;
         int low = (weight + left - 1) / left;
         high = min(high, weight - 4 * (left - 1));
         if (!n && firstRow) high = min(high, firstRow), low = max(low, firstRow);
@@ -156,13 +156,16 @@ struct Worker {
         for (int j = 0; j < 12; j++) {
             if (colCnt[j] > 11 || colCnt[j] + left < 9) return false;
             if (colCnt[j] < 9) deficit += 9 - colCnt[j];
+            canReachEleven += colCnt[j] + left >= 11;
+            canFinishNine += colCnt[j] <= 9;
             if (colCnt[j] == 11) {
                 for (int v = 4; v <= high; v++) andEq(pool[v], omitM[j][v], wordsD[v]);
             } else if (colCnt[j] + left == 9) {
                 for (int v = 4; v <= high; v++) andEq(pool[v], takeM[j][v], wordsD[v]);
             }
         }
-        if (deficit > weight) return false;
+        if (deficit > weight || canReachEleven < minEleven || canFinishNine < minEleven + 1)
+            return false;
         if (anchorA) {
             int shared = 0;
             for (int j = 0; j < commonSize; ++j) shared += colCnt[j];
@@ -253,6 +256,11 @@ void collect(int n, int weight, int high, int start, U ties, Pool pool) {
 }
 
 int main(int argc, char** argv) {
+    if (argc >= 3 && string(argv[argc - 2]) == "--min-eleven") {
+        minEleven = stoi(argv[argc - 1]);
+        if (minEleven < 0 || minEleven > 5) throw invalid_argument("invalid minimum eleven count");
+        argc -= 2;
+    }
     firstRow = argc > 1 ? stoi(argv[1]) : 9;
     int nthreads = argc > 2 ? stoi(argv[2]) : 10;
     string mode = argc > 5 ? argv[5] : "";
@@ -274,7 +282,7 @@ int main(int argc, char** argv) {
             throw invalid_argument("invalid size-five-intersection anchor");
     }
     if ((argc > 5 && !reduce && !anchorA && !fixedCorner) || firstRow < 0 || firstRow > 12 || nthreads < 1)
-        throw invalid_argument("usage: z18_119_d4 first threads [begin [end [--canonical|--pair-at-most-five|--pair-six a b|--pair-five b|--corner height]]]");
+        throw invalid_argument("usage: z18_119_d4 first threads [begin [end [--canonical|--pair-at-most-five|--pair-six a b|--pair-five b|--corner height]]] [--min-eleven c]");
     for (U m = 0; m < LIMIT; m++) {
         int d = popcount(m);
         if (d < 4) continue;

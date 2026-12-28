@@ -1618,3 +1618,12 @@ height-ten screen at 64 and above is in flight.
   with weight at least 64 by two enumerations and an independent
   bound on the remaining seven rows. The height-eleven heavy
   profile search and both overlap-anchored branches continue.
+
+- 2026-12-28. The signed load identities show that the number of
+  degree-12 to degree-12 edges is the number of degree-10 to
+  degree-10 edges plus 2k. It suffices to use a load-119 core with
+  at least two columns of size eleven. This filter keeps existing
+  task indices. For the regular independent completion check,
+  precomputed quadruple bitsets give the same search node counts
+  on a 3,000-strip control. The optimized verifier is checking
+  another 57,369 strips.

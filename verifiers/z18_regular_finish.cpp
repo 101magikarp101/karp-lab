@@ -12,11 +12,16 @@ using Mask = unsigned;
 constexpr int width = 17, limit = 1 << width;
 std::array<int, limit> id{};
 std::vector<int> subsets[limit];
+constexpr int quadCount = 2380, rowCount = 12376, words = (rowCount + 63) / 64;
+using Candidates = std::array<std::uint64_t, words>;
+std::array<Candidates, quadCount> omitQuad{};
+std::array<Mask, rowCount> fullRows{};
 
 void prepare() {
     int used = 0;
     for (Mask q = 0; q < limit; ++q)
         if (std::popcount(q) == 4) id[q] = used++;
+    int row = 0;
     for (Mask m = 0; m < limit; ++m) {
         if (std::popcount(m) < 10 || std::popcount(m) > 11) continue;
         for (Mask a = m; a; a &= a-1)
@@ -24,12 +29,20 @@ void prepare() {
                 for (Mask c = b & (b-1); c; c &= c-1)
                     for (Mask d = c & (c-1); d; d &= d-1)
                         subsets[m].push_back(id[(a&-a) | (b&-b) | (c&-c) | (d&-d)]);
+        if (std::popcount(m) == 11) {
+            fullRows[row] = m;
+            for (int q : subsets[m]) omitQuad[q][row / 64] |= std::uint64_t(1) << (row % 64);
+            ++row;
+        }
     }
+    if (row != rowCount || used != quadCount) throw std::logic_error("invalid mask counts");
+    for (auto& mask : omitQuad)
+        for (auto& word : mask) word = ~word;
 }
 
 struct Check {
     std::array<int, width> needed{};
-    std::array<unsigned char, 2380> loads{};
+    std::array<unsigned char, quadCount> loads{};
     std::vector<Mask> buffers[8];
     std::uint64_t nodes = 0;
 
@@ -89,8 +102,15 @@ struct Check {
             for (Mask m = row; m; m &= m-1) --needed[std::countr_zero(m)];
             for (int q : subsets[row]) ++loads[q];
         }
-        for (Mask m = 0; m < limit; ++m)
-            if (std::popcount(m) == 11 && canAdd(m)) buffers[7].push_back(m);
+        Candidates candidates;
+        candidates.fill(~std::uint64_t(0));
+        candidates.back() >>= words * 64 - rowCount;
+        for (int q = 0; q < quadCount; ++q)
+            if (loads[q] == 3)
+                for (int w = 0; w < words; ++w) candidates[w] &= omitQuad[q][w];
+        for (int w = 0; w < words; ++w)
+            for (auto bits = candidates[w]; bits; bits &= bits - 1)
+                buffers[7].push_back(fullRows[w * 64 + std::countr_zero(bits)]);
         return search(7);
     }
 };
