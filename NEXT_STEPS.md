@@ -40,8 +40,10 @@ with make paper. See docs/z18.md for the individual proof checks.
 
 ### Linux CPU restart
 
-The cloud EPYC has a quota of two CPUs and 8 GiB RAM. Use GNU C++20
-with `-O3 -march=native -pthread`. No Metal worker on this host.
+Check `/sys/fs/cgroup/cpu.max` and `/sys/fs/cgroup/memory.max`
+before scheduling workers. The latest EPYC instance has four CPUs
+and 16 GiB of RAM. Use GNU C++20 with `-O3 -march=native -pthread`.
+The commands below run without Metal.
 The reference A run completed tasks [0,500) for maximum eight,
 with zero leaves. B completed maxima 12, 11 and 10 with zero leaves.
 The original full B run for maximum nine had no checkpoints
@@ -309,8 +311,12 @@ build/check_z18_load119_wing_finish <build/edge64-corners.in
 ```
 
 For weight 63 use wing weight 45 and expect an empty strip list.
-For weight 65 use wing weight 43. The latter is running with CPU
-caps for both generation and the strip search.
+For weight 65 use wing weight 43. The generator now precomputes
+row-mask permutations for `--distinct`. Its ordered outputs matched
+the previous generator byte for byte on the 14 and 499 representatives
+at wing weights 45 and 44. The latter took 9.03 CPU seconds, down
+from 32.14 on the four-CPU EPYC. The weight-43 strip search still
+needs a completed receipt.
 
 Also test `--pair-five b` for mate sizes b from five to eight.
 This branch requires intersection five with a selected row of size

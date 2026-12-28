@@ -48,10 +48,18 @@ def canonical_orders(zero_sizes):
         yield sum(pieces, ())
 
 
-def key(wing, orders):
-    return min(tuple(sorted(sum(((wing[j] >> row) & 1) << bit
-                                for bit, j in enumerate(order))
-                            for row in range(HEIGHT))) for order in orders)
+def column_maps(zero_sizes):
+    """Tabulate the effect of each allowed column order on a row mask."""
+    for order in canonical_orders(zero_sizes):
+        yield bytes(sum(((mask >> column) & 1) << bit
+                        for bit, column in enumerate(order))
+                    for mask in range(1 << WIDTH)).ljust(256, b"\0")
+
+
+def key(wing, maps):
+    rows = bytes(sum(((column >> row) & 1) << j for j, column in enumerate(wing))
+                 for row in range(HEIGHT))
+    return min(bytes(sorted(rows.translate(table))) for table in maps)
 
 
 def main():
@@ -63,10 +71,10 @@ def main():
         if sum(zeros) != HEIGHT * WIDTH - args.weight:
             continue
         seen = set()
-        orders = list(canonical_orders(zeros)) if args.distinct else None
+        maps = list(column_maps(zeros)) if args.distinct else None
         for wing in generate(zeros):
-            if orders:
-                signature = key(wing, orders)
+            if maps:
+                signature = key(wing, maps)
                 if signature in seen:
                     continue
                 seen.add(signature)
