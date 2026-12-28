@@ -1675,3 +1675,9 @@ height-ten screen at 64 and above is in flight.
   and column-triple searches matched all 107 oriented profiles
   and all 92 ordered corners. Both core completion checks
   rejected every corner.
+
+- 2026-12-28. Excluded weight 67 using the packed enumeration of
+  all 211 oriented profiles. Two completion searches agreed on
+  20 cores across the 3,711 corners. Both packing checks rejected
+  the required excess of seven. The column-triple replay of the
+  corner enumeration continues.

@@ -308,8 +308,14 @@ For weight 67, the [degree-group filter](docs/z18.md#screening-degree-profiles-b
 leaves 402 ordered profiles and 211 after choosing one orientation.
 Generate the input with
 `python3 verifiers/z18_load119_corner.py --profiles 11 --mutual --local --incidence --orient --weight 67`.
-Run the packed or column-triple mode on it in bounded ranges.
-Check every listed corner with both load-119 completion programs.
+The packed search finished with 3,711 corners. The independent
+column-triple search is still replaying the enumeration. Both
+completion checks found 20 cores, six with a size-twelve
+support, and neither could pack enough outside columns.
+For a direct replay build `build/check_z18_load119_wing_finish`
+from the updated verifier, add `--list-cores`, and pipe its
+standard output to `python3 verifiers/z18_load119_core_pack.py`.
+The same oriented generator has 343 profiles at weight 66.
 
 
 The wing-first enumeration excludes weight 63 on all 153

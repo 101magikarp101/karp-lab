@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <iostream>
 #include <stdexcept>
+#include <string_view>
 #include <vector>
 
 namespace {
@@ -29,7 +30,16 @@ void prepare() {
 struct Search {
     std::array<int, quadCount> capacity{};
     std::array<int, width> column{};
-    std::uint64_t nodes = 0;
+    std::uint64_t nodes = 0, cores = 0;
+    std::array<Mask, 17> core{};
+    int id;
+    bool listCores;
+
+    void writeCore() const {
+        std::cout << id;
+        for (Mask row : core) std::cout << '\t' << row;
+        std::cout << '\n';
+    }
 
     bool canPlace(Mask m) {
         for (int q : quadruples[m]) if (!capacity[q]) return false;
@@ -53,12 +63,18 @@ struct Search {
             room += std::min(left, 11 - column[i]);
         }
         if (weight < need || weight > room) return false;
-        if (!left) return weight == 0;
+        if (!left) {
+            if (weight != 0) return false;
+            ++cores;
+            if (listCores) writeCore();
+            return !listCores;
+        }
         int low = std::max(4, (weight + left - 1) / left);
         for (int d = std::min(cap, weight - 4 * (left - 1)); d >= low; --d)
             for (Mask m : bySize[d]) {
                 if ((d == cap && m < least) || (m & required) != required
                     || (m & allowed) != m || !canPlace(m)) continue;
+                core[17 - left] = m;
                 place(m, 1);
                 if (visit(left - 1, weight - d, d, m)) return true;
                 place(m, -1);
@@ -69,7 +85,9 @@ struct Search {
     bool run(const std::vector<Mask>& rows) {
         capacity.fill(2);
         int missing = 119 - int(rows.size());
-        for (Mask m : rows) {
+        for (std::size_t i = 0; i < rows.size(); ++i) {
+            Mask m = rows[i];
+            core[i] = m | limit;
             if (m >= limit || std::popcount(m) < 3 || std::popcount(m) > 7 || !canPlace(m))
                 throw std::runtime_error("invalid input corner");
             place(m, 1);
@@ -81,9 +99,21 @@ struct Search {
 }
 
 int main(int argc, char** argv) {
-    int height = argc == 2 ? std::stoi(argv[1]) : 11;
-    if (argc > 2 || height < 9 || height > 11)
-        throw std::invalid_argument("expected corner height from nine to eleven");
+    int height = 11;
+    bool haveHeight = false;
+    bool listCores = false;
+    for (int i = 1; i < argc; ++i) {
+        if (std::string_view(argv[i]) == "--list-cores" && !listCores) {
+            listCores = true;
+        } else if (!haveHeight) {
+            height = std::stoi(argv[i]);
+            haveHeight = true;
+        } else {
+            throw std::invalid_argument("extra corner height");
+        }
+    }
+    if (argc > 3 || height < 9 || height > 11)
+        throw std::invalid_argument("usage: z18_load119_wing_finish [height] [--list-cores]");
     prepare();
     int id = 0;
     std::vector<Mask> rows(height);
@@ -91,7 +121,10 @@ int main(int argc, char** argv) {
         for (int i = 1; i < height; ++i)
             if (!(std::cin >> rows[i])) throw std::runtime_error("incomplete corner");
         Search search;
-        bool possible = search.run(rows);
-        std::cout << id++ << '\t' << search.nodes << '\t' << possible << std::endl;
+        search.id = id++;
+        search.listCores = listCores;
+        search.run(rows);
+        auto& summary = listCores ? std::cerr : std::cout;
+        summary << search.id << '\t' << search.nodes << '\t' << search.cores << std::endl;
     }
 }
