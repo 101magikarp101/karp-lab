@@ -4,6 +4,7 @@
 #include <bitset>
 #include <iostream>
 #include <vector>
+#include <string_view>
 using namespace std;
 using U=unsigned;
 #ifdef ELEVEN
@@ -19,7 +20,8 @@ using Triples=bitset<width*(width-1)*(width-2)/6>;
 Triples triples[limit];
 int used[limit],target,fixedDegree,edgeTarget;
 U row[17];
-long long nodes[18],live;
+long long nodes[18],live,packed;
+bool listCores;
 vector<U> columns;
 
 // Triples contained in at least one, two and three selected rows.
@@ -82,7 +84,11 @@ bool visit(int n,int left,int upper,U ties,const Masks& available) {
         choose(17,0,0,{},{},{});
         if(columns.empty()) return false;
         live++;
-        return pack(0,0,0);
+        if (!pack(0,0,0)) return false;
+        if (!listCores) return true;
+        ++packed;
+        for (int i=0;i<17;++i) cout<<row[i]<<(i==16?'\n':' ');
+        return false;
     }
     // Sort by size, then decreasing overlap with the first row,
     // then increasing mask. Permuting identical columns preserves overlap.
@@ -112,6 +118,8 @@ bool visit(int n,int left,int upper,U ties,const Masks& available) {
     return false;
 }
 int main(int argc,char** argv) {
+    listCores=argc>1 && string_view(argv[argc-1])=="--list-cores";
+    if(listCores) --argc;
     if(argc!=3 && argc!=4) return 2;
     edgeTarget=argc==4 ? stoi(argv[3]) : 199;
     target=stoi(argv[1]); fixedDegree=stoi(argv[2]);
@@ -129,7 +137,9 @@ int main(int argc,char** argv) {
     }
     bool found=visit(0,target,width,limit-2,Masks{}.set());
     if(found) for(auto m:row) cout<<m<<" ";
-    cout<<target<<" first "<<fixedDegree<<(found?" possible":" excluded")<<" supports "<<live<<" |";
-    for(auto v:nodes) cout<<" "<<v;
-    cout<<endl;
+    auto& report=listCores?cerr:cout;
+    if(listCores) report<<packed<<" packing survivors | ";
+    report<<target<<" first "<<fixedDegree<<(found?" possible":" excluded")<<" supports "<<live<<" |";
+    for(auto v:nodes) report<<" "<<v;
+    report<<endl;
 }

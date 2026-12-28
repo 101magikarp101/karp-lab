@@ -35,9 +35,12 @@ The next unused seeds in these runs are 11058 and 15002.
 
 For the exact route, [two width-ten checks](docs/z18.md#a-width-ten-restriction-at-weight-197)
 give a cap of 104 at weight 197. The next check is core weight
-104, which needs outside excess three. Split it by maximum
-row size 7 through 10 using the same executables. An admissible
-packing at this stage still needs a full-square completion.
+104, which needs outside excess three. Both width-ten
+enumerators excluded maximum row sizes 8 through 10. At maximum
+row size 7, enumerate the surviving packings with the
+`--list-cores` flag on both tools. Add that flag after the
+edge target and use one thread for the primary enumerator.
+Full-square completion is necessary for each listed core.
 
 ### Earlier upper-bound computations
 

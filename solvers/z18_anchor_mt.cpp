@@ -7,6 +7,7 @@
 #include <bit>
 #include <iostream>
 #include <thread>
+#include <string_view>
 #include <vector>
 using namespace std;
 using U = unsigned;
@@ -23,6 +24,7 @@ using Pool = array<Set, width + 1>;
 vector<U> masks[width + 1];
 Pool avoid4[limit], canon[limit];
 int need, first, floorRow;
+bool listCores;
 
 struct Task {
     U rows[SPLIT_DEPTH];
@@ -34,7 +36,7 @@ struct Task {
 struct Worker {
     U rows[17], cols[width], blocked[17][17][17];
     vector<U> options;
-    long long nodes[18]{}, passed = 0;
+    long long nodes[18]{}, passed = 0, packed = 0;
 
     bool pack(int n, int left, int slots) {
         if (left <= 0) return true;
@@ -109,7 +111,13 @@ struct Worker {
                atomic<bool>& stop) {
         if (stop.load(memory_order_relaxed)) return false;
         ++nodes[n];
-        if (n == 17) return complete();
+        if (n == 17) {
+            if (!complete()) return false;
+            if (!listCores) return true;
+            ++packed;
+            for (int i = 0; i < 17; ++i) cout << rows[i] << (i == 16 ? '\n' : ' ');
+            return false;
+        }
         int left = 17 - n, low = (weight + left - 1) / left;
         high = min(high, weight - floorRow * (left - 1));
         if (!n && first) high = min(high, first), low = max(low, first);
@@ -181,6 +189,8 @@ void collect(int n, int weight, int high, int start, U ties, const Pool& pool) {
 }
 
 int main(int argc, char** argv) {
+    listCores = argc > 1 && string_view(argv[argc - 1]) == "--list-cores";
+    if (listCores) --argc;
     if (argc < 3 || argc > 5) return 2;
     int target = stoi(argv[1]);
     first = stoi(argv[2]);
@@ -189,6 +199,7 @@ int main(int argc, char** argv) {
     if ((target != maxLoad - 1 && target != maxLoad) || (first && (first < 7 || first > width)))
         return 2;
     if (nthreads < 1) nthreads = 1;
+    if (listCores && nthreads != 1) return 2;
     floorRow = width == 10 ? 4 : target - previous;
     need = (edgeTarget - 180) + 9 * width - target;
     for (U m = 0; m < limit; m++) {
@@ -234,8 +245,10 @@ int main(int argc, char** argv) {
         for (int i = 0; i < 18; i++) totalNodes[i] += wk.nodes[i];
     }
     if (found) for (auto m : witness) cout << m << " ";
-    cout << target << " first " << first << (found ? " possible" : " excluded")
+    auto& report = listCores ? cerr : cout;
+    if (listCores) report << workers.front().packed << " packing survivors | ";
+    report << target << " first " << first << (found ? " possible" : " excluded")
          << " supports " << totalPassed << " |";
-    for (auto v : totalNodes) cout << " " << v;
-    cout << endl;
+    for (auto v : totalNodes) report << " " << v;
+    report << endl;
 }

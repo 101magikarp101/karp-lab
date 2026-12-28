@@ -1,0 +1,7 @@
+max_row	enumerator	leaves	result	supporting_cores
+8	row-intersections	4	excluded	0
+8	four-column-capacities	4	excluded	0
+9	row-intersections	0	excluded	0
+9	four-column-capacities	0	excluded	0
+10	row-intersections	0	excluded	0
+10	four-column-capacities	0	excluded	0

@@ -1709,3 +1709,8 @@ height-ten screen at 64 and above is in flight.
   recounted the best result at 197 marks and 12 rectangles.
   Both width-ten checks excluded load 105 at weight 197, with
   117 leaves each and no admissible outside support.
+
+- Weight 197 and load 104. Both enumerators excluded maximum
+  row sizes eight through ten. The first core with maximum row
+  size seven passed the excess-three relaxation. Its unique
+  three-column packing leaves no admissible column of size ten.
