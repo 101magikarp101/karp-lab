@@ -1223,3 +1223,40 @@ counts with empty intersection for 11059 were 107 and 109, and the
 other three recent CPU flex bests have different degree lists. Hence
 no match even up to transposition. Stopped redundant graph isomorphism
 comparison. No improvement. Replay in docs/z18.md.
+
+## 27 December 2026 MST · Weight 199 excluded — 196 <= z(18,18;4,4) <= 198
+
+Clean end-to-end replay of `python3 verifiers/z18_198.py` from freshly
+compiled `build/rect`, `build/rect2`, `build/ten`, `build/ten2`,
+`build/eleven`, and `build/eleven2` passed all 14 checks (`PASS additional
+198 checks (requires z18_199.py)`):
+
+- `rect`/`rect2 (16,10,101)`: excluded (0.76 s / 0.84 s).
+- `ten`/`ten2 (105,0)`: excluded, 117 cores, 0 supports (15.04 s / 22.36 s).
+- `eleven`/`eleven2 (111,9..11)`: excluded, 0/12/0 supports (<0.2 s).
+- `eleven`/`eleven2 (111,8)`: excluded, 1,317,056 / 1,316,680 visits,
+  1,257,645 / 1,257,197 supports (120.23 s / 165.52 s).
+- `eleven`/`eleven2 (111,7)`: excluded, 22,406,262 / 3,041,443 visits,
+  21,516,868 / 2,876,852 supports (1644.54 s / 243.79 s).
+
+Combined with the prerequisite `verifiers/z18_199.py` bounds and the
+arithmetic check in `verifiers/z18_198.py`, this establishes
+**196 <= z(18,18;4,4) <= 198** by two independent implementations.
+Updated `README.md`, `RESULTS.md`, `docs/z18.md`, `NEXT_STEPS.md`, and
+`paper/z18.tex`.
+
+### Metal GPU v2/v3 and multi-threaded CPU speedups
+
+- Added `spread` degree-cost option to `solvers/z18_gpu.metal`/`z18_gpu.mm`,
+  verified by step-level (`11087`) and full-trajectory (`11088`, 0.134 s GPU
+  vs 14.46 s CPU) parity checks. Seed `11089` (16384x131072, period 65536,
+  spread 0, 226.6 s) and `11090` (spread 24, 227.8 s) both reached best 12.
+- Built cooperative 32-lane Metal GPU v2 (`solvers/z18_gpu2.metal`/`.mm`)
+  evaluating all ~96 moves per line; passed `11091`/`11092` parity (0.079 s
+  GPU vs 4.44 s CPU) and cut `11093` (8192x65536) from 62.01 s to 31.22 s
+  (best 12). Seed `11095` (32768x131072, period 65536, 263.2 s) reached best 12.
+- Built balanced triple-table Metal GPU v3 (`solvers/z18_gpu3.metal`/`.mm`),
+  passing byte-identical parity with v2 and cutting `11093` to 22.13 s GPU /
+  24.28 s wall (~2.33B moves/s, 8.4x move throughput vs v1).
+- Multi-threaded `eleven_mt` (8 threads, depth-4 split) reproduced `eleven
+  111 7` counts identically in 5m49s vs 24m33s.

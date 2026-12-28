@@ -7,8 +7,8 @@ to `origin work`. Do not post to any other service.
 ## Priority 1 · Balanced Zarankiewicz problem
 
 One investigator, local only. See [plan](PLAN.md), [proof](docs/z18.md)
-and [queue](queue/z18.md). Public comparison 196–204. Two independent enumerations give **196–199**. Replay
-[the proof](docs/z18.md) including both extension searches. Run
+and [queue](queue/z18.md). Public comparison 196–204. Two independent enumerations give **196–198**. Replay
+[the proof](docs/z18.md) including `python3 verifiers/z18_199.py` and `python3 verifiers/z18_198.py`. Run
 
 ```sh
 mkdir -p runs/z18

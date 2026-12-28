@@ -194,3 +194,14 @@ at most 104, by [two support enumerations](docs/z18.md#width-ten-replay).
 
 In a hypothetical weight-199 square, any ten neighbours have combined
 load at most 103. Both weighted packing checks exclude 104.
+
+### Weight 199 excluded
+
+**196 ≤ z(18,18;4,4) ≤ 198.** Two independent width-eleven packing
+enumerations (`build/eleven` and `build/eleven2`) exclude load 111
+across all maximum row degrees 7 through 11 (`verifiers/z18_198.py`),
+completing the shorter finish in [docs/z18.md](docs/z18.md#shorter-conditional-finish-at-198).
+Together with `verifiers/z18_199.py` (which establishes the prerequisite
+bounds $Z(17,12)=120$ and degree-11 load $\le 111$ for $E \ge 197$),
+this rules out weight 199 without symmetry or regularity assumptions.
+Computational bound; no priority claim.
