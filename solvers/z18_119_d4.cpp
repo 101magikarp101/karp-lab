@@ -204,6 +204,8 @@ void collect(int n, int weight, int high, int start, U ties, Pool pool) {
 int main(int argc, char** argv) {
     firstRow = argc > 1 ? stoi(argv[1]) : 9;
     int nthreads = argc > 2 ? stoi(argv[2]) : 10;
+    if (argc > 5 || firstRow < 0 || firstRow > 12 || nthreads < 1)
+        throw invalid_argument("usage: z18_119_d4 first threads [begin [end]]");
     for (U m = 0; m < LIMIT; m++) {
         int d = popcount(m);
         if (d < 4) continue;
@@ -221,7 +223,11 @@ int main(int argc, char** argv) {
     for (int d = 4; d <= 12; d++) wordsD[d] = (masks[d].size() + 63) >> 6;
     collect(0, 119, 12, 0, LIMIT - 2, avoid4[0]);
     cerr << "first=" << firstRow << " tasks=" << tasks.size() << endl;
-    atomic<size_t> nextTask{0}, doneTask{0};
+    size_t begin = argc > 3 ? stoull(argv[3]) : 0;
+    size_t end = argc > 4 ? stoull(argv[4]) : tasks.size();
+    if (begin >= end || end > tasks.size()) throw invalid_argument("invalid task range");
+    atomic<size_t> nextTask{begin}, doneTask{0};
+    cerr << "task range [" << begin << ',' << end << ")" << endl;
     atomic<bool> found{false};
     vector<Worker> workers(nthreads);
     vector<thread> pool;
@@ -230,7 +236,7 @@ int main(int argc, char** argv) {
             auto& wk = workers[t];
             while (!found.load(memory_order_relaxed)) {
                 size_t idx = nextTask.fetch_add(1, memory_order_relaxed);
-                if (idx >= tasks.size()) break;
+                if (idx >= end) break;
                 const auto& tk = tasks[idx];
                 copy(tk.rows, tk.rows + SPLIT_DEPTH, wk.rows);
                 copy(tk.colCnt, tk.colCnt + 12, wk.colCnt);
@@ -239,7 +245,7 @@ int main(int argc, char** argv) {
                     break;
                 }
                 size_t d = doneTask.fetch_add(1, memory_order_relaxed) + 1;
-                if (d % 100 == 0) cerr << "done " << d << "/" << tasks.size() << endl;
+                if (d % 10 == 0) cerr << "done " << d << "/" << end - begin << endl;
             }
         });
     }
@@ -249,6 +255,8 @@ int main(int argc, char** argv) {
         totCol += wk.colOk; totSup += wk.hasSup; totLeaf += wk.nodes[17]; tot12 += wk.has12;
     }
     cout << "119-d4 first=" << firstRow << (found ? " POSSIBLE" : " EXCLUDED")
-         << " tasks=" << tasks.size() << " leaves=" << totLeaf
+         << " begin=" << begin << " end=" << end
+         << " done=" << doneTask.load() << " tasks=" << tasks.size() << " leaves=" << totLeaf
          << " colOk=" << totCol << " hasSup=" << totSup << " has12=" << tot12 << endl;
+    return found ? 1 : 0;
 }

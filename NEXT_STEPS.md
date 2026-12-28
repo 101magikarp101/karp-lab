@@ -38,6 +38,29 @@ per union job. GNU for legacy bitset extensions. Avoid -DNDEBUG.
 [Paper](paper/z18.pdf) and [source](paper/z18.tex) cover 199. Rebuild
 with make paper. See docs/z18.md for the individual proof checks.
 
+### Linux CPU restart
+
+The cloud EPYC has a quota of two CPUs and 8 GiB RAM. Use GNU C++20
+with `-O3 -march=native -pthread`. No Metal worker on this host.
+One core checks B for maxima 12, 11, 10 and 9; the other reprises
+the first 500 depth-four tasks of A for maximum 8. Both runs are
+in progress or queued. Current restart commands (one CPU each):
+
+```bash
+mkdir -p build runs/z18
+g++ -O3 -march=native -std=c++20 -pthread solvers/z18_119_d4.cpp -o build/z18_119_d4
+g++ -O3 -march=native -std=c++20 -pthread verifiers/z18_119_d4_B.cpp -o build/z18_119_d4_B
+(ulimit -t 900 -v 2000000; for d in 12 11 10 9; do
+  /usr/bin/time -p build/z18_119_d4_B "$d" 1 || exit
+done) >runs/z18/cloud-B9-12.log 2>&1
+(ulimit -t 1200 -v 2000000; /usr/bin/time -p build/z18_119_d4 8 1 0 500) \
+  >runs/z18/cloud-A8-0-500.log 2>&1
+```
+
+A accepts half-open depth-four task ranges. Count only completed
+ranges. Next profile prefix canonicalization and repeated bitset
+intersections before running the heavier `(8,7,7,7)` tasks.
+
 1. **Certified: $196 \le z(18,18;4,4) \le 198$** (`verifiers/z18_199.py` + `verifiers/z18_198.py`).
    Additionally, for any $E \ge 197$, $P(11) \le 110$ and $P(12) \le 119$
    (all $17\times12$ weight-120 regular cores for $q=1..9$ independently
