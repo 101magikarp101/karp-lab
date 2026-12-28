@@ -1260,3 +1260,23 @@ Updated `README.md`, `RESULTS.md`, `docs/z18.md`, `NEXT_STEPS.md`, and
   24.28 s wall (~2.33B moves/s, 8.4x move throughput vs v1).
 - Multi-threaded `eleven_mt` (8 threads, depth-4 split) reproduced `eleven
   111 7` counts identically in 5m49s vs 24m33s.
+
+## 27 December 2026 MST · GPU v4 and stronger local bounds for 197/198
+
+- **Metal GPU v4** (`solvers/z18_gpu4.metal`/`.mm`): parallel SIMD
+  prefix-popcount bit extraction (eliminating the serial 18-bit loop and
+  one threadgroup barrier per step), larger batch size, plus `mode=1`
+  (diverse per-chain quadratic/cubic cooling, `gap<=6`, optional
+  perturbed-196 init). Passed exact CPU–GPU parity (`11091`, `11097`,
+  `11092`). Cut `11093` (8192x65536) to **20.12 s GPU / 20.18 s wall**
+  (~2.55B moves/s, 3.07x faster per step and 9.2x move throughput vs v1).
+- **Stronger local bounds (independently verified by both A and B)**:
+  - $E \ge 197$: load 111 on 11 neighbours (excess >= 5) excluded across
+    degrees 7–11 by both `eleven_mt` (22,406,262 / 1,317,056 / 0 / 12 / 0)
+    and `pilot_eleven197` (3,041,443 / 1,316,680 / 0 / 12 / 0).
+  - $E \ge 198$: load 104 on 10 neighbours (excess >= 4) excluded across
+    degrees 7–10 by both `pilot_ten198` (97,560 / 4 / 0 / 0) and
+    `pilot_ten198_B` (86,184 / 4 / 0 / 0).
+- **10-thread `twelve_mt`** confirmed `q=4, 3, 2` have zero 17x12
+  weight-120 cores with all columns of size 10 (1.28 s, 11.43 s, 3m49s
+  vs 17m21s single-threaded); `q=1` running.

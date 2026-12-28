@@ -205,3 +205,14 @@ Together with `verifiers/z18_199.py` (which establishes the prerequisite
 bounds $Z(17,12)=120$ and degree-11 load $\le 111$ for $E \ge 197$),
 this rules out weight 199 without symmetry or regularity assumptions.
 Computational bound; no priority claim.
+
+### Stronger local bounds for weights 197 and 198
+
+- **Any improvement on 196 ($E \ge 197$)**: every eleven neighbours have
+  combined load at most **110** (both `eleven_mt` and `pilot_eleven197`
+  exclude load 111 with required outside excess $\ge 5$ across all
+  maximum row degrees 7 through 11).
+- **Any weight-198 square ($E \ge 198$)**: every ten neighbours have
+  combined load at most **103** (both `pilot_ten198` and `pilot_ten198_B`
+  exclude load 104 with required outside excess $\ge 4$ across all
+  maximum row degrees 7 through 10).
