@@ -1308,3 +1308,15 @@ $k \in \{0, 3, 4, 5, 6, 7, 8, 9\}$ ($k=1,2$ ruled out since each
 - CPU probes: 11-regular 18x18 (`build/reg11`, 3 seeds, 200k steps)
   best 32; transpose-symmetric SA (`build/sym196`, 30M steps in 5.3 s)
   best 17 at 196 and 22 at 197.
+
+
+## 2026-12-28 · 05:20–06:22 UTC · 70-minute M3 Pro CPU+GPU push on $z(18,18;4,4)$
+
+- **Upper bound ($E = 198$ degree-12 load-119 cores, Solver A)**:
+  - Discovered exact $K_{3,3}$-free column decomposition for `first = 7` (all 17 rows size 7): placing a size-11 column in bit 11 forces the 11 rows with bit 11 = 1 to be a $K_{3,3}$-free $11\times11$ matrix (rows size 6, pair $\le 4$ — only 306,838 total!). Excluded ALL `c11 >= 1` (`c9 = 2..6`) in 16.8 s (`429,384` cores, `0` packs of excess $\ge 7$, `solvers/z18_119_first7_col11.cpp`).
+  - With incremental `pool7` pruning, excluded `c11 == 0` (`c9 = 1, c10 = 11`) in 4m23.9s (`9,704,422` $10\times11$ submatrices, `127,395` cores, `0` packs, `solvers/z18_119_first7_col10.cpp`). Combined with `pair >= 6` (7.1 s, `0` leaves, `solvers/z18_119_first7_pair6.cpp`), `first = 7` is completely excluded on Solver A.
+  - Caught and fixed `d >= 5` → exact `d >= 4` in `solvers/z18_119_d4.cpp`: re-excluded `first = 12, 11, 10` (0.32 s, `0` leaves) and `first = 9` (1m12.7s, `1,473` cores, `0` packs). Only `first = 8` (`2,632` depth-4 tasks) remains to eliminate all degree-12 vertices at $E = 198$.
+  - Wrote independent reverse-order Verifier B (`verifiers/z18_119_first7_B.cpp`, `verifiers/z18_119_d4_B.cpp`); stopped at wrap-up before completion.
+- **Lower bound (Metal GPU, all `PASS final recount`)**:
+  - Swept 9 new $K_4 / S_3 / C_3$ quotient groups at 197 (`k4_a` 18, `k4_b` 24, `k4_c` 38, `k4_d` 20, `s3_66321` 18, `s3_633321` 22, `s3_663111` 42, `s3_662211` 42, `z3_3_6` 27) plus `k4_bench 198` (24).
+  - Built exact degree-preserving 2×2-switch Metal GPU solver (`solvers/z18_gpu_deg.metal`/`.mm`, ~19.4M steps/s) using $\Delta K_{4,4}(\text{switch } r_1, r_2, c_1, c_2) = \Delta_{r_1\setminus\{r_2\}}(c_1\to c_2) + \Delta_{r_2\setminus\{r_1\}}(c_2\to c_1)$. Ran `196_b` (22), `197_a` (`[10^1,11^{17}]`, **12** across 32,768×262,144), `197_b` (24), `197_c` (27), and `reg11` (`[11^{18}]`, $W=198$, **17** — best weight-198 score achieved to date).

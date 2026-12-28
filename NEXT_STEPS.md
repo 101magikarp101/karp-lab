@@ -44,14 +44,24 @@ with make paper. See docs/z18.md for the individual proof checks.
    excluded by `solvers/z18_twelve_mt.cpp` and `verifiers/z18_twelve_mt.cpp`).
    For any hypothetical $E = 198$ square, $P(10)=103, P(11)=110, P(12)=119$
    everywhere and both sides have degree sequence $[10^k, 11^{18-2k}, 12^k]$
-   with $k \in \{0, 3, 4, 5, 6, 7, 8, 9\}$. Next upper-bound target: exclude
-   $k = 0$ (11-regular $18\times18$) and $k = 3..9$ (starting with $k=3$,
-   where the $10\text{-row} \times 12\text{-col}$ block is forced to be $K_{3,3}$).
-2. Seven deletions confirmed. Both passes completed without leaves for
+   with $k \in \{0, 3, 4, 5, 6, 7, 8, 9\}$.
+   - **Degree-12 load-119 progress (Solver A complete for `first != 8`; Verifier B pending)**:
+     - `first = 12, 11, 10, 9` (`solvers/z18_119_d4.cpp`, exact $d \ge 4$): EXCLUDED (0.32 s for 10–12; 1m12.7s / 1,473 cores for 9).
+     - `first = 7` (all 17 rows size 7): EXCLUDED via $K_{3,3}$-free column decomposition (`solvers/z18_119_first7_pair6.cpp` 7.1 s; `solvers/z18_119_first7_col11.cpp` 16.8 s; `solvers/z18_119_first7_col10.cpp` 4m23.9s).
+     - **Immediate next upper-bound steps**:
+       1. Exclude **`first = 8`** for load-119 (`solvers/z18_119_d4.cpp` has 2,632 depth-4 tasks; tasks 0..500 with multiple 8s finish in ~1 min, while `(8,7,7,7)` tasks need the same $K_{3,3}$-free column-11/10 decomposition or pair-split to run in minutes instead of hours).
+       2. Complete independent **Verifier B** (`verifiers/z18_119_first7_B.cpp` and `verifiers/z18_119_d4_B.cpp` — note in `Mode0` of `z18_119_first7_B.cpp` add `popAnd`/stronger pruning or check why `mode 0` ran >5 min vs 7.1 s in `split7`).
+       3. Attack **$k = 0$ (11-regular $18\times18$ at $E = 198$)**: every $17\times11$ core has weight 110, all 11 columns of size 10, row sizes in $[4, 11]$ (average $6.47$), and must pack 7 outside columns of size 11 (`excess = 7`). Apply the same $K_{3,3}$-free column-10 decomposition (`10` rows with bit 10 = 1 form a $K_{3,3}$-free $10\times10$ matrix!).
+2. **Metal GPU lower-bound solvers (all verified `PASS final recount`)**:
+   - `solvers/z18_gpu4.metal`/`.mm` (~30.8M chain-steps/s, ~2.9B exact moves/s), `z18_gpu_pt` (parallel tempering), `z18_gpu_gls` (breakout/GLS): all unconstrained runs plateau at `best = 12` (197) and `best = 6` (196).
+   - `solvers/z18_gpu_quot.metal`/`.mm`: solved `k4_bench 196` → `k44 = 0` in **0.54 s**; swept 22 symmetry groups at 197/198 (`z3_3_sym`, `z3_3`, `z2_2_sym`, `z2_4_sym`, `z2_6` hit `best = 12` at 197; `k4_a..d` 18–38; `s3_*` 18–42; `k4_bench 198` 24; `c6_0`/`z3_0` 18 at 198).
+   - `solvers/z18_gpu_deg.metal`/`.mm` (exact degree-preserving 2×2-switch SA, ~19.4M steps/s): hit `best = 12` on `197_a` (`[10^1, 11^{17}]`, 32,768×262,144) and **`best = 17` on `reg11` (`[11^{18}]`, $W = 198$ — best weight-198 score so far)**.
+   - **Immediate next lower-bound steps**:
+     1. Test **Clingo / SAT (Kissat/CaDiCaL)** on small quotient spaces (`s3_*`, `c6_0`, `k4_bench 198`) and **LNS** (freeing 30–50 cells around `data/z18_196.txt` or `runs/z18/gq_k4_bench_196.txt`).
+     2. Test **non-isomorphic / asymmetric quotient spaces** (e.g. $C_2$ with asymmetric row/col actions, $D_4$, $C_4$, or $K_4$ with 1-orbit/3-orbit variations allowing odd weight 197) and **combined 2×2-switch + quotient** on GPU.
+3. Seven deletions confirmed. Both passes completed without leaves for
    C3 (9,3), (6,3) and now (6,6) in z18_B_partial. Other actions remain.
-3. Flex through 11061 best 12. Guided through 11066 best 25. Symmetric through 11072 best 14. Smaller traces through 11076 best 14. Walk through 11080 failed. Metal 11081–11083 checked. 11084 launched. See docs/z18.md. B next 12020.
-   Check candidates with both verifiers as in queue/z18.md.
-   Keep A/B/C logs historical. Fetch before pushing origin work.
+4. Historical logs: Flex through 11061 best 12, Guided through 11066 best 25, Symmetric through 11072 best 14. Check candidates with both verifiers (`build/check_z18_4` and `verifiers/z18_4.py`). Fetch before pushing `origin work`.
 
 ## Completed · Order 207 solved — $M(16) = 209$
 

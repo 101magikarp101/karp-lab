@@ -220,7 +220,8 @@ int main(int argc, char** argv) {
     }
     for (int d = 4; d <= 12; d++) wordsD[d] = (masks[d].size() + 63) >> 6;
     collect(0, 119, 12, 0, LIMIT - 2, avoid4[0]);
-    atomic<size_t> nextTask{0};
+    cerr << "first=" << firstRow << " tasks=" << tasks.size() << endl;
+    atomic<size_t> nextTask{0}, doneTask{0};
     atomic<bool> found{false};
     vector<Worker> workers(nthreads);
     vector<thread> pool;
@@ -237,6 +238,8 @@ int main(int argc, char** argv) {
                     found.store(true);
                     break;
                 }
+                size_t d = doneTask.fetch_add(1, memory_order_relaxed) + 1;
+                if (d % 100 == 0) cerr << "done " << d << "/" << tasks.size() << endl;
             }
         });
     }
