@@ -29,7 +29,7 @@ def anchored(corner, right=None, bottom=None):
     return values
 
 
-def formula(values, degrees, timeout_ms, finite_domain, degree_classes):
+def formula(values, degrees, timeout_ms, finite_domain, degree_classes, lex_degrees):
     n = len(values)
     commands = [f"(set-option :timeout {timeout_ms})", "(set-option :produce-models true)"]
     if finite_domain:
@@ -85,15 +85,15 @@ def formula(values, degrees, timeout_ms, finite_domain, degree_classes):
 
     constrain(values)
     constrain(list(zip(*values)))
-    if degree_classes:
-        # Middle rows and columns stay fixed. Within each outer
-        # degree class the least row-major matrix has both orders.
+    if lex_degrees:
+        # Within the selected classes of interchangeable lines,
+        # the least row-major matrix has both orders.
         def literal(value):
             return {"0": "false", "1": "true"}.get(value, value)
 
         for lines in (values, list(zip(*values))):
             for i in range(1, n):
-                if degrees[i] != degrees[i - 1] or degrees[i] == 11:
+                if degrees[i] != degrees[i - 1] or degrees[i] not in lex_degrees:
                     continue
                 suffix = "true"
                 for a, b in reversed(list(zip(lines[i - 1], lines[i]))):
@@ -104,7 +104,7 @@ def formula(values, degrees, timeout_ms, finite_domain, degree_classes):
     return commands, values, variables
 
 
-def solve(values, degrees, timeout_ms, finite_domain=False, degree_classes=False):
+def solve(values, degrees, timeout_ms, finite_domain=False, degree_classes=False, lex_degrees=()):
     lib = CDLL("libz3.so.4")
     lib.Z3_mk_config.restype = c_void_p
     lib.Z3_mk_context.argtypes = [c_void_p]
@@ -120,7 +120,7 @@ def solve(values, degrees, timeout_ms, finite_domain=False, degree_classes=False
     def evaluate(commands):
         return lib.Z3_eval_smtlib2_string(context, commands.encode("ascii")).decode("ascii").strip()
 
-    commands, values, variables = formula(values, degrees, timeout_ms, finite_domain, degree_classes)
+    commands, values, variables = formula(values, degrees, timeout_ms, finite_domain, degree_classes, lex_degrees)
     try:
         status = evaluate("\n".join(commands + ["(check-sat)"]))
         if status not in ("sat", "unsat", "unknown"):

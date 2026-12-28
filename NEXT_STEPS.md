@@ -48,7 +48,9 @@ The original full B run for maximum nine had no checkpoints
 and was stopped after about 950 reported CPU seconds without a
 verdict. Restart using the new ranges. The verifier now also supports
 half-open ranges and per-task receipts, e.g. append 0 100 to its
-arguments for the first one hundred reverse-order tasks. The first7
+arguments for the first one hundred reverse-order tasks.
+The completed B9 range is now [0,550), with 526 leaves and no pack.
+The [550,1200) queue is active in blocks of 50. The first7
 verifier modes 1, 2 and 0 are queued at lower priority. A padded vector prototype and outside-12 feasibility prototype
 completed [210,220) in about 79 CPU seconds each with zero leaves,
 already covered by the first 500. The buffer-reuse comparison was
@@ -105,6 +107,37 @@ search nodes and its possible strip count. A surviving strip must
 still be joined with the transposed strip and bottom-right block.
 Use `build/z18_regular_edge --all` on a profile list to emit all
 ordered representatives before testing strips at lower weights.
+
+The fast 197 mode places the degree-ten row last. It replayed all
+256 saved right strips in 0.039 user seconds versus 23.024 with
+the cached first-row mode, no solution. A larger strip run with
+cap 4,096 per 60-one corner is active. Its first SAT enumeration
+exhausted all 1,296 strips, which the fast and regular completion
+modes rejected. The second enumeration is still in progress.
+Weight-59 and weight-58 strip pipelines are also running.
+
+From a clean checkout, reproduce a pipeline under Bash:
+
+\`\`\`bash
+mkdir -p build runs/z18
+g++ -O3 -march=native -std=c++20 solvers/z18_regular_finish.cpp -o build/z18_regular_finish
+(
+  ulimit -t 900 -v 2000000 -f 16384
+  python3 solvers/z18_regular_strip_sat.py experiments/z18/edge-all60.tsv \
+    --limit 4096 --seconds 20 >runs/z18/strips60.tsv
+  awk 'NR==FNR { c[FNR-1]=$0; next } { i=$1; $1=""; print c[i] $0 }' \
+    experiments/z18/edge-all60.tsv runs/z18/strips60.tsv >build/finish60.in
+  build/z18_regular_finish --197-last <build/finish60.in >runs/z18/finish197.txt
+)
+\`\`\`
+
+Omit --197-last for the regular completion test. Rerun with
+experiments/z18/edge-all59.tsv or experiments/z18/edge-first58.tsv
+and distinct output paths to vary the corners. A SAT enumeration
+ending with unknown has only sampled strips. Verify positive
+words by both benchmark checkers. The k=3 Boolean case is active
+via python3 solvers/z18_k7_complete.py --k3 --seconds 360.
+
 
 1. **Certified: $196 \le z(18,18;4,4) \le 198$** (`verifiers/z18_199.py` + `verifiers/z18_198.py`).
    Additionally, for any $E \ge 197$, $P(11) \le 110$ and $P(12) \le 119$

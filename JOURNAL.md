@@ -1439,3 +1439,22 @@ weight 197, CPU cap 500 seconds, 2,000,000 KiB.
 Stopped the unsharded B maximum-nine run after about 950 seconds
 reported by ps, with no finished summary and no exclusion claimed.
 The sharded replacement replayed the 12, 11 and 10 controls.
+
+## 2026-12-28 · Faster sampled 197 completions
+
+All 256 saved right strips at weight 60 gave no weight-197 solution
+using the degree-ten-row-first search in 33.332 user seconds.
+With cached compatibility and marginal pruning, the same inputs
+took 23.024 user seconds. Putting the degree-ten row last cut this
+to 0.039 user seconds. Same outcomes on all 256. The last method
+also rejected the first 1,500 strips of the enlarged run at both
+197 and 198 in 0.316 and 0.309 user seconds. The first 1,296
+constitute all right strips for corner index zero according to the
+SAT enumeration. Index one is active. The independent native
+strip count is also active. Negative samples do not settle 197.
+
+Verifier B completed [0,550) at maximum nine with 526
+column-feasible leaves. Started [550,1200) in batches of 50.
+The weight-58 construction sample has ten independently checked
+corner witnesses. Both k=7 Boolean runs ended unknown. Started
+the k=3 case from its forced degree-10 and degree-12 blocks.

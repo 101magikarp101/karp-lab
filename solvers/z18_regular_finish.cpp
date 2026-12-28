@@ -18,6 +18,20 @@ struct Search {
     std::array<int, width> deficit{};
     std::array<std::vector<Mask>, needed + 1> candidates;
     std::uint64_t visits = 0;
+    std::array<unsigned char, 1u << width> pairCache{};
+    std::vector<Mask> topPairs;
+
+    bool compatibleWithTop(Mask shared) {
+        auto& value = pairCache[shared];
+        if (!value) {
+            value = 1;
+            for (Mask m : topPairs) if (std::popcount(m & shared) >= 4) {
+                value = 2;
+                break;
+            }
+        }
+        return value == 1;
+    }
 
     bool legal(Mask row, int depth, int limit = 4) const {
         for (int i = 0; i < depth; ++i) {
@@ -33,21 +47,58 @@ struct Search {
         return true;
     }
 
-    bool visit(int depth) {
+    bool visit(int depth, bool shortLast = false) {
         ++visits;
         int left = needed - depth;
-        Mask required = 0, available = 0;
+        Mask required = 0, available = 0, extra = 0;
+        if (shortLast && left == 1) {
+            for (int i = 0; i < width; ++i) {
+                if (deficit[i] < 0 || deficit[i] > 2) return false;
+                if (deficit[i] == 2) extra |= 1u << i;
+                if (deficit[i]) available |= 1u << i;
+            }
+            if (std::popcount(extra) > 1) return false;
+            if (extra) {
+                if (std::popcount(available) != 10 || !legal(available, top + depth)) return false;
+                rows[top + depth] = available;
+                return true;
+            }
+            if (std::popcount(available) != 11) return false;
+            for (Mask m = available; m; m &= m-1) {
+                Mask candidate = available ^ (m & -m);
+                if (legal(candidate, top + depth)) {
+                    rows[top + depth] = candidate;
+                    return true;
+                }
+            }
+            return false;
+        }
         for (int i = 0; i < width; ++i) {
-            if (deficit[i] < 0 || deficit[i] > left) return false;
-            if (deficit[i] == left) required |= 1u << i;
+            if (deficit[i] < 0 || deficit[i] > left + int(shortLast)) return false;
+            if (deficit[i] > left) extra |= 1u << i;
+            if (deficit[i] >= left) required |= 1u << i;
             if (deficit[i] > 0) available |= 1u << i;
         }
         if (!left) return true;
+        if (std::popcount(extra) > 1) return false;
         auto& list = candidates[depth];
         auto& next = candidates[depth + 1];
+        Mask mustAppear = 0, forbidden = 0;
+        for (int i = 0; i < width; ++i) {
+            if (deficit[i]) mustAppear |= 1u << i;
+            else forbidden |= 1u << i;
+        }
+        Mask possible = 0, common = (1u << width) - 1;
+        for (Mask m : list) {
+            possible |= m;
+            common &= m;
+        }
+        if (!shortLast && (possible & mustAppear) != mustAppear) return false;
+        if (common & forbidden) return false;
         for (std::size_t j = 0; j < list.size(); ++j) {
             Mask m = list[j];
-            if ((m & required) != required || (m & available) != m) continue;
+            int misses = std::popcount(required & ~m);
+            if (misses > int(shortLast && !extra) || (m & available) != m) continue;
             if (!legal(m, top + depth)) continue;
             rows[top + depth] = m;
             for (Mask r = m; r; r &= r-1) --deficit[std::countr_zero(r)];
@@ -57,8 +108,8 @@ struct Search {
                 // cannot share four columns.
                 for (std::size_t k = j; k < list.size(); ++k) {
                     Mask t = list[k], shared = t & m;
-                    bool compatible = true;
-                    for (int i = 0; i < top+depth && compatible; ++i) {
+                    bool compatible = compatibleWithTop(shared);
+                    for (int i = top; i < top+depth && compatible; ++i) {
                         Mask a = shared & rows[i];
                         if (std::popcount(a) < 4) continue;
                         for (int q = 0; q < i; ++q)
@@ -70,13 +121,13 @@ struct Search {
                     if (compatible) next.push_back(t);
                 }
             }
-            if ((left == 1 || !next.empty()) && visit(depth + 1)) return true;
+            if ((left == 1 || !next.empty()) && visit(depth + 1, shortLast)) return true;
             for (Mask r = m; r; r &= r-1) ++deficit[std::countr_zero(r)];
         }
         return false;
     }
 
-    bool run(const std::array<Mask, 10>& corner, const std::array<Mask, 7>& strip, bool oneDefect) {
+    bool run(const std::array<Mask, 10>& corner, const std::array<Mask, 7>& strip, int defectMode) {
         rows[0] = (1u << 10) - 1;
         for (int i = 0; i < 10; ++i) rows[i+1] = corner[i];
         for (int j = 0; j < 7; ++j)
@@ -90,6 +141,11 @@ struct Search {
             if (deficit[j] < 0 || deficit[j] > needed) return false;
         }
 
+        for (int i = 0; i < top; ++i)
+            for (int j = 0; j < i; ++j) {
+                Mask shared = rows[i] & rows[j];
+                if (std::popcount(shared) >= 4) topPairs.push_back(shared);
+            }
         std::vector<Mask> forbidden;
         for (int i = 0; i < top; ++i)
             for (int j = 0; j < i; ++j)
@@ -109,7 +165,8 @@ struct Search {
             return result;
         };
         candidates[0] = makeCandidates(11);
-        if (!oneDefect) return visit(0);
+        if (!defectMode) return visit(0);
+        if (defectMode == 2) return visit(0, true);
 
         // The unique bottom row of size ten can be placed first.
         // Try each non-anchor column as the degree-ten column.
@@ -132,8 +189,11 @@ struct Search {
 }
 
 int main(int argc, char** argv) {
-    bool oneDefect = argc == 2 && std::string(argv[1]) == "--197";
-    if (argc != 1 && !oneDefect) throw std::runtime_error("usage: z18_regular_finish [--197]");
+    int defectMode = 0;
+    if (argc == 2 && std::string(argv[1]) == "--197") defectMode = 1;
+    if (argc == 2 && std::string(argv[1]) == "--197-last") defectMode = 2;
+    if (argc != 1 && !defectMode)
+        throw std::runtime_error("usage: z18_regular_finish [--197|--197-last]");
     std::array<Mask, 10> corner;
     int id = 0;
     while (std::cin >> corner[0]) {
@@ -145,7 +205,7 @@ int main(int argc, char** argv) {
         for (Mask& m : strip)
             if (!(std::cin >> m) || m >= 1024) throw std::runtime_error("invalid strip");
         Search search;
-        bool found = search.run(corner, strip, oneDefect);
+        bool found = search.run(corner, strip, defectMode);
         std::cerr << id++ << '\t' << search.candidates[0].size() << '\t'
                   << search.visits << '\t' << found << std::endl;
         if (found) {

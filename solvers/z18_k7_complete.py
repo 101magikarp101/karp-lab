@@ -47,14 +47,32 @@ def instance(index, strip_id):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--core", type=int, choices=range(len(CORES)), required=True)
+    modes = parser.add_mutually_exclusive_group(required=True)
+    modes.add_argument("--core", type=int, choices=range(len(CORES)))
+    modes.add_argument("--k3", action="store_true")
     parser.add_argument("--strip", type=int)
     parser.add_argument("--seconds", type=int, default=300)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    status, word = solve(instance(args.core, args.strip), DEGREES, args.seconds * 1000,
-                         finite_domain=True, degree_classes=True)
-    print(args.core, args.strip, status, flush=True)
+    if args.k3:
+        if args.strip is not None:
+            parser.error("--strip requires --core")
+        degrees = [11] * 12 + [10] * 3 + [12] * 3
+        values = [[f"x{i}_{j}" for j in range(18)] for i in range(18)]
+        for i in range(12, 18):
+            for j in range(12, 18):
+                if i < 15:
+                    present = j >= 15
+                else:
+                    present = j < 15 or i != j
+                values[i][j] = str(int(present))
+    else:
+        degrees = DEGREES
+        values = instance(args.core, args.strip)
+    status, word = solve(values, degrees, args.seconds * 1000,
+                         finite_domain=True, degree_classes=True,
+                         lex_degrees={11} if args.k3 else {10, 12})
+    print("k3" if args.k3 else args.core, args.strip, status, flush=True)
     if word and args.output:
         args.output.write_text("\n".join(word) + "\n")
     elif word:

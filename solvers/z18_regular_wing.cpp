@@ -23,6 +23,8 @@ struct Search {
     std::uint64_t solutions = 0, nodes = 0;
     int weight;
     bool firstOnly = false;
+    std::array<std::vector<Mask>, wing+1> frames;
+    unsigned char counts[1u << width]{};
 
     void visit(int depth, const std::vector<Mask>& options) {
         ++nodes;
@@ -42,9 +44,18 @@ struct Search {
             if (deficit[i]) available |= 1u << i;
             if (deficit[i] == left) required |= 1u << i;
         }
+        if (left == 1) {
+            if (!std::binary_search(options.begin(), options.end(), required)) return;
+            int size = counts[required];
+            for (Mask r=required; r; r&=r-1)
+                if (edgeWeight[std::countr_zero(r)] + size - 1 > weight) return;
+            added[depth] = required;
+            ++solutions;
+            return;
+        }
         for (Mask m : options) {
             if (firstOnly && solutions) return;
-            int size = std::popcount(m);
+            int size = counts[m];
             if (size * left > sum || size > sum - 4 * (left - 1)) continue;
             if ((m & available) != m || (m & required) != required) continue;
             added[depth] = m;
@@ -55,10 +66,11 @@ struct Search {
                 edgeWeight[i] += size - 1;
                 goodWeight &= edgeWeight[i] + 3 * deficit[i] <= weight;
             }
-            std::vector<Mask> next;
+            auto& next = frames[depth+1];
+            next.clear();
             if (goodWeight && left > 1) {
                 for (Mask candidate : options) {
-                    if (std::popcount(candidate) < size || (std::popcount(candidate) == size && candidate < m))
+                    if (counts[candidate] < size || (counts[candidate] == size && candidate < m))
                         continue;
                     Mask shared = m & candidate;
                     bool good = compatible[shared];
@@ -91,10 +103,12 @@ struct Search {
         for (int i = 0; i < width; ++i)
             for (Mask m = rows[i]; m; m &= m - 1)
                 edgeWeight[i] += std::popcount(core[std::countr_zero(m)]);
-        for (Mask shared = 0; shared <= full; ++shared)
+        for (Mask shared = 0; shared <= full; ++shared) {
+            counts[shared] = std::popcount(shared);
             compatible[shared] = std::none_of(core.begin(), core.end(), [shared](Mask x) {
                 return std::popcount(shared & x) >= 4;
             });
+        }
         std::vector<Mask> seed;
         for (Mask m = 0; m <= full; ++m) {
             if (std::popcount(m) < 4) continue;
