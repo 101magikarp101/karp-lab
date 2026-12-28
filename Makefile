@@ -102,7 +102,7 @@ crosscheck209: $(B)/distances
 	python3 -c 'import json; r=json.loads(open("build/distances209.jsonl").readlines()[-1]); print(r); exit(r != dict(p=209,goal=14,result="empty",witness=[]))'
 
 paper:
-	for f in cyclic15 cyclic16; do \
+	for f in cyclic15 cyclic16 z18; do \
 	  pdflatex -halt-on-error -interaction=batchmode -output-directory=paper paper/$$f.tex && \
 	  pdflatex -halt-on-error -interaction=batchmode -output-directory=paper paper/$$f.tex || exit 1; \
 	done

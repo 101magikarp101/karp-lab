@@ -1059,3 +1059,22 @@ search used row quadruples. The four-deletion control matched as well.
 
 Stopped C3 (6,6) and the 121 pilot with minimum column 10 at wrap-up.
 No background work. See NEXT_STEPS.md for the incomplete cases.
+
+## 27 December 2026 MST · Paper replay
+
+Clean fast-forward check. All 20 regression tests passed, make z18 passed.
+Ran z18_bound.py separately with each freshly compiled executable. Both
+passed all controls and exclusions including 40299/66710 lift visits.
+Reviewed mask order, prefix splits, tie comparisons, four-set rollback,
+triple loops and degree bounds. Matched all 18 decimal rows in TeX to
+the benchmark. Inspected two rendered pages. Rechecked the dated
+[table](https://leapsinbounds.org/constants/zarankiewicz-18-4/),
+[Collins et al.](https://arxiv.org/abs/1604.01257) listing and
+[Bhan et al. v3](https://arxiv.org/abs/2605.01120v3) abstract.
+No change to comparison. No global novelty inference.
+
+Weight 121 with minimum column nine excluded twice (2620 and 16855
+terminal visits including rejected prefixes, 10.30 and 54.74 user s).
+Second method bounds total column excess over minimum by core weight
+minus eleven times minimum. It forces size-six rows during restoration
+in reverse order. Deterministic, no cutoff. Minimum ten pending.

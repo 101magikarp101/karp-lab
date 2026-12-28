@@ -16,9 +16,11 @@ long long visits[19];
 using Parts=vector<int>;
 
 bool lift;
+int minimum;
 long long extensions;
 bool complete(int i,int need) {
     if(!need) {
+        if(minimum && i && deg[i-1]==6) return false;
         extensions++;
         return true;
     }
@@ -35,12 +37,23 @@ bool complete(int i,int need) {
         mask[i]-=2048;
         for(int f:fours[m]) if(f&2048) used[f]--;
     }
-    return complete(i,need);
+    return (!minimum || deg[i]>6) && complete(i,need);
 }
 
 bool search(int i,int left,const Parts& parts) {
     visits[i]++;
-    if(i==M) return left==0 && (!lift || complete(16,9));
+    if(minimum) {
+        // Every old column must also reach the minimum.
+        int excess=0;
+        for(int j=0;j<B;j++) {
+            int count=0;
+            for(int k=0;k<i;k++) count+=(mask[k]>>j)&1;
+            if(count+M-i<minimum) return false;
+            excess+=max(0,count-minimum);
+        }
+        if(excess>target-B*minimum) return false;
+    }
+    if(i==M) return left==0 && (!lift || complete(M,minimum ? minimum : 9));
     auto split=[&](auto&& self,int j,int offset,int need,U m,Parts& next)->bool {
         if(need<0 || need>B-offset) return false;
         if(j<int(parts.size())) {
@@ -78,8 +91,14 @@ bool search(int i,int left,const Parts& parts) {
 }
 int main(int argc,char** argv) {
     lift=argc==2 && string(argv[1])=="lift";
+    if(argc==3 && string(argv[1])=="restore") {
+        minimum=stoi(argv[2]);
+        if(minimum!=9 && minimum!=10) return 2;
+        lift=true;
+    }
     if(!lift && argc!=4) return 2;
     M=lift?16:stoi(argv[1]); B=lift?11:stoi(argv[2]); target=lift?106:stoi(argv[3]);
+    if(minimum) { M=17; target=121-minimum; }
     assert(M>0 && M<=17 && B>0 && B<=11 && target>0 && target<=M*B);
     for(unsigned i=0;i<4096;i++)
         for(U f=i;f;f=(f-1)&i) if(popcount(f)==4) fours[i].push_back(f);

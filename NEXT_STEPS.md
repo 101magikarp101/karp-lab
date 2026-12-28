@@ -30,13 +30,10 @@ python3 verifiers/z18_expand.py runs/z18/maps runs/z18/all --compare runs/z18/fu
 M3 Pro 5P+6E, 18 GiB, 149 GiB free disk, initial memory_pressure -Q 49%
 free. No Linux cgroups. Use single-thread jobs, ~9 concurrent, ~100 MiB
 per union job. GNU for legacy bitset extensions. Avoid -DNDEBUG.
-**Stopped on user request. No jobs running.** All evidence needed for 200
-is in the repository. The two independent upper-bound checks completed
-by component. Run the combined driver again after the shorter extension
-proof and removal of a redundant slow positive search. The prior combined
-secondary replay was interrupted on that positive control. All five saved
-positive examples passed both direct tests. No paper yet. Prepare the
-LaTeX draft and inspected PDF after replay. Recheck public sources first.
+Both full proof replays passed. [Paper](paper/z18.pdf) built and inspected.
+Rebuild with make paper. New independent check after compiling rect2 above:
+`build/rect2 restore 9` and `build/rect2 restore 10`. Both codes excluded
+9, ten pending. C3 (6,6) restarted. Flex seeds 11058–11061 running.
 
 1. Highest priority next experiment is Z(17,12) at 121. Run
    `clang++ -O3 -mcpu=native -std=c++20 solvers/z18_121.cpp -o build/more`

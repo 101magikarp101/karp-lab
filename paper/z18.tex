@@ -1,0 +1,123 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,microtype}
+\usepackage[colorlinks,urlcolor=blue]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\begin{document}
+\begin{center}
+{\Large\bfseries At most 200 ones in an $18\times18$ matrix\\[4pt]
+avoiding an all-one $4\times4$ submatrix}\\[7pt]
+Karp Lab \quad $\cdot$ \quad Computational note \quad $\cdot$ \quad 27 December 2026
+\end{center}
+
+\textbf{Theorem.} Let $z(m,n;s,t)$ be the maximum weight of a binary matrix
+with $m$ rows and $n$ columns in which no $s$ distinct rows have ones in
+$t$ common columns. Then
+\[
+\boxed{196\le z(18,18;4,4)\le 200.}
+\]
+The lower bound is due to Muhammad Dawood [1]. For the upper bound we
+enumerate smaller rectangles in two ways. The largest search width is
+eleven before restoring one deleted column. We impose no symmetry or
+regularity on the square.
+
+\section*{Counting paths of length two}
+View ones as edges between row and column vertices. For a vertex $v$
+of degree $d$, retain its neighbours and the other 17 vertices on its
+own side. The resulting rectangle avoids three rows with four common
+columns, since $v$ would supply a fourth row. Thus the number of paths
+starting at $v$ and ending at a different vertex on its side satisfies
+\[
+ P(v)=\sum_{u\sim v}(\deg u-1)\le Z(17,d)\le L(d),
+ \qquad Z(m,b):=z(m,b;3,4).
+\]
+Here are the caps proved on the next page and the residuals
+$h(d)=d(d-1)-L(d)-(13d-145)$.
+\begin{center}\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l*{19}{r}}\toprule
+$d$&0&1&2&3&4&5&6&7&8&9&10&11&12&13&14&15&16&17&18\\
+$L$&0&17&34&51&53&61&71&81&90&96&105&112&121&131&141&151&161&171&181\\
+$h$&145&115&87&61&52&39&26&15&7&4&0&0&0&1&4&9&16&25&36\\\bottomrule
+\end{tabular}
+\end{center}
+Counting the same paths by their middle vertex gives
+$\sum_v P(v)=\sum_v d_v(d_v-1)$, where $d_v=\deg v$.
+If there are $E$ edges, then
+\[
+  5220-26E=\sum_v\bigl(h(d_v)+L(d_v)-P(v)\bigr)\ge0.
+\]
+Consequently $E\le\lfloor5220/26\rfloor=200$. At weight 200 the
+36 nonnegative integer summands would have to total exactly 20.
+
+\section*{Lower certificate}
+Read the following integers as 18-bit rows with leading zeros.
+\begin{center}\ttfamily
+222891 235863 181631 117439 081755 147367\\
+176570 094838 112877 160989 108532 154616\\
+126410 188102 120721 191329 261168 258828
+\end{center}
+Their population counts sum to 196. For each of the $\binom{18}4=3060$
+choices of four indices the bitwise intersection has at most three bits.
+The same test on the transpose provides a second check.
+\newpage
+\section*{Rectangular bounds}
+For $0\le b\le8$, each four-set of columns occurs in at most two rows.
+Writing the weight as $17q+r$ with $0\le r<17$ gives
+\[
+ (17-r)\binom q4+r\binom{q+1}4\le 2\binom b4.
+\]
+Indeed, balancing the row sizes minimizes this sum by Pascal's identity.
+Taking the largest weight at most $17b$ satisfying the inequality gives
+the first nine entries.
+
+\textbf{Finite exclusions.} Both enumerations below reject weights
+97, 106 and 101 for dimensions $(17,9),(17,10),(15,11)$ respectively.
+Deleting ones rules out all higher weights. Deleting a minimum row gives
+$Z(m+1,b)\le\lfloor(m+1)Z(m,b)/m\rfloor$, and likewise for columns.
+Thus $Z(16,11)\le106$ and $Z(17,11)\le112$.
+
+At weight 115 in a $16\times12$ rectangle every column has size at least
+nine by the 106 bound, and some column has size nine by averaging.
+Remove it. Each remaining row has size at least six by the 100 bound.
+Both searches enumerate all such weight-106 cores up to permutations,
+possibly with repeats. Neither admits a new column of size nine.
+Hence $Z(16,12)\le114$, so $Z(17,12)\le121$. Iterating column deletion
+from here gives the remaining caps.
+
+\textbf{Search rules.} For weight $W$ still needed in $r$ rows, try every
+row size from $\lceil W/r\rceil$ through the minimum of $W$, the width and
+the preceding size if present. Allow repeated rows. In the core search
+reserve six ones per remaining row. Any permutation of a core carries its
+possible extensions bijectively to those of its image.
+
+\textbf{A.} Sort equal-size masks in increasing numerical order and take
+the lexicographically least sorted list over column permutations. Where
+adjacent columns agree so far, their first difference must put the one
+in the lower bit. Swapping otherwise decreases this row without changing
+earlier rows, and sorting again can only decrease the list. Reject a row
+sharing four bits with any earlier pair. For each of 40,299 core visits
+test all nine-subsets of rows, rejecting a subset if any three members
+already share three bits.
+
+\textbf{B.} Group columns by their prefixes. In each group try every count
+of ones, placing them first and splitting the group. Within a group all
+choices of that count are equivalent. Among tied largest rows choose a
+lexicographically maximal vector of intersection sizes with earlier rows
+in placement order. Thus the next tied row cannot beat this vector on
+that prefix, a comparison invariant under column permutations. Reject
+the third use of any column four-set. At each of 66,710 core visits branch
+on including or skipping each row until nine are selected or unreachable,
+forbidding the third use of any old column triple among selected rows.
+
+\small
+\textbf{Replay.} See \texttt{docs/z18.md} and \texttt{verifiers/z18\_bound.py}
+for builds, positive controls and exact checks. The exclusions rely on
+executable enumeration.
+
+[1] \href{https://leapsinbounds.org/constants/zarankiewicz-18-4/}{Leaps in Bounds, $z(18;4)$},
+checked 27 Dec 2026. The table credits Dawood (196) and Tessera868 (204).
+See also Collins et al., \href{https://arxiv.org/abs/1604.01257}{arXiv:1604.01257}.
+We make no priority claim.
+\end{document}
