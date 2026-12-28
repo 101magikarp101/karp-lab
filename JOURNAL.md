@@ -1320,3 +1320,21 @@ $k \in \{0, 3, 4, 5, 6, 7, 8, 9\}$ ($k=1,2$ ruled out since each
 - **Lower bound (Metal GPU, all `PASS final recount`)**:
   - Swept 9 new $K_4 / S_3 / C_3$ quotient groups at 197 (`k4_a` 18, `k4_b` 24, `k4_c` 38, `k4_d` 20, `s3_66321` 18, `s3_633321` 22, `s3_663111` 42, `s3_662211` 42, `z3_3_6` 27) plus `k4_bench 198` (24).
   - Built exact degree-preserving 2×2-switch Metal GPU solver (`solvers/z18_gpu_deg.metal`/`.mm`, ~19.4M steps/s) using $\Delta K_{4,4}(\text{switch } r_1, r_2, c_1, c_2) = \Delta_{r_1\setminus\{r_2\}}(c_1\to c_2) + \Delta_{r_2\setminus\{r_1\}}(c_2\to c_1)$. Ran `196_b` (22), `197_a` (`[10^1,11^{17}]`, **12** across 32,768×262,144), `197_b` (24), `197_c` (27), and `reg11` (`[11^{18}]`, $W=198$, **17** — best weight-198 score achieved to date).
+
+## 2026-12-28 · Linux CPU restart and regular edge anchor
+
+At maximum eight, A completed [0,500) of 2,632 tasks with zero
+leaves, 204.14 user seconds, CPU cap 1,200, memory 2,000,000 KiB.
+B confirmed zero leaves at maxima 12, 11 and 10 over 1, 43 and
+407 tasks respectively. Maximum nine is still running, CPU cap 900.
+The reference versus buffer-reuse control on [0,100) at maximum
+eight preserved all counts but took 3.71 vs 4.44 user seconds.
+A padded 16-word SIMD variant took 5.72 user seconds. Keep the
+reference pending hard-range timing.
+
+For an 11-regular candidate use an edge to expose a 10 by 10
+K3,3-free block of weight 56 through 62. The first enumeration
+found no profiles at 61 or 62 and found at least one at each
+of 59 and 60. The smaller weights and independent triple-count
+check are active. See docs/z18.md for the proof and NEXT_STEPS.md
+for caps and replay.
