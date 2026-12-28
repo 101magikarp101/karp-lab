@@ -315,20 +315,16 @@ support, and neither could pack enough outside columns.
 For a direct replay build `build/check_z18_load119_wing_finish`
 from the updated verifier, add `--list-cores`, and pipe its
 standard output to `python3 verifiers/z18_load119_core_pack.py`.
-The same oriented generator has 343 profiles at weight 66.
-The packed enumeration finished with 334,037 ordered corners.
-In the first 200,000 corners, the original completion solver
-found 13 load-119 cores. Three had a size-twelve support.
-None packed enough outside columns. The independent
-four-column capacity search and Verifier B confirmed those
-13 cores and the packing result. Verifier B accepts their
-indexed row masks through `build/z18_119_d4_B --cores`.
-The independent corner replay and the remaining core checks
-continue. The four-column checker now propagates a bitset
-when a quadruple reaches capacity. On 2,001 weight-66
-corners it matched the previous nodes and two cores exactly,
-using 2.06 CPU seconds instead of 13.82. Use
-`--corner 11` for the primary completion check.
+The same oriented generator produced 343 profiles at weight 66.
+Both completion checks agreed on all 334,037 corners from the
+packed search, including 18,454 raw cores and 5,848 with a
+size-twelve support. No core packed enough outside columns.
+The column-triple replay of the 66 corner table is in progress.
+Use the [replay commands and digests](docs/z18.md#screening-degree-profiles-by-incident-row-groups).
+The four-column checker propagates a bitset when a quadruple
+reaches capacity. On 2,001 weight-66 corners it matched the
+previous nodes and two cores exactly, using 2.06 CPU seconds
+instead of 13.82.
 
 
 The wing-first enumeration excludes weight 63 on all 153

@@ -1687,3 +1687,8 @@ height-ten screen at 64 and above is in flight.
   The weight-66 packed enumeration found 334,037 corners. The
   first 200,000 produced 13 load-119 cores and zero packs in
   the original completion solver.
+
+- 2026-12-28. Excluded weight 66 using all 343 oriented profiles.
+  The two core searches agreed per corner on 18,454 completions
+  and 5,848 with a size-twelve support. Both packing checks
+  rejected them all.
