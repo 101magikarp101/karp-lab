@@ -16,7 +16,10 @@ make -j4 CXX=g++-16 test
 make z18
 clang++ -std=c++20 -O3 -mcpu=native solvers/z18_rect.cpp -o build/rect
 g++-16 -O3 -std=c++20 -march=native verifiers/z18_rect.cpp -o build/rect2
-python3 verifiers/z18_bound.py
+clang++ -std=c++20 -O3 -mcpu=native solvers/z18_121.cpp -o build/more
+clang++ -std=c++20 -O3 verifiers/z18_profiles.cpp -o build/profiles
+python3 verifiers/z18_199.py
+# Separate benchmark-distance replay (not needed for 199):
 for f in solvers/z18_B_partial.cpp verifiers/z18_prefix.cpp verifiers/z18_union.cpp; do
   clang++ -std=c++20 -O3 -mcpu=native "$f" -o build/$(basename "$f" .cpp)
 done
@@ -30,31 +33,18 @@ python3 verifiers/z18_expand.py runs/z18/maps runs/z18/all --compare runs/z18/fu
 M3 Pro 5P+6E, 18 GiB, 149 GiB free disk, initial memory_pressure -Q 49%
 free. No Linux cgroups. Use single-thread jobs, ~9 concurrent, ~100 MiB
 per union job. GNU for legacy bitset extensions. Avoid -DNDEBUG.
-Both 200 replays passed. Run the additional commands at the end of docs/z18.md for 199. [Paper](paper/z18.pdf) built and inspected.
-Rebuild with make paper. New independent check after compiling rect2 above:
-`build/rect2 restore 9` and `build/rect2 restore 10`. Both codes excluded
-9, ten pending. C3 (6,6) restarted. Flex through 11061 best 12. Next 11062. Paper update to 199 pending.
+[Paper](paper/z18.pdf) and [source](paper/z18.tex) cover 199. Rebuild
+with make paper. See docs/z18.md for the individual proof checks.
 
-1. Highest priority next experiment is Z(17,12) at 121. Run
-   `clang++ -O3 -mcpu=native -std=c++20 solvers/z18_121.cpp -o build/more`
-   then `build/more 9` and `build/more 10`. The pilot before CLI cleanup
-   excluded 9 in 10.93 CPU seconds (2620 cores, single program only).
-   Case 10 stopped at 31 CPU seconds, restart from scratch. Any such
-   matrix has minimum row at least 7 by Z(16,12)<=114 and minimum column
-   9 or 10 by Z(17,11)=112 and averaging. Delete a minimum column.
-   Every remaining six-row must be selected, hence three six-rows
-   cannot already share three columns. Column deficits must fit the
-   remaining weight. Cross-check independently before using either case.
-   A better rectangular cap alone need not improve the square. Couple
-   the degree profiles and load slack at weight 200 (total slack 20).
-2. Seven deletions independently confirmed. See JOURNAL.md. Both C3
-   (9,3) and (6,3) completed without leaves. Restart
-   `build/z18_B_partial 6 6` from scratch (198 pass completed, 197
-   interrupted after about 61 CPU seconds). No general symmetry assumed.
-3. A through 11057, next 11058. B next 12020. Seek new construction
-   methods spanning at least eight rows and columns. Keep A/B/C logs
-   historical, one local investigator, no remote computation. Always
-   update this file in each commit, fetch before pushing origin work.
+1. Both minimum-nine exclusions at weight 121 passed. Minimum ten is
+   independent of the 199 proof. Resume from scratch with
+   `build/more 10` and `build/rect2 restore 10`. The standalone
+   square-ten pilot with distinct supports was superseded. Ignore it.
+2. Seven deletions confirmed. Both passes completed without leaves for
+   C3 (9,3), (6,3) and now (6,6) in z18_B_partial. Other actions remain.
+3. Flex through 11061 best 12. Guided through 11066 best 25. Next 11067. B next 12020.
+   Check candidates with both verifiers as in queue/z18.md.
+   Keep A/B/C logs historical. Fetch before pushing origin work.
 
 ## Completed · Order 207 solved — $M(16) = 209$
 

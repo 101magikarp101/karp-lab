@@ -6,7 +6,7 @@
 \setlength{\parskip}{5pt}
 \begin{document}
 \begin{center}
-{\Large\bfseries At most 200 ones in an $18\times18$ matrix\\[4pt]
+{\Large\bfseries At most 199 ones in an $18\times18$ matrix\\[4pt]
 avoiding an all-one $4\times4$ submatrix}\\[7pt]
 Karp Lab \quad $\cdot$ \quad Computational note \quad $\cdot$ \quad 27 December 2026
 \end{center}
@@ -15,11 +15,10 @@ Karp Lab \quad $\cdot$ \quad Computational note \quad $\cdot$ \quad 27 December 
 with $m$ rows and $n$ columns in which no $s$ distinct rows have ones in
 $t$ common columns. Then
 \[
-\boxed{196\le z(18,18;4,4)\le 200.}
+\boxed{196\le z(18,18;4,4)\le 199.}
 \]
 The lower bound is due to Muhammad Dawood [1]. For the upper bound we
-enumerate smaller rectangles in two ways. The largest search width is
-eleven before restoring one deleted column. We impose no symmetry or
+enumerate smaller rectangles in two ways. We enumerate cores of width at most eleven, then test possible additional columns. We impose no symmetry or
 regularity on the square.
 
 \section*{Counting paths of length two}
@@ -32,7 +31,7 @@ starting at $v$ and ending at a different vertex on its side satisfies
  P(v)=\sum_{u\sim v}(\deg u-1)\le Z(17,d)\le L(d),
  \qquad Z(m,b):=z(m,b;3,4).
 \]
-Here are the caps proved on the next page and the residuals
+Here are the caps proved on page 2 and the residuals
 $h(d)=d(d-1)-L(d)-(13d-145)$.
 \begin{center}\small
 \setlength{\tabcolsep}{3pt}
@@ -111,10 +110,59 @@ the third use of any column four-set. At each of 66,710 core visits branch
 on including or skipping each row until nine are selected or unreachable,
 forbidding the third use of any old column triple among selected rows.
 
+\newpage
+\section*{Why equality at 200 fails}
+Suppose $E=200$. Call $v$ full if $P(v)=L(d_v)$. We bound how many
+vertices can be full, using the same two core enumerations as on page 2.
+
+\textbf{Degree 11.} A full vertex leaves a $17\times11$ core of weight
+112, with minimum row size six by $Z(16,11)\le106$. The remaining
+seven columns miss the vertex and contain $200-112-11=77$ ones.
+Each new column selects rows among the 17. No four selected rows can
+share three old columns. Neither enumeration finds a selection of size
+12, so all seven sizes must be 11. For any two selections, no four
+rows in their intersection may share two old columns.
+
+Across 6,715 core visits in A and 17,425 in B, no seven selections
+meet even these pairwise conditions. A tests single selections by row
+quadruples and pairs by old column pairs. It branches on the largest
+selection index and retains compatible indices at most that large.
+B limits each old column triple to three uses among selected rows.
+It tests a possible twelfth row after the first eleven in index order,
+then builds nondecreasing lists of selections by checking common row
+quadruples against each earlier selection. Both allow repeated selections.
+
+\textbf{Degrees 12 and 13.} At 12 a full core has weight 121, so each
+column has size at least nine by $L(11)$. If a nine exists, remove it.
+In the remaining weight-112 core every size-six row must receive a one
+upon restoration, since $Z(16,12)\le114$. Neither search restores the
+nine. Both enforce that each old column can reach nine and that total
+deficits to nine fit the remaining weight. A rejects triples of size-six
+rows sharing three columns in advance. B forces these rows when choosing
+the nine. The extension tests otherwise follow page 2.
+
+Thus all twelve sizes are at least ten. At 13 the same follows immediately
+from $131-L(12)=10$. In both cases exactly one size is eleven and the
+rest ten. Adding back the vertex, it sees one neighbour of degree 12
+and at least eleven of degree 11. If there are $11\le t\le13$ opposite
+elevens, at most three such full vertices exist on this side. Four would
+share at least $t-4(t-11)\ge5$ neighbours.
+
+\textbf{Final finite sum.} Enumerate nondecreasing lists of 18 degrees
+from 0 to 18 summing to 200 with $\sum h\le20$ (1,007 lists).
+For each ordered pair charge $h$ plus one at degrees 10 through 13
+and $h$ elsewhere. On each side refund the unit for all tens only if
+the ten largest opposite degrees sum to at least 115 and some opposite
+degree is odd: a full ten needs neighbour sum $105+10$. Refund for
+twelves and thirteens only if an opposite twelve and at least eleven
+opposite elevens exist, subject to the joint limit above. This lower
+bound on total slack has minimum 22, contradicting 20. A second
+enumeration by multiplicities finds required loads exceed capacity by
+at least two.
+
 \small
-\textbf{Replay.} See \texttt{docs/z18.md} and \texttt{verifiers/z18\_bound.py}
-for builds, positive controls and exact checks. The exclusions rely on
-executable enumeration.
+\textbf{Replay.} See \texttt{docs/z18.md} for builds and checks.
+The exclusions rely on executable enumeration.
 
 [1] \href{https://leapsinbounds.org/constants/zarankiewicz-18-4/}{Leaps in Bounds, $z(18;4)$},
 checked 27 Dec 2026. The table credits Dawood (196) and Tessera868 (204).

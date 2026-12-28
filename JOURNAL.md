@@ -1089,3 +1089,18 @@ Python profile slack minimum 22, independent C++ load excess minimum 2,
 First square-ten experiment (117 visits) also assumed distinct supports,
 unused. Flex seeds 11058–11061, 180 seconds each, 7 14 12000 .55,
 all stopped at best 12 conflicts. No lower improvement.
+
+## 27 December 2026 MST · Combined replay and construction pilots
+
+All eight jobs in verifiers/z18_199.py passed. Three-page note updated,
+compiled and inspected. C3 (6,6) finished both passes without leaves,
+489.45 user seconds. For the 197 pass the last nonzero depth was
+15 (8 visits). A temporary primary change requiring six rather than
+seven 11-supports at weight 199 also left zero of 6715, unverified.
+
+Guided row-quadruple penalty pilot, native Clang C++20 -O3 on
+solvers/z18_guided.cpp. Arguments seed, blocks, increment, period, file.
+Preliminary 11062 50 3 256 best sampled 39. With incremental checks,
+11063–11066 at 10000 blocks, increment 1–4 respectively, period 256,
+best 25,26,30,30 (56.6–58.5 s). No construction. Full recount every
+16 iterations and on each saved best, including transposed best.
