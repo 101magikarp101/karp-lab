@@ -11,8 +11,8 @@ wings=build/edge65-wings-complete.tsv
 digest=e8f7d6ef75fc4c45e70243e390a15fff661be9e6277a542f875474a8a65311be
 printf '%s  %s\n' "$digest" "$wings" | sha256sum --check --status
 mkdir -p runs/z18
-for ((a=$1; a<$2; a+=256)); do
-    b=$((a+256))
+for ((a=$1; a<$2; a+=64)); do
+    b=$((a+64))
     if ((b>$2)); then b=$2; fi
     out="runs/z18/edge65-${a}-${b}"
     sed -n "$((a+1)),${b}p" "$wings" >"$out.wings"

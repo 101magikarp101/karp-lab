@@ -321,7 +321,7 @@ build/check_z18_load119_wing_finish <build/edge64-corners.in
 
 For weight 63 use wing weight 45 and expect an empty strip list.
 For weight 65, generate the 9,424 representatives of wing
-weight 43 and check them in blocks of 256.
+weight 43 and check them in blocks of at most 64.
 
 ```bash
 python3 verifiers/z18_load119_wings.py 43 --distinct >build/edge65-wings-complete.tsv
