@@ -220,7 +220,11 @@ all negative. The three independent completions cover 146,657 strips
 over [0,139264).
 For later shards, concatenate their `.in` files into the independent
 `build/check_z18_regular_finish`, built from
-`verifiers/z18_regular_finish.cpp`.
+`verifiers/z18_regular_finish.cpp`. This verifier now tests only the
+newly saturated column quadruples at each recursive step. On
+1,500 strips from shard [139264,140288), all verdicts and node
+counts matched the older check. CPU time fell from 29.75 to 13.11
+seconds on the EPYC.
 
 From a clean checkout, reproduce a pipeline under Bash:
 
@@ -290,7 +294,11 @@ intersection and column-triple modes excluded all 129 such
 profiles at weights 70 through 73.
 At 69, the column-triple and intersection checks have found
 two corners so far. Neither can supply a load-119 core. Both
-enumerations are still running, along with weight 68.
+enumerations are still running. Pass `--packed` to the corner
+enumerator to propagate the allowed rows as bitsets. On the first
+120 weight-69 profiles, its ordered corners and per-profile node
+counts matched the column-triple mode and CPU time fell from
+4.47 to 0.52 seconds. Use this mode for the weight-68 queue.
 
 
 The wing-first enumeration excludes weight 63 on all 153

@@ -15,12 +15,16 @@ std::vector<int> subsets[limit];
 constexpr int quadCount = 2380, rowCount = 12376, words = (rowCount + 63) / 64;
 using Candidates = std::array<std::uint64_t, words>;
 std::array<Candidates, quadCount> omitQuad{};
+std::array<Mask, quadCount> quadMasks{};
 std::array<Mask, rowCount> fullRows{};
 
 void prepare() {
     int used = 0;
     for (Mask q = 0; q < limit; ++q)
-        if (std::popcount(q) == 4) id[q] = used++;
+        if (std::popcount(q) == 4) {
+            id[q] = used;
+            quadMasks[used++] = q;
+        }
     int row = 0;
     for (Mask m = 0; m < limit; ++m) {
         if (std::popcount(m) < 10 || std::popcount(m) > 11) continue;
@@ -44,6 +48,7 @@ struct Check {
     std::array<int, width> needed{};
     std::array<unsigned char, quadCount> loads{};
     std::vector<Mask> buffers[8];
+    std::vector<Mask> saturated[8];
     std::uint64_t nodes = 0;
 
     bool canAdd(Mask row) {
@@ -67,7 +72,17 @@ struct Check {
         auto& live = buffers[left-1];
         live.clear();
         for (Mask row : buffers[left]) {
-            if ((row & required) != required || (row & banned) || !canAdd(row)) continue;
+            if ((row & required) != required || (row & banned)) continue;
+            // The parent already removed rows containing any earlier
+            // saturated quadruple. Only the latest ones can matter.
+            bool legal = true;
+            for (Mask quad : saturated[left]) {
+                if ((row & quad) == quad) {
+                    legal = false;
+                    break;
+                }
+            }
+            if (!legal) continue;
             live.push_back(row);
             for (Mask m = row; m; m &= m-1) ++frequencies[std::countr_zero(m)];
         }
@@ -79,7 +94,10 @@ struct Check {
         if (pivot < 0) throw std::logic_error("missing pivot");
         for (Mask row : live) {
             if (!(row >> pivot & 1)) continue;
-            for (int i : subsets[row]) ++loads[i];
+            auto& newlySaturated = saturated[left-1];
+            newlySaturated.clear();
+            for (int i : subsets[row])
+                if (++loads[i] == 3) newlySaturated.push_back(quadMasks[i]);
             for (Mask m = row; m; m &= m-1) --needed[std::countr_zero(m)];
             if (search(left-1)) return true;
             for (Mask m = row; m; m &= m-1) ++needed[std::countr_zero(m)];
