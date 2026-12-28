@@ -1681,3 +1681,9 @@ height-ten screen at 64 and above is in flight.
   20 cores across the 3,711 corners. Both packing checks rejected
   the required excess of seven. The column-triple replay of the
   corner enumeration continues.
+
+- 2026-12-28. The independent weight-67 corner replay matched
+  all 211 profile receipts and all 3,711 corners byte for byte.
+  The weight-66 packed enumeration found 334,037 corners. The
+  first 200,000 produced 13 load-119 cores and zero packs in
+  the original completion solver.
