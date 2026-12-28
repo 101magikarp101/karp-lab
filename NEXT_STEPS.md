@@ -42,8 +42,8 @@ with make paper. See docs/z18.md for the individual proof checks.
    The four-page paper includes the exact rectangle and parity proof.
    The 120 example cannot extend (see Any eleven neighbours). For a
    degree-twelve vertex of load 120 test minimum core column nine or
-   ten. Also try width ten, weight 105, requiring two size-11 selections
-   instead of five in both square checks. No such experiment needed for 199.
+   ten. See docs/z18.md for the conditional 198 argument and width-ten
+   builds. At 105 both checks passed, at 104 B first 7 pending.
 2. Seven deletions confirmed. Both passes completed without leaves for
    C3 (9,3), (6,3) and now (6,6) in z18_B_partial. Other actions remain.
 3. Flex through 11061 best 12. Guided through 11066 best 25. Symmetric through 11072 best 14. Smaller traces through 11076 best 14. Walk through 11080 failed. Next 11081. B next 12020.

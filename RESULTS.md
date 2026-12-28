@@ -188,3 +188,6 @@ vertex, by the [four-selection exclusion](docs/z18.md#stronger-degree-eleven-che
 **Z(17,12)=120**, forbidding three rows and four columns. The
 [certificate](verifiers/z18_bound.py) and [two checks](docs/z18.md#exact-z1712120-and-a-second-proof-of-199)
 give a second derivation of the square bound by parity.
+
+For every improvement on 196, any ten neighbours have combined load
+at most 104, by [two support enumerations](docs/z18.md#width-ten-replay).

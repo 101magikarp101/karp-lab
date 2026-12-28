@@ -1158,3 +1158,15 @@ of this example ruled out by the any-eleven argument in docs/z18.md.
 Exploratory 16 by 10 found weights 99 and 100 (build/rect, 9.75 and
 0.48 user seconds). Not used as bounds. Testing two compatible size-11
 selections on weight-105 cores with width ten, no result assumed.
+
+## 27 December 2026 MST · Ten neighbours
+
+Both rectangular codes exclude (16,10,101). A weight 100 example
+is the first sixteen masks of the saved (17,10,105) example. Both new
+ten-neighbour programs exhaust 105 with zero large supports across
+117 visits (14.30/21.55 user s). Earlier primary two-selection
+pilot also passed (125.34 s); slower pilot variants retired.
+At 104 A visited 97560,4,0,0 terminal cores by maximum degree
+7,8,9,10 (209.53,11.48,0.36,<0.01 CPU s). 62773 had support but
+none packed five units of excess. B confirmed degrees 8 through 10.
+Degree 7 pending. No exclusion at weight 199 claimed yet.
