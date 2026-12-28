@@ -26,3 +26,17 @@ jobs = [
 with ThreadPoolExecutor(max_workers=4) as pool:
     list(pool.map(check, jobs))
 print('PASS upper 199')
+
+# Second proof of 199, replacing the final profile enumeration.
+jobs = [
+    (['build/parts',str(i)], f'branch {i} excluded |') for i in range(1,8)
+] + [
+    (['build/independent',str(i)], f'{i} excluded |') for i in (4,5)
+]
+with ThreadPoolExecutor(max_workers=4) as pool:
+    list(pool.map(check, jobs))
+caps = [0,17,34,51,53,61,71,81,90,96,105,111,120,130,140,150,160,170,180]
+gaps = [2*(d*(d-1)-c)-27*d+300 for d,c in enumerate(caps)]
+if min(gaps)<0 or [i for i,g in enumerate(gaps) if not g] != [10,12]:
+    raise RuntimeError(gaps)
+print('PASS Z(17,12)<=120 and parity proof of 199',gaps)

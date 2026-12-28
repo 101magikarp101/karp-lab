@@ -1132,3 +1132,18 @@ Stopped the unused distinct-support secondary square-ten pilot after
 about 13 CPU minutes. Added optional branch selection and candidate
 availability bounds to the direct 121 check. Unsplit original still
 running separately. Began independent seven-deletion replay.
+
+## 27 December 2026 MST · Exact rectangle
+
+Minimum ten at 121 excluded for all seven marked cases (52.04,
+30.55,44.01,43.27,24.46,26.39,24.01 user seconds) and independently
+for the two unmarked intersection sizes (11.04,56.72 s). Deterministic.
+Retired old more/restore 10 and pre-pruning regular runs at about
+20,20,9 CPU minutes. No inference from interruptions.
+
+Temporary fixed-margin row-switch annealing (seed 120, 100 restarts
+of 200000 proposals, columns all tens) stalled at excess two. Instead
+enumerate weight 112 as for minimum nine, restore eight with no forced
+rows and no forced-triple prune. Tenth terminal visit gave weight 120.
+Saved masks independently checked: max triple intersection three and
+max quadruple multiplicity two. This also yields the parity proof.

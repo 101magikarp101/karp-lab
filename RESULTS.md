@@ -184,3 +184,7 @@ This is a computational bound. Neither endpoint is known here to be sharp.
 
 Any matrix improving 196 has load at most 111 at every degree-eleven
 vertex, by the [four-selection exclusion](docs/z18.md#stronger-degree-eleven-check).
+
+**Z(17,12)=120**, forbidding three rows and four columns. The
+[certificate](verifiers/z18_bound.py) and [two checks](docs/z18.md#exact-z1712120-and-a-second-proof-of-199)
+give a second derivation of the square bound by parity.

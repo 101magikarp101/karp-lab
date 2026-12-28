@@ -18,6 +18,8 @@ clang++ -std=c++20 -O3 -mcpu=native solvers/z18_rect.cpp -o build/rect
 g++-16 -O3 -std=c++20 -march=native verifiers/z18_rect.cpp -o build/rect2
 clang++ -std=c++20 -O3 -mcpu=native solvers/z18_121.cpp -o build/more
 clang++ -std=c++20 -O3 verifiers/z18_profiles.cpp -o build/profiles
+clang++ -O3 -mcpu=native -std=c++20 solvers/z18_regular.cpp -o build/parts
+g++-16 -O3 -march=native -std=c++20 verifiers/z18_regular.cpp -o build/independent
 python3 verifiers/z18_199.py
 # Separate benchmark-distance replay (not needed for 199):
 for f in solvers/z18_B_partial.cpp verifiers/z18_prefix.cpp verifiers/z18_union.cpp; do
@@ -36,10 +38,10 @@ per union job. GNU for legacy bitset extensions. Avoid -DNDEBUG.
 [Paper](paper/z18.pdf) and [source](paper/z18.tex) cover 199. Rebuild
 with make paper. See docs/z18.md for the individual proof checks.
 
-1. Both minimum-nine exclusions at weight 121 passed. Minimum ten is
-   independent of the 199 proof. Also compile solvers/z18_regular.cpp and run without arguments, or split 1–7 as in docs/z18.md. Parts 3,4,6,7 started. Resume from scratch with
-   `build/more 10` and `build/rect2 restore 10`. The standalone
-   square-ten pilot with distinct supports was superseded. Ignore it.
+1. Z(17,12)=120. Both minimum cases excluded twice. See docs/z18.md.
+   The older restore-10 pilots were superseded. Rebuild the paper with
+   the exact rectangle and parity argument. Next investigate extensions
+   of the weight-120 example in verifiers/z18_bound.py.
 2. Seven deletions confirmed. Both passes completed without leaves for
    C3 (9,3), (6,3) and now (6,6) in z18_B_partial. Other actions remain.
 3. Flex through 11061 best 12. Guided through 11066 best 25. Symmetric through 11072 best 14. Smaller traces through 11076 best 14. Walk through 11080 failed. Next 11081. B next 12020.
