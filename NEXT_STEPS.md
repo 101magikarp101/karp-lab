@@ -42,6 +42,20 @@ passed the excess-four relaxation. Enumerate this branch with
 `build/anchor197 103 7 1 197 --list-cores` and
 `build/check_anchor197 103 7 197 --list-cores`. An admissible
 packing at this stage still needs a full-square completion.
+Compile `solvers/z18_complete_ten.cpp` and run
+`build/z18_complete_ten runs/z18/candidate197.txt 3000000 <cores.tsv`.
+The [first checked prefixes](experiments/z18/load103-completion-prefix.tsv)
+returned no completions. Use only complete 17-mask lines from a
+partial enumeration. A per-core `unknown` needs another check.
+
+A separate route starts with eleven neighbours of load 110.
+Compile `solvers/z18_anchor_mt.cpp` with `-DELEVEN` and run
+`build/eleven197 110 8 1 197 --min-column 7` before tackling the
+maximum-seven branch. Every column has at least seven marks
+because removing it leaves a ten-neighbour core of load at
+most 103. The primary runs at maximum sizes 9–11 were empty.
+The primary enumerator accepts `--tasks begin end` for
+half-open ranges of its deterministic depth-four table.
 
 ### Earlier upper-bound computations
 

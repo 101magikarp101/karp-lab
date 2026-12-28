@@ -22,8 +22,8 @@ constexpr int SPLIT_DEPTH = 4;
 using Set = array<unsigned long long, words>;
 using Pool = array<Set, width + 1>;
 vector<U> masks[width + 1];
-Pool avoid4[limit], canon[limit];
-int need, first, floorRow;
+Pool avoid4[limit], canon[limit], containing[limit];
+int need, first, floorRow, minColumn;
 bool listCores;
 
 struct Task {
@@ -31,10 +31,12 @@ struct Task {
     int weight, high, start;
     U ties;
     Pool pool;
+    std::array<int, width> columns;
 };
 
 struct Worker {
     U rows[17], cols[width], blocked[17][17][17];
+    std::array<int, width> columns{};
     vector<U> options;
     long long nodes[18]{}, passed = 0, packed = 0;
 
@@ -111,11 +113,23 @@ struct Worker {
                atomic<bool>& stop) {
         if (stop.load(memory_order_relaxed)) return false;
         ++nodes[n];
+        U required = 0;
+        if (minColumn) {
+            int deficit = 0;
+            for (int j = 0; j < width; ++j) {
+                int needHere = minColumn - columns[j];
+                if (needHere > 17 - n) return false;
+                if (needHere == 17 - n) required |= 1u << j;
+                deficit += std::max(0, needHere);
+            }
+            if (deficit > weight) return false;
+        }
         if (n == 17) {
             if (!complete()) return false;
             if (!listCores) return true;
             ++packed;
             for (int i = 0; i < 17; ++i) cout << rows[i] << (i == 16 ? '\n' : ' ');
+            cout.flush();
             return false;
         }
         int left = 17 - n, low = (weight + left - 1) / left;
@@ -125,6 +139,7 @@ struct Worker {
             int begin = n && d == popcount(rows[n - 1]) ? start : 0;
             for (int w = begin / 64; w < words; w++) {
                 auto bits = pool[d][w] & canon[ties][d][w];
+                if (required) bits &= containing[required][d][w];
                 if (w == begin / 64) bits &= ~0ULL << (begin % 64);
                 for (; bits; bits &= bits - 1) {
                     int k = w * 64 + countr_zero(bits);
@@ -139,8 +154,12 @@ struct Worker {
                         for (int v = floorRow; v <= upper; v++)
                             for (int j = 0; j < words; j++) next[v][j] &= avoid4[common][v][j];
                     }
+                    if (minColumn)
+                        for (U b = m; b; b &= b - 1) ++columns[countr_zero(b)];
                     if (visit(n + 1, weight - d, d, k, ties & ~(m ^ (m << 1)), next, stop))
                         return true;
+                    if (minColumn)
+                        for (U b = m; b; b &= b - 1) --columns[countr_zero(b)];
                 }
             }
         }
@@ -151,6 +170,7 @@ struct Worker {
 long long prefixNodes[18]{};
 vector<Task> tasks;
 U prefixRows[SPLIT_DEPTH];
+std::array<int, width> prefixColumns{};
 
 void collect(int n, int weight, int high, int start, U ties, const Pool& pool) {
     if (n == SPLIT_DEPTH) {
@@ -182,15 +202,35 @@ void collect(int n, int weight, int high, int start, U ties, const Pool& pool) {
                     for (int v = floorRow; v <= upper; v++)
                         for (int j = 0; j < words; j++) next[v][j] &= avoid4[common][v][j];
                 }
+                if (minColumn)
+                    for (U b = m; b; b &= b - 1) ++prefixColumns[countr_zero(b)];
                 collect(n + 1, weight - d, d, k, ties & ~(m ^ (m << 1)), next);
+                if (minColumn)
+                    for (U b = m; b; b &= b - 1) --prefixColumns[countr_zero(b)];
             }
         }
     }
 }
 
 int main(int argc, char** argv) {
-    listCores = argc > 1 && string_view(argv[argc - 1]) == "--list-cores";
-    if (listCores) --argc;
+    std::size_t startTask = 0, endTask = 0;
+    bool range = false;
+    while (argc > 3) {
+        std::string_view last = argv[argc - 1];
+        if (last == "--list-cores") {
+            listCores = true;
+            --argc;
+        } else if (argc >= 5 && std::string_view(argv[argc - 2]) == "--min-column") {
+            minColumn = stoi(argv[argc - 1]);
+            if (minColumn < 0 || minColumn > 17) return 2;
+            argc -= 2;
+        } else if (argc >= 6 && std::string_view(argv[argc - 3]) == "--tasks") {
+            startTask = stoull(argv[argc - 2]);
+            endTask = stoull(argv[argc - 1]);
+            range = true;
+            argc -= 3;
+        } else break;
+    }
     if (argc < 3 || argc > 5) return 2;
     int target = stoi(argv[1]);
     first = stoi(argv[2]);
@@ -207,13 +247,19 @@ int main(int argc, char** argv) {
         if (d < floorRow) continue;
         int k = masks[d].size();
         masks[d].push_back(m);
+        if (minColumn)
+            for (U subset = m; subset; subset = (subset - 1) & m)
+                containing[subset][d][k / 64] |= 1ULL << (k % 64);
         for (U t = 0; t < limit; t++) {
             if (popcount(t & m) < 4) avoid4[t][d][k / 64] |= 1ULL << (k % 64);
             if (!(t & m & ~(m << 1))) canon[t][d][k / 64] |= 1ULL << (k % 64);
         }
     }
     collect(0, target, width, 0, limit - 2, avoid4[0]);
-    atomic<size_t> nextTask{0};
+    if (!range) endTask = tasks.size();
+    if (startTask > endTask || endTask > tasks.size()) return 2;
+    if (range) cerr << "tasks [" << startTask << ',' << endTask << ") of " << tasks.size() << endl;
+    atomic<size_t> nextTask{startTask};
     atomic<bool> found{false};
     vector<Worker> workers(nthreads);
     vector<thread> pool;
@@ -224,9 +270,10 @@ int main(int argc, char** argv) {
             auto& wk = workers[t];
             while (!found.load(memory_order_relaxed)) {
                 size_t idx = nextTask.fetch_add(1, memory_order_relaxed);
-                if (idx >= tasks.size()) break;
+                if (idx >= endTask) break;
                 const auto& tk = tasks[idx];
                 copy(tk.rows, tk.rows + SPLIT_DEPTH, wk.rows);
+                wk.columns = tk.columns;
                 if (wk.visit(SPLIT_DEPTH, tk.weight, tk.high, tk.start, tk.ties, tk.pool, found)) {
                     if (!found.exchange(true)) {
                         copy(wk.rows, wk.rows + 17, witness);

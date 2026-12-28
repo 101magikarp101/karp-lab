@@ -1720,3 +1720,8 @@ height-ten screen at 64 and above is in flight.
   completion checks rejected both sets. At weight 197 the
   ten-neighbour cap is now 103. Both preliminary checks for
   load 103 excluded maximum row sizes eight through ten.
+
+- Started both maximum-seven enumerations at load 103. Of
+  their first 120 and 60 cores, every one had an outside
+  excess bound of four and no completion. The new support
+  solver also matched all 194 negative primary controls at 104.
