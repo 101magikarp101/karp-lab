@@ -1479,3 +1479,22 @@ A completed [700,750) range consumed 622.38 user seconds and
 found 1,058 leaves, including 224 with a 12-support, no pack.
 The completed B9 range reached 950, with 598 column-feasible
 leaves, no pack. Further ranges are in flight.
+
+## 2026-12-28 · The first 58-one block exclusion
+
+The second corner program matched the complete 59 and 60 ordered
+lists byte for byte, in 6.897 and 0.854 user seconds respectively.
+At 58 the first profile screen had ten viable profiles. Exhaustive
+enumeration on those profiles gave 179 blocks in 3.150 user
+seconds and direct maps grouped them into 47 types. Replay with
+verifiers/z18_edge_group.py. The independent program remains
+active on all 5,778 profiles.
+
+The row-based strip enumerator completed all 47 in 3.146 user
+seconds, finding 13,160 strips. Native completion rejected all
+of them in 4.721 user seconds at 198 and 6.370 user seconds at
+one-defect weight 197. Both completion runs had cap 420 CPU
+seconds and 2,000,000 KiB. Independent strip and completion
+checks are active. This exclusion is provisional until both
+finish. Started all-block enumeration at 57 and 56 on the
+37 and 147 feasible profiles from the first screen.

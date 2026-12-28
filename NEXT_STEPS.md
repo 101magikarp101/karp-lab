@@ -49,7 +49,7 @@ and was stopped after about 950 reported CPU seconds without a
 verdict. Restart using the new ranges. The verifier now also supports
 half-open ranges and per-task receipts, e.g. append 0 100 to its
 arguments for the first one hundred reverse-order tasks.
-The completed B9 range is now [0,950), with 598 leaves and no pack.
+The completed B9 range is now [0,1000), with 598 leaves and no pack.
 The remainder of the [550,1200) queue is active in blocks of 50. The first7
 verifier modes 1, 2 and 0 are queued at lower priority. A padded vector prototype and outside-12 feasibility prototype
 completed [210,220) in about 79 CPU seconds each with zero leaves,
@@ -114,10 +114,16 @@ the cached first-row mode, no solution. The 60-one runs are complete. At corner 
 two programs agree on 386 and 1,296 strips per representative.
 The two 60 representatives are isomorphic, as are the ten 59
 representatives within their weight. Both completion programs
-reject every strip. A second corner-list run is active. For the
+reject every strip. A second corner-list run matched both weights exactly. For the
 regular case only maximum corner weights 56, 57 and 58 remain
-under the completed first corner enumeration. Next finish the
-complete 58-corner enumeration and repeat the strip checks.
+under the completed first corner enumeration. At weight 58 the first enumeration produced 179 blocks from ten
+viable profiles. Their 47 representatives and maps are saved in
+experiments/z18/. The row-based check produced 13,160 strips.
+The first completion search rejected them all both at 198 and in
+the one-defect 197 model. The second corner, strip and completion
+checks for 58 are in progress. Weight-57 and weight-56 corner
+enumerations are running restricted to the profiles found viable
+in the completed first screen.
 
 From a clean checkout, reproduce a pipeline under Bash:
 
