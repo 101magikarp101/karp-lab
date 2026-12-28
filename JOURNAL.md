@@ -1078,3 +1078,14 @@ terminal visits including rejected prefixes, 10.30 and 54.74 user s).
 Second method bounds total column excess over minimum by core weight
 minus eleven times minimum. It forces size-six rows during restoration
 in reverse order. Deterministic, no cutoff. Minimum ten pending.
+
+## 27 December 2026 MST · Excluding 200
+
+Full eleven: 6715 and 17425 core visits, zero possible. Initial packing
+test assumed distinct supports, so discarded it and replayed both with
+repetition, same results. Minimum nine at 121 previously excluded twice.
+Python profile slack minimum 22, independent C++ load excess minimum 2,
+1007 lists each. Deterministic, exhaustive, commands in docs/z18.md.
+First square-ten experiment (117 visits) also assumed distinct supports,
+unused. Flex seeds 11058–11061, 180 seconds each, 7 14 12000 .55,
+all stopped at best 12 conflicts. No lower improvement.

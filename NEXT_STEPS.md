@@ -7,7 +7,7 @@ to `origin work`. Do not post to any other service.
 ## Priority 1 · Balanced Zarankiewicz problem
 
 One investigator, local only. See [plan](PLAN.md), [proof](docs/z18.md)
-and [queue](queue/z18.md). Public comparison 196–204. Two independent enumerations give **196–200**. Replay
+and [queue](queue/z18.md). Public comparison 196–204. Two independent enumerations give **196–199**. Replay
 [the proof](docs/z18.md) including both extension searches. Run
 
 ```sh
@@ -30,10 +30,10 @@ python3 verifiers/z18_expand.py runs/z18/maps runs/z18/all --compare runs/z18/fu
 M3 Pro 5P+6E, 18 GiB, 149 GiB free disk, initial memory_pressure -Q 49%
 free. No Linux cgroups. Use single-thread jobs, ~9 concurrent, ~100 MiB
 per union job. GNU for legacy bitset extensions. Avoid -DNDEBUG.
-Both full proof replays passed. [Paper](paper/z18.pdf) built and inspected.
+Both 200 replays passed. Run the additional commands at the end of docs/z18.md for 199. [Paper](paper/z18.pdf) built and inspected.
 Rebuild with make paper. New independent check after compiling rect2 above:
 `build/rect2 restore 9` and `build/rect2 restore 10`. Both codes excluded
-9, ten pending. C3 (6,6) restarted. Flex seeds 11058–11061 running.
+9, ten pending. C3 (6,6) restarted. Flex through 11061 best 12. Next 11062. Paper update to 199 pending.
 
 1. Highest priority next experiment is Z(17,12) at 121. Run
    `clang++ -O3 -mcpu=native -std=c++20 solvers/z18_121.cpp -o build/more`

@@ -40,6 +40,55 @@ bool complete(int i,int need) {
     return (!minimum || deg[i]>6) && complete(i,need);
 }
 
+bool square;
+long long tested,survive;
+vector<U> candidates;
+// Count old triples while assigning a new column from top to bottom.
+bool selectRows(int i,int need,U set) {
+    if(!need) {
+        candidates.push_back(set);
+        for(;i<M;i++) {
+            bool ok=true;
+            for(int f:fours[mask[i]|2048])
+                if((f&2048) && used[f]==3) { ok=false; break; }
+            if(ok) return true;
+        }
+        return false;
+    }
+    if(M-i<need) return false;
+    auto& list=fours[mask[i]|2048];
+    bool ok=true;
+    for(int f:list) if((f&2048) && used[f]==3) { ok=false; break; }
+    if(ok) {
+        for(int f:list) if(f&2048) used[f]++;
+        bool done=selectRows(i+1,need-1,set|(1u<<i));
+        for(int f:list) if(f&2048) used[f]--;
+        if(done) return true;
+    }
+    return selectRows(i+1,need,set);
+}
+bool compatible(U rows) {
+    for(U a=rows;a;a&=a-1)
+    for(U b=a&(a-1);b;b&=b-1)
+    for(U c=b&(b-1);c;c&=c-1)
+    for(U d=c&(c-1);d;d&=d-1)
+        if(popcount(unsigned(mask[countr_zero(a)]&mask[countr_zero(b)]&
+                             mask[countr_zero(c)]&mask[countr_zero(d)]))>=2) return false;
+    return true;
+}
+bool pack(int start,int left,vector<U>& chosen) {
+    if(!left) return true;
+    for(int i=start;i+left<=int(candidates.size());i++) {
+        bool ok=true;
+        for(U x:chosen) if(!compatible(x&candidates[i])) { ok=false; break; }
+        if(!ok) continue;
+        chosen.push_back(candidates[i]);
+        if(pack(i,left-1,chosen)) return true;
+        chosen.pop_back();
+    }
+    return false;
+}
+
 bool search(int i,int left,const Parts& parts) {
     visits[i]++;
     if(minimum) {
@@ -52,6 +101,13 @@ bool search(int i,int left,const Parts& parts) {
             excess+=max(0,count-minimum);
         }
         if(excess>target-B*minimum) return false;
+    }
+    if(i==M && square) {
+        tested++;
+        candidates.clear();
+        vector<U> chosen;
+        if(selectRows(0,11,0) || pack(0,B==11?7:5,chosen)) survive++;
+        return false;
     }
     if(i==M) return left==0 && (!lift || complete(M,minimum ? minimum : 9));
     auto split=[&](auto&& self,int j,int offset,int need,U m,Parts& next)->bool {
@@ -96,13 +152,21 @@ int main(int argc,char** argv) {
         if(minimum!=9 && minimum!=10) return 2;
         lift=true;
     }
-    if(!lift && argc!=4) return 2;
-    M=lift?16:stoi(argv[1]); B=lift?11:stoi(argv[2]); target=lift?106:stoi(argv[3]);
+    square=argc==3 && string(argv[1])=="square";
+    if(square) {
+        B=stoi(argv[2]);
+        if(B!=10 && B!=11) return 2;
+        M=17; target=B==11?112:105;
+        lift=B==11;
+    }
+    if(!square && !lift && argc!=4) return 2;
+    if(!square) { M=lift?16:stoi(argv[1]); B=lift?11:stoi(argv[2]); target=lift?106:stoi(argv[3]); }
     if(minimum) { M=17; target=121-minimum; }
     assert(M>0 && M<=17 && B>0 && B<=11 && target>0 && target<=M*B);
     for(unsigned i=0;i<4096;i++)
         for(U f=i;f;f=(f-1)&i) if(popcount(f)==4) fours[i].push_back(f);
     bool found=search(0,target,{B});
+    if(square) { cout<<tested<<" cores, "<<survive<<" possible"<<endl; return 0; }
     if(found) for(int i=0;i<M;i++) cout<<mask[i]<<" ";
     cout<<(found?"found":"excluded")<<" |";
     for(int i=0;i<=M;i++) cout<<" "<<visits[i];

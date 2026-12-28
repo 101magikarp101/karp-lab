@@ -41,7 +41,7 @@ be checked without the solvers.
 
 ## Active search
 
-**196 ≤ z(18,18;4,4) ≤ 200.** [Proof and reproduction](docs/z18.md) · [Paper](paper/z18.pdf) · [Research log](queue/z18.md)
+**196 ≤ z(18,18;4,4) ≤ 199.** [Proof and reproduction](docs/z18.md) · [Paper](paper/z18.pdf) · [Research log](queue/z18.md)
 
 ## Research notes
 
