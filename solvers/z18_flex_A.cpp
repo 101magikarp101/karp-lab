@@ -4,10 +4,11 @@
 #include "z18_tabu_A.cpp"
 
 int main(int argc,char**argv) {
-    if(argc!=7) {
-        cerr<<"flex seed seconds output min_lambda max_lambda period\n";
+    if(argc!=7 && argc!=8) {
+        cerr<<"flex seed seconds output min_lambda max_lambda period [overlap_bias]\n";
         return 2;
     }
+    double bias=argc==8?stod(argv[7]):0;
     Worker w;
     w.rng.seed(stoul(argv[1]));
     int seconds=stoi(argv[2]), period=stoi(argv[6]);
@@ -46,6 +47,15 @@ int main(int argc,char**argv) {
         double vmin=-heat*log(-log(w.uniform()));
         Word move=0;
         int gain=0,change=0;
+        // Score overlaps of exactly eight on the selected orientation.
+        // Bitsets classify other lines by their current intersection.
+        Grid cols{};
+        Word group[19]{};
+        if(bias) {
+            cols=transpose(a);
+            for(int j=0;j<18;j++) if(j!=r)
+                group[popcount(a[j]&a[r])]|=1u<<j;
+        }
         auto consider=[&](Word mask,int d) {
             int delta=line.evaluate(a[r]^mask)-old;
             if(!seconds) {
@@ -54,6 +64,20 @@ int main(int argc,char**argv) {
                 if(count44(b)!=e+delta) abort();
             }
             double v=delta+lambda*d-heat*log(-log(w.uniform()));
+            if(bias) {
+                Word removed=mask&a[r],added=mask&~a[r];
+                Word x=removed?cols[countr_zero(removed)]:0;
+                Word y=added?cols[countr_zero(added)]:0;
+                int diff=popcount(group[7]&y&~x)+popcount(group[9]&x&~y)
+                         -popcount(group[8]&(x^y));
+                if(!seconds) {
+                    int direct=0;
+                    for(int j=0;j<18;j++) if(j!=r)
+                        direct+=(popcount(a[j]&(a[r]^mask))==8)-(popcount(a[j]&a[r])==8);
+                    if(direct!=diff) abort();
+                }
+                v+=bias*diff;
+            }
             if(v<vmin) {
                 vmin=v;
                 move=mask;
