@@ -48,6 +48,21 @@ struct Search {
     std::array<int, width> minimum{}, maximum{};
     std::uint64_t nodes = 0, count = 0;
     bool listAll = false;
+    std::array<Pool, limit> compatible;
+    std::array<bool, limit> prepared{};
+
+    // This part of the filter depends only on the fixed wing and
+    // the newly selected column. Reuse it across search prefixes.
+    const Pool& after(Mask m) {
+        auto& pool = compatible[m];
+        if (!prepared[m]) {
+            pool = belowSix[m];
+            for (Mask w : wing)
+                if (std::popcount(w & m) >= 4) retain(pool, belowFour[w & m]);
+            prepared[m] = true;
+        }
+        return pool;
+    }
 
     bool visit(int depth, int weight, int cap, Mask least, const Pool& available) {
         ++nodes;
@@ -81,9 +96,7 @@ struct Search {
                     Mask m = i * 64 + std::countr_zero(bits);
                     corner[depth] = m;
                     Pool next = candidates;
-                    retain(next, belowSix[m]);
-                    for (Mask w : wing)
-                        if (std::popcount(w & m) >= 4) retain(next, belowFour[w & m]);
+                    retain(next, after(m));
                     for (int j = 0; j < depth; ++j)
                         if (std::popcount(corner[j] & m) >= 3)
                             retain(next, belowThree[corner[j] & m]);

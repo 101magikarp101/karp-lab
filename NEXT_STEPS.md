@@ -344,6 +344,12 @@ fell from 9.03 to 2.78 seconds on the EPYC. Two implementations
 of the refined generator agreed on all 9,424 wings at weight 43,
 which took 31.78 seconds with caching.
 
+The strip solver also caches the compatibility filter for each
+column of a fixed wing. On a weight-43 control covering wing
+indices [2829,2850), search nodes matched and CPU time fell
+from 26.03 to 21.70 seconds. A weight-44 control with 98 strips
+gave byte-identical output and receipts.
+
 
 Also test `--pair-five b` for mate sizes b from five to eight.
 This branch requires intersection five with a selected row of size
