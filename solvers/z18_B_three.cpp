@@ -1,6 +1,7 @@
-// Exact lift of balanced C3 quotients, regular action on six triples each side.
+// Exact lift of C3 quotients, regular action on six triples each side.
 #include <algorithm>
 #include <array>
+#include <cstdlib>
 #include <bit>
 #include <bitset>
 #include <iostream>
@@ -17,7 +18,8 @@ struct Family {
     int active;
     vector<Choice> lifts;
 };
-vector<Family> types;
+vector<Family> types, pool[19];
+int degree[6],maxdeg;
 U rows[18];
 Pattern sumcol{},full{};
 int order[6];
@@ -28,9 +30,10 @@ U shift3(U m) {
 }
 
 void generate(Pattern &k,int pos,int left,int threes) {
+    int cap=(18*maxdeg+45-198)/(maxdeg-3)/3;
     if(pos<6) {
         for(int v=3;v>=0;--v) {
-            if(v>left || left-v>3*(5-pos) || (v==3 && threes)) continue;
+            if(v>left || left-v>3*(5-pos) || (v==3 && threes>=cap)) continue;
             k[pos]=v;
             generate(k,pos+1,left-v,threes+(v==3));
         }
@@ -68,7 +71,7 @@ bool valid(int d,U m) {
         U a=m&rows[i];
         for(int j=i-1;j>=0;--j) if(j!=n) {
             U b=a&rows[j];
-            if(popcount(b)>5) return false;
+            if((maxdeg-3)*popcount(b)>18*maxdeg+45-198) return false;
             if(popcount(b)<4) continue;
             for(int l=j-1;l>=0;--l) if(l!=n && popcount(b&rows[l])>3) return false;
         }
@@ -76,48 +79,62 @@ bool valid(int d,U m) {
     return true;
 }
 
-void rec(int d,int ties,int seen) {
+void rec(int d,int ties,int seen,int total) {
     nodes[d]++;
     if(d==6) {
         for(auto m:rows) cout<<bitset<18>(m)<<endl;
         exit(0);
     }
-    for(int i=d?order[d-1]:0;i<int(types.size());i++) {
-        const auto &f=types[i];
-        int next=ties;
-        bool ok=true;
-        for(int j=0;j<6;j++) {
-            int v=f.k[j], s=sumcol[j]+v;
-            if(s>11 || full[j]+(v==3)>1 ||
-               s+2*(5-d)+(d<5 && !full[j] && v!=3)<11) {ok=false;break;}
-            if(j && ((ties>>j)&1)) {
-                if(v>f.k[j-1]) {ok=false;break;}
-                if(v<f.k[j-1]) next^=1<<j;
+    int cap=(18*maxdeg+45-198)/(maxdeg-3)/3;
+    int hi=d ? degree[d-1] : maxdeg;
+    for(int w=min(hi,total);w*(6-d)>=total && (d || w==maxdeg);--w) {
+        degree[d]=w;
+        const auto &types=pool[w];
+        for(int i=(d && w==hi)?order[d-1]:0;i<int(types.size());i++) {
+            const auto &f=types[i];
+            int next=ties;
+            bool ok=true;
+            for(int j=0;j<6;j++) {
+                int v=f.k[j], s=sumcol[j]+v;
+                if(s>maxdeg || full[j]+(v==3)>cap ||
+                   s+2*(5-d)+min(5-d,cap-full[j]-(v==3))<66-5*maxdeg) {ok=false;break;}
+                if(j && ((ties>>j)&1)) {
+                    if(v>f.k[j-1]) {ok=false;break;}
+                    if(v<f.k[j-1]) next^=1<<j;
+                }
             }
-        }
-        if(!ok) continue;
-        order[d]=i;
-        for(int j=0;j<6;j++) {
-            sumcol[j]+=f.k[j];
-            full[j]+=f.k[j]==3;
-        }
-        int old=f.active&seen;
-        int zero=(f.active&~seen)|(old&-old);
-        for(auto [m,nz]:f.lifts) if(!(nz&zero) && valid(d,m))
-            rec(d+1,next,seen|f.active);
-        for(int j=0;j<6;j++) {
-            sumcol[j]-=f.k[j];
-            full[j]-=f.k[j]==3;
-        }
-        if(!d) {
-            cerr<<i;
-            for(auto v:nodes) cerr<<" "<<v;
-            cerr<<endl;
+            if(!ok) continue;
+            order[d]=i;
+            for(int j=0;j<6;j++) {
+                sumcol[j]+=f.k[j];
+                full[j]+=f.k[j]==3;
+            }
+            int old=f.active&seen;
+            int zero=(f.active&~seen)|(old&-old);
+            for(auto [m,nz]:f.lifts) if(!(nz&zero) && valid(d,m))
+                rec(d+1,next,seen|f.active,total-w);
+            for(int j=0;j<6;j++) {
+                sumcol[j]-=f.k[j];
+                full[j]-=f.k[j]==3;
+            }
+            if(!d) {
+                cerr<<i;
+                for(auto v:nodes) cerr<<" "<<v;
+                cerr<<endl;
+            }
         }
     }
 }
-int main() {
+int main(int argc,char **argv) {
+    maxdeg=argc==2 ? atoi(argv[1]) : 11;
+    if(maxdeg<11 || maxdeg>18) return 2;
     Pattern k;
-    generate(k,0,11,0);
-    rec(0,62,0);
+    for(int i=0;i<=maxdeg;i++) {
+        generate(k,0,i,0);
+        pool[i].swap(types);
+    }
+    rec(0,62,0,66);
+    cerr<<"total";
+    for(auto v:nodes) cerr<<" "<<v;
+    cerr<<endl;
 }
