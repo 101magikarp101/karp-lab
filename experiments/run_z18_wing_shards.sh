@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run from the repository root with the weight-43 wing table and both solvers built.
+# Run from the repository root with the weight-43 wing table and core solvers built.
 set -euo pipefail
 if (( $# != 2 )) || [[ ! "$1" =~ ^(0|[1-9][0-9]*)$ || ! "$2" =~ ^[1-9][0-9]*$ ]] ||
    (( $1 >= $2 || $2 > 9424 )); then
@@ -23,8 +23,16 @@ for ((a=$1; a<$2; a+=64)); do
     build/check_z18_load119_wing_finish <"$out.corners" >"$out.finish"
     test "$(wc -l <"$out.finish")" -eq "$(wc -l <"$out.corners")"
     if awk '$3 {found=1} END {exit !found}' "$out.finish"; then
-        echo "Surviving corner in $out" >&2
-        exit 3
+        build/check_z18_load119_wing_finish --list-cores <"$out.corners" \
+            >"$out.cores" 2>"$out.core.log"
+        build/z18_119_d4 8 1 0 1 --corner 11 <"$out.corners" >"$out.A"
+        if awk '$4 {found=1} END {exit !found}' "$out.A"; then
+            echo "Surviving packing in $out" >&2
+            exit 3
+        fi
+        diff -u <(awk '{print $1,$2}' "$out.A") <(awk '{print $1,$3}' "$out.core.log")
+        build/check_z18_119_d4_B --cores <"$out.cores" >"$out.B"
+        test "$(wc -l <"$out.B")" -eq "$(wc -l <"$out.cores")"
     fi
     printf '%s\t%s\t%s\t%s\n' "$a" "$b" "$(wc -l <"$out.strips")" "$(wc -l <"$out.corners")"
 done

@@ -357,8 +357,12 @@ The shard script checks the wing table against its SHA-256 digest.
 Read [the completed ranges](experiments/z18/edge65-ranges.tsv)
 and choose an uncovered interval. A receipt includes strip count
 and the number of distinct corner row lists after stripping the wing.
-If a corner survives, retain its input and run the original
-`--corner 11` search on it.
+If a corner survives the raw-core check, the shard script enumerates
+its extensions and runs both packing checks before writing a
+receipt. Build `build/z18_119_d4` and `build/check_z18_119_d4_B`
+for this step. The [first surviving raw cores](experiments/z18/load119-edge65-9152-9216-cores.tsv)
+were the three extensions of one corner in [9152,9216).
+Both packing checks rejected all three.
 
 The generator now caches row-choice orbits and separates columns
 by their sizes and pairwise intersection counts before checking
