@@ -38,12 +38,15 @@ per union job. GNU for legacy bitset extensions. Avoid -DNDEBUG.
 [Paper](paper/z18.pdf) and [source](paper/z18.tex) cover 199. Rebuild
 with make paper. See docs/z18.md for the individual proof checks.
 
-1. Z(17,12)=120. Both minimum cases excluded twice. See docs/z18.md.
-   The four-page paper includes the exact rectangle and parity proof.
-   The 120 example cannot extend (see Any eleven neighbours). For a
-   degree-twelve vertex of load 120 test minimum core column nine or
-   ten. See docs/z18.md for the conditional 198 argument and width-ten
-   builds. Both 104 and 105 passed. The width-eleven pack is the remaining requirement for 198. See the shorter finish in docs/z18.md. At maximum seven B passed and A remains in progress. Width twelve optional.
+1. **Certified: $196 \le z(18,18;4,4) \le 198$** (`verifiers/z18_199.py` + `verifiers/z18_198.py`).
+   Additionally, for any $E \ge 197$, $P(11) \le 110$ and $P(12) \le 119$
+   (all $17\times12$ weight-120 regular cores for $q=1..9$ independently
+   excluded by `solvers/z18_twelve_mt.cpp` and `verifiers/z18_twelve_mt.cpp`).
+   For any hypothetical $E = 198$ square, $P(10)=103, P(11)=110, P(12)=119$
+   everywhere and both sides have degree sequence $[10^k, 11^{18-2k}, 12^k]$
+   with $k \in \{0, 3, 4, 5, 6, 7, 8, 9\}$. Next upper-bound target: exclude
+   $k = 0$ (11-regular $18\times18$) and $k = 3..9$ (starting with $k=3$,
+   where the $10\text{-row} \times 12\text{-col}$ block is forced to be $K_{3,3}$).
 2. Seven deletions confirmed. Both passes completed without leaves for
    C3 (9,3), (6,3) and now (6,6) in z18_B_partial. Other actions remain.
 3. Flex through 11061 best 12. Guided through 11066 best 25. Symmetric through 11072 best 14. Smaller traces through 11076 best 14. Walk through 11080 failed. Metal 11081–11083 checked. 11084 launched. See docs/z18.md. B next 12020.

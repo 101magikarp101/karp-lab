@@ -208,11 +208,28 @@ Computational bound; no priority claim.
 
 ### Stronger local bounds for weights 197 and 198
 
-- **Any improvement on 196 ($E \ge 197$)**: every eleven neighbours have
-  combined load at most **110** (both `eleven_mt` and `pilot_eleven197`
-  exclude load 111 with required outside excess $\ge 5$ across all
-  maximum row degrees 7 through 11).
-- **Any weight-198 square ($E \ge 198$)**: every ten neighbours have
-  combined load at most **103** (both `pilot_ten198` and `pilot_ten198_B`
-  exclude load 104 with required outside excess $\ge 4$ across all
-  maximum row degrees 7 through 10).
+- **Any improvement on 196 ($E \ge 197$)**:
+  - Every eleven neighbours have combined load at most **110** (both
+    `eleven_mt` and `pilot_eleven197` exclude load 111 with required
+    outside excess $\ge 5$ across all maximum row degrees 7 through 11).
+  - Every twelve neighbours have combined load at most **119** (and by
+    column deletion, $P(d) \le \lfloor 119d/12 \rfloor$ for $d \ge 12$,
+    so $P(13) \le 128$): any weight-120 core of 12 neighbours must have
+    all 12 columns of size 10 (by $P(11) \le 110$), row sizes in
+    $\{6,7,8\}$ with $q \in \{1,\dots,9\}$ eights, and both
+    `solvers/z18_twelve_mt.cpp` and `verifiers/z18_twelve_mt.cpp`
+    independently exclude **every** such $17\times12$ weight-120 core
+    across all $q = 1..9$ (`NO_CORE`).
+- **Any hypothetical weight-198 square ($E = 198$)**:
+  - Every ten neighbours have combined load at most **103** (both
+    `pilot_ten198` and `pilot_ten198_B` exclude load 104 with required
+    outside excess $\ge 4$ across all maximum row degrees 7 through 10).
+  - Consequently $d(d-1) - P(v) - (13d - 143) \ge 0$ for every vertex,
+    with equality only at $d \in \{10, 11, 12\}$ and exact loads
+    $P(10) = 103$, $P(11) = 110$, $P(12) = 119$.
+  - From $P(v) = 10d_v + (n_{12}(v) - n_{10}(v))$, every 10-vertex has
+    $n_{12}(v) - n_{10}(v) = 3$, every 11-vertex has
+    $n_{12}(v) = n_{10}(v)$, and every 12-vertex has
+    $n_{10}(v) - n_{12}(v) = 1$. Both sides have the exact same degree
+    sequence $[10^k, 11^{18-2k}, 12^k]$ with
+    $k \in \{0, 3, 4, 5, 6, 7, 8, 9\}$ ($k = 1, 2$ impossible).

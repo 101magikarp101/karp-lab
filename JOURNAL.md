@@ -1280,3 +1280,31 @@ Updated `README.md`, `RESULTS.md`, `docs/z18.md`, `NEXT_STEPS.md`, and
 - **10-thread `twelve_mt`** confirmed `q=4, 3, 2` have zero 17x12
   weight-120 cores with all columns of size 10 (1.28 s, 11.43 s, 3m49s
   vs 17m21s single-threaded); `q=1` running.
+
+## 27 December 2026 MST · All 17x12 weight-120 regular cores excluded (q=1..9)
+
+Both `solvers/z18_twelve_mt.cpp` (A) and `verifiers/z18_twelve_mt.cpp` (B)
+ran 10-thread exhaustive searches and returned `NO_CORE` for every
+$q \in \{1,\dots,9\}$ (17x12, weight 120, all 12 columns of size 10,
+row sizes $q$ eights, $18-2q$ sevens, $q-1$ sixes):
+
+- `q=1`: A 2.03 s (depth-15: 29, depths 16-17: 0); B 27.96 s (depth-15: 29, depths 16-17: 0).
+- `q=2`: A 3m49s (depth-15: 24, depths 16-17: 0); B 7m36s (depth-15: 26, depths 16-17: 0).
+- `q=3`: A 11.43 s (depth-13: 4250, depths 14-17: 0); B 41.06 s (depth-13: 4238, depths 14-17: 0).
+- `q=4`: A 1.28 s (depth-12: 1670, depths 13-17: 0); B 5.22 s (depth-12: 1639, depths 13-17: 0).
+- `q=5..9`: both `NO_CORE` (<1 s each).
+
+Hence for **any $E \ge 197$**, $P(12) \le 119$ and $P(13) \le 128$.
+For **any $E = 198$ square**, every vertex has degree in $\{10,11,12\}$
+with exact loads $(103, 110, 119)$, and both sides have the identical
+degree sequence $[10^k, 11^{18-2k}, 12^k]$ for
+$k \in \{0, 3, 4, 5, 6, 7, 8, 9\}$ ($k=1,2$ ruled out since each
+10-vertex needs $n_{12}(v)-n_{10}(v)=3$).
+
+### Metal GPU v4 charging speed & CPU probes
+- `gpu197v4` seed `11101` (16384x524288, period 262144, mode 1, gap<=6):
+  304.48 s GPU / 308.42 s wall (**28.21M chain-steps/s**, **29.93M**
+  steady-state, +12-14% off low-power mode), best 12.
+- CPU probes: 11-regular 18x18 (`build/reg11`, 3 seeds, 200k steps)
+  best 32; transpose-symmetric SA (`build/sym196`, 30M steps in 5.3 s)
+  best 17 at 196 and 22 at 197.
