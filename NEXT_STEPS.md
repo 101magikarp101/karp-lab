@@ -48,8 +48,8 @@ B for maximum nine is active. A padded vector prototype and outside-12 feasibili
 completed [210,220) in about 79 CPU seconds each with zero leaves,
 already covered by the first 500. The buffer-reuse comparison was
 stopped to give CPU time to new ranges. Continue the uncovered ranges
-of A after those benchmarks. The preliminary single-swap run covers [500,1000) in blocks of 50
-as resources allow. The committed full canonical rule keeps 1,233
+of A after those benchmarks. The single-swap run completed [500,700) in four blocks, with
+40 leaves and no pack. It continues from 700 in blocks of 50. The committed full canonical rule keeps 1,233
 of 2,632 depth-four tasks. It uses the same original indices and
 prints completed-task receipts. Example restart commands:
 
@@ -58,7 +58,7 @@ mkdir -p build runs/z18
 g++ -O3 -march=native -std=c++20 -pthread solvers/z18_119_d4.cpp -o build/z18_119_d4
 g++ -O3 -march=native -std=c++20 -pthread verifiers/z18_119_d4_B.cpp -o build/z18_119_d4_B
 (ulimit -t 900 -v 2000000; time build/z18_119_d4_B 9 1) >runs/z18/B9.log 2>&1
-(ulimit -t 900 -v 2000000; time build/z18_119_d4 8 1 500 550 --canonical) >runs/z18/A8-500-550.log 2>&1
+(ulimit -t 900 -v 2000000; time build/z18_119_d4 8 1 700 750 --canonical) >runs/z18/A8-700-750.log 2>&1
 ```
 
 Count only completed half-open ranges. For the 11-regular case, use
@@ -108,6 +108,10 @@ ordered representatives before testing strips at lower weights.
    For any hypothetical $E = 198$ square, $P(10)=103, P(11)=110, P(12)=119$
    everywhere and both sides have degree sequence $[10^k, 11^{18-2k}, 12^k]$
    with $k \in \{0, 3, 4, 5, 6, 7\}$.
+   For k=7, replay python3 verifiers/z18_k7_middle.py. The four
+   degree-11 rows and columns have only four possible middle blocks.
+   The incident strips reduce to at most 20,512 partial matrices.
+   See docs/z18.md and consider an exact completion search.
    - **Degree-12 load-119 progress (Solver A complete for `first != 8`; Verifier B pending)**:
      - `first = 12, 11, 10, 9` (`solvers/z18_119_d4.cpp`, exact $d \ge 4$): EXCLUDED (0.32 s for 10–12; 1m12.7s / 1,473 cores for 9).
      - `first = 7` (all 17 rows size 7): EXCLUDED via $K_{3,3}$-free column decomposition (`solvers/z18_119_first7_pair6.cpp` 7.1 s; `solvers/z18_119_first7_col11.cpp` 16.8 s; `solvers/z18_119_first7_col10.cpp` 4m23.9s).

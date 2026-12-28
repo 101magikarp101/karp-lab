@@ -1384,3 +1384,18 @@ The lightweight buffer-reuse comparison was interrupted.
 Regular weight-57 first search: 37 feasible degree profile pairs
 out of 11,026. Results at 56 are pending. The first full-corner
 Z3 attempt timed out. The QF_FD configuration is also running.
+
+## 2026-12-28 · The middle block when k is seven
+
+The degree-11 block has margins (3,1,1,1) or (3,3,3,1), two
+types each. With independently sorted outer degree classes, its
+four incident strips have four or ten types each respectively.
+The explicit Python enumeration confirmed the analytical counts.
+This gives at most 20,512 partial matrices before the outer
+14 by 14 block. No exclusions from completion yet.
+
+The maximum-eight single-swap search exhausted [500,700), with
+49 selected tasks and 40 leaves, all in [500,550), no pack. The
+exact prefix check replayed [0,100), 77 selected, zero leaves.
+Full-margin Z3 returned unknown at both weight-60 corners on
+default settings (120 seconds per check). QF_FD is still active.
