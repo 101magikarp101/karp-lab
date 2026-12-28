@@ -1,0 +1,251 @@
+// Exact 10-thread solver for E=198 deg-12 load-119 cores (col sizes in {9,10,11}, c9-c11=1)
+// with row sizes in [4, firstRow] (EXACT: deg>=10 with 6 outside cols => core row size >= 4!).
+// Checks if any core packs <=6 outside cols of sizes in {11,12} with total excess >= 7.
+#include <algorithm>
+#include <array>
+#include <atomic>
+#include <bit>
+#include <cstdint>
+#include <iostream>
+#include <thread>
+#include <vector>
+using namespace std;
+using U = unsigned;
+constexpr int WIDTH = 12, LIMIT = 1 << WIDTH, W = 15, SPLIT_DEPTH = 4;
+using Set = array<uint64_t, W>;
+using Pool = array<Set, 13>;
+
+vector<U> masks[13];
+int wordsD[13];
+Pool avoid4[LIMIT], canon[LIMIT], takeM[12], omitM[12];
+int firstRow;
+
+inline void setBit(Set& s, int k) { s[k >> 6] |= 1ULL << (k & 63); }
+inline void andEq(Set& a, const Set& b, int nw) { for (int w = 0; w < nw; w++) a[w] &= b[w]; }
+
+struct Task { U rows[SPLIT_DEPTH]; int weight, high, start; U ties; Pool pool; int colCnt[12]; };
+
+struct Worker {
+    U rows[17], cols[12], blocked[17][17][17];
+    int colCnt[12];
+    vector<U> options;
+    long long nodes[18]{}, colOk = 0, hasSup = 0, has12 = 0;
+
+    bool pack(int n, int left, int slots) {
+        if (left <= 0) return true;
+        if (!slots) return false;
+        for (int i = n - 1; i >= 0; i--) {
+            int gain = popcount(options[i]) - 10;
+            if (gain * slots < left) break;
+            if (gain >= left) return true;
+            vector<U> save;
+            for (int j = 0; j <= i; j++) {
+                U common = options[i] & options[j];
+                bool ok = true;
+                for (int a = 1; a < 12 && ok; a++)
+                    for (int b = 0; b < a; b++)
+                        if (popcount(common & cols[a] & cols[b]) >= 4) { ok = false; break; }
+                if (ok) save.push_back(options[j]);
+            }
+            int end = save.size();
+            options.swap(save);
+            bool found = pack(end, left - gain, slots - 1);
+            options.swap(save);
+            if (found) return true;
+        }
+        return false;
+    }
+
+    void supports(U selected, U pool, int size) {
+        if (size >= 11 && size <= 12) options.push_back(selected);
+        if (size == 12) return;
+        while (pool && size + popcount(pool) >= 11) {
+            int i = countr_zero(pool);
+            pool &= pool - 1;
+            U next = pool;
+            for (U a = selected; a; a &= a - 1)
+                for (U b = a & (a - 1); b; b &= b - 1)
+                    next &= ~blocked[countr_zero(a)][countr_zero(b)][i];
+            if (size + 1 + popcount(next) >= 11) supports(selected | (1u << i), next, size + 1);
+        }
+    }
+
+    bool complete() {
+        int c9 = 0, c11 = 0;
+        for (int j = 0; j < 12; j++) {
+            if (colCnt[j] < 9 || colCnt[j] > 11) return false;
+            if (colCnt[j] == 9) c9++;
+            if (colCnt[j] == 11) c11++;
+        }
+        if (c9 - c11 != 1) return false;
+        colOk++;
+        fill(cols, cols + 12, 0);
+        for (int i = 0; i < 17; i++)
+            for (int j = 0; j < 12; j++) cols[j] |= (rows[i] >> j & 1) << i;
+        for (int i = 0; i < 17; i++)
+            for (int j = i + 1; j < 17; j++) {
+                U ij = rows[i] & rows[j];
+                if (popcount(ij) < 3) {
+                    for (int k = j + 1; k < 17; k++) blocked[i][j][k] = 0;
+                    continue;
+                }
+                for (int k = j + 1; k < 17; k++) {
+                    U m = ij & rows[k];
+                    blocked[i][j][k] = 0;
+                    if (popcount(m) == 3) {
+                        U common = 131071;
+                        for (U x = m; x; x &= x - 1) common &= cols[countr_zero(x)];
+                        blocked[i][j][k] = common;
+                    }
+                }
+            }
+        options.clear();
+        supports(0, 131071, 0);
+        if (options.empty()) return false;
+        hasSup++;
+        sort(options.begin(), options.end(), [](U a, U b) { return popcount(a) < popcount(b); });
+        if (popcount(options.back()) < 12) return false;
+        has12++;
+        return pack(options.size(), 7, 6);
+    }
+
+    bool visit(int n, int weight, int high, int start, U ties, Pool pool, atomic<bool>& stop) {
+        if (stop.load(memory_order_relaxed)) return false;
+        ++nodes[n];
+        if (n == 17) return complete();
+        int left = 17 - n, deficit = 0;
+        int low = (weight + left - 1) / left;
+        high = min(high, weight - 4 * (left - 1));
+        if (!n && firstRow) high = min(high, firstRow), low = max(low, firstRow);
+        if (low > high || high < 4) return false;
+        for (int j = 0; j < 12; j++) {
+            if (colCnt[j] > 11 || colCnt[j] + left < 9) return false;
+            if (colCnt[j] < 9) deficit += 9 - colCnt[j];
+            if (colCnt[j] == 11) {
+                for (int v = 4; v <= high; v++) andEq(pool[v], omitM[j][v], wordsD[v]);
+            } else if (colCnt[j] + left == 9) {
+                for (int v = 4; v <= high; v++) andEq(pool[v], takeM[j][v], wordsD[v]);
+            }
+        }
+        if (deficit > weight) return false;
+        for (int d = high; d >= low; d--) {
+            int begin = (n && d == popcount(rows[n - 1])) ? start : 0;
+            int nw = wordsD[d];
+            int sw = begin >> 6;
+            for (int w = sw; w < nw; w++) {
+                uint64_t b = pool[d][w] & canon[ties][d][w];
+                if (w == sw && (begin & 63)) b &= ~((1ULL << (begin & 63)) - 1);
+                for (; b; b &= b - 1) {
+                    int k = (w << 6) + countr_zero(b);
+                    U m = masks[d][k];
+                    rows[n] = m;
+                    for (int j = 0; j < 12; j++) colCnt[j] += (m >> j & 1);
+                    Pool next;
+                    int upper = min(d, weight - d - 4 * (left - 2));
+                    for (int v = 4; v <= upper; v++) next[v] = pool[v];
+                    for (int i = 0; i < n; i++) {
+                        U common = m & rows[i];
+                        if (popcount(common) < 4) continue;
+                        for (int v = 4; v <= upper; v++) andEq(next[v], avoid4[common][v], wordsD[v]);
+                    }
+                    if (visit(n + 1, weight - d, d, k, ties & ~(m ^ (m << 1)), next, stop)) return true;
+                    for (int j = 0; j < 12; j++) colCnt[j] -= (m >> j & 1);
+                }
+            }
+        }
+        return false;
+    }
+};
+
+vector<Task> tasks;
+U pRows[SPLIT_DEPTH];
+int pCol[12]{};
+
+void collect(int n, int weight, int high, int start, U ties, Pool pool) {
+    if (n == SPLIT_DEPTH) {
+        Task t;
+        copy(pRows, pRows + SPLIT_DEPTH, t.rows);
+        copy(pCol, pCol + 12, t.colCnt);
+        t.weight = weight; t.high = high; t.start = start; t.ties = ties; t.pool = pool;
+        tasks.push_back(t);
+        return;
+    }
+    int left = 17 - n, low = (weight + left - 1) / left;
+    high = min(high, weight - 4 * (left - 1));
+    if (!n && firstRow) high = min(high, firstRow), low = max(low, firstRow);
+    if (low > high || high < 4) return;
+    for (int d = high; d >= low; d--) {
+        int begin = (n && d == popcount(pRows[n - 1])) ? start : 0;
+        int nw = wordsD[d];
+        int sw = begin >> 6;
+        for (int w = sw; w < nw; w++) {
+            uint64_t b = pool[d][w] & canon[ties][d][w];
+            if (w == sw && (begin & 63)) b &= ~((1ULL << (begin & 63)) - 1);
+            for (; b; b &= b - 1) {
+                int k = (w << 6) + countr_zero(b);
+                U m = masks[d][k];
+                pRows[n] = m;
+                for (int j = 0; j < 12; j++) pCol[j] += (m >> j & 1);
+                Pool next;
+                int upper = min(d, weight - d - 4 * (left - 2));
+                for (int v = 4; v <= upper; v++) next[v] = pool[v];
+                for (int i = 0; i < n; i++) {
+                    U common = m & pRows[i];
+                    if (popcount(common) < 4) continue;
+                    for (int v = 4; v <= upper; v++) andEq(next[v], avoid4[common][v], wordsD[v]);
+                }
+                collect(n + 1, weight - d, d, k, ties & ~(m ^ (m << 1)), next);
+                for (int j = 0; j < 12; j++) pCol[j] -= (m >> j & 1);
+            }
+        }
+    }
+}
+
+int main(int argc, char** argv) {
+    firstRow = argc > 1 ? stoi(argv[1]) : 9;
+    int nthreads = argc > 2 ? stoi(argv[2]) : 10;
+    for (U m = 0; m < LIMIT; m++) {
+        int d = popcount(m);
+        if (d < 4) continue;
+        int k = masks[d].size();
+        masks[d].push_back(m);
+        for (U t = 0; t < LIMIT; t++) {
+            if (popcount(t & m) < 4) setBit(avoid4[t][d], k);
+            if (!(t & m & ~(m << 1))) setBit(canon[t][d], k);
+        }
+        for (int j = 0; j < 12; j++) {
+            if (m >> j & 1) setBit(takeM[j][d], k);
+            else setBit(omitM[j][d], k);
+        }
+    }
+    for (int d = 4; d <= 12; d++) wordsD[d] = (masks[d].size() + 63) >> 6;
+    collect(0, 119, 12, 0, LIMIT - 2, avoid4[0]);
+    atomic<size_t> nextTask{0};
+    atomic<bool> found{false};
+    vector<Worker> workers(nthreads);
+    vector<thread> pool;
+    for (int t = 0; t < nthreads; t++) {
+        pool.emplace_back([&, t]() {
+            auto& wk = workers[t];
+            while (!found.load(memory_order_relaxed)) {
+                size_t idx = nextTask.fetch_add(1, memory_order_relaxed);
+                if (idx >= tasks.size()) break;
+                const auto& tk = tasks[idx];
+                copy(tk.rows, tk.rows + SPLIT_DEPTH, wk.rows);
+                copy(tk.colCnt, tk.colCnt + 12, wk.colCnt);
+                if (wk.visit(SPLIT_DEPTH, tk.weight, tk.high, tk.start, tk.ties, tk.pool, found)) {
+                    found.store(true);
+                    break;
+                }
+            }
+        });
+    }
+    for (auto& th : pool) th.join();
+    long long totCol = 0, totSup = 0, totLeaf = 0, tot12 = 0;
+    for (auto& wk : workers) {
+        totCol += wk.colOk; totSup += wk.hasSup; totLeaf += wk.nodes[17]; tot12 += wk.has12;
+    }
+    cout << "119-d4 first=" << firstRow << (found ? " POSSIBLE" : " EXCLUDED")
+         << " tasks=" << tasks.size() << " leaves=" << totLeaf
+         << " colOk=" << totCol << " hasSup=" << totSup << " has12=" << tot12 << endl;
+}
