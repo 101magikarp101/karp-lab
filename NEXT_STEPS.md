@@ -33,14 +33,15 @@ did not find a witness. Flex seed 11057 tied the previous best
 at [12 forbidden rectangles](experiments/z18/197-flex-11057.txt).
 The next unused seeds in these runs are 11058 and 15002.
 
-For the exact route, [two width-ten checks](docs/z18.md#a-width-ten-restriction-at-weight-197)
-give a cap of 104 at weight 197. The next check is core weight
-104, which needs outside excess three. Both width-ten
-enumerators excluded maximum row sizes 8 through 10. At maximum
-row size 7, enumerate the surviving packings with the
-`--list-cores` flag on both tools. Add that flag after the
-edge target and use one thread for the primary enumerator.
-Full-square completion is necessary for each listed core.
+For the exact route, the [completed load-104 search](docs/z18.md#a-width-ten-restriction-at-weight-197)
+gives a cap of 103 at weight 197. At least ten vertices must
+attain one of the caps (10,103), (11,110), or (12,119).
+For load 103 at weight 197, max row sizes 8–10 are excluded.
+The [first max-seven core](experiments/z18/load103-first-core.txt)
+passed the excess-four relaxation. Enumerate this branch with
+`build/anchor197 103 7 1 197 --list-cores` and
+`build/check_anchor197 103 7 197 --list-cores`. An admissible
+packing at this stage still needs a full-square completion.
 
 ### Earlier upper-bound computations
 

@@ -123,7 +123,7 @@ int main(int argc,char** argv) {
     if(argc!=3 && argc!=4) return 2;
     edgeTarget=argc==4 ? stoi(argv[3]) : 199;
     target=stoi(argv[1]); fixedDegree=stoi(argv[2]);
-    if((target!=maxLoad-1 && target!=maxLoad) ||
+    if((target<=previous || target>maxLoad) ||
        (fixedDegree && (fixedDegree<7 || fixedDegree>width))) return 2;
     int index[limit]{},k=0;
     for(U x=0;x<limit;x++) if(popcount(x)==3) index[x]=k++;
@@ -139,7 +139,7 @@ int main(int argc,char** argv) {
     if(found) for(auto m:row) cout<<m<<" ";
     auto& report=listCores?cerr:cout;
     if(listCores) report<<packed<<" packing survivors | ";
-    report<<target<<" first "<<fixedDegree<<(found?" possible":" excluded")<<" supports "<<live<<" |";
+    report<<target<<" first "<<fixedDegree<<(listCores?" enumerated":found?" possible":" excluded")<<" supports "<<live<<" |";
     for(auto v:nodes) report<<" "<<v;
     report<<endl;
 }

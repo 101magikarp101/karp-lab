@@ -5,3 +5,5 @@ max_row	enumerator	leaves	result	supporting_cores
 9	four-column-capacities	0	excluded	0
 10	row-intersections	0	excluded	0
 10	four-column-capacities	0	excluded	0
+7	row-intersections	97560	no-completion	62773
+7	four-column-capacities	86184	no-completion	52143

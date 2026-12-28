@@ -1714,3 +1714,9 @@ height-ten screen at 64 and above is in flight.
   row sizes eight through ten. The first core with maximum row
   size seven passed the excess-three relaxation. Its unique
   three-column packing leaves no admissible column of size ten.
+
+- Finished both maximum-seven enumerations at load 104. They
+  returned 194 and 190 ordered packing survivors. Two direct
+  completion checks rejected both sets. At weight 197 the
+  ten-neighbour cap is now 103. Both preliminary checks for
+  load 103 excluded maximum row sizes eight through ten.

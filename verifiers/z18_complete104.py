@@ -32,8 +32,8 @@ def intersect(group):
 
 def complete(rows, candidates):
     old = [sum(1 << i for i, row in enumerate(rows) if row >> j & 1) for j in range(WIDTH)]
-    if intersections(old, 4):
-        raise ValueError("the supplied core already violates avoidance through the anchor row")
+    if any((a & b & c).bit_count() >= 4 for a, b, c in combinations(rows, 3)):
+        raise ValueError("the supplied core has a forbidden rectangle through the anchor row")
     blocked = intersections(old, 3)
     high = {degree: [m for m in candidates[degree] if legal(m, blocked)]
             for degree in (11, 12, 13)}

@@ -300,3 +300,8 @@ also reduce the load cap for ten neighbours to 104. Four
 [CPU construction runs](experiments/z18/construct197-cpu.jsonl)
 found no witness. The best run tied the previous minimum of
 12 forbidden rectangles.
+
+Two complete enumerations and two independent completion
+checks further lower the [ten-neighbour cap to 103](docs/z18.md#a-width-ten-restriction-at-weight-197).
+This forces at least ten tight vertices attaining the load
+caps at degrees 10, 11 or 12 in any 197-one square.

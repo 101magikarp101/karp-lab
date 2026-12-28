@@ -196,11 +196,11 @@ int main(int argc, char** argv) {
     first = stoi(argv[2]);
     int nthreads = argc >= 4 ? stoi(argv[3]) : int(thread::hardware_concurrency());
     int edgeTarget = argc >= 5 ? stoi(argv[4]) : 199;
-    if ((target != maxLoad - 1 && target != maxLoad) || (first && (first < 7 || first > width)))
+    if ((target <= previous || target > maxLoad) || (first && (first < 7 || first > width)))
         return 2;
     if (nthreads < 1) nthreads = 1;
     if (listCores && nthreads != 1) return 2;
-    floorRow = width == 10 ? 4 : target - previous;
+    floorRow = width == 10 ? std::min(4, target - previous) : target - previous;
     need = (edgeTarget - 180) + 9 * width - target;
     for (U m = 0; m < limit; m++) {
         int d = popcount(m);
@@ -247,7 +247,7 @@ int main(int argc, char** argv) {
     if (found) for (auto m : witness) cout << m << " ";
     auto& report = listCores ? cerr : cout;
     if (listCores) report << workers.front().packed << " packing survivors | ";
-    report << target << " first " << first << (found ? " possible" : " excluded")
+    report << target << " first " << first << (listCores ? " enumerated" : found ? " possible" : " excluded")
          << " supports " << totalPassed << " |";
     for (auto v : totalNodes) report << " " << v;
     report << endl;
