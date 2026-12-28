@@ -1654,3 +1654,8 @@ height-ten screen at 64 and above is in flight.
   The transposed intersection and column-triple checks excluded
   all 129 mutual profiles of weights 70--73. The wing search at
   65 and the corner searches at 68 and 69 are active.
+
+- 2026-12-28. Finished the primary weight-56 strip and completion
+  campaign. The last two shards yielded 6,547 and 693 strips with
+  no regular or one-defect completion. The receipts now cover
+  all 146,688 representatives and 192,255 strips.

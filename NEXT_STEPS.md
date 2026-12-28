@@ -177,10 +177,10 @@ verifiers/z18_edge_group.py. Run the strip checker on representatives.
 Do not assume every profile or strip supports a full square.
 
 See experiments/z18/edge56-ranges.tsv for the completed 56 shards.
-The primary snapshot covers [0,146432), with
-191,562 strips. Neither completion test found a square.
-The final shard [146432,146688) is in progress. Restart it after
-a reset if it is absent from the receipt table.
+Primary weight-56 coverage is complete. All 146,688
+representatives produced 192,255 strips. Both the regular and
+one-defect primary completion runs returned zero squares.
+The remaining work at weight 56 is independent replay.
 The compressed 56 representative table fixes
 indices across resets. Its uncompressed SHA-256 is
 8603b68671a5a0a852fd1075ffa9a1e4b4234b4144d25f33cbcaee428088ed55.
@@ -217,9 +217,9 @@ the earlier 33,449-strip snapshot, with zero completions. The second independent
 Together the two checks cover all 90,818 strips for [0,132096).
 The next independent check completed 55,839 strips in [132096,139264),
 all negative. The three independent completions cover 146,657 strips
-over [0,139264). Two further completed shards cover
-[139264,141312), with 12,315 strips and zero completions. Resume
-the independent check from 141312 after a reset.
+over [0,139264). Three further completed shards cover
+[139264,142336), with 18,249 strips and zero completions. Resume
+the independent check from 142336 after a reset.
 For later shards, concatenate their `.in` files into the independent
 `build/check_z18_regular_finish`, built from
 `verifiers/z18_regular_finish.cpp`. This verifier now tests only the
