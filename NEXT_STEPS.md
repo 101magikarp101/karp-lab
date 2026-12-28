@@ -70,8 +70,14 @@ g++ -O3 -march=native -std=c++20 -pthread verifiers/z18_119_d4_B.cpp -o build/z1
 The alternative maximum-eight solver separates row intersections
 at most five from a selected pair with intersection six. The latter
 uses six choices of nonincreasing anchor sizes between six and
-eight. The [0,50) tasks for (8,8) finished with zero leaves;
-[50,327) is running. Its numeric task indices are specific to the
+eight. All 327 tasks for (8,8) finished with zero leaves. All 14 tasks
+for (6,6), with at least two size-eleven columns, also finished with
+zero leaves. Other six-intersection branches and the full
+intersection-at-most-five run are active. Individual negative
+receipts are in `experiments/z18/load119-overlap-receipts.tsv`.
+The task counts for pairs (8,7), (8,6), (7,7), (7,6), and (6,6)
+are 321, 180, 143, 78, and 14. For any missing index interval,
+use `8 1 begin end --pair-six a b --min-eleven 2`. Its numeric task indices are specific to the
 pair sizes. The full 17-row matrix of any positive core is now
 printed for verification. Example restart commands:
 
@@ -160,8 +166,8 @@ verifiers/z18_edge_group.py. Run the strip checker on representatives.
 Do not assume every profile or strip supports a full square.
 
 See experiments/z18/edge56-ranges.tsv for the completed 56 shards.
-The latest primary snapshot covers [0,134144), with
-100,217 strips. Neither completion test found a square.
+The latest primary snapshot covers [0,136192), with
+119,334 strips. Neither completion test found a square.
 Take the complement of the receipt table after reset. The live
 queue continues from the latest receipt through 146,688.
 The compressed 56 representative table fixes
@@ -263,7 +269,20 @@ and keep rows where the first eleven fields sum to at least 70.
 Also test `--pair-five b` for mate sizes b from five to eight.
 This branch requires intersection five with a selected row of size
 eight and imposes the maximum mate size. The first 70 tasks of the
-(8,8) branch are active on the 421-task table.
+(8,8) branch each completed on the 421-task table. They found 72
+valid cores, 18 with a size-twelve support, and zero packs.
+
+An independent way to order the load-119 search is to select one
+of the size-eleven columns and fix the row sizes of its 11
+neighbours and six non-neighbours. The new mode
+`--eleven-column 87777777776 777777 --min-eleven 2` has 664 tasks
+and completed its first task with zero leaves. One control on
+the all-seven profile also completed. For exactly one size-eight
+row, the sole low row has size six. The other three profile
+pairs are `87777777777 777776`, `77777777776 877777`, and
+`77777777777 877776`. Task indices are local to the profile pair.
+To restrict this verification to intersections at most five, use
+`--eleven-column-small-pairs` in place of `--eleven-column`.
 
 1. **Certified: $196 \le z(18,18;4,4) \le 198$** (`verifiers/z18_199.py` + `verifiers/z18_198.py`).
    Additionally, for any $E \ge 197$, $P(11) \le 110$ and $P(12) \le 119$

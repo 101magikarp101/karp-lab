@@ -24,6 +24,8 @@ Pool avoid4[LIMIT], canon[LIMIT], takeM[12], omitM[12];
 Pool pairAtLeast[4], belowSix[LIMIT], belowFiveFromEight;
 int firstRow, anchorA, anchorB, commonSize, minEleven;
 bool smallPairs;
+std::array<int,17> fixedSizes{};
+constexpr int columnGroup = 11;
 
 inline void setBit(Set& s, int k) { s[k >> 6] |= 1ULL << (k & 63); }
 inline void andEq(Set& a, const Set& b, int nw) { for (int w = 0; w < nw; w++) a[w] &= b[w]; }
@@ -151,7 +153,8 @@ struct Worker {
         int left = 17 - n, deficit = 0, canReachEleven = 0, canFinishNine = 0;
         int low = (weight + left - 1) / left;
         high = min(high, weight - 4 * (left - 1));
-        if (!n && firstRow) high = min(high, firstRow), low = max(low, firstRow);
+        if (fixedSizes[0]) low = high = fixedSizes[n];
+        if (!n && firstRow && !fixedSizes[0]) high = min(high, firstRow), low = max(low, firstRow);
         if (low > high || high < 4) return false;
         for (int j = 0; j < 12; j++) {
             if (colCnt[j] > 11 || colCnt[j] + left < 9) return false;
@@ -176,11 +179,12 @@ struct Worker {
                     andEq(pool[v], pairAtLeast[need][v], wordsD[v]);
         }
         for (int d = high; d >= low; d--) {
-            int begin = (n && d == popcount(rows[n - 1])) ? start : 0;
+            int begin = (n && (!fixedSizes[0] || n != columnGroup) && d == popcount(rows[n - 1])) ? start : 0;
             int nw = wordsD[d];
             int sw = begin >> 6;
             for (int w = sw; w < nw; w++) {
                 uint64_t b = pool[d][w] & canon[ties][d][w];
+                if (fixedSizes[0]) b &= (n < columnGroup ? takeM[11] : omitM[11])[d][w];
                 if (w == sw && (begin & 63)) b &= ~((1ULL << (begin & 63)) - 1);
                 for (; b; b &= b - 1) {
                     int k = (w << 6) + countr_zero(b);
@@ -188,7 +192,7 @@ struct Worker {
                     rows[n] = m;
                     for (int j = 0; j < 12; j++) colCnt[j] += (m >> j & 1);
                     Pool next;
-                    int upper = min(d, weight - d - 4 * (left - 2));
+                    int upper = fixedSizes[0] ? firstRow : min(d, weight - d - 4 * (left - 2));
                     for (int v = 4; v <= upper; v++) next[v] = pool[v];
                     if (smallPairs)
                         for (int v = 4; v <= upper; ++v)
@@ -222,7 +226,8 @@ void collect(int n, int weight, int high, int start, U ties, Pool pool) {
     }
     int left = 17 - n, low = (weight + left - 1) / left;
     high = min(high, weight - 4 * (left - 1));
-    if ((!n && firstRow) || (n == 2 && anchorA && anchorA < firstRow))
+    if (fixedSizes[0]) low = high = fixedSizes[n];
+    if ((!n && firstRow && !fixedSizes[0]) || (n == 2 && anchorA && anchorA < firstRow))
         high = min(high, firstRow), low = max(low, firstRow);
     if (low > high || high < 4) return;
     for (int d = high; d >= low; d--) {
@@ -231,6 +236,7 @@ void collect(int n, int weight, int high, int start, U ties, Pool pool) {
         int sw = begin >> 6;
         for (int w = sw; w < nw; w++) {
             uint64_t b = pool[d][w] & canon[ties][d][w];
+            if (fixedSizes[0]) b &= takeM[11][d][w];
             if (w == sw && (begin & 63)) b &= ~((1ULL << (begin & 63)) - 1);
             for (; b; b &= b - 1) {
                 int k = (w << 6) + countr_zero(b);
@@ -238,7 +244,7 @@ void collect(int n, int weight, int high, int start, U ties, Pool pool) {
                 pRows[n] = m;
                 for (int j = 0; j < 12; j++) pCol[j] += (m >> j & 1);
                 Pool next;
-                int upper = min(d, weight - d - 4 * (left - 2));
+                int upper = fixedSizes[0] ? firstRow : min(d, weight - d - 4 * (left - 2));
                 for (int v = 4; v <= upper; v++) next[v] = pool[v];
                 if (smallPairs)
                     for (int v = 4; v <= upper; ++v)
@@ -267,6 +273,27 @@ int main(int argc, char** argv) {
     smallPairs = mode == "--pair-at-most-five" || mode == "--pair-five";
     bool reduce = mode == "--canonical" || mode == "--pair-at-most-five";
     bool fixedCorner = mode == "--corner" && argc == 7;
+    bool fixedProfile = (mode == "--eleven-column" || mode == "--eleven-column-small-pairs") && argc == 8;
+    if (fixedProfile) {
+        string inside = argv[6], outside = argv[7];
+        auto nonincreasing = [](const string& degrees) {
+            return is_sorted(degrees.rbegin(), degrees.rend());
+        };
+        if (inside.size() != columnGroup || outside.size() != 17 - columnGroup
+            || !nonincreasing(inside) || !nonincreasing(outside))
+            throw invalid_argument("invalid eleven-column row profile");
+        int total = 0, maximum = 0, i = 0;
+        for (char d : inside + outside) {
+            int size = d - '0';
+            if (size < 4 || size > 8) throw invalid_argument("invalid row size");
+            fixedSizes[i++] = size;
+            total += size;
+            maximum = max(maximum, size);
+        }
+        if (total != 119 || firstRow != maximum) throw invalid_argument("incorrect row totals");
+        reduce = false;
+        smallPairs = mode == "--eleven-column-small-pairs";
+    }
     if (mode == "--pair-six" && argc == 8) {
         commonSize = 6;
         anchorA = stoi(argv[6]);
@@ -281,8 +308,8 @@ int main(int argc, char** argv) {
         if (firstRow != 8 || anchorB < 5 || anchorB > 8)
             throw invalid_argument("invalid size-five-intersection anchor");
     }
-    if ((argc > 5 && !reduce && !anchorA && !fixedCorner) || firstRow < 0 || firstRow > 12 || nthreads < 1)
-        throw invalid_argument("usage: z18_119_d4 first threads [begin [end [--canonical|--pair-at-most-five|--pair-six a b|--pair-five b|--corner height]]] [--min-eleven c]");
+    if ((argc > 5 && !reduce && !anchorA && !fixedCorner && !fixedProfile) || firstRow < 0 || firstRow > 12 || nthreads < 1)
+        throw invalid_argument("usage: z18_119_d4 first threads [begin [end [--canonical|--pair-at-most-five|--pair-six a b|--pair-five b|--corner height|--eleven-column inside outside]]] [--min-eleven c]");
     for (U m = 0; m < LIMIT; m++) {
         int d = popcount(m);
         if (d < 4) continue;
@@ -367,7 +394,8 @@ int main(int argc, char** argv) {
         }
         collect(2, 119 - anchorA - anchorB, firstRow, 0, (LIMIT - 2) & ~changed, initial);
     } else {
-        collect(0, 119, 12, 0, LIMIT - 2, avoid4[0]);
+        U ties = fixedProfile ? 2046 : LIMIT - 2;
+        collect(0, 119, 12, 0, ties, avoid4[0]);
     }
     cerr << "first=" << firstRow << " tasks=" << tasks.size() << endl;
     size_t begin = argc > 3 ? stoull(argv[3]) : 0;
@@ -405,7 +433,7 @@ int main(int argc, char** argv) {
                     }
                     break;
                 }
-                if ((reduce || anchorA) && !found.load(memory_order_relaxed)) {
+                if ((reduce || anchorA || fixedProfile) && !found.load(memory_order_relaxed)) {
                     lock_guard lock(receiptLock);
                     cout << "done-task\t" << selected[idx] << '\t' << wk.nodes[17] - leafBefore
                          << '\t' << wk.colOk - colBefore << '\t' << wk.hasSup - supportBefore

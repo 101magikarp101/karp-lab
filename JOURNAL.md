@@ -1627,3 +1627,12 @@ height-ten screen at 64 and above is in flight.
   precomputed quadruple bitsets give the same search node counts
   on a 3,000-strip control. The optimized verifier is checking
   another 57,369 strips.
+
+- 2026-12-28. The maximum-eight core search excludes both
+  size-eight rows sharing six columns, all 327 tasks with zero
+  leaves. The (6,6) case with two size-eleven columns is also
+  empty. The five-intersection (8,8) test on tasks [0,70)
+  returned 72 cores, 18 having a size-twelve support, and zero
+  packs. Started the other overlap branches and added fixed
+  profiles split by a size-eleven column. Regular primary
+  receipts cover the first 136,192 representatives.
