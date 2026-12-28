@@ -64,6 +64,7 @@ struct Line {
     }
 };
 
+#ifndef Z18_TABU_LIBRARY
 int main(int argc,char** argv) {
     if(argc<7 || argc>10) {
         cerr<<"tabu seed seconds output tenure temperature balance [pressure [initial|- [switch_percent]]]\n";
@@ -216,3 +217,4 @@ int main(int argc,char** argv) {
         <<" steps "<<w.steps<<" moves "<<w.accepted<<" restarts "<<w.kicks<<endl;
     return 0;
 }
+#endif
