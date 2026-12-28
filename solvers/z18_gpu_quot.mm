@@ -95,6 +95,27 @@ vector<OrbitDef> buildOrbits(const string& name) {
     } else if (name == "c6_0") {
         array<int, 18> g = {1,2,3,4,5,0, 7,8,9,10,11,6, 13,14,15,16,17,12};
         apply(g, g);
+    } else if (name == "k4_free_corner") {
+        // k4_bench everywhere EXCEPT the 6x6 block [12..17]x[12..17] is completely free!
+        array<int, 18> g1 = {1,0,3,2, 5,4,7,6, 9,8,11,10, 13,12, 14,15, 17,16};
+        array<int, 18> g2 = {2,3,0,1, 6,7,4,5, 10,11,8,9, 12,13, 15,14, 17,16};
+        for (int r = 0; r < 18; r++) for (int c = 0; c < 18; c++) {
+            if (r >= 12 && c >= 12) continue;
+            uni(r * 18 + c, g1[r] * 18 + g1[c]);
+            uni(r * 18 + c, g2[r] * 18 + g2[c]);
+        }
+    } else if (name == "k4_free_last2") {
+        // k4_bench everywhere EXCEPT rows 16..17 and cols 16..17 are completely free!
+        array<int, 18> g1 = {1,0,3,2, 5,4,7,6, 9,8,11,10, 13,12, 14,15, 17,16};
+        array<int, 18> g2 = {2,3,0,1, 6,7,4,5, 10,11,8,9, 12,13, 15,14, 17,16};
+        for (int r = 0; r < 16; r++) for (int c = 0; c < 16; c++) {
+            uni(r * 18 + c, g1[r] * 18 + g1[c]);
+            uni(r * 18 + c, g2[r] * 18 + g2[c]);
+        }
+    } else if (name == "z2_2_4") {
+        array<int, 18> pr = {1,0,3,2, 5,4,7,6, 9,8,11,10, 13,12,15,14, 16,17};
+        array<int, 18> pc = {1,0,3,2, 5,4,7,6, 9,8,11,10, 13,12, 14,15,16,17};
+        apply(pr, pc);
     } else { cerr << "unknown sym: " << name << endl; abort(); }
 
     vector<OrbitDef> res;
