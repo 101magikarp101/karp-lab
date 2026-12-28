@@ -1338,3 +1338,16 @@ found no profiles at 61 or 62 and found at least one at each
 of 59 and 60. The smaller weights and independent triple-count
 check are active. See docs/z18.md for the proof and NEXT_STEPS.md
 for caps and replay.
+
+## 2026-12-28 · Edge anchor upper bound verified
+
+The column-triple checker excluded 91 profiles at weight 61 and
+10 at 62 independently. The row-intersection search with its
+pre-filter excluded 86 and six, respectively. At 60, 59 and 58
+the first solver found 1, 1 and 10 feasible profile pairs among
+683, 2,415 and 5,778. Full enumeration of the first two weights
+gave 2 and 10 ordered representatives. Direct triple counts
+verified all twelve blocks. These are blocks, with no square
+completion found. Strip enumeration tests one side at a time.
+Older strip prototypes stopped to leave CPU time for the cached
+version, exact checks and the long reference runs.

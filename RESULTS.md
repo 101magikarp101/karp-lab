@@ -241,3 +241,12 @@ To eliminate $k \in \{3..9\}$ at $E = 198$ (reducing $E = 198$ solely to 11-regu
 - `first = 9` (`solvers/z18_119_d4.cpp`): EXCLUDED (`1,473` valid cores, `0` packs of excess $\ge 7$, 1m12.7s).
 - `first = 7` (all 17 rows of size 7): EXCLUDED across all 3 exhaustive subcases — `pair >= 6` (`solvers/z18_119_first7_pair6.cpp`, 0 leaves, 7.1 s), `pair <= 5, c11 >= 1` (`solvers/z18_119_first7_col11.cpp`, 306,838 $K_{3,3}$-free $11\times11$ submatrices, 429,384 cores, 0 packs, 16.8 s), and `pair <= 5, c11 == 0` (`solvers/z18_119_first7_col10.cpp`, 9,704,422 $K_{3,3}$-free $10\times11$ submatrices, 127,395 cores, 0 packs, 4m23.9s).
 - **Remaining case for degree-12 at $E = 198$**: `first = 8` (`2,632` depth-4 tasks in `solvers/z18_119_d4.cpp`), plus Verifier B cross-check for `first = 7, 9..12` and `first = 8`.
+
+
+### Edge anchors in the regular weight-198 case
+
+Every hypothetical 11-regular solution has a heaviest edge
+anchored 10 by 10 block with 56 through 60 ones. Two checks rule
+out 61 and 62, and a counting argument rules out 63 or more.
+The upper endpoint 60 is attained by a block in isolation.
+See [the edge anchor](docs/z18.md#an-edge-anchor-in-the-11-regular-case).

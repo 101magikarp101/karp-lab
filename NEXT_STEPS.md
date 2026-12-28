@@ -44,8 +44,7 @@ The cloud EPYC has a quota of two CPUs and 8 GiB RAM. Use GNU C++20
 with `-O3 -march=native -pthread`. No Metal worker on this host.
 The reference A run completed tasks [0,500) for maximum eight,
 with zero leaves. B completed maxima 12, 11 and 10 with zero leaves.
-B for maximum nine is active. Two low-priority profiling runs
-compare alternatives on [210,220). Continue the uncovered ranges
+B for maximum nine is active. A low-priority comparison on [210,220) is ongoing. Continue the uncovered ranges
 of A after those benchmarks. Example restart commands:
 
 ```bash
@@ -59,9 +58,11 @@ g++ -O3 -march=native -std=c++20 -pthread verifiers/z18_119_d4_B.cpp -o build/z1
 Count only completed half-open ranges. For the 11-regular case, use
 [the edge anchor](docs/z18.md#an-edge-anchor-in-the-11-regular-case).
 At least one 10 by 10 block has weight at least 56 and avoids an
-all-one 3 by 3. First search excluded 61 and 62, with a witness at 60.
-Independent check for 61 and 62 and searches for 56 through 58 are
-running. Reproduce or resume per weight as follows.
+all-one 3 by 3. Both checks exclude 61 and 62. Some block therefore has weight 56
+through 60. The first search found viable degree-profile counts
+1, 1 and 10 at weights 60, 59 and 58. The weight-57 search is active.
+Saved all 2 and 10 ordered representatives at weights 60 and 59,
+respectively, in experiments/z18/edge-all*.tsv. Reproduce or resume per weight as follows.
 
 ```bash
 g++ -O3 -march=native -std=c++20 solvers/z18_regular_edge.cpp -o build/z18_regular_edge
@@ -73,7 +74,19 @@ python3 verifiers/z18_regular_edge.py --weight "$w" >build/edge"$w".in
 
 Each output row gives profile index, visits, existence flag and
 one witness when found. A profile can admit multiple blocks.
-The next step is to extend viable blocks to full regular squares.
+The first strip search on the weight-60 blocks is running. Resume
+with:
+
+```bash
+g++ -O3 -march=native -std=c++20 solvers/z18_regular_wing.cpp -o build/z18_regular_wing
+(ulimit -t 240 -v 2000000; build/z18_regular_wing <experiments/z18/edge-all60.tsv) >runs/z18/wing60-next.tsv
+```
+
+Repeat with 59 if feasible. Each line reports one finished block, its
+search nodes and its possible strip count. A surviving strip must
+still be joined with the transposed strip and bottom-right block.
+Use `build/z18_regular_edge --all` on a profile list to emit all
+ordered representatives before testing strips at lower weights.
 
 1. **Certified: $196 \le z(18,18;4,4) \le 198$** (`verifiers/z18_199.py` + `verifiers/z18_198.py`).
    Additionally, for any $E \ge 197$, $P(11) \le 110$ and $P(12) \le 119$
