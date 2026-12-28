@@ -7,6 +7,7 @@
 #include <iostream>
 #include <numeric>
 #include <stdexcept>
+#include <string>
 #include <vector>
 
 namespace {
@@ -21,6 +22,7 @@ struct Search {
     bool compatible[1u << width]{};
     std::uint64_t solutions = 0, nodes = 0;
     int weight;
+    bool firstOnly = false;
 
     void visit(int depth, const std::vector<Mask>& options) {
         ++nodes;
@@ -41,6 +43,7 @@ struct Search {
             if (deficit[i] == left) required |= 1u << i;
         }
         for (Mask m : options) {
+            if (firstOnly && solutions) return;
             int size = std::popcount(m);
             if (size * left > sum || size > sum - 4 * (left - 1)) continue;
             if ((m & available) != m || (m & required) != required) continue;
@@ -109,14 +112,20 @@ struct Search {
 };
 }
 
-int main() {
+int main(int argc, char** argv) {
+    bool firstOnly = argc == 2 && std::string(argv[1]) == "--first";
+    if (argc != 1 && !firstOnly) throw std::runtime_error("usage: z18_regular_wing [--first]");
     std::array<Mask, width> rows{};
     int id = 0;
     while (std::cin >> rows[0]) {
         for (int i = 1; i < width; ++i)
             if (!(std::cin >> rows[i])) throw std::runtime_error("incomplete corner");
         Search search;
+        search.firstOnly = firstOnly;
         search.run(rows);
-        std::cout << id++ << '\t' << search.nodes << '\t' << search.solutions << std::endl;
+        std::cout << id++ << '\t' << search.nodes << '\t' << search.solutions;
+        if (firstOnly && search.solutions)
+            for (Mask mask : search.added) std::cout << '\t' << mask;
+        std::cout << std::endl;
     }
 }

@@ -44,7 +44,9 @@ The cloud EPYC has a quota of two CPUs and 8 GiB RAM. Use GNU C++20
 with `-O3 -march=native -pthread`. No Metal worker on this host.
 The reference A run completed tasks [0,500) for maximum eight,
 with zero leaves. B completed maxima 12, 11 and 10 with zero leaves.
-B for maximum nine is active. The verifier now also supports
+The original full B run for maximum nine had no checkpoints
+and was stopped after about 950 reported CPU seconds without a
+verdict. Restart using the new ranges. The verifier now also supports
 half-open ranges and per-task receipts, e.g. append 0 100 to its
 arguments for the first one hundred reverse-order tasks. The first7
 verifier modes 1, 2 and 0 are queued at lower priority. A padded vector prototype and outside-12 feasibility prototype

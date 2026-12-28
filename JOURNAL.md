@@ -1423,3 +1423,19 @@ Added half-open ranges and receipts for the independent
 load-119 reverse search. Verifier B for first=7 is queued as
 modes 1, 2 and 0, one CPU, each capped at 900 CPU seconds
 and 2,000,000 KiB.
+
+## 2026-12-28 · The two 60-one blocks have valid strips
+
+The Boolean strip solver sampled 128 strips in each orientation
+for each of two corners, and direct checks verified all 512.
+Two particular two-strip choices were UNSAT in the full model and
+rejected by the independent 7 by 7 join. The one-strip solver
+exhausted completions for all 256 sampled right strips at weight
+198. It enumerates candidates from the complement of the anchor
+column, using exact row and column deficits. No full square.
+The same sample is running with a single deficit on each side for
+weight 197, CPU cap 500 seconds, 2,000,000 KiB.
+
+Stopped the unsharded B maximum-nine run after about 950 seconds
+reported by ps, with no finished summary and no exclusion claimed.
+The sharded replacement replayed the 12, 11 and 10 controls.

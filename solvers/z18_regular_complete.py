@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 
-def anchored(corner):
+def anchored(corner, right=None, bottom=None):
     n = 18
     values = [[f"x{i}_{j}" for j in range(n)] for i in range(n)]
     for i in range(n):
@@ -14,6 +14,18 @@ def anchored(corner):
     for i, row in enumerate(corner, 1):
         for j in range(1, 11):
             values[i][j] = str((row >> (j - 1)) & 1)
+    for masks, transpose in ((right, False), (bottom, True)):
+        if masks is None:
+            continue
+        if len(masks) != 7 or any(not 0 <= m < 1024 for m in masks):
+            raise ValueError("invalid strip")
+        for j, mask in enumerate(masks, 11):
+            for i in range(1, 11):
+                value = str((mask >> (i - 1)) & 1)
+                if transpose:
+                    values[j][i] = value
+                else:
+                    values[i][j] = value
     return values
 
 
@@ -139,6 +151,8 @@ def main():
     parser.add_argument("--end", type=int)
     parser.add_argument("--seconds", type=int, default=120)
     parser.add_argument("--finite-domain", action="store_true")
+    parser.add_argument("--right", nargs=7, type=int)
+    parser.add_argument("--bottom", nargs=7, type=int)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     lines = args.corners.read_text().splitlines()
@@ -146,7 +160,7 @@ def main():
         corner = list(map(int, line.split()))
         if len(corner) != 10 or not all(0 <= x < 1024 for x in corner):
             raise ValueError("invalid corner")
-        status, word = solve(anchored(corner), [11] * 18, 1000 * args.seconds, args.finite_domain)
+        status, word = solve(anchored(corner, args.right, args.bottom), [11] * 18, 1000 * args.seconds, args.finite_domain)
         print(i, status, flush=True)
         if word:
             if args.output:
