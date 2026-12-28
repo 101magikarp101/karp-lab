@@ -19,6 +19,7 @@ for ((a=$1; a<$2; a+=64)); do
     test "$(wc -l <"$out.wings")" -eq "$((b-a))"
     build/z18_load119_wing --list <"$out.wings" >"$out.strips" 2>"$out.log"
     test "$(wc -l <"$out.log")" -eq "$((b-a))"
+    test "$(awk '{n+=$3} END {print n+0}' "$out.log")" -eq "$(wc -l <"$out.strips")"
     python3 verifiers/z18_load119_extract_corners.py <"$out.strips" >"$out.corners"
     build/check_z18_load119_wing_finish <"$out.corners" >"$out.finish"
     test "$(wc -l <"$out.finish")" -eq "$(wc -l <"$out.corners")"
