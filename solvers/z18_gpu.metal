@@ -25,9 +25,15 @@ uint pick(uint bits,uint rnd) {
     return bits&-bits;
 }
 int triples(uint k) { return int(k*(k-1)*(k-2)/6); }
+// Optional reward for degrees ten and twelve. Keep d outside
+// [10,12] costly to avoid concentrating the entire deficit.
+int degreeCost(int d) {
+    int e=abs(d-11);
+    return e<=1 ? -e : 3*(e-1);
+}
 struct Move { uint mask; int delta,change,score; };
 Move propose(SHARED const Chain& s,TABLE const int* noise,uint random,
-             uint r,uint lane,int temp,int penalty) {
+             uint r,uint lane,int temp,int penalty,int spread) {
     uint z=mix32(random+lane),line=s.a[r];
     uint x=pick(line,z&65535),y=pick(262143^line,z>>16);
     if(lane==0 || !x || !y) x=y=0;
@@ -52,6 +58,19 @@ Move propose(SHARED const Chain& s,TABLE const int* noise,uint random,
     int change=int(x!=0)-int(y!=0);
     int value=256*clamp(delta,-10000,10000)+penalty*change+
               temp*noise[mix32(z)>>20]/256;
+    if(spread) {
+        int d=popcount(line);
+        int diff=degreeCost(d-change)-degreeCost(d);
+        if(x) {
+            int old=popcount(col[ctz(x)]);
+            diff+=degreeCost(old-1)-degreeCost(old);
+        }
+        if(y) {
+            int old=popcount(col[ctz(y)]);
+            diff+=degreeCost(old+1)-degreeCost(old);
+        }
+        value+=spread*diff;
+    }
     return {x|y,delta,change,32*value+int(lane)};
 }
 void applyMove(SHARED Chain& s,uint r,Move m) {
@@ -67,7 +86,7 @@ void applyMove(SHARED Chain& s,uint r,Move m) {
 #ifdef __METAL_VERSION__
 kernel void walk(device Chain* chains [[buffer(0)]],
                  device const int* noise [[buffer(1)]],
-                 constant uint3& args [[buffer(2)]],
+                 constant uint4& args [[buffer(2)]],
                  uint id [[threadgroup_position_in_grid]],
                  uint lane [[thread_index_in_threadgroup]]) {
     threadgroup Chain s;
@@ -77,7 +96,7 @@ kernel void walk(device Chain* chains [[buffer(0)]],
         uint step=args.x+j,base=s.key+step*33u;
         uint r=mix32(base)%36u;
         int phase=int((step%args.z)*256u/args.z);
-        Move m=propose(s,noise,base+1,r,lane,316-phase,1792+7*phase);
+        Move m=propose(s,noise,base+1,r,lane,316-phase,1792+7*phase,int(args.w));
         int winner=simd_min(m.score);
         threadgroup_barrier(mem_flags::mem_threadgroup);
         if(m.score==winner) applyMove(s,r,m);

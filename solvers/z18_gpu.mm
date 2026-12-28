@@ -19,17 +19,27 @@ void check(const Chain& s) {
        transpose(a)!=grid(s.a+18) || count44(a)!=s.energy || count44(b)!=s.low)
         abort();
 }
-void cpu(Chain& s,const int* noise,uint step,uint period,bool test) {
+void cpu(Chain& s,const int* noise,uint step,uint period,int spread,bool test) {
     uint base=s.key+step*33u,r=mix32(base)%36u;
     int phase=(step%period)*256u/period;
     Move best{};
     for(uint lane=0;lane<32;lane++) {
-        Move m=propose(s,noise,base+1,r,lane,316-phase,1792+7*phase);
+        Move m=propose(s,noise,base+1,r,lane,316-phase,1792+7*phase,spread);
         if(!lane || m.score<best.score) best=m;
         if(test) {
             Grid a=grid(s.a+(r<18?0:18));
             a[r%18]^=m.mask;
             if(count44(a)!=s.energy+m.delta) abort();
+            if(spread) {
+                auto total=[](Grid b) {
+                    int v=0;
+                    for(auto line:b) v+=degreeCost(popcount(line));
+                    for(auto line:transpose(b)) v+=degreeCost(popcount(line));
+                    return v;
+                };
+                auto plain=propose(s,noise,base+1,r,lane,316-phase,1792+7*phase,0);
+                if(m.score-plain.score!=32*spread*(total(a)-total(grid(s.a)))) abort();
+            }
         }
     }
     applyMove(s,r,best);
@@ -38,7 +48,9 @@ double elapsed(Clock::time_point start) {
     return chrono::duration<double>(Clock::now()-start).count();
 }
 int main(int argc,char**argv) {
-    if(argc!=6) return 2;
+    if(argc!=6 && argc!=7) return 2;
+    uint spread=argc==7?stoul(argv[6]):0;
+    if(spread>2048) return 2;
     uint seed=stoul(argv[1]),n=stoul(argv[2]),steps=stoul(argv[3]),period=stoul(argv[4]);
     if(!n || n>65536 || steps>100000000 || period<64 || period>1000000) return 2;
     bool test=!steps;
@@ -73,13 +85,13 @@ int main(int argc,char**argv) {
             data[i].key=rng.rng();
         }
         vector<Chain> ref(data,data+n);
-        cout<<device.name.UTF8String<<" seed "<<seed<<" n "<<n<<" steps "<<steps<<" period "<<period<<endl;
+        cout<<device.name.UTF8String<<" seed "<<seed<<" n "<<n<<" steps "<<steps<<" period "<<period<<" spread "<<spread<<endl;
         uint batch=test?1:clamp(131072u/n,1u,128u);
         int best=10000000;
         double gpu=0;
         auto start=Clock::now();
         for(uint step=0;step<steps && best;step+=batch) @autoreleasepool {
-            uint len=min(steps-step,batch),args[4]={step,len,period,0};
+            uint len=min(steps-step,batch),args[4]={step,len,period,spread};
             auto cmd=[queue commandBuffer];
             auto enc=[cmd computeCommandEncoder];
             [enc setComputePipelineState:p];
@@ -94,7 +106,7 @@ int main(int argc,char**argv) {
             gpu+=cmd.GPUEndTime-cmd.GPUStartTime;
             for(uint i=0;i<n;i++) {
                 if(test) {
-                    cpu(ref[i],noise,step,period,true);
+                    cpu(ref[i],noise,step,period,spread,true);
                     if(memcmp(&ref[i],data+i,sizeof(Chain))) {
                         cerr<<"mismatch "<<i<<" step "<<step<<endl;return 5;
                     }
@@ -112,7 +124,7 @@ int main(int argc,char**argv) {
         if(!test && n<=2048 && steps<=2048) {
             auto t=Clock::now();
             for(uint i=0;i<n;i++) {
-                for(uint k=0;k<steps;k++) cpu(ref[i],noise,k,period,false);
+                for(uint k=0;k<steps;k++) cpu(ref[i],noise,k,period,spread,false);
                 if(memcmp(&ref[i],data+i,sizeof(Chain))) return 6;
             }
             cout<<"CPU s "<<elapsed(t)<<endl;
