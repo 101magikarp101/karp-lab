@@ -49,14 +49,14 @@ and was stopped after about 950 reported CPU seconds without a
 verdict. Restart using the new ranges. The verifier now also supports
 half-open ranges and per-task receipts, e.g. append 0 100 to its
 arguments for the first one hundred reverse-order tasks.
-The completed B9 range is now [0,550), with 526 leaves and no pack.
-The [550,1200) queue is active in blocks of 50. The first7
+The completed B9 range is now [0,950), with 598 leaves and no pack.
+The remainder of the [550,1200) queue is active in blocks of 50. The first7
 verifier modes 1, 2 and 0 are queued at lower priority. A padded vector prototype and outside-12 feasibility prototype
 completed [210,220) in about 79 CPU seconds each with zero leaves,
 already covered by the first 500. The buffer-reuse comparison was
 stopped to give CPU time to new ranges. Continue the uncovered ranges
-of A after those benchmarks. The single-swap run completed [500,700) in four blocks, with
-40 leaves and no pack. It continues from 700 in blocks of 50. The committed full canonical rule keeps 1,233
+of A after those benchmarks. The single-swap run completed [500,750) in five blocks, with
+1,098 leaves and no pack. It continues from 750 in blocks of 50. The committed full canonical rule keeps 1,233
 of 2,632 depth-four tasks. It uses the same original indices and
 prints completed-task receipts. Example restart commands:
 
@@ -65,7 +65,7 @@ mkdir -p build runs/z18
 g++ -O3 -march=native -std=c++20 -pthread solvers/z18_119_d4.cpp -o build/z18_119_d4
 g++ -O3 -march=native -std=c++20 -pthread verifiers/z18_119_d4_B.cpp -o build/z18_119_d4_B
 (ulimit -t 900 -v 2000000; time build/z18_119_d4_B 9 1) >runs/z18/B9.log 2>&1
-(ulimit -t 900 -v 2000000; time build/z18_119_d4 8 1 700 750 --canonical) >runs/z18/A8-700-750.log 2>&1
+(ulimit -t 900 -v 2000000; time build/z18_119_d4 8 1 750 800 --canonical) >runs/z18/A8-750-800.log 2>&1
 ```
 
 Count only completed half-open ranges. For the 11-regular case, use
@@ -110,15 +110,18 @@ ordered representatives before testing strips at lower weights.
 
 The fast 197 mode places the degree-ten row last. It replayed all
 256 saved right strips in 0.039 user seconds versus 23.024 with
-the cached first-row mode, no solution. A larger strip run with
-cap 4,096 per 60-one corner is active. Its first SAT enumeration
-exhausted all 1,296 strips, which the fast and regular completion
-modes rejected. The second enumeration is still in progress.
-Weight-59 and weight-58 strip pipelines are also running.
+the cached first-row mode, no solution. The 60-one runs are complete. At corner weights 59 and 60,
+two programs agree on 386 and 1,296 strips per representative.
+The two 60 representatives are isomorphic, as are the ten 59
+representatives within their weight. Both completion programs
+reject every strip. A second corner-list run is active. For the
+regular case only maximum corner weights 56, 57 and 58 remain
+under the completed first corner enumeration. Next finish the
+complete 58-corner enumeration and repeat the strip checks.
 
 From a clean checkout, reproduce a pipeline under Bash:
 
-\`\`\`bash
+```bash
 mkdir -p build runs/z18
 g++ -O3 -march=native -std=c++20 solvers/z18_regular_finish.cpp -o build/z18_regular_finish
 (
@@ -129,7 +132,7 @@ g++ -O3 -march=native -std=c++20 solvers/z18_regular_finish.cpp -o build/z18_reg
     experiments/z18/edge-all60.tsv runs/z18/strips60.tsv >build/finish60.in
   build/z18_regular_finish --197-last <build/finish60.in >runs/z18/finish197.txt
 )
-\`\`\`
+```
 
 Omit --197-last for the regular completion test. Rerun with
 experiments/z18/edge-all59.tsv or experiments/z18/edge-first58.tsv

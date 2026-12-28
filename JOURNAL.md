@@ -1458,3 +1458,24 @@ column-feasible leaves. Started [550,1200) in batches of 50.
 The weight-58 construction sample has ten independently checked
 corner witnesses. Both k=7 Boolean runs ended unknown. Started
 the k=3 case from its forced degree-10 and degree-12 blocks.
+
+## 2026-12-28 · Completed regular blocks at weights 59 and 60
+
+The row-based strip checker and Boolean strip enumeration agreed
+on the exact sets: 386 for the representative at 59 and 1,296
+for each of the two representatives at 60. Checked explicit
+permutation maps: all ten 59 corners are isomorphic, as are both
+60 corners. The native row checker took 0.046 and 0.135 user
+seconds for the stored lists at 59 and 60, respectively.
+
+The two completion searches independently rejected all 386 and
+2,592 strips at 198. The column-quadruple verifier took 0.873 and
+4.426 user seconds, cap 360 and 2,000,000 KiB. The ordinary search
+also found no weight-197 one-defect completion for those inputs.
+This only treats strips obeying the heaviest-edge restriction.
+Corner enumeration by an independent triple counter is active.
+
+A completed [700,750) range consumed 622.38 user seconds and
+found 1,058 leaves, including 224 with a 12-support, no pack.
+The completed B9 range reached 950, with 598 column-feasible
+leaves, no pack. Further ranges are in flight.
