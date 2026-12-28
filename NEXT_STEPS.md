@@ -14,7 +14,7 @@ by deleting at most six of its ones and adding new ones. See the [two independen
 No helper queues launched by the main thread.
 
 - Main thread coordinates, checks results and develops exact bounds.
-- A · [Unrestricted](queue/z18-A.md) through 11037. Best 12 conflicts. Next 11038 switch chains.
+- A · [Unrestricted](queue/z18-A.md) through 11041. Best 12 conflicts. Next 11042 hybrid moves.
 - B · [Klein actions](queue/z18-B.md) with two fixed points per involution have unique optimum 196. Next regular C3 quotients. Unused seed 12020.
 - C · [Exact trades](queue/z18-C.md) excluded through six deletions and seven rows or columns. A 11015, 11026, 11028 resist six-line repair. First sweep closed. Confirm neutral 6 6.
 
