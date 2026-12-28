@@ -12,7 +12,18 @@ namespace {
 using Mask = unsigned;
 constexpr int width = 11, limit = 1 << width, quadCount = 330;
 std::array<std::vector<int>, limit> quadruples;
-std::array<std::vector<Mask>, 9> bySize;
+using Pool = std::array<std::uint64_t, limit / 64>;
+std::array<Pool, quadCount> omitQuad;
+std::array<Pool, 9> bySize;
+std::array<Pool, width> take, omit;
+
+void include(Pool& pool, Mask row) {
+    pool[row / 64] |= std::uint64_t(1) << (row % 64);
+}
+
+void intersect(Pool& pool, const Pool& allowed) {
+    for (std::size_t i = 0; i < pool.size(); ++i) pool[i] &= allowed[i];
+}
 
 void prepare() {
     std::vector<Mask> masks;
@@ -20,10 +31,15 @@ void prepare() {
         if (std::popcount(m) == 4) masks.push_back(m);
     for (Mask m = 0; m < limit; ++m) {
         int degree = std::popcount(m);
-        if (degree >= 4 && degree <= 8) bySize[degree].push_back(m);
         if (degree > 8) continue;
-        for (int i = 0; i < int(masks.size()); ++i)
+        if (degree >= 4) {
+            include(bySize[degree], m);
+            for (int i = 0; i < width; ++i) include(m >> i & 1 ? take[i] : omit[i], m);
+        }
+        for (int i = 0; i < int(masks.size()); ++i) {
             if ((m & masks[i]) == masks[i]) quadruples[m].push_back(i);
+            else if (degree >= 4) include(omitQuad[i], m);
+        }
     }
 }
 
@@ -51,14 +67,14 @@ struct Search {
         for (Mask s = m; s; s &= s - 1) column[std::countr_zero(s)] += delta;
     }
 
-    bool visit(int left, int weight, int cap, Mask least) {
+    bool visit(int left, int weight, int cap, Mask least, const Pool& possible) {
         ++nodes;
-        Mask required = 0, allowed = limit - 1;
+        Pool candidates = possible;
         int need = 0, room = 0;
         for (int i = 0; i < width; ++i) {
             if (column[i] > 11 || column[i] + left < 9) return false;
-            if (column[i] + left == 9) required |= 1u << i;
-            if (column[i] == 11) allowed &= ~(1u << i);
+            if (column[i] + left == 9) intersect(candidates, take[i]);
+            if (column[i] == 11) intersect(candidates, omit[i]);
             need += std::max(0, 9 - column[i]);
             room += std::min(left, 11 - column[i]);
         }
@@ -70,15 +86,24 @@ struct Search {
             return !listCores;
         }
         int low = std::max(4, (weight + left - 1) / left);
-        for (int d = std::min(cap, weight - 4 * (left - 1)); d >= low; --d)
-            for (Mask m : bySize[d]) {
-                if ((d == cap && m < least) || (m & required) != required
-                    || (m & allowed) != m || !canPlace(m)) continue;
-                core[17 - left] = m;
-                place(m, 1);
-                if (visit(left - 1, weight - d, d, m)) return true;
-                place(m, -1);
+        for (int d = std::min(cap, weight - 4 * (left - 1)); d >= low; --d) {
+            Mask start = d == cap ? least : 0;
+            for (unsigned w = start / 64; w < candidates.size(); ++w) {
+                auto bits = candidates[w] & bySize[d][w];
+                if (w == start / 64) bits &= ~std::uint64_t(0) << (start % 64);
+                for (; bits; bits &= bits - 1) {
+                    Mask m = w * 64 + std::countr_zero(bits);
+                    core[17 - left] = m;
+                    place(m, 1);
+                    // Only this row's quadruples can newly reach capacity.
+                    Pool next = possible;
+                    for (int q : quadruples[m])
+                        if (!capacity[q]) intersect(next, omitQuad[q]);
+                    if (visit(left - 1, weight - d, d, m, next)) return true;
+                    place(m, -1);
+                }
             }
+        }
         return false;
     }
 
@@ -93,7 +118,13 @@ struct Search {
             place(m, 1);
             missing -= std::popcount(m);
         }
-        return visit(17 - int(rows.size()), missing, 8, 0);
+        // Start from rows compatible with every saturated quadruple
+        // in the fixed corner. Degree bounds are applied in visit().
+        Pool available;
+        available.fill(~std::uint64_t(0));
+        for (int q = 0; q < quadCount; ++q)
+            if (!capacity[q]) intersect(available, omitQuad[q]);
+        return visit(17 - int(rows.size()), missing, 8, 0, available);
     }
 };
 }

@@ -324,7 +324,10 @@ four-column capacity search and Verifier B confirmed those
 13 cores and the packing result. Verifier B accepts their
 indexed row masks through `build/z18_119_d4_B --cores`.
 The independent corner replay and the remaining core checks
-continue. Use
+continue. The four-column checker now propagates a bitset
+when a quadruple reaches capacity. On 2,001 weight-66
+corners it matched the previous nodes and two cores exactly,
+using 2.06 CPU seconds instead of 13.82. Use
 `--corner 11` for the primary completion check.
 
 
