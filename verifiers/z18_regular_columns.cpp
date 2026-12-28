@@ -6,6 +6,7 @@
 #include <iostream>
 #include <map>
 #include <stdexcept>
+#include <string_view>
 #include <vector>
 
 namespace {
@@ -51,6 +52,7 @@ struct Search {
     Sizes sizes;
     int targets[8]{};
     int weight = 0;
+    int outputId = -1;
     std::uint64_t nodes = 0, count = 0;
 
     const Set& compatible(Mask m) {
@@ -69,6 +71,11 @@ struct Search {
         int left = length-depth;
         if (!left) {
             ++count;
+            if (outputId >= 0) {
+                std::cout << outputId;
+                for (Mask m : selected) std::cout << '\t' << m;
+                std::cout << '\n';
+            }
             return;
         }
         Set current = candidates;
@@ -148,7 +155,10 @@ struct Search {
 };
 }
 
-int main() {
+int main(int argc, char** argv) {
+    bool list = argc == 2 && std::string_view(argv[1]) == "--list";
+    if (argc > 1 && !list)
+        throw std::invalid_argument("usage: check_z18_regular_columns [--list]");
     for (Mask m = 0; m < limit; ++m) {
         insert(bySize[std::popcount(m)], m);
         for (Mask z=m; z; z&=z-1) insert(contains[std::countr_zero(z)], m);
@@ -161,7 +171,9 @@ int main() {
         for (int i = 1; i < width; ++i)
             if (!(std::cin >> rows[i])) throw std::runtime_error("incomplete corner");
         Search search;
+        if (list) search.outputId = id;
         search.run(rows);
-        std::cout << id++ << '\t' << search.nodes << '\t' << search.count << std::endl;
+        auto& receipts = list ? std::cerr : std::cout;
+        receipts << id++ << '\t' << search.nodes << '\t' << search.count << std::endl;
     }
 }

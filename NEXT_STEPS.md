@@ -67,6 +67,19 @@ g++ -O3 -march=native -std=c++20 -pthread verifiers/z18_119_d4_B.cpp -o build/z1
 (ulimit -t 900 -v 2000000; time build/z18_119_d4 8 1 1000 1050 --canonical) >runs/z18/A8-1000-1050.log 2>&1
 ```
 
+The alternative maximum-eight solver separates row intersections
+at most five from a selected pair with intersection six. The latter
+uses six choices of nonincreasing anchor sizes between six and
+eight. The [0,50) tasks for (8,8) finished with zero leaves;
+[50,327) is running. Its numeric task indices are specific to the
+pair sizes. The full 17-row matrix of any positive core is now
+printed for verification. Example restart commands:
+
+```bash
+(ulimit -t 900 -v 2000000; time build/z18_119_d4 8 1 50 327 --pair-six 8 8) >runs/z18/A8-pair88.log 2>&1
+(ulimit -t 900 -v 2000000; time build/z18_119_d4 8 1 1000 1050 --pair-at-most-five) >runs/z18/A8-pairs5.log 2>&1
+```
+
 Count only completed half-open ranges. For the 11-regular case, use
 [the edge anchor](docs/z18.md#an-edge-anchor-in-the-11-regular-case).
 At least one 10 by 10 block has weight at least 56 and avoids an
@@ -174,7 +187,11 @@ Independently check the strip counts with
 Feed each saved `.corners` file to the checker and compare its last
 field per corner with the number of lines for that index in the
 corresponding `.strips` file. Both weight-60 controls give 1,296
-strips. A cross-check of the latest weight-56 snapshot is running.
+strips. All 104,448 per-corner counts in the saved snapshot
+matched. The checker now accepts --list. Compare complete strip
+lists via `python3 verifiers/z18_strip_compare.py row.strips column.strips`.
+This matched 310 strips in [2048,3072). The independent square
+completion check on the 33,449 strips from the snapshot is running.
 
 From a clean checkout, reproduce a pipeline under Bash:
 

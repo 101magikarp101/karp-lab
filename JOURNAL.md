@@ -1602,3 +1602,11 @@ height-ten screen at 64 and above is in flight.
   weight at most 66 and, at weight at least 64, maximum column
   degree seven. The local filter leaves 377 profiles of weight 64
   through 66.
+
+- 2026-12-28. The independent strip verifier matched all per-corner
+  counts in the 104,448-representative weight-56 snapshot and all 310
+  strips in an exact-list control. The nonregular split by six
+  common columns excludes tasks [0,50) of 327 for the (8,8) anchor
+  pair. This branch uses the 42 residual marks required in the six
+  common columns. The independent regular completion and (8,8)
+  tail are active.

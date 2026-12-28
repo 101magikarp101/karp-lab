@@ -21,7 +21,9 @@ using Pool = array<Set, 13>;
 vector<U> masks[13];
 int wordsD[13];
 Pool avoid4[LIMIT], canon[LIMIT], takeM[12], omitM[12];
-int firstRow;
+Pool pairAtLeast[4], belowSix[LIMIT];
+int firstRow, anchorA, anchorB;
+bool smallPairs;
 
 inline void setBit(Set& s, int k) { s[k >> 6] |= 1ULL << (k & 63); }
 inline void andEq(Set& a, const Set& b, int nw) { for (int w = 0; w < nw; w++) a[w] &= b[w]; }
@@ -161,6 +163,15 @@ struct Worker {
             }
         }
         if (deficit > weight) return false;
+        if (anchorA) {
+            int shared = 0;
+            for (int j = 0; j < 6; ++j) shared += colCnt[j];
+            int need = 54 - shared - 3 * (left - 1);
+            if (need > 3) return false;
+            if (need > 0)
+                for (int v = 4; v <= high; ++v)
+                    andEq(pool[v], pairAtLeast[need][v], wordsD[v]);
+        }
         for (int d = high; d >= low; d--) {
             int begin = (n && d == popcount(rows[n - 1])) ? start : 0;
             int nw = wordsD[d];
@@ -176,6 +187,9 @@ struct Worker {
                     Pool next;
                     int upper = min(d, weight - d - 4 * (left - 2));
                     for (int v = 4; v <= upper; v++) next[v] = pool[v];
+                    if (smallPairs)
+                        for (int v = 4; v <= upper; ++v)
+                            andEq(next[v], belowSix[m][v], wordsD[v]);
                     for (int i = 0; i < n; i++) {
                         U common = m & rows[i];
                         if (popcount(common) < 4) continue;
@@ -205,7 +219,8 @@ void collect(int n, int weight, int high, int start, U ties, Pool pool) {
     }
     int left = 17 - n, low = (weight + left - 1) / left;
     high = min(high, weight - 4 * (left - 1));
-    if (!n && firstRow) high = min(high, firstRow), low = max(low, firstRow);
+    if ((!n && firstRow) || (n == 2 && anchorA && anchorA < firstRow))
+        high = min(high, firstRow), low = max(low, firstRow);
     if (low > high || high < 4) return;
     for (int d = high; d >= low; d--) {
         int begin = (n && d == popcount(pRows[n - 1])) ? start : 0;
@@ -222,6 +237,9 @@ void collect(int n, int weight, int high, int start, U ties, Pool pool) {
                 Pool next;
                 int upper = min(d, weight - d - 4 * (left - 2));
                 for (int v = 4; v <= upper; v++) next[v] = pool[v];
+                if (smallPairs)
+                    for (int v = 4; v <= upper; ++v)
+                        andEq(next[v], belowSix[m][v], wordsD[v]);
                 for (int i = 0; i < n; i++) {
                     U common = m & pRows[i];
                     if (popcount(common) < 4) continue;
@@ -237,9 +255,17 @@ void collect(int n, int weight, int high, int start, U ties, Pool pool) {
 int main(int argc, char** argv) {
     firstRow = argc > 1 ? stoi(argv[1]) : 9;
     int nthreads = argc > 2 ? stoi(argv[2]) : 10;
-    bool reduce = argc == 6 && string(argv[5]) == "--canonical";
-    if ((argc > 5 && !reduce) || firstRow < 0 || firstRow > 12 || nthreads < 1)
-        throw invalid_argument("usage: z18_119_d4 first threads [begin [end [--canonical]]]");
+    string mode = argc > 5 ? argv[5] : "";
+    smallPairs = mode == "--pair-at-most-five";
+    bool reduce = mode == "--canonical" || smallPairs;
+    if (mode == "--pair-six" && argc == 8) {
+        anchorA = stoi(argv[6]);
+        anchorB = stoi(argv[7]);
+        if (firstRow < 7 || firstRow > 8 || anchorB < 6 || anchorB > anchorA || anchorA > firstRow)
+            throw invalid_argument("invalid anchor sizes");
+    }
+    if ((argc > 5 && !reduce && !anchorA) || firstRow < 0 || firstRow > 12 || nthreads < 1)
+        throw invalid_argument("usage: z18_119_d4 first threads [begin [end [--canonical|--pair-at-most-five|--pair-six a b]]]");
     for (U m = 0; m < LIMIT; m++) {
         int d = popcount(m);
         if (d < 4) continue;
@@ -247,15 +273,27 @@ int main(int argc, char** argv) {
         masks[d].push_back(m);
         for (U t = 0; t < LIMIT; t++) {
             if (popcount(t & m) < 4) setBit(avoid4[t][d], k);
+            if (smallPairs && popcount(t & m) < 6) setBit(belowSix[t][d], k);
             if (!(t & m & ~(m << 1))) setBit(canon[t][d], k);
         }
+        for (int t = 1; anchorA && t <= 3; ++t)
+            if (popcount(m & 63u) >= t) setBit(pairAtLeast[t][d], k);
         for (int j = 0; j < 12; j++) {
             if (m >> j & 1) setBit(takeM[j][d], k);
             else setBit(omitM[j][d], k);
         }
     }
     for (int d = 4; d <= 12; d++) wordsD[d] = (masks[d].size() + 63) >> 6;
-    collect(0, 119, 12, 0, LIMIT - 2, avoid4[0]);
+    if (anchorA) {
+        pRows[0] = (1u << anchorA) - 1;
+        pRows[1] = 63u | (((1u << (anchorB - 6)) - 1) << anchorA);
+        for (int j = 0; j < 12; ++j)
+            pCol[j] = ((pRows[0] >> j) & 1) + ((pRows[1] >> j) & 1);
+        U changed = (pRows[0] ^ (pRows[0] << 1)) | (pRows[1] ^ (pRows[1] << 1));
+        collect(2, 119 - anchorA - anchorB, firstRow, 0, (LIMIT - 2) & ~changed, avoid4[63]);
+    } else {
+        collect(0, 119, 12, 0, LIMIT - 2, avoid4[0]);
+    }
     cerr << "first=" << firstRow << " tasks=" << tasks.size() << endl;
     size_t begin = argc > 3 ? stoull(argv[3]) : 0;
     size_t end = argc > 4 ? stoull(argv[4]) : tasks.size();
@@ -284,10 +322,15 @@ int main(int argc, char** argv) {
                 long long supportBefore = wk.hasSup;
                 long long twelveBefore = wk.has12;
                 if (wk.visit(SPLIT_DEPTH, tk.weight, tk.high, tk.start, tk.ties, tk.pool, found)) {
-                    found.store(true);
+                    if (!found.exchange(true)) {
+                        lock_guard lock(receiptLock);
+                        cout << "possible-core";
+                        for (U r : wk.rows) cout << '\t' << r;
+                        cout << endl;
+                    }
                     break;
                 }
-                if (reduce && !found.load(memory_order_relaxed)) {
+                if ((reduce || anchorA) && !found.load(memory_order_relaxed)) {
                     lock_guard lock(receiptLock);
                     cout << "done-task\t" << selected[idx] << '\t' << wk.nodes[17] - leafBefore
                          << '\t' << wk.colOk - colBefore << '\t' << wk.hasSup - supportBefore
