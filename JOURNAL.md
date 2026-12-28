@@ -1196,3 +1196,15 @@ to the completed checks. Two conditional arithmetic arguments in
 docs/z18.md and verifiers/z18_198.py. Arithmetic passed independently
 of uncompleted searches. No claim yet. Width twelve runs remain useful
 for local constraints.
+
+## 27 December 2026 MST · Width-eleven secondary replay
+
+Both width-eleven runs finished maximum sizes 8 through 11 with no
+pack. A/B core visits respectively 1317056/1316680, 0/0, 12/12, 0/0.
+B at maximum seven used a maximal first-row intersection list and
+three bitsets of occupied triples. Clean replay agreed exactly with
+the corrected prototype (3041443 visits, 2876852 with large supports,
+no pack, 208.97 CPU s). Discarded an earlier pilot with unsafe shifts
+for unused masks. At eight, old and new B outputs matched exactly.
+A at seven still pending. Enumeration-only A counted 22406262 visits
+(276.66 CPU s); that count alone says nothing about completions.

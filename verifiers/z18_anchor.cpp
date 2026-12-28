@@ -14,20 +14,23 @@ constexpr int width=10, maxLoad=105, previous=100;
 constexpr int limit=1<<width;
 using Masks=bitset<limit>;
 Masks degreeSet[width+1],covers[limit],ordered[limit];
-vector<int> fours[limit],triples[limit];
-int used[limit],hits[limit],target,fixedDegree;
+vector<int> fours[limit];
+using Triples=bitset<width*(width-1)*(width-2)/6>;
+Triples triples[limit];
+int used[limit],target,fixedDegree;
 U row[17];
 long long nodes[18],live;
 vector<U> columns;
 
-void choose(int i,U subset,int n) {
-    if(n+17-i<11) return;
-    if(i==17) {columns.push_back(subset);return;}
-    choose(i+1,subset,n);
-    for(int t:triples[row[i]]) if(hits[t]>=3) return;
-    for(int t:triples[row[i]]) hits[t]++;
-    choose(i+1,subset|(1u<<i),n+1);
-    for(int t:triples[row[i]]) hits[t]--;
+// Triples contained in at least one, two and three selected rows.
+// Assign the last row of the selection next, skipping all later rows.
+void choose(int i,U subset,int n,const Triples& once,const Triples& twice,const Triples& thrice) {
+    if(n>=11) columns.push_back(subset);
+    while(n+i>=11 && i>0) {
+        const auto& t=triples[row[--i]];
+        if((t&thrice).none())
+            choose(i,subset|(1u<<i),n+1,once|t,twice|(once&t),thrice|(twice&t));
+    }
 }
 bool compatible(U m) {
     for(U a=m;a;a&=a-1)
@@ -56,11 +59,27 @@ bool pack(int index,int count,int excess) {
     return false;
 }
 
+// When the largest size is seven at weight 111 there are at most
+// thirteen sevens. Encode their sorted pair overlaps by base-16 counts.
+long long score[17];
+bool bestFirst(int n,U x) {
+    score[n]=0;
+    for(int i=0;i<n;i++) {
+        auto value=1LL<<(4*popcount(x&row[i]));
+        score[n]+=value;
+        score[i]+=value;
+    }
+    return *max_element(score,score+n+1)==score[0];
+}
+void undo(int n,U x) {
+    for(int i=0;i<n;i++) score[i]-=1LL<<(4*popcount(x&row[i]));
+}
+
 bool visit(int n,int left,int upper,U ties,const Masks& available) {
     nodes[n]++;
     if(n==17) {
         columns.clear();
-        choose(0,0,0);
+        choose(17,0,0,{},{},{});
         if(columns.empty()) return false;
         live++;
         return pack(0,0,0);
@@ -77,11 +96,17 @@ bool visit(int n,int left,int upper,U ties,const Masks& available) {
                 int delta=popcount(x&row[0])-popcount(row[n-1]&row[0]);
                 if(delta>0 || (!delta && x<row[n-1])) continue;
             }
+            bool pivot=target==111 && fixedDegree==7 && d==7;
+            if(pivot && !bestFirst(n,x)) {
+                undo(n,x);
+                continue;
+            }
             Masks future=available;
             for(int f:fours[x]) if(++used[f]==2) future&=~covers[f];
             row[n]=x;
             if(visit(n+1,left-d,d,ties&~(x^(x<<1)),future)) return true;
             for(int f:fours[x]) used[f]--;
+            if(pivot) undo(n,x);
         }
     }
     return false;
@@ -91,11 +116,13 @@ int main(int argc,char** argv) {
     target=stoi(argv[1]); fixedDegree=stoi(argv[2]);
     if((target!=maxLoad-1 && target!=maxLoad) ||
        (fixedDegree && (fixedDegree<7 || fixedDegree>width))) return 2;
+    int index[limit]{},k=0;
+    for(U x=0;x<limit;x++) if(popcount(x)==3) index[x]=k++;
     for(U x=0;x<limit;x++) {
         degreeSet[popcount(x)].set(x);
         for(U f=x;f;f=(f-1)&x) {
             if(popcount(f)==4) {fours[x].push_back(f);covers[f].set(x);}
-            if(popcount(f)==3) triples[x].push_back(f);
+            if(popcount(f)==3) triples[x].set(index[f]);
         }
         for(U t=0;t<limit;t++) if(!(x&t&~(x<<1))) ordered[t].set(x);
     }
