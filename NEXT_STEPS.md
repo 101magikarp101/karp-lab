@@ -44,15 +44,21 @@ The cloud EPYC has a quota of two CPUs and 8 GiB RAM. Use GNU C++20
 with `-O3 -march=native -pthread`. No Metal worker on this host.
 The reference A run completed tasks [0,500) for maximum eight,
 with zero leaves. B completed maxima 12, 11 and 10 with zero leaves.
-B for maximum nine is active. A low-priority comparison on [210,220) is ongoing. Continue the uncovered ranges
-of A after those benchmarks. Example restart commands:
+B for maximum nine is active. A padded vector prototype and outside-12 feasibility prototype
+completed [210,220) in about 79 CPU seconds each with zero leaves,
+already covered by the first 500. The buffer-reuse comparison was
+stopped to give CPU time to new ranges. Continue the uncovered ranges
+of A after those benchmarks. The preliminary single-swap run covers [500,1000) in blocks of 50
+as resources allow. The committed full canonical rule keeps 1,233
+of 2,632 depth-four tasks. It uses the same original indices and
+prints completed-task receipts. Example restart commands:
 
 ```bash
 mkdir -p build runs/z18
 g++ -O3 -march=native -std=c++20 -pthread solvers/z18_119_d4.cpp -o build/z18_119_d4
 g++ -O3 -march=native -std=c++20 -pthread verifiers/z18_119_d4_B.cpp -o build/z18_119_d4_B
 (ulimit -t 900 -v 2000000; time build/z18_119_d4_B 9 1) >runs/z18/B9.log 2>&1
-(ulimit -t 900 -v 2000000; time build/z18_119_d4 8 1 500 550) >runs/z18/A8-500-550.log 2>&1
+(ulimit -t 900 -v 2000000; time build/z18_119_d4 8 1 500 550 --canonical) >runs/z18/A8-500-550.log 2>&1
 ```
 
 Count only completed half-open ranges. For the 11-regular case, use
@@ -60,7 +66,7 @@ Count only completed half-open ranges. For the 11-regular case, use
 At least one 10 by 10 block has weight at least 56 and avoids an
 all-one 3 by 3. Both checks exclude 61 and 62. Some block therefore has weight 56
 through 60. The first search found viable degree-profile counts
-1, 1 and 10 at weights 60, 59 and 58. The weight-57 search is active.
+1, 1 and 10 at weights 60, 59 and 58. At 57, 37 profile pairs survive out of 11,026. The weight-56 search is active.
 Saved all 2 and 10 ordered representatives at weights 60 and 59,
 respectively, in experiments/z18/edge-all*.tsv. Reproduce or resume per weight as follows.
 
@@ -75,7 +81,7 @@ python3 verifiers/z18_regular_edge.py --weight "$w" >build/edge"$w".in
 Each output row gives profile index, visits, existence flag and
 one witness when found. A profile can admit multiple blocks.
 Check the parity reduction with python3 verifiers/z18_degree_classes.py.
-A separate whole-square Boolean search using libz3 is active at 60.
+A separate whole-square Boolean search using libz3 is active at 60. Its first check returned unknown. The finite-domain option is also in flight.
 Reproduce with python3 solvers/z18_regular_complete.py
 experiments/z18/edge-all60.tsv --seconds 120 --output runs/z18/regular198.txt
 under ulimit -t 350 -v 2000000. Check SAT witnesses with both

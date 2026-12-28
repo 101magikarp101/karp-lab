@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 
-def formula(corner, timeout_ms):
+def formula(corner, timeout_ms, finite_domain):
     n = 18
     values = [[f"x{i}_{j}" for j in range(n)] for i in range(n)]
     for i in range(n):
@@ -15,6 +15,8 @@ def formula(corner, timeout_ms):
         for j in range(1, 11):
             values[i][j] = str((row >> (j - 1)) & 1)
     commands = [f"(set-option :timeout {timeout_ms})", "(set-option :produce-models true)"]
+    if finite_domain:
+        commands.insert(0, "(set-logic QF_FD)")
     variables = [v for row in values for v in row if v not in ("0", "1")]
     commands.extend(f"(declare-const {v} Bool)" for v in variables)
 
@@ -54,7 +56,7 @@ def formula(corner, timeout_ms):
     return commands, values, variables
 
 
-def solve(corner, timeout_ms):
+def solve(corner, timeout_ms, finite_domain=False):
     lib = CDLL("libz3.so.4")
     lib.Z3_mk_config.restype = c_void_p
     lib.Z3_mk_context.argtypes = [c_void_p]
@@ -70,7 +72,7 @@ def solve(corner, timeout_ms):
     def evaluate(commands):
         return lib.Z3_eval_smtlib2_string(context, commands.encode("ascii")).decode("ascii").strip()
 
-    commands, values, variables = formula(corner, timeout_ms)
+    commands, values, variables = formula(corner, timeout_ms, finite_domain)
     try:
         status = evaluate("\n".join(commands + ["(check-sat)"]))
         if status not in ("sat", "unsat", "unknown"):
@@ -99,6 +101,7 @@ def main():
     parser.add_argument("--begin", type=int, default=0)
     parser.add_argument("--end", type=int)
     parser.add_argument("--seconds", type=int, default=120)
+    parser.add_argument("--finite-domain", action="store_true")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     lines = args.corners.read_text().splitlines()
@@ -106,7 +109,7 @@ def main():
         corner = list(map(int, line.split()))
         if len(corner) != 10 or not all(0 <= x < 1024 for x in corner):
             raise ValueError("invalid corner")
-        status, word = solve(corner, 1000 * args.seconds)
+        status, word = solve(corner, 1000 * args.seconds, args.finite_domain)
         print(i, status, flush=True)
         if word:
             if args.output:

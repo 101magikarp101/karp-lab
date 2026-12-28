@@ -1365,3 +1365,22 @@ Started a whole-square Boolean encoding of the two 60-one corners,
 using exact margins and limits on both row and column quadruples.
 Wall limit 120 seconds per check, 350 CPU seconds and 2,000,000 KiB
 per process. Await results.
+
+## 2026-12-28 · Canonical ranges and performance controls
+
+A full depth-four prefix canonicalization keeps 1,233 of 2,632
+maximum-eight tasks. An independent Python orbit key calculation
+confirmed this count. The earlier single-swap rule kept 1,244,
+including the minimum of every class. A bounded single-swap
+run on [500,1000) is underway in 50-task blocks. Original task
+numbers are unchanged and the full variant emits per-task counts.
+
+Two prototypes replayed the already covered [210,220) range.
+The wide-mask version took 78.90 user seconds and an early
+outside-12 feasibility filter took 78.89 user seconds. Both
+exhausted ten tasks with zero leaves. Neither variant is enabled.
+The lightweight buffer-reuse comparison was interrupted.
+
+Regular weight-57 first search: 37 feasible degree profile pairs
+out of 11,026. Results at 56 are pending. The first full-corner
+Z3 attempt timed out. The QF_FD configuration is also running.

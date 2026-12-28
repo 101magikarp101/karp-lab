@@ -7,7 +7,10 @@
 #include <bit>
 #include <cstdint>
 #include <iostream>
+#include <mutex>
 #include <thread>
+#include <stdexcept>
+#include <string>
 #include <vector>
 using namespace std;
 using U = unsigned;
@@ -24,6 +27,36 @@ inline void setBit(Set& s, int k) { s[k >> 6] |= 1ULL << (k & 63); }
 inline void andEq(Set& a, const Set& b, int nw) { for (int w = 0; w < nw; w++) a[w] &= b[w]; }
 
 struct Task { U rows[SPLIT_DEPTH]; int weight, high, start; U ties; Pool pool; int colCnt[12]; };
+
+// A globally least completion cannot have a smaller reordered
+// prefix. Try every permutation of its equal-size prefix rows,
+// ordering columns by their histories to give the least masks for
+// that row order. The task indices themselves stay unchanged.
+bool canonical(const U* rows) {
+    array<int, SPLIT_DEPTH> order, sizes;
+    for (int i = 0; i < SPLIT_DEPTH; ++i) {
+        order[i] = i;
+        sizes[i] = popcount(rows[i]);
+    }
+    while (next_permutation(order.begin(), order.end())) {
+        bool sameSizes = true;
+        for (int i = 0; i < SPLIT_DEPTH; ++i)
+            sameSizes &= sizes[i] == sizes[order[i]];
+        if (!sameSizes) continue;
+        U columns[12]{};
+        for (int i : order)
+            for (int j = 0; j < 12; ++j)
+                columns[j] = (columns[j] << 1) | ((rows[i] >> j) & 1);
+        sort(columns, columns+12, greater<U>());
+        U reordered[SPLIT_DEPTH]{};
+        for (int i = 0; i < SPLIT_DEPTH; ++i)
+            for (int j = 0; j < 12; ++j)
+                reordered[i] |= ((columns[j] >> (SPLIT_DEPTH - 1 - i)) & 1) << j;
+        if (lexicographical_compare(reordered, reordered + SPLIT_DEPTH, rows, rows + SPLIT_DEPTH))
+            return false;
+    }
+    return true;
+}
 
 struct Worker {
     U rows[17], cols[12], blocked[17][17][17];
@@ -204,8 +237,9 @@ void collect(int n, int weight, int high, int start, U ties, Pool pool) {
 int main(int argc, char** argv) {
     firstRow = argc > 1 ? stoi(argv[1]) : 9;
     int nthreads = argc > 2 ? stoi(argv[2]) : 10;
-    if (argc > 5 || firstRow < 0 || firstRow > 12 || nthreads < 1)
-        throw invalid_argument("usage: z18_119_d4 first threads [begin [end]]");
+    bool reduce = argc == 6 && string(argv[5]) == "--canonical";
+    if ((argc > 5 && !reduce) || firstRow < 0 || firstRow > 12 || nthreads < 1)
+        throw invalid_argument("usage: z18_119_d4 first threads [begin [end [--canonical]]]");
     for (U m = 0; m < LIMIT; m++) {
         int d = popcount(m);
         if (d < 4) continue;
@@ -226,26 +260,41 @@ int main(int argc, char** argv) {
     size_t begin = argc > 3 ? stoull(argv[3]) : 0;
     size_t end = argc > 4 ? stoull(argv[4]) : tasks.size();
     if (begin >= end || end > tasks.size()) throw invalid_argument("invalid task range");
-    atomic<size_t> nextTask{begin}, doneTask{0};
+    vector<size_t> selected;
+    for (size_t i = begin; i < end; ++i)
+        if (!reduce || canonical(tasks[i].rows)) selected.push_back(i);
+    atomic<size_t> nextTask{0}, doneTask{0};
+    cerr << selected.size() << " selected out of " << end - begin << " tasks" << endl;
     cerr << "task range [" << begin << ',' << end << ")" << endl;
     atomic<bool> found{false};
     vector<Worker> workers(nthreads);
     vector<thread> pool;
+    mutex receiptLock;
     for (int t = 0; t < nthreads; t++) {
         pool.emplace_back([&, t]() {
             auto& wk = workers[t];
             while (!found.load(memory_order_relaxed)) {
                 size_t idx = nextTask.fetch_add(1, memory_order_relaxed);
-                if (idx >= end) break;
-                const auto& tk = tasks[idx];
+                if (idx >= selected.size()) break;
+                const auto& tk = tasks[selected[idx]];
                 copy(tk.rows, tk.rows + SPLIT_DEPTH, wk.rows);
                 copy(tk.colCnt, tk.colCnt + 12, wk.colCnt);
+                long long leafBefore = wk.nodes[17];
+                long long colBefore = wk.colOk;
+                long long supportBefore = wk.hasSup;
+                long long twelveBefore = wk.has12;
                 if (wk.visit(SPLIT_DEPTH, tk.weight, tk.high, tk.start, tk.ties, tk.pool, found)) {
                     found.store(true);
                     break;
                 }
+                if (reduce && !found.load(memory_order_relaxed)) {
+                    lock_guard lock(receiptLock);
+                    cout << "done-task\t" << selected[idx] << '\t' << wk.nodes[17] - leafBefore
+                         << '\t' << wk.colOk - colBefore << '\t' << wk.hasSup - supportBefore
+                         << '\t' << wk.has12 - twelveBefore << endl;
+                }
                 size_t d = doneTask.fetch_add(1, memory_order_relaxed) + 1;
-                if (d % 10 == 0) cerr << "done " << d << "/" << end - begin << endl;
+                if (d % 10 == 0) cerr << "done " << d << "/" << selected.size() << endl;
             }
         });
     }
@@ -256,7 +305,7 @@ int main(int argc, char** argv) {
     }
     cout << "119-d4 first=" << firstRow << (found ? " POSSIBLE" : " EXCLUDED")
          << " begin=" << begin << " end=" << end
-         << " done=" << doneTask.load() << " tasks=" << tasks.size() << " leaves=" << totLeaf
+         << " selected=" << selected.size() << " done=" << doneTask.load() << " tasks=" << tasks.size() << " leaves=" << totLeaf
          << " colOk=" << totCol << " hasSup=" << totSup << " has12=" << tot12 << endl;
     return found ? 1 : 0;
 }
