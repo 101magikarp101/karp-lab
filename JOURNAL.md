@@ -1664,3 +1664,9 @@ height-ten screen at 64 and above is in flight.
   matched all 225 ordered profiles and emitted the same two corners.
   A direct check bounded each outside row by six, and the
   four-column capacity check also rejected both extensions.
+
+- 2026-12-28. Completed the independent regular weight-56 check.
+  The final eight shards supplied 45,598 strips. Their totals
+  match the primary search, and the last two strip lists match
+  exactly. The independent completion check found no square
+  in any of the 192,255 strips across all shards.

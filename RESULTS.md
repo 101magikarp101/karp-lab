@@ -261,8 +261,10 @@ algorithms tested all 60,872 right strips, and a transposed
 search tested 30,322 strips. None completed to an 11-regular
 square. The primary search at weight 56 is also complete. It found
 192,255 strips over all 146,688 corner representatives and no
-regular or one-defect completion. The independent replay of
-the last shards is in progress. See the
+regular or one-defect completion. The independent completion
+verifier also rejected all 192,255 strips. This closes the
+11-regular case of weight 198. The nonregular cases keep the
+global upper bound at 198. See the
 [range receipts](experiments/z18/edge56-ranges.tsv).
 
 At a degree-12--degree-12 edge in a hypothetical nonregular

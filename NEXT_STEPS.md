@@ -180,7 +180,8 @@ See experiments/z18/edge56-ranges.tsv for the completed 56 shards.
 Primary weight-56 coverage is complete. All 146,688
 representatives produced 192,255 strips. Both the regular and
 one-defect primary completion runs returned zero squares.
-The remaining work at weight 56 is independent replay.
+The independent completion verifier also rejected all 192,255
+strips. The nonregular weight-198 cases are now the priority.
 The compressed 56 representative table fixes
 indices across resets. Its uncompressed SHA-256 is
 8603b68671a5a0a852fd1075ffa9a1e4b4234b4144d25f33cbcaee428088ed55.
@@ -211,17 +212,13 @@ corresponding `.strips` file. Both weight-60 controls give 1,296
 strips. All 104,448 per-corner counts in the saved snapshot
 matched. The checker now accepts --list. Compare complete strip
 lists via `python3 verifiers/z18_strip_compare.py row.strips column.strips`.
-Exact strip list comparison has passed for 121,856 representatives
-with 36,120 strips. The independent square completion check completed
-the earlier 33,449-strip snapshot, with zero completions. The second independent check on 57,369 additional strips finished.
-Together the two checks cover all 90,818 strips for [0,132096).
-The next independent check completed 55,839 strips in [132096,139264),
-all negative. The three independent completions cover 146,657 strips
-over [0,139264). Three further completed shards cover
-[139264,142336), with 18,249 strips and zero completions. Resume
-the independent check from 142336 after a reset.
-For later shards, concatenate their `.in` files into the independent
-`build/check_z18_regular_finish`, built from
+Exact strip lists matched for [0,121856) and [145408,146688).
+For [139264,145408), the independent column traversal and completion
+checker matched all six recorded shard totals, and rejected every
+strip. Independent completion now covers [0,146688). To extend
+exact strip list comparison, regenerate both lists for shards in
+[121856,145408). The `.in` files contain each strip and its corner
+for the independent `build/check_z18_regular_finish`, built from
 `verifiers/z18_regular_finish.cpp`. This verifier now tests only the
 newly saturated column quadruples at each recursive step. On
 1,500 strips from shard [139264,140288), all verdicts and node
