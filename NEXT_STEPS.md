@@ -316,6 +316,11 @@ For a direct replay build `build/check_z18_load119_wing_finish`
 from the updated verifier, add `--list-cores`, and pipe its
 standard output to `python3 verifiers/z18_load119_core_pack.py`.
 The same oriented generator has 343 profiles at weight 66.
+The packed enumeration and column-triple replay are running.
+The first 95,000 ordered corners in packed output finished in
+the original core completion solver with zero load-119 cores.
+Use `--corner 11` to check the remaining corners and archive
+completed ranges only.
 
 
 The wing-first enumeration excludes weight 63 on all 153
