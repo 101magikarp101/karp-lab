@@ -255,3 +255,9 @@ The two independent strip enumerations and both completion
 checks also agree at weight 58. A hypothetical 11-regular
 198-one square must have a heaviest corner of weight 56 or 57.
 The full 196–198 interval is still open.
+
+At weight 57, both corner enumerations agree. Two completion
+algorithms tested all 60,872 right strips, and a transposed
+search tested 30,322 strips. None completed to an 11-regular
+square. The remaining 11-regular case has maximum corner
+weight 56, with 146,688 representatives to check.

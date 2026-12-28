@@ -156,6 +156,37 @@ struct Search {
             }
     }
 
+    void orderRows() {
+        auto old = core;
+        unsigned chosen = 0;
+        for (int depth = 0; depth < length; ++depth) {
+            int best = -1;
+            std::tuple<int,int,int,int> bestScore{};
+            for (int i = 0; i < length; ++i) {
+                if (chosen >> i & 1) continue;
+                int quartets = 0, triples = 0, pairs = 0;
+                for (int j = 0; j < depth; ++j) {
+                    unsigned two = old[i] & core[j];
+                    pairs += std::popcount(two);
+                    for (int k = 0; k < j; ++k) {
+                        unsigned three = two & core[k];
+                        triples += std::popcount(three);
+                        for (int l = 0; l < k; ++l)
+                            quartets += std::popcount(three & core[l]);
+                    }
+                }
+                auto score = std::tuple{quartets, triples, pairs, std::popcount(old[i])};
+                if (best < 0 || score > bestScore) {
+                    best = i;
+                    bestScore = score;
+                }
+            }
+            original[depth] = best;
+            core[depth] = old[best];
+            chosen |= 1u << best;
+        }
+    }
+
     void run() {
         if (reorder) orderRows();
         else for (int i = 0; i < length; ++i) original[i] = i;

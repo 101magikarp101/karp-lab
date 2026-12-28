@@ -1553,3 +1553,24 @@ control (556,372 nodes, 0.591 seconds reordered), so remains optional.
 A new representative edge argument reduces 253 degree-profile pairs
 to 157, although it eliminates few ordered corners. Started
 weight-56 strip queues and Verifier B9 [1200,1500).
+
+## 2026-12-28 · Weight-56 data and two ordered strip queues
+
+The final weight-57 grouping was 2,010 representatives. The 835
+count in earlier notes was a partial file observed during grouping.
+The 60,872 right strips and 30,322 transposed strips cover the
+final list. Both exact right completions and the transposed
+completion found no square at 198. The transposed strip and
+completion controls took 24.126 and 13.889 user seconds.
+
+Weight-56 grouping took 365.745 user seconds and yielded 146,688
+representatives from the full 826,489 blocks. The first 2,048
+produced 1,005 strips, and neither weight produced a completion.
+Added compressed representatives and a bounded shard driver.
+Active ranges [2048,8192) and [8192,16384). The experiments use
+no GPU. Recovered B9 receipts 1200 through 1206 with zero leaves.
+
+Restored the row-order routine that was inadvertently omitted
+when discarding the slower fixed-margin prototype. The new
+checkout rebuilds and runs the same row-order search used in the
+recorded timing controls.

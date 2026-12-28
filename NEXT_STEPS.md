@@ -123,14 +123,12 @@ the one-defect 197 model. The second corner, strip and completion checks for 58 
 The remaining regular cases have maximum corner weight 56 or 57.
 
 At weight 57, two corner enumerations agreed on 10,559 ordered
-blocks, reduced to 835 representatives. The first strip enumeration
+blocks, reduced to 2,010 representatives. The first strip enumeration
 found 60,872 strips. Both regular completion checks and the 197
-variant rejected all 60,872 strips. A second traversal enumerates
-the transposed strips and reloads the completions. The corner
+variant rejected all 60,872 strips. The transposed traversal also finished, excluding all 30,322 strips. The corner
 representatives are in experiments/z18/edge-distinct57.tsv. At weight 56, 132 feasible heaviest profiles
 gave 826,489 ordered blocks. The independent negative check on the
-other 121 profiles completed with zero blocks. Isomorphism grouping
-is active. The 56 strip checker now has optional --reorder, which
+other 121 profiles completed with zero blocks. Grouping completed with 146,688 representatives. The 56 strip checker now has optional --reorder, which
 selects a static row order by corner intersection counts and restores
 original row labels in emitted strips. It reduced 128 test cases
 from 1,373,139 nodes to 559,287, with all counts zero. Use --list
@@ -143,13 +141,28 @@ with verifiers/z18_corner_profiles.cpp and group using
 verifiers/z18_edge_group.py. Run the strip checker on representatives.
 Do not assume every profile or strip supports a full square.
 
-The first 56 shard [0,2048) is active with --pair-budget and the
-[2048,8192) queue with --reorder, in blocks of 1024. For restart,
-take the requested line range from the grouped corner table, run
-the strip checker and prepend the indexed corner to each emitted
-strip before running the two completion modes. B9 [1200,1500) is
-active in blocks of 50. Use completed frame receipts if interrupted.
+The first 56 shard [0,2048) produced 1,005 strips and no square
+at either weight. The reordered queue has completed [2048,4096)
+and continues through 8191. The second queue covers [8192,16384).
+Verifier B9 has completed original indices 1200 through 1206
+in addition to [0,1200); restart at 1207 independently of the
+regular search. The compressed 56 representative table fixes
+indices across resets. Its uncompressed SHA-256 is
+8603b68671a5a0a852fd1075ffa9a1e4b4234b4144d25f33cbcaee428088ed55.
 
+```bash
+mkdir -p build runs/z18
+gzip -dc experiments/z18/edge-distinct56.tsv.gz >build/edge56-full-distinct.tsv
+g++ -O3 -march=native -std=c++20 verifiers/z18_regular_strip.cpp -o build/check_z18_regular_strip
+g++ -O3 -march=native -std=c++20 solvers/z18_regular_finish.cpp -o build/z18_regular_finish
+make build/check_z18_4
+(ulimit -t 900 -v 2100000 -f 32768; bash experiments/run_z18_regular_shards.sh 4096 8192)
+```
+
+Run one strip process per CPU and use disjoint ranges. The shard
+script emits only completed ranges with their strip totals. The
+program enumerates ordered strips at 198 and then tries both the
+regular and near-regular completions.
 
 From a clean checkout, reproduce a pipeline under Bash:
 
