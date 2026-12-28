@@ -1698,3 +1698,8 @@ height-ten screen at 64 and above is in flight.
   packing checks returned zero packs. Combined with the regular
   and other edge-weight exclusions, the upper bound is now 197.
   Both lower-bound checks passed on the 196-one matrix.
+
+- 2026-12-28. The column-triple replay matched the full weight-66
+  corner enumeration byte for byte. The earlier wing generator
+  also reproduced all 9,424 weight-43 wing representatives in
+  the same order.

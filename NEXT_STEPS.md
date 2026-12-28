@@ -323,7 +323,8 @@ The same oriented generator produced 343 profiles at weight 66.
 Both completion checks agreed on all 334,037 corners from the
 packed search, including 18,454 raw cores and 5,848 with a
 size-twelve support. No core packed enough outside columns.
-The column-triple replay of the 66 corner table is in progress.
+The column-triple replay matched all 343 weight-66 profiles
+and all 334,037 ordered corners.
 Use the [replay commands and digests](docs/z18.md#screening-degree-profiles-by-incident-row-groups).
 The four-column checker propagates a bitset when a quadruple
 reaches capacity. On 2,001 weight-66 corners it matched the
@@ -376,7 +377,8 @@ The generator now caches row-choice orbits and separates columns
 by their sizes and pairwise intersection counts before checking
 permutations. The ordered output matched the previous generator
 at wing weights 44 and 45, and the first 9,194 wings at weight 43
-matched the older run before it stopped. At weight 44 CPU time
+matched the older run before it stopped. A complete replay with
+the earlier translation-table generator then matched all 9,424. At weight 44 CPU time
 fell from 9.03 to 2.78 seconds on the EPYC. Two implementations
 of the refined generator agreed on all 9,424 wings at weight 43,
 which took 31.78 seconds with caching.
