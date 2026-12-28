@@ -30,22 +30,36 @@ def local(rows, columns):
     return True
 
 
+def heaviest_profile(weight, rows, columns):
+    # The sum of the eleven edge-block weights through either
+    # endpoint is at most eleven times the heaviest block.
+    q, remainder = divmod(100 - weight, 7)
+    minimum_strip = (7 - remainder) * (q-6) * (q-7) + remainder * (q-5) * (q-6)
+    return all(sum((d-5) * (d-6) for d in p) + minimum_strip <= 11*weight - 606
+               for p in (rows, columns))
+
+
 def main():
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--weight", type=int, choices=range(56, 63))
+    parser.add_argument("--heaviest", action="store_true")
     args = parser.parse_args()
+    def feasible(weight, rows, columns):
+        return (graphical(rows, columns) and local(rows, columns) and local(columns, rows)
+                and (not args.heaviest or heaviest_profile(weight, rows, columns)))
+
     if args.weight:
         ps = list(profiles(args.weight))
         for i, r in enumerate(ps):
             for c in ps[i:]:
-                if graphical(r, c) and local(r, c) and local(c, r):
+                if feasible(args.weight, r, c):
                     print(*r, *c)
         return
     print("weight profiles unordered-profile-pairs")
     for weight in range(56, 63):
         ps = list(profiles(weight))
-        pairs = sum(graphical(r, c) and local(r, c) and local(c, r)
+        pairs = sum(feasible(weight, r, c)
                     for i, r in enumerate(ps) for c in ps[i:])
         print(weight, len(ps), pairs)
 

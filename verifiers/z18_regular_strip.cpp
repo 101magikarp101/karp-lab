@@ -26,11 +26,40 @@ struct Search {
     std::array<int, length> edgeBase{};
     Set remaining[length+1][length]{};
     std::uint64_t nodes = 0, count = 0;
-    int weight = 0, id = 0;
+    int weight = 0, id = 0, anchorBudget = 0;
     bool list = false;
+
+    bool anchorFeasible(int depth) const {
+        std::array<int, width> low;
+        int remainder = 100 - weight;
+        for (int j = 0; j < width; ++j) {
+            low[j] = std::max(4, degrees[j]);
+            remainder -= low[j];
+        }
+        if (remainder < 0) return false;
+        for (int i = 0; i < depth; ++i) {
+            int load = edgeBase[i];
+            for (unsigned m = wing[i]; m; m &= m-1)
+                load += low[std::countr_zero(m)] - 1;
+            if (load > weight) return false;
+        }
+        // Convexity: the least sum is obtained by repeatedly adding
+        // a mark to a smallest available column degree.
+        while (remainder--) {
+            int j = -1;
+            for (int k = 0; k < width; ++k)
+                if (low[k] < degrees[k] + length - depth && (j < 0 || low[k] < low[j])) j = k;
+            if (j == -1) return false;
+            ++low[j];
+        }
+        int penalty = 0;
+        for (int d : low) penalty += (d-6) * (d-7);
+        return penalty <= anchorBudget;
+    }
 
     void visit(int depth, unsigned ties) {
         ++nodes;
+        if (weight <= 56 && depth >= 6 && !anchorFeasible(depth)) return;
         if (depth == length) {
             for (int i = 0; i < length; ++i) {
                 int edgeWeight = edgeBase[i];
@@ -96,6 +125,8 @@ struct Search {
             weight += std::popcount(row);
             for (unsigned m = row; m; m &= m-1) ++columnCounts[std::countr_zero(m)];
         }
+        anchorBudget = 11*weight - 606;
+        for (int d : columnCounts) anchorBudget -= (d-5) * (d-6);
         for (int i = 0; i < length; ++i) {
             remaining[0][i] = sizeMask[length - std::popcount(core[i])];
             for (unsigned m = core[i]; m; m &= m-1) edgeBase[i] += columnCounts[std::countr_zero(m)];

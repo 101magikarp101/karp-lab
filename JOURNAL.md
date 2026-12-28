@@ -1498,3 +1498,21 @@ seconds and 2,000,000 KiB. Independent strip and completion
 checks are active. This exclusion is provisional until both
 finish. Started all-block enumeration at 57 and 56 on the
 37 and 147 feasible profiles from the first screen.
+
+## 2026-12-28 · Heaviest-edge degree budgets
+
+At weight 56 the convex degree budget reduces the full profile
+list from 18,336 to 253 and the viable-profile list from 147 to
+132. At 57 it gives 3,240 out of 11,026 while retaining all 37
+viable profiles. The budget and per-edge bound were also tested
+on the 58 strip list, which reproduced all 13,160 entries
+byte for byte. That heavier variant took 4.835 vs 3.146 user
+seconds, so it is enabled only at weight 56.
+
+The second corner program matched all 179 weight-58 blocks.
+Weight 57 has 10,559 ordered blocks from the first viable profiles,
+reduced to 835 classes. One strip run is active. Filtered weight-56
+profile enumeration and independent replay of the 121 negative
+profiles are also in flight. A range [750,800) completed with eight
+leaves and no pack. The B9 completed ranges reached 1,050 out of
+1,896 with no pack. The k=3 Boolean run returned unknown.
