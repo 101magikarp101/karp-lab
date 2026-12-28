@@ -1351,3 +1351,17 @@ verified all twelve blocks. These are blocks, with no square
 completion found. Strip enumeration tests one side at a time.
 Older strip prototypes stopped to leave CPU time for the cached
 version, exact checks and the long reference runs.
+
+## 2026-12-28 · Two degree profiles excluded by parity
+
+All vertices in a weight-198 candidate have an odd number of
+degree-11 neighbours. For k=9 there are none. For k=8 all 18
+vertices on one side would meet one of the two degree-11 vertices
+on the other side, accounting for 18 of their 22 incidences.
+The independent integer totals check agreed and returned
+k = 0, 3, 4, 5, 6, 7. No change to the bound 196–198.
+
+Started a whole-square Boolean encoding of the two 60-one corners,
+using exact margins and limits on both row and column quadruples.
+Wall limit 120 seconds per check, 350 CPU seconds and 2,000,000 KiB
+per process. Await results.

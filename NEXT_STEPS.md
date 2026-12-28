@@ -74,6 +74,13 @@ python3 verifiers/z18_regular_edge.py --weight "$w" >build/edge"$w".in
 
 Each output row gives profile index, visits, existence flag and
 one witness when found. A profile can admit multiple blocks.
+Check the parity reduction with python3 verifiers/z18_degree_classes.py.
+A separate whole-square Boolean search using libz3 is active at 60.
+Reproduce with python3 solvers/z18_regular_complete.py
+experiments/z18/edge-all60.tsv --seconds 120 --output runs/z18/regular198.txt
+under ulimit -t 350 -v 2000000. Check SAT witnesses with both
+benchmark verifiers. An unknown status does not exclude a corner.
+
 The first strip search on the weight-60 blocks is running. Resume
 with:
 
@@ -94,7 +101,7 @@ ordered representatives before testing strips at lower weights.
    excluded by `solvers/z18_twelve_mt.cpp` and `verifiers/z18_twelve_mt.cpp`).
    For any hypothetical $E = 198$ square, $P(10)=103, P(11)=110, P(12)=119$
    everywhere and both sides have degree sequence $[10^k, 11^{18-2k}, 12^k]$
-   with $k \in \{0, 3, 4, 5, 6, 7, 8, 9\}$.
+   with $k \in \{0, 3, 4, 5, 6, 7\}$.
    - **Degree-12 load-119 progress (Solver A complete for `first != 8`; Verifier B pending)**:
      - `first = 12, 11, 10, 9` (`solvers/z18_119_d4.cpp`, exact $d \ge 4$): EXCLUDED (0.32 s for 10–12; 1m12.7s / 1,473 cores for 9).
      - `first = 7` (all 17 rows size 7): EXCLUDED via $K_{3,3}$-free column decomposition (`solvers/z18_119_first7_pair6.cpp` 7.1 s; `solvers/z18_119_first7_col11.cpp` 16.8 s; `solvers/z18_119_first7_col10.cpp` 4m23.9s).

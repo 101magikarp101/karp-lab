@@ -232,11 +232,11 @@ Computational bound; no priority claim.
     $n_{12}(v) = n_{10}(v)$, and every 12-vertex has
     $n_{10}(v) - n_{12}(v) = 1$. Both sides have the exact same degree
     sequence $[10^k, 11^{18-2k}, 12^k]$ with
-    $k \in \{0, 3, 4, 5, 6, 7, 8, 9\}$ ($k = 1, 2$ impossible).
+    $k \in \{0, 3, 4, 5, 6, 7\}$ (small class size excludes 1 and 2, and [parity excludes 8 and 9](docs/z18.md#parity-in-the-degree-classes-at-weight-198)).
 
 ### Load-119 degree-12 exclusion progress (Solver A; Verifier B pending)
 
-To eliminate $k \in \{3..9\}$ at $E = 198$ (reducing $E = 198$ solely to 11-regular $k = 0$), a degree-12 vertex's $17\times12$ core has weight 119, column sizes in $\{9, 10, 11\}$ with $c_9 - c_{11} = 1$, row sizes in $[4, \text{firstRow}]$, and must pack $\le 6$ outside columns of sizes in $\{11, 12\}$ with total excess $\ge 7$. On Solver A (single-check; independent reverse-order Verifier B written in `verifiers/z18_119_first7_B.cpp` and `verifiers/z18_119_d4_B.cpp`, not yet completed):
+To eliminate $k \in \{3..7\}$ at $E = 198$ (reducing $E = 198$ solely to 11-regular $k = 0$), a degree-12 vertex's $17\times12$ core has weight 119, column sizes in $\{9, 10, 11\}$ with $c_9 - c_{11} = 1$, row sizes in $[4, \text{firstRow}]$, and must pack $\le 6$ outside columns of sizes in $\{11, 12\}$ with total excess $\ge 7$. On Solver A (single-check; independent reverse-order Verifier B written in `verifiers/z18_119_first7_B.cpp` and `verifiers/z18_119_d4_B.cpp`, not yet completed):
 - `first = 12, 11, 10` (`solvers/z18_119_d4.cpp`): EXCLUDED (`0` leaves, 0.32 s total). B independently confirmed all three maxima.
 - `first = 9` (`solvers/z18_119_d4.cpp`): EXCLUDED (`1,473` valid cores, `0` packs of excess $\ge 7$, 1m12.7s).
 - `first = 7` (all 17 rows of size 7): EXCLUDED across all 3 exhaustive subcases — `pair >= 6` (`solvers/z18_119_first7_pair6.cpp`, 0 leaves, 7.1 s), `pair <= 5, c11 >= 1` (`solvers/z18_119_first7_col11.cpp`, 306,838 $K_{3,3}$-free $11\times11$ submatrices, 429,384 cores, 0 packs, 16.8 s), and `pair <= 5, c11 == 0` (`solvers/z18_119_first7_col10.cpp`, 9,704,422 $K_{3,3}$-free $10\times11$ submatrices, 127,395 cores, 0 packs, 4m23.9s).
