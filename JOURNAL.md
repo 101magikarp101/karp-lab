@@ -1534,3 +1534,22 @@ without any pack. B at first=7, mode 1, excluded the case with an
 11-column in 295.951 user seconds (717,623 first-phase matrices,
 1,017,043 leaves). Mode 2 stopped after 1,059.599 reported user
 seconds without a verdict. Raw summaries under experiments/z18/.
+
+## 2026-12-28 · Dual weight-57 completion and faster strip traversal
+
+Both exact completion algorithms exhausted 60,872 right strips
+from the 835 weight-57 representatives. The first took 24.297 user
+seconds and the independent verifier 234.599. The one-defect 197
+variant took 31.915 user seconds, also negative. Started a second
+traversal from transposed corners. Caps 900 CPU seconds and
+2,000,000 KiB for this batch. No global change to the 196–198 bound.
+
+The fixed-margin strip variant expanded many more nodes than the
+original order and was abandoned. The combination of original
+budget bounds and static row ordering reduced the 128-corner test
+from 1,373,139 to 559,287 nodes and 1.840 to 0.458 user seconds,
+all zero. The pair budget is exact for 198 but slower on the
+control (556,372 nodes, 0.591 seconds reordered), so remains optional.
+A new representative edge argument reduces 253 degree-profile pairs
+to 157, although it eliminates few ordered corners. Started
+weight-56 strip queues and Verifier B9 [1200,1500).

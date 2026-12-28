@@ -125,15 +125,31 @@ The remaining regular cases have maximum corner weight 56 or 57.
 At weight 57, two corner enumerations agreed on 10,559 ordered
 blocks, reduced to 835 representatives. The first strip enumeration
 found 60,872 strips. Both regular completion checks and the 197
-variant are running. At weight 56, 132 feasible heaviest profiles
+variant rejected all 60,872 strips. A second traversal enumerates
+the transposed strips and reloads the completions. The corner
+representatives are in experiments/z18/edge-distinct57.tsv. At weight 56, 132 feasible heaviest profiles
 gave 826,489 ordered blocks. The independent negative check on the
 other 121 profiles completed with zero blocks. Isomorphism grouping
-is active. Reproduce the profile filter with
+is active. The 56 strip checker now has optional --reorder, which
+selects a static row order by corner intersection counts and restores
+original row labels in emitted strips. It reduced 128 test cases
+from 1,373,139 nodes to 559,287, with all counts zero. Use --list
+--reorder for the 56 queue. The --pair-budget option is an additional
+necessary condition and was slower on the first sample. It remains
+disabled by default. Reproduce the profile filter with
 python3 verifiers/z18_regular_edge.py --heaviest --weight 56.
 Retain the viable profiles by the first-existence run, then enumerate
 with verifiers/z18_corner_profiles.cpp and group using
 verifiers/z18_edge_group.py. Run the strip checker on representatives.
 Do not assume every profile or strip supports a full square.
+
+The first 56 shard [0,2048) is active with --pair-budget and the
+[2048,8192) queue with --reorder, in blocks of 1024. For restart,
+take the requested line range from the grouped corner table, run
+the strip checker and prepend the indexed corner to each emitted
+strip before running the two completion modes. B9 [1200,1500) is
+active in blocks of 50. Use completed frame receipts if interrupted.
+
 
 From a clean checkout, reproduce a pipeline under Bash:
 

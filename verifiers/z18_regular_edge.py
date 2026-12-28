@@ -30,13 +30,15 @@ def local(rows, columns):
     return True
 
 
-def heaviest_profile(weight, rows, columns):
+def heaviest_profile(weight, rows, columns, representative):
     # The sum of the eleven edge-block weights through either
     # endpoint is at most eleven times the heaviest block.
     q, remainder = divmod(100 - weight, 7)
     minimum_strip = (7 - remainder) * (q-6) * (q-7) + remainder * (q-5) * (q-6)
-    return all(sum((d-5) * (d-6) for d in p) + minimum_strip <= 11*weight - 606
-               for p in (rows, columns))
+    penalties = [sum((d - 5) * (d - 6) for d in p) for p in (rows, columns)]
+    if representative and weight == 56 and sum(penalties) > 14:
+        return False
+    return all(p + minimum_strip <= 11 * weight - 606 for p in penalties)
 
 
 def main():
@@ -44,10 +46,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--weight", type=int, choices=range(56, 63))
     parser.add_argument("--heaviest", action="store_true")
+    parser.add_argument("--representative", action="store_true")
     args = parser.parse_args()
     def feasible(weight, rows, columns):
         return (graphical(rows, columns) and local(rows, columns) and local(columns, rows)
-                and (not args.heaviest or heaviest_profile(weight, rows, columns)))
+                and (not (args.heaviest or args.representative)
+                     or heaviest_profile(weight, rows, columns, args.representative)))
 
     if args.weight:
         ps = list(profiles(args.weight))
