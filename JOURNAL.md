@@ -1147,3 +1147,14 @@ enumerate weight 112 as for minimum nine, restore eight with no forced
 rows and no forced-triple prune. Tenth terminal visit gave weight 120.
 Saved masks independently checked: max triple intersection three and
 max quadruple multiplicity two. This also yields the parity proof.
+
+## 27 December 2026 MST · Four-page proof
+
+Combined driver passed all 17 jobs, including four-selection square
+tests and both derivations of 199. The new 120 example was inserted
+during the run and checked separately in both directions against the
+printed masks. Inspected rendered changes on pages 1 and 4. Extension
+of this example ruled out by the any-eleven argument in docs/z18.md.
+Exploratory 16 by 10 found weights 99 and 100 (build/rect, 9.75 and
+0.48 user seconds). Not used as bounds. Testing two compatible size-11
+selections on weight-105 cores with width ten, no result assumed.

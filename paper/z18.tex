@@ -18,7 +18,7 @@ $t$ common columns. Then
 \boxed{196\le z(18,18;4,4)\le 199.}
 \]
 The lower bound is due to Muhammad Dawood [1]. For the upper bound we
-enumerate smaller rectangles in two ways. We enumerate cores of width at most eleven, then test possible additional columns. We impose no symmetry or
+enumerate smaller rectangles in two ways. A second proof uses the exact value $z(17,12;3,4)=120$. We impose no symmetry or
 regularity on the square.
 
 \section*{Counting paths of length two}
@@ -168,4 +168,59 @@ The exclusions rely on executable enumeration.
 checked 27 Dec 2026. The table credits Dawood (196) and Tessera868 (204).
 See also Collins et al., \href{https://arxiv.org/abs/1604.01257}{arXiv:1604.01257}.
 We make no priority claim.
+\newpage
+\section*{An exact rectangle and a parity proof}
+\textbf{Proposition.} $Z(17,12)=120$. The following decimal row masks
+have total weight 120. Every three intersect in at most three bits,
+and each four-set of columns occurs in at most two rows.
+\begin{center}\ttfamily
+2303 3871 0871 0889 1451 1461 1741 1747 0940\\
+0946 3018 3028 3436 3442 1478 3750 3768
+\end{center}
+We found the example by appending a column of size eight to a
+weight-112 core. For the upper bound suppose the weight is 121.
+The minimum column size is nine or ten by $L(11)$ and averaging.
+Page 3 excludes nine. Thus one column has size eleven and the rest ten.
+
+\textbf{Row sizes.} Two rows with $p$ common columns leave at least
+$8p$ ones in these columns among the other fifteen rows. Each of the
+fifteen contributes at most three, so $p\le5$. A row of size at least
+nine would have total intersection at least $9\cdot9=81$ with the
+others, exceeding $16\cdot5$. Every row has size at least seven since
+$Z(16,12)\le114$. Thus two rows have size eight and fifteen have size
+seven. The eights intersect in four or five columns.
+
+\textbf{Two searches.} Maintain a pool of unused seven-sets. Remove
+any meeting a placed row in more than five columns or containing four
+common columns of two placed rows. Rows cannot repeat. Force a column
+when every remaining row must use it and reject unreachable demands.
+Both searches exhaust their cases without a completion.
+
+A marks the unique eleven-column as the low bit and sorts masks within
+sizes as on page 2. The seven possible initial pairs are
+\[
+ (255,b),\quad b\in\{1823,1854,3855,3870\},\qquad
+ (510,b),\quad b\in\{1599,3615,3646\}.
+\]
+It restricts the remaining pool to later masks. B leaves the column
+unmarked and starts once per intersection size. Every column must
+reach ten and total excess above ten is at most one. B chooses each
+seven by lexicographically maximal intersections with placed rows,
+discarding strictly better alternatives from subsequent consideration
+and retaining ties. Both place ones first within identical column
+prefixes. This preserves the intersection ordering.
+
+\textbf{A shorter final count.} For $E\ge197$ the degree-11 load is at
+most 111. Indeed, the searches on page 3 exclude even four compatible
+size-11 selections, and three elevens plus four tens give only 73 of
+the required $197-112-11=74$ ones. Use $U(11)=111$, $U(d)=10d$ for
+$d\ge12$ by the proposition and column deletion, and $U(d)=L(d)$
+otherwise. Direct substitution gives
+\[
+ 2(d(d-1)-U(d))\ge 27d-300
+\]
+with equality only at 10 and 12. Summing gives $54E\le10800$.
+At 200 all degrees would be even and every load maximal. A ten must
+occur by averaging, but its load would be 105, whereas the sum of
+ten odd numbers is even. This proves the bound without degree lists.
 \end{document}
