@@ -1574,3 +1574,21 @@ Restored the row-order routine that was inadvertently omitted
 when discarding the slower fixed-margin prototype. The new
 checkout rebuilds and runs the same row-order search used in the
 recorded timing controls.
+
+## 2026-12-28 · Strip orientation and the dense load-119 corner
+
+At weight 56, choosing the tighter orientation cut one 1,024-corner
+control from 26.176 to 3.315 user seconds and from 310 strips to
+zero. A degree-profile assignment count provides a second score:
+on a different 1,024-corner control it took 3.158 versus 3.302
+user seconds for the simpler score. This changes only orientation.
+Completed ranges and strip counts are in edge56-ranges.tsv. Two
+bounded oriented queues are running with 1,200 CPU seconds and
+2,100,000 KiB per process.
+
+In a maximum-eight load-119 core, the average across the twelve
+selected-column corners is at least 59.5. Height nine cannot
+reach 60. The direct column-triple count and transposed row search
+exhausted the twelve height-nine profiles in 0.078 and 0.144 user
+seconds. Thus a heavy corner is at height ten or eleven. A
+height-ten screen at 64 and above is in flight.

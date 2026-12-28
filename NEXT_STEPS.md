@@ -141,12 +141,12 @@ with verifiers/z18_corner_profiles.cpp and group using
 verifiers/z18_edge_group.py. Run the strip checker on representatives.
 Do not assume every profile or strip supports a full square.
 
-The first 56 shard [0,2048) produced 1,005 strips and no square
-at either weight. The reordered queue has completed [2048,4096)
-and continues through 8191. The second queue covers [8192,16384).
-Verifier B9 has completed original indices 1200 through 1206
-in addition to [0,1200); restart at 1207 independently of the
-regular search. The compressed 56 representative table fixes
+See experiments/z18/edge56-ranges.tsv for the completed 56 shards.
+The first 16,384 representatives and the next 8,192 are covered.
+Two queues are active on [24576,65536) and [65536,106496), using
+the tighter orientation. Resume at the first uncovered index of
+each queue. Cover [106496,146688) when a core becomes free.
+Verifier B9 still needs indices beginning at 1207. The compressed 56 representative table fixes
 indices across resets. Its uncompressed SHA-256 is
 8603b68671a5a0a852fd1075ffa9a1e4b4234b4144d25f33cbcaee428088ed55.
 
@@ -156,8 +156,12 @@ gzip -dc experiments/z18/edge-distinct56.tsv.gz >build/edge56-full-distinct.tsv
 g++ -O3 -march=native -std=c++20 verifiers/z18_regular_strip.cpp -o build/check_z18_regular_strip
 g++ -O3 -march=native -std=c++20 solvers/z18_regular_finish.cpp -o build/z18_regular_finish
 make build/check_z18_4
-(ulimit -t 900 -v 2100000 -f 32768; bash experiments/run_z18_regular_shards.sh 4096 8192)
+(ulimit -t 900 -v 2100000 -f 32768; bash experiments/run_z18_regular_shards.sh 106496 110592 --orient)
 ```
+
+With --orient, transpose a corner if the degree constraints predict
+fewer strip arrangements. It preserves all candidate square classes
+and the original indices.
 
 Run one strip process per CPU and use disjoint ranges. The shard
 script emits only completed ranges with their strip totals. The
@@ -186,6 +190,19 @@ ending with unknown has only sampled strips. Verify positive
 words by both benchmark checkers. The k=3 Boolean case is active
 via python3 solvers/z18_k7_complete.py --k3 --seconds 360.
 
+
+The alternative load-119 split selects a 10-by-11 or 11-by-11
+K3,3-free corner of weight at least 60. The 9-by-11 alternative is
+excluded by both programs. Replay using:
+
+```bash
+python3 verifiers/z18_load119_corner.py --profiles 9 >build/load119-corner9.in
+g++ -O3 -march=native -std=c++20 -DCORNER_WIDTH=11 verifiers/z18_corner_profiles.cpp -o build/check_z18_corner_11
+build/check_z18_corner_11 9 <build/load119-corner9.in
+python3 verifiers/z18_load119_check9.py <build/load119-corner9.in
+```
+
+The height-ten search at weights 64 through 67 is active.
 
 1. **Certified: $196 \le z(18,18;4,4) \le 198$** (`verifiers/z18_199.py` + `verifiers/z18_198.py`).
    Additionally, for any $E \ge 197$, $P(11) \le 110$ and $P(12) \le 119$
