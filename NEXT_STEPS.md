@@ -1,6 +1,6 @@
 # Resuming the campaign
 
-Start with `git status -sb`, `make CXX=g++-16 test` and [RESULTS.md](RESULTS.md).
+Start with `git status -sb`, `make test` and [RESULTS.md](RESULTS.md).
 The files in `runs/` and `.cache/` are optional. The user authorized pushes
 to `origin work`. Do not post to any other service.
 
@@ -11,8 +11,39 @@ and [queue](queue/z18.md). The verified interval is **196–197**. The remaining
 a 197-one square exists. The [new upper bound](docs/z18.md#excluding-weight-198)
 closes the regular case and the last degree-twelve edge weights.
 Preserve the 196-one certificate and verify any improvement with both
-matrix checkers. Historical upper-bound commands below remain useful
-for replay. Run
+matrix checkers.
+
+### Current CPU target · Weight 197
+
+```bash
+mkdir -p runs/z18
+make z18
+(ulimit -t 300 -v 2300000 -f 16384
+  build/z18_4 --target 197 --seed 15002 --mode free --lambda 4 --seconds 120 \
+    --init problems/benchmarks/z18_4_196.txt --out runs/z18/197-15002.txt)
+```
+
+Choose an unlogged seed. Use the [construction history](queue/z18-A.md)
+for continuation settings and previously observed minima. A candidate
+must pass both `python3 verifiers/z18_4.py --min-weight 197` and
+`build/check_z18_4 --min-weight 197`, each with the candidate path.
+A search that still contains a forbidden rectangle provides no certificate.
+The first [four CPU runs](experiments/z18/construct197-cpu.jsonl)
+did not find a witness. Flex seed 11057 tied the previous best
+at [12 forbidden rectangles](experiments/z18/197-flex-11057.txt).
+The next unused seeds in these runs are 11058 and 15002.
+
+For the exact route, [two width-ten checks](docs/z18.md#a-width-ten-restriction-at-weight-197)
+give a cap of 104 at weight 197. The next check is core weight
+104, which needs outside excess three. Split it by maximum
+row size 7 through 10 using the same executables. An admissible
+packing at this stage still needs a full-square completion.
+
+### Earlier upper-bound computations
+
+The instructions below preserve the earlier computations for replay,
+including commands from the macOS campaign. Treat their queue status
+as historical. The weight-198 search is complete.
 
 ```sh
 mkdir -p runs/z18

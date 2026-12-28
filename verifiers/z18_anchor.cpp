@@ -17,7 +17,7 @@ Masks degreeSet[width+1],covers[limit],ordered[limit];
 vector<int> fours[limit];
 using Triples=bitset<width*(width-1)*(width-2)/6>;
 Triples triples[limit];
-int used[limit],target,fixedDegree;
+int used[limit],target,fixedDegree,edgeTarget;
 U row[17];
 long long nodes[18],live;
 vector<U> columns;
@@ -45,7 +45,7 @@ bool compatible(U m) {
 }
 U chosen[8];
 bool pack(int index,int count,int excess) {
-    if(excess>=19+9*width-target) return true;
+    if(excess>=edgeTarget-180+9*width-target) return true;
     if(count==18-width) return false;
     for(int i=index;i<int(columns.size());i++) {
         U x=columns[i];
@@ -112,7 +112,8 @@ bool visit(int n,int left,int upper,U ties,const Masks& available) {
     return false;
 }
 int main(int argc,char** argv) {
-    if(argc!=3) return 2;
+    if(argc!=3 && argc!=4) return 2;
+    edgeTarget=argc==4 ? stoi(argv[3]) : 199;
     target=stoi(argv[1]); fixedDegree=stoi(argv[2]);
     if((target!=maxLoad-1 && target!=maxLoad) ||
        (fixedDegree && (fixedDegree<7 || fixedDegree>width))) return 2;

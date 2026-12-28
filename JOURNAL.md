@@ -1703,3 +1703,9 @@ height-ten screen at 64 and above is in flight.
   corner enumeration byte for byte. The earlier wing generator
   also reproduced all 9,424 weight-43 wing representatives in
   the same order.
+
+- 2026-12-28. Started weight-197 construction and obstruction work.
+  Four CPU runs of 120 seconds found no witness. Independently
+  recounted the best result at 197 marks and 12 rectangles.
+  Both width-ten checks excluded load 105 at weight 197, with
+  117 leaves each and no admissible outside support.

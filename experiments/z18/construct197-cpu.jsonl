@@ -1,0 +1,4 @@
+{"seed":11056,"method":"flex","seconds_limit":120,"seconds":120.004,"initial":"fresh","args":[7,14,12000,0.35],"steps":2131336,"moves":264455,"target":197,"best_k44":14,"solved":false}
+{"seed":11057,"method":"flex","seconds_limit":120,"seconds":120.006,"initial":"fresh","args":[7,14,12000,0.85],"steps":4314963,"moves":554388,"target":197,"best_k44":12,"solved":false}
+{"seed":15000,"method":"free","seconds_limit":120,"seconds":120.074,"initial":"z18_4_196","lambda":4,"steps":33600000,"target":197,"best_k44":405,"solved":false}
+{"seed":15001,"method":"pt","seconds_limit":120,"seconds":120.014,"initial":"fresh","steps":72240000,"target":197,"best_k44":23,"solved":false}

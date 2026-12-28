@@ -294,3 +294,9 @@ produced 1,931 strips and 1,379 distinct corner row lists.
 Both core searches agreed on 19 load-119 cores, and both
 packing checks excluded every one. The 196-one lower
 certificate passes both independent matrix verifiers.
+
+At weight 197, two [width-ten checks](docs/z18.md#a-width-ten-restriction-at-weight-197)
+also reduce the load cap for ten neighbours to 104. Four
+[CPU construction runs](experiments/z18/construct197-cpu.jsonl)
+found no witness. The best run tied the previous minimum of
+12 forbidden rectangles.
