@@ -1208,3 +1208,18 @@ no pack, 208.97 CPU s). Discarded an earlier pilot with unsafe shifts
 for unused masks. At eight, old and new B outputs matched exactly.
 A at seven still pending. Enumeration-only A counted 22406262 visits
 (276.66 CPU s); that count alone says nothing about completions.
+
+## 27 December 2026 MST · Metal on M3 Pro
+
+The sandbox exposed no device. Direct local Metal runtime compilation
+worked on the 14-core GPU. Seed 11081, 24 chains, 128 test steps:
+all 98304 candidate deltas matched full counts and every step matched
+the CPU. Seed 11082 at 1024 chains x 1024 steps (period 1024) produced
+byte-identical final states, 0.1322 wall seconds in the GPU loop versus
+13.1574 on one CPU thread, excluding setup and final recount. Best 26.
+Seed 11083, 8192 x 65536 (period 8192), 62.01 wall seconds, best 12.
+The GPU best has 112 and 110 disjoint quadruples on its two sides;
+counts with empty intersection for 11059 were 107 and 109, and the
+other three recent CPU flex bests have different degree lists. Hence
+no match even up to transposition. Stopped redundant graph isomorphism
+comparison. No improvement. Replay in docs/z18.md.

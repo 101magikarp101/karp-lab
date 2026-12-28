@@ -46,7 +46,7 @@ with make paper. See docs/z18.md for the individual proof checks.
    builds. Both 104 and 105 passed. The width-eleven pack is the remaining requirement for 198. See the shorter finish in docs/z18.md. At maximum seven B passed and A remains in progress. Width twelve optional.
 2. Seven deletions confirmed. Both passes completed without leaves for
    C3 (9,3), (6,3) and now (6,6) in z18_B_partial. Other actions remain.
-3. Flex through 11061 best 12. Guided through 11066 best 25. Symmetric through 11072 best 14. Smaller traces through 11076 best 14. Walk through 11080 failed. Next 11081. B next 12020.
+3. Flex through 11061 best 12. Guided through 11066 best 25. Symmetric through 11072 best 14. Smaller traces through 11076 best 14. Walk through 11080 failed. Metal 11081–11083 checked. 11084 launched. See docs/z18.md. B next 12020.
    Check candidates with both verifiers as in queue/z18.md.
    Keep A/B/C logs historical. Fetch before pushing origin work.
 
