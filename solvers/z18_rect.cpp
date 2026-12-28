@@ -14,31 +14,22 @@ int height,width;
 
 bool lift;
 bool extend() {
-        // Add a 9-column forcing all rows to degree at least 7.
-        unsigned forced=0;
-        for(int i=0;i<16;i++) if(popcount(row[i])==6) forced|=1u<<i;
-        for(unsigned bits=65535^forced;;bits=(bits-1)&~forced) {
-            unsigned x=bits|forced;
-            if(popcount(x)==9) {
-                bool legal=true;
-                for(U a=x;a&&legal;a&=a-1) for(U b=a&(a-1);b&&legal;b&=b-1)
-                for(U c=b&(b-1);c;c&=c-1)
-                    if(popcount(row[countr_zero(a)]&row[countr_zero(b)]&row[countr_zero(c)])>=3){legal=false;break;}
-                if(legal) {
-                    for(int i=0;i<16;i++) row[i]|=((x>>i)&1)<<11;
-                    for(U m=0;m<4096;m++) if(popcount(m)==7) {
-                        bool ok=true;
-                        for(int i=1;i<16&&ok;i++) for(int j=0;j<i;j++)
-                            if(popcount(m&row[i]&row[j])>=4){ok=false;break;}
-                        if(ok){cout<<m<<" ";return true;}
-                    }
-                    for(int i=0;i<16;i++) row[i]&=2047;
-                }
-            }
-            if(!bits) break;
+    // Every candidate column is a nine-subset of the core rows.
+    for(U x=0;x<65536;x++) if(popcount(x)==9) {
+        bool legal=true;
+        for(U a=x;a&&legal;a&=a-1)
+        for(U b=a&(a-1);b&&legal;b&=b-1)
+        for(U c=b&(b-1);c;c&=c-1) {
+            U common=row[countr_zero(a)]&row[countr_zero(b)]&row[countr_zero(c)];
+            if(popcount(common)>=3) {legal=false;break;}
         }
-        return false;
+        if(legal) {
+            for(int i=0;i<16;i++) row[i]|=((x>>i)&1)<<11;
+            return true;
+        }
     }
+    return false;
+}
 
 bool visit(int n,U ties,int left,int high) {
     nodes[n]++;

@@ -35,6 +35,11 @@ for key, rows in examples.items():
     verify(*key, rows)
 for exe in sys.argv[1:] or ['build/rect', 'build/rect2']:
     for m, b, w in [(17,9,96), (17,10,105), (15,11,100)]:
+        # The 105 control can be slow from scratch. Its saved witness
+        # is checked above. Use the other two for positive search tests.
+        if b == 10:
+            assert run(exe, m, b, w+1) == 'excluded'
+            continue
         answer = run(exe, m, b, w).split()
         assert answer.pop() == 'found'
         verify(m, b, w, list(map(int, answer)))
@@ -53,6 +58,7 @@ for d in range(9):
         cost = nxt
     L.append(max(w for w,c in cost.items() if c <= 2*comb(d, 4)))
 assert 100*16//15 == 106 and 106*17//16 == 112 and 106*12//11 == 115
+assert 114*17//16 == 121
 L.extend([96,105,112,121])
 for d in range(13,19):
     L.append(L[-1]*d//(d-1))

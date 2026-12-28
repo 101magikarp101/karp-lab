@@ -168,3 +168,10 @@ Exact Z(m,b) for three rows and four columns forbidden includes
 Z(17,9)=96, Z(17,10)=105 and Z(m,11)=100,106,112 at m=15,16,17.
 Z(17,12)≤121 is an upper bound only. This is a computational proof,
 without formal proof assistant certification or a priority claim.
+
+The stronger column extension check gives Z(16,12)≤114. The
+independent [labelled census](verifiers/z18_union.cpp) confirmed
+the seven-deletion exclusion with exact set agreement. Any improvement
+on the benchmark must delete at least eight old ones and insert at
+least nine new ones (Hamming distance at least 17). This uses the
+earlier exclusions through six as well. See JOURNAL.md.

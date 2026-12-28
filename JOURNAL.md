@@ -1031,3 +1031,31 @@ The 15 by 11 and 17 by 10 exclusions improved the affine bound to
 the 122 case accessible. Both searches excluded it and both excluded
 97 at 17 by 9. See docs/z18.md. C3 (6,3) also completed, 370.49 CPU s,
 no leaf in either pass. No new square construction.
+
+## 27 December 2026 MST · Final checks and stop
+
+The stronger extension test removed the seven-row requirement and
+excluded every nine-column on a 16 by 11 core of weight 106. Same
+core counts 40299/66710, 12.97/51.27 CPU s. Hence Z(16,12)<=114.
+The earlier full primary replay passed. Secondary individual exclusions
+all completed. A redundant secondary positive search at 105 was stopped
+and removed from the driver. Its stored witness passed both checks.
+
+Independent labelled seven-deletion census completed. Largest row-major
+one index intervals with boundaries 0,130,152,166,176,184,190,196 had
+3861,3165,6684,4354,1730,3824,4774 attempts respectively. Zero valid.
+All 28328 deletion sets and associated usable-zero sets agreed exactly
+with expanded prefix logs (28320 with eight, 8 with nine). No symmetry
+in the second calculation. For each missing cell form every one-hole
+rectangle by scanning all row and column quadruples. For uncovered
+demands compute possible maxima of covers of size at most t. Branch on
+each point p in a pivot demand and take max(p,q) over residual maxima q.
+If p finishes the cover, larger maxima are also possible with spare
+budget. If no demand remains any next deletion is allowed. Bitwise
+thresholding retains choices possible for at least eight zeros, then
+recurse strictly downwards. At depth seven check every eight-subset
+by column quadruples, including multi-hole conflicts. Earlier prefix
+search used row quadruples. The four-deletion control matched as well.
+
+Stopped C3 (6,6) and the 121 pilot with minimum column 10 at wrap-up.
+No background work. See NEXT_STEPS.md for the incomplete cases.

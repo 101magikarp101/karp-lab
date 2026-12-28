@@ -20,12 +20,7 @@ long long extensions;
 bool complete(int i,int need) {
     if(!need) {
         extensions++;
-        for(unsigned m=0;m<4096;m++) if(popcount(m)==7) {
-            bool ok=true;
-            for(int f:fours[m]) if(used[f]>=2) {ok=false;break;}
-            if(ok) {cout<<m<<" ";return true;}
-        }
-        return false;
+        return true;
     }
     if(i<need) return false;
     --i;
@@ -40,7 +35,7 @@ bool complete(int i,int need) {
         mask[i]-=2048;
         for(int f:fours[m]) if(f&2048) used[f]--;
     }
-    return deg[i]>=7 && complete(i,need);
+    return complete(i,need);
 }
 
 bool search(int i,int left,const Parts& parts) {
