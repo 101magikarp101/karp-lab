@@ -191,3 +191,6 @@ give a second derivation of the square bound by parity.
 
 For every improvement on 196, any ten neighbours have combined load
 at most 104, by [two support enumerations](docs/z18.md#width-ten-replay).
+
+In a hypothetical weight-199 square, any ten neighbours have combined
+load at most 103. Both weighted packing checks exclude 104.

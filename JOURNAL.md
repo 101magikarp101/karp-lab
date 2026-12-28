@@ -1170,3 +1170,20 @@ At 104 A visited 97560,4,0,0 terminal cores by maximum degree
 7,8,9,10 (209.53,11.48,0.36,<0.01 CPU s). 62773 had support but
 none packed five units of excess. B confirmed degrees 8 through 10.
 Degree 7 pending. No exclusion at weight 199 claimed yet.
+
+## 27 December 2026 MST · Replay and 104
+
+Exact match on expanded seven-deletion census again: 28320 with eight
+eligible holes and 8 with nine. Parallel ranges [0,128), [152,166),
+[166,176), [176,184), [184,192) gave 3804,6684,4354,1730,4530 attempts
+and no valid result. For [128,152) and [192,196) retained the completed
+blocks of the original serial run (7282 output lines, no witness) before
+stopping overlapping work. Combined logs matched exactly.
+
+B at 104, largest row seven: 86184 terminal visits, 52143 with a support,
+zero packs, 272.36 user seconds. Hence every ten neighbours at weight
+199 have load at most 103. A and B width-eleven extensions started;
+112 controls 6715 and 3987 visits. Width twelve first pilot discarded
+because a prefix mask was shifted instead of the row. Corrected first
+level has exactly one choice. Restarted all cases, including a separate
+four-set implementation. Earlier proofs unaffected.

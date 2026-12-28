@@ -1,6 +1,4 @@
-// Search weight-104 cores for the ten-neighbour test at E=199.
-// Any outside column meeting the anchor has size <=9 by Z(17,11).
-// Other columns must supply >=5 units of excess above size ten.
+// Weighted outside-column packing, width 10 or compile with -DELEVEN.
 #include <algorithm>
 #include <array>
 #include <bit>
@@ -8,13 +6,20 @@
 #include <vector>
 using namespace std;
 using U=unsigned;
-using Set=array<unsigned long long,4>;
-using Pool=array<Set,11>;
-vector<U> masks[11],options;
-Pool avoid4[1024],canon[1024];
-U rows[17],cols[10],blocked[17][17][17];
+#ifdef ELEVEN
+constexpr int width=11, maxLoad=112, previous=106;
+#else
+constexpr int width=10, maxLoad=105, previous=100;
+#endif
+constexpr int limit=1<<width;
+constexpr int words=width==10?4:8;
+using Set=array<unsigned long long,words>;
+using Pool=array<Set,width+1>;
+vector<U> masks[width+1],options;
+Pool avoid4[limit],canon[limit];
+U rows[17],cols[width],blocked[17][17][17];
 long long nodes[18],passed;
-int need,first;
+int need,first,floorRow;
 
 bool pack(int n,int left,int slots) {
     if(left<=0) return true;
@@ -28,7 +33,7 @@ bool pack(int n,int left,int slots) {
         for(int j=0;j<=i;j++) {
             U common=options[i]&options[j];
             bool ok=true;
-            for(int a=1;a<10 && ok;a++) for(int b=0;b<a;b++)
+            for(int a=1;a<width && ok;a++) for(int b=0;b<a;b++)
                 if(popcount(common&cols[a]&cols[b])>=4) {ok=false;break;}
             if(ok) save.push_back(options[j]);
         }
@@ -53,8 +58,8 @@ void supports(U selected,U pool,int size) {
     }
 }
 bool complete() {
-    fill(cols,cols+10,0);
-    for(int i=0;i<17;i++) for(int j=0;j<10;j++) cols[j]|=(rows[i]>>j&1)<<i;
+    fill(cols,cols+width,0);
+    for(int i=0;i<17;i++) for(int j=0;j<width;j++) cols[j]|=(rows[i]>>j&1)<<i;
     for(int i=0;i<17;i++) for(int j=i+1;j<17;j++)
     for(int k=j+1;k<17;k++) {
         U m=rows[i]&rows[j]&rows[k];
@@ -70,18 +75,18 @@ bool complete() {
     if(options.empty()) return false;
     passed++;
     sort(options.begin(),options.end(),[](U a,U b){return popcount(a)<popcount(b);});
-    return pack(options.size(),need,8);
+    return pack(options.size(),need,18-width);
 }
 
 bool visit(int n,int weight,int high,int start,U ties,const Pool& pool) {
     ++nodes[n];
     if(n==17) return complete();
     int left=17-n,low=(weight+left-1)/left;
-    high=min(high,weight-4*(left-1));
+    high=min(high,weight-floorRow*(left-1));
     if(!n && first) high=min(high,first),low=max(low,first);
     for(int d=high;d>=low;d--) {
         int begin=n && d==popcount(rows[n-1])?start:0;
-        for(int w=begin/64;w<4;w++) {
+        for(int w=begin/64;w<words;w++) {
             auto bits=pool[d][w]&canon[ties][d][w];
             if(w==begin/64) bits&=~0ULL<<(begin%64);
             for(;bits;bits&=bits-1) {
@@ -89,13 +94,13 @@ bool visit(int n,int weight,int high,int start,U ties,const Pool& pool) {
                 U m=masks[d][k];
                 rows[n]=m;
                 Pool next;
-                int upper=min(d,weight-d-4*(left-2));
-                for(int v=4;v<=upper;v++) next[v]=pool[v];
+                int upper=min(d,weight-d-floorRow*(left-2));
+                for(int v=floorRow;v<=upper;v++) next[v]=pool[v];
                 for(int i=0;i<n;i++) {
                     U common=m&rows[i];
                     if(popcount(common)<4) continue;
-                    for(int v=4;v<=upper;v++)
-                    for(int j=0;j<4;j++) next[v][j]&=avoid4[common][v][j];
+                    for(int v=floorRow;v<=upper;v++)
+                    for(int j=0;j<words;j++) next[v][j]&=avoid4[common][v][j];
                 }
                 if(visit(n+1,weight-d,d,k,ties&~(m^(m<<1)),next)) return true;
             }
@@ -107,19 +112,20 @@ int main(int argc,char** argv) {
     if(argc!=3) return 2;
     int target=stoi(argv[1]);
     first=stoi(argv[2]);
-    if((target!=104 && target!=105) || (first && (first<7 || first>10))) return 2;
-    need=109-target;
-    for(U m=0;m<1024;m++) {
+    if((target!=maxLoad-1 && target!=maxLoad) || (first && (first<7 || first>width))) return 2;
+    floorRow=width==10?4:target-previous;
+    need=19+9*width-target;
+    for(U m=0;m<limit;m++) {
         int d=popcount(m);
-        if(d<4) continue;
+        if(d<floorRow) continue;
         int k=masks[d].size();
         masks[d].push_back(m);
-        for(U t=0;t<1024;t++) {
+        for(U t=0;t<limit;t++) {
             if(popcount(t&m)<4) avoid4[t][d][k/64]|=1ULL<<(k%64);
             if(!(t&m&~(m<<1))) canon[t][d][k/64]|=1ULL<<(k%64);
         }
     }
-    bool found=visit(0,target,10,0,1022,avoid4[0]);
+    bool found=visit(0,target,width,0,limit-2,avoid4[0]);
     if(found) for(auto m:rows) cout<<m<<" ";
     cout<<target<<" first "<<first<<(found?" possible":" excluded")<<" supports "<<passed<<" |";
     for(auto v:nodes) cout<<" "<<v;
