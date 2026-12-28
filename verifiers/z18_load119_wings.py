@@ -1,5 +1,6 @@
 """Generate wings at an edge joining two degree-twelve vertices."""
 import argparse
+from functools import lru_cache
 from itertools import combinations, combinations_with_replacement, permutations, product
 
 HEIGHT = 11
@@ -7,20 +8,22 @@ WIDTH = 6
 ALL_ROWS = (1 << HEIGHT) - 1
 
 
+@lru_cache(maxsize=8192)
 def orbit_masks(groups, size):
+    # Many prefixes induce the same partition of the row positions.
     if not groups:
-        if size == 0:
-            yield 0
-        return
-    first, *rest = groups
+        return (0,) if size == 0 else ()
+    first, rest = groups[0], groups[1:]
     remaining = sum(group.bit_count() for group in rest)
-    for count in range(max(0, size - remaining), min(size, first.bit_count()) + 1):
-        unused = first
-        for _ in range(count):
-            unused &= unused - 1
-        chosen = first ^ unused
-        for continuation in orbit_masks(rest, size - count):
-            yield chosen | continuation
+    masks = []
+    unused = first
+    for count in range(min(size, first.bit_count()) + 1):
+        if size - count <= remaining:
+            chosen = first ^ unused
+            masks.extend(chosen | continuation
+                         for continuation in orbit_masks(rest, size - count))
+        unused &= unused - 1
+    return tuple(masks)
 
 
 def generate(zero_sizes):
@@ -35,31 +38,32 @@ def generate(zero_sizes):
         for column in orbit_masks(groups, degree):
             if column < minimum or any((column | pair).bit_count() < 8 for pair in pair_unions):
                 continue
-            split = [part for group in groups for part in (group & ~column, group & column) if part]
+            split = tuple(part for group in groups for part in (group & ~column, group & column) if part)
             yield from visit(chosen + [column], split)
 
-    yield from visit([], [ALL_ROWS])
+    yield from visit([], (ALL_ROWS,))
 
 
-def canonical_orders(zero_sizes):
-    groups = [[i for i, value in enumerate(zero_sizes) if value == size]
-              for size in sorted(set(zero_sizes))]
-    for pieces in product(*(permutations(group) for group in groups)):
-        yield sum(pieces, ())
+@lru_cache(maxsize=720)
+def column_map(order):
+    """Tabulate a permutation of the six bits in a row mask."""
+    return bytes(sum(((mask >> column) & 1) << bit
+                     for bit, column in enumerate(order))
+                 for mask in range(1 << WIDTH)).ljust(256, b"\0")
 
 
-def column_maps(zero_sizes):
-    """Tabulate the effect of each allowed column order on a row mask."""
-    for order in canonical_orders(zero_sizes):
-        yield bytes(sum(((mask >> column) & 1) << bit
-                        for bit, column in enumerate(order))
-                    for mask in range(1 << WIDTH)).ljust(256, b"\0")
-
-
-def key(wing, maps):
+def key(wing, zero_sizes):
+    # Equivalent columns have the same degree and multiset of pair
+    # intersections grouped by the other column's degree.
+    groups = {}
+    for j, column in enumerate(wing):
+        overlaps = tuple(sorted((zero_sizes[k], (column & other).bit_count())
+                                for k, other in enumerate(wing) if j != k))
+        groups.setdefault((zero_sizes[j], overlaps), []).append(j)
     rows = bytes(sum(((column >> row) & 1) << j for j, column in enumerate(wing))
                  for row in range(HEIGHT))
-    return min(bytes(sorted(rows.translate(table))) for table in maps)
+    return min(bytes(sorted(rows.translate(column_map(sum(pieces, ())))))
+               for pieces in product(*(permutations(groups[g]) for g in sorted(groups))))
 
 
 def main():
@@ -71,10 +75,9 @@ def main():
         if sum(zeros) != HEIGHT * WIDTH - args.weight:
             continue
         seen = set()
-        maps = list(column_maps(zeros)) if args.distinct else None
         for wing in generate(zeros):
-            if maps:
-                signature = key(wing, maps)
+            if args.distinct:
+                signature = key(wing, zeros)
                 if signature in seen:
                     continue
                 seen.add(signature)

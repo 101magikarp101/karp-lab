@@ -323,12 +323,30 @@ build/check_z18_load119_wing_finish <build/edge64-corners.in
 ```
 
 For weight 63 use wing weight 45 and expect an empty strip list.
-For weight 65 use wing weight 43. The generator now precomputes
-row-mask permutations for `--distinct`. Its ordered outputs matched
-the previous generator byte for byte on the 14 and 499 representatives
-at wing weights 45 and 44. The latter took 9.03 CPU seconds, down
-from 32.14 on the four-CPU EPYC. The weight-43 strip search still
-needs a completed receipt.
+For weight 65, generate the 9,424 representatives of wing
+weight 43 and check them in blocks of 256.
+
+```bash
+python3 verifiers/z18_load119_wings.py 43 --distinct >build/edge65-wings-complete.tsv
+(ulimit -t 360 -v 2000000 -f 32768; bash experiments/run_z18_wing_shards.sh 0 256)
+```
+
+The shard script checks the wing table against its SHA-256 digest.
+Read [the completed ranges](experiments/z18/edge65-ranges.tsv)
+and choose an uncovered interval. A receipt includes strip count
+and the number of distinct corner row lists after stripping the wing.
+If a corner survives, retain its input and run the original
+`--corner 11` search on it.
+
+The generator now caches row-choice orbits and separates columns
+by their sizes and pairwise intersection counts before checking
+permutations. The ordered output matched the previous generator
+at wing weights 44 and 45, and the first 9,194 wings at weight 43
+matched the older run before it stopped. At weight 44 CPU time
+fell from 9.03 to 2.78 seconds on the EPYC. Two implementations
+of the refined generator agreed on all 9,424 wings at weight 43,
+which took 31.78 seconds with caching.
+
 
 Also test `--pair-five b` for mate sizes b from five to eight.
 This branch requires intersection five with a selected row of size
