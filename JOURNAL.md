@@ -1399,3 +1399,27 @@ The maximum-eight single-swap search exhausted [500,700), with
 exact prefix check replayed [0,100), 77 selected, zero leaves.
 Full-margin Z3 returned unknown at both weight-60 corners on
 default settings (120 seconds per check). QF_FD is still active.
+
+## 2026-12-28 · Full profile screen and resumable verification
+
+At corner weight 56, the first search found 147 viable profile
+pairs out of 18,336. This completes the first existence screen
+at weights 56 through 62. This screen stops at one block for
+each profile pair, so these totals are not block counts. The
+finite-domain solver ran both weight-60 square completions to
+their 120-second wall limits with status unknown.
+
+The k=7 Boolean model uses the exact margins and degree-class
+load equations, with either the four middle rows and columns
+alone fixed at their 4 by 4 intersection or their incident
+strips supplied as well. Small four-by-four SAT and forbidden
+controls passed in default and finite-domain configurations.
+Fixed strips passed direct margin and symmetry checks. Indices
+0 and 2 are running on the less restrictive middle-block model.
+Timeouts are recorded as unknown. make z18 passed the
+6000-update control and both benchmark verifiers.
+
+Added half-open ranges and receipts for the independent
+load-119 reverse search. Verifier B for first=7 is queued as
+modes 1, 2 and 0, one CPU, each capped at 900 CPU seconds
+and 2,000,000 KiB.

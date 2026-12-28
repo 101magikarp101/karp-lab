@@ -44,7 +44,10 @@ The cloud EPYC has a quota of two CPUs and 8 GiB RAM. Use GNU C++20
 with `-O3 -march=native -pthread`. No Metal worker on this host.
 The reference A run completed tasks [0,500) for maximum eight,
 with zero leaves. B completed maxima 12, 11 and 10 with zero leaves.
-B for maximum nine is active. A padded vector prototype and outside-12 feasibility prototype
+B for maximum nine is active. The verifier now also supports
+half-open ranges and per-task receipts, e.g. append 0 100 to its
+arguments for the first one hundred reverse-order tasks. The first7
+verifier modes 1, 2 and 0 are queued at lower priority. A padded vector prototype and outside-12 feasibility prototype
 completed [210,220) in about 79 CPU seconds each with zero leaves,
 already covered by the first 500. The buffer-reuse comparison was
 stopped to give CPU time to new ranges. Continue the uncovered ranges
@@ -66,7 +69,7 @@ Count only completed half-open ranges. For the 11-regular case, use
 At least one 10 by 10 block has weight at least 56 and avoids an
 all-one 3 by 3. Both checks exclude 61 and 62. Some block therefore has weight 56
 through 60. The first search found viable degree-profile counts
-1, 1 and 10 at weights 60, 59 and 58. At 57, 37 profile pairs survive out of 11,026. The weight-56 search is active.
+1, 1 and 10 at weights 60, 59 and 58. At 57 and 56, 37 and 147 profile pairs survive out of 11,026 and 18,336.
 Saved all 2 and 10 ordered representatives at weights 60 and 59,
 respectively, in experiments/z18/edge-all*.tsv. Reproduce or resume per weight as follows.
 
@@ -81,7 +84,7 @@ python3 verifiers/z18_regular_edge.py --weight "$w" >build/edge"$w".in
 Each output row gives profile index, visits, existence flag and
 one witness when found. A profile can admit multiple blocks.
 Check the parity reduction with python3 verifiers/z18_degree_classes.py.
-A separate whole-square Boolean search using libz3 is active at 60. Its first check returned unknown. The finite-domain option is also in flight.
+A separate whole-square Boolean search using libz3 is active at 60. Both 60-one cores returned unknown in default and finite-domain runs.
 Reproduce with python3 solvers/z18_regular_complete.py
 experiments/z18/edge-all60.tsv --seconds 120 --output runs/z18/regular198.txt
 under ulimit -t 350 -v 2000000. Check SAT witnesses with both
@@ -111,7 +114,13 @@ ordered representatives before testing strips at lower weights.
    For k=7, replay python3 verifiers/z18_k7_middle.py. The four
    degree-11 rows and columns have only four possible middle blocks.
    The incident strips reduce to at most 20,512 partial matrices.
-   See docs/z18.md and consider an exact completion search.
+   A Boolean completion search of middle-block indices 0 and 2
+   is active. To resume or refine, run
+   python3 solvers/z18_k7_complete.py --core 0 --seconds 300
+   --output runs/z18/k7-198.txt (one process, CPU cap 680 seconds,
+   2,200,000 KiB memory). Use core indices 0 through 3. Optional
+   --strip fixes a deterministic mixed-radix index, 0 through 255
+   for the first two cores and 0 through 9999 for the last two.
    - **Degree-12 load-119 progress (Solver A complete for `first != 8`; Verifier B pending)**:
      - `first = 12, 11, 10, 9` (`solvers/z18_119_d4.cpp`, exact $d \ge 4$): EXCLUDED (0.32 s for 10–12; 1m12.7s / 1,473 cores for 9).
      - `first = 7` (all 17 rows size 7): EXCLUDED via $K_{3,3}$-free column decomposition (`solvers/z18_119_first7_pair6.cpp` 7.1 s; `solvers/z18_119_first7_col11.cpp` 16.8 s; `solvers/z18_119_first7_col10.cpp` 4m23.9s).

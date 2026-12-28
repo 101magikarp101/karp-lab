@@ -9,6 +9,8 @@
 #include <bit>
 #include <cstdint>
 #include <iostream>
+#include <mutex>
+#include <stdexcept>
 #include <thread>
 #include <vector>
 using namespace std;
@@ -141,6 +143,8 @@ void collect(int n, int weight, int high, int start, U ties, Pool pool) {
 int main(int argc, char** argv) {
     firstRow = argc > 1 ? stoi(argv[1]) : 9;
     int nt = argc > 2 ? stoi(argv[2]) : 10;
+    if (argc > 5 || nt < 1 || firstRow < 0 || firstRow > 12)
+        throw invalid_argument("usage: check119 first threads [begin [end]]");
     // REVERSE ORDER (4095 down to 0) distinct from Solver A!
     for (int m = LIMIT - 1; m >= 0; m--) {
         int d = popcount((U)m);
@@ -155,7 +159,13 @@ int main(int argc, char** argv) {
     }
     for (int d = 4; d <= 12; d++) wordsD[d] = (masks[d].size() + 63) >> 6;
     collect(0, 119, 12, 0, LIMIT - 2, avoid4[0]);
-    atomic<size_t> nextTask{0}; atomic<bool> found{false};
+    size_t begin = argc > 3 ? stoull(argv[3]) : 0;
+    size_t end = argc > 4 ? stoull(argv[4]) : tasks.size();
+    if (begin >= end || end > tasks.size()) throw invalid_argument("invalid task range");
+    cerr << "Verifier B tasks [" << begin << ',' << end << ") of " << tasks.size() << endl;
+    atomic<size_t> nextTask{begin}, done{0};
+    atomic<bool> found{false};
+    mutex receiptLock;
     vector<long long> leaves(nt, 0), colOk(nt, 0), hasSup(nt, 0), has12(nt, 0);
     vector<thread> pool;
     for (int t = 0; t < nt; t++) {
@@ -207,12 +217,18 @@ int main(int argc, char** argv) {
             };
             while (!found.load(memory_order_relaxed)) {
                 size_t idx = nextTask.fetch_add(1, memory_order_relaxed);
-                if (idx >= tasks.size()) break;
+                if (idx >= end) break;
                 const auto& tk = tasks[idx];
                 copy(tk.rows, tk.rows + SPLIT_DEPTH, rows);
                 copy(tk.colCnt, tk.colCnt + 12, colCnt);
+                long long before = leaves[t];
                 if (visit(visit, SPLIT_DEPTH, tk.weight, tk.high, tk.start, tk.ties, tk.pool)) {
                     found.store(true); break;
+                }
+                if (!found.load(memory_order_relaxed)) {
+                    lock_guard lock(receiptLock);
+                    cout << "done-task\t" << idx << '\t' << leaves[t] - before << endl;
+                    ++done;
                 }
             }
         });
@@ -221,7 +237,8 @@ int main(int argc, char** argv) {
     long long tl = 0, tc = 0, ts = 0, t12 = 0;
     for (int t = 0; t < nt; t++) { tl += leaves[t]; tc += colOk[t]; ts += hasSup[t]; t12 += has12[t]; }
     cout << "VERIFIER-B 119-d4 first=" << firstRow << (found ? " POSSIBLE" : " EXCLUDED")
-         << " tasks=" << tasks.size() << " leaves=" << tl
+         << " tasks=" << tasks.size() << " begin=" << begin << " end=" << end
+         << " done=" << done.load() << " leaves=" << tl
          << " colOk=" << tc << " hasSup=" << ts << " has12=" << t12 << endl;
     return found ? 1 : 0;
 }

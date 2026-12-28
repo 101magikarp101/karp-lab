@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 
-def formula(corner, timeout_ms, finite_domain):
+def anchored(corner):
     n = 18
     values = [[f"x{i}_{j}" for j in range(n)] for i in range(n)]
     for i in range(n):
@@ -14,6 +14,11 @@ def formula(corner, timeout_ms, finite_domain):
     for i, row in enumerate(corner, 1):
         for j in range(1, 11):
             values[i][j] = str((row >> (j - 1)) & 1)
+    return values
+
+
+def formula(values, degrees, timeout_ms, finite_domain, degree_classes):
+    n = len(values)
     commands = [f"(set-option :timeout {timeout_ms})", "(set-option :produce-models true)"]
     if finite_domain:
         commands.insert(0, "(set-logic QF_FD)")
@@ -31,11 +36,26 @@ def formula(corner, timeout_ms, finite_domain):
         commands.append(f"(assert ((_ {op} {cap}) {' '.join(args)}))")
 
     def constrain(lines):
-        for row in lines:
-            fixed = row.count("1")
-            free = [x for x in row if x not in ("0", "1")]
-            bound("at-most", 11 - fixed, free)
-            bound("at-least", 11 - fixed, free)
+        def margin(cells, target):
+            fixed = cells.count("1")
+            free = [x for x in cells if x not in ("0", "1")]
+            bound("at-most", target - fixed, free)
+            bound("at-least", target - fixed, free)
+
+        for row, degree in zip(lines, degrees):
+            margin(row, degree)
+            if degree_classes:
+                groups = [[x for x, d in zip(row, degrees) if d == g] for g in (10, 11, 12)]
+                difference = {10: 3, 11: 0, 12: -1}[degree]
+                # high - low = difference, encoded with positive literals
+                # for high and negative literals for low.
+                low, _, high = groups
+                fixed = high.count("1") + low.count("0")
+                terms = [x for x in high if x not in ("0", "1")]
+                terms += [f"(not {x})" for x in low if x not in ("0", "1")]
+                target = difference + len(low) - fixed
+                bound("at-most", target, terms)
+                bound("at-least", target, terms)
         for indices in combinations(range(n), 4):
             terms, fixed = [], 0
             for j in range(n):
@@ -53,10 +73,26 @@ def formula(corner, timeout_ms, finite_domain):
 
     constrain(values)
     constrain(list(zip(*values)))
+    if degree_classes:
+        # Middle rows and columns stay fixed. Within each outer
+        # degree class the least row-major matrix has both orders.
+        def literal(value):
+            return {"0": "false", "1": "true"}.get(value, value)
+
+        for lines in (values, list(zip(*values))):
+            for i in range(1, n):
+                if degrees[i] != degrees[i - 1] or degrees[i] == 11:
+                    continue
+                suffix = "true"
+                for a, b in reversed(list(zip(lines[i - 1], lines[i]))):
+                    x, y = literal(a), literal(b)
+                    if x != y:
+                        suffix = f"(ite (= {x} {y}) {suffix} (not {x}))"
+                commands.append(f"(assert {suffix})")
     return commands, values, variables
 
 
-def solve(corner, timeout_ms, finite_domain=False):
+def solve(values, degrees, timeout_ms, finite_domain=False, degree_classes=False):
     lib = CDLL("libz3.so.4")
     lib.Z3_mk_config.restype = c_void_p
     lib.Z3_mk_context.argtypes = [c_void_p]
@@ -72,7 +108,7 @@ def solve(corner, timeout_ms, finite_domain=False):
     def evaluate(commands):
         return lib.Z3_eval_smtlib2_string(context, commands.encode("ascii")).decode("ascii").strip()
 
-    commands, values, variables = formula(corner, timeout_ms, finite_domain)
+    commands, values, variables = formula(values, degrees, timeout_ms, finite_domain, degree_classes)
     try:
         status = evaluate("\n".join(commands + ["(check-sat)"]))
         if status not in ("sat", "unsat", "unknown"):
@@ -85,7 +121,8 @@ def solve(corner, timeout_ms, finite_domain=False):
             raise ValueError("incomplete model")
         word = ["".join(str(int(vars_to_value[x] == "true")) if x in vars_to_value else x
                         for x in row) for row in values]
-        if any(row.count("1") != 11 for row in word + list(map("".join, zip(*word)))):
+        if ([row.count("1") for row in word] != degrees
+                or [column.count("1") for column in zip(*word)] != degrees):
             raise ValueError("wrong degree in model")
         for subset in combinations(word, 4):
             if sum(column == ("1",) * 4 for column in zip(*subset)) >= 4:
@@ -109,7 +146,7 @@ def main():
         corner = list(map(int, line.split()))
         if len(corner) != 10 or not all(0 <= x < 1024 for x in corner):
             raise ValueError("invalid corner")
-        status, word = solve(corner, 1000 * args.seconds, args.finite_domain)
+        status, word = solve(anchored(corner), [11] * 18, 1000 * args.seconds, args.finite_domain)
         print(i, status, flush=True)
         if word:
             if args.output:
