@@ -1,0 +1,34 @@
+cloud-A8-500-1000.log:119-d4 first=8 EXCLUDED begin=500 end=550 selected=16 done=16 tasks=2632 leaves=40 colOk=40 hasSup=40 has12=10
+cloud-A8-500-1000.log:119-d4 first=8 EXCLUDED begin=550 end=600 selected=18 done=18 tasks=2632 leaves=0 colOk=0 hasSup=0 has12=0
+cloud-A8-500-1000.log:119-d4 first=8 EXCLUDED begin=600 end=650 selected=5 done=5 tasks=2632 leaves=0 colOk=0 hasSup=0 has12=0
+cloud-A8-500-1000.log:119-d4 first=8 EXCLUDED begin=650 end=700 selected=10 done=10 tasks=2632 leaves=0 colOk=0 hasSup=0 has12=0
+cloud-A8-500-1000.log:119-d4 first=8 EXCLUDED begin=700 end=750 selected=42 done=42 tasks=2632 leaves=1058 colOk=1058 hasSup=1046 has12=224
+cloud-A8-500-1000.log:119-d4 first=8 EXCLUDED begin=750 end=800 selected=27 done=27 tasks=2632 leaves=8 colOk=8 hasSup=8 has12=6
+cloud-A8-500-1000.log:119-d4 first=8 EXCLUDED begin=800 end=850 selected=28 done=28 tasks=2632 leaves=0 colOk=0 hasSup=0 has12=0
+cloud-A8-500-1000.log:119-d4 first=8 EXCLUDED begin=850 end=900 selected=11 done=11 tasks=2632 leaves=0 colOk=0 hasSup=0 has12=0
+cloud-A8-500-1000.log:119-d4 first=8 EXCLUDED begin=900 end=950 selected=48 done=48 tasks=2632 leaves=0 colOk=0 hasSup=0 has12=0
+cloud-A8-500-1000.log:119-d4 first=8 EXCLUDED begin=950 end=1000 selected=24 done=24 tasks=2632 leaves=0 colOk=0 hasSup=0 has12=0
+cloud-A8-0-500.log:119-d4 first=8 EXCLUDED begin=0 end=500 done=500 tasks=2632 leaves=0 colOk=0 hasSup=0 has12=0
+B9-span0-150.log:VERIFIER-B 119-d4 first=9 EXCLUDED tasks=1896 begin=0 end=150 done=150 leaves=216 colOk=216 hasSup=216 has12=216
+B9-span550-1200.log:VERIFIER-B 119-d4 first=9 EXCLUDED tasks=1896 begin=550 end=600 done=50 leaves=0 colOk=0 hasSup=0 has12=0
+B9-span550-1200.log:VERIFIER-B 119-d4 first=9 EXCLUDED tasks=1896 begin=600 end=650 done=50 leaves=0 colOk=0 hasSup=0 has12=0
+B9-span550-1200.log:VERIFIER-B 119-d4 first=9 EXCLUDED tasks=1896 begin=650 end=700 done=50 leaves=0 colOk=0 hasSup=0 has12=0
+B9-span550-1200.log:VERIFIER-B 119-d4 first=9 EXCLUDED tasks=1896 begin=700 end=750 done=50 leaves=72 colOk=72 hasSup=72 has12=0
+B9-span550-1200.log:VERIFIER-B 119-d4 first=9 EXCLUDED tasks=1896 begin=750 end=800 done=50 leaves=0 colOk=0 hasSup=0 has12=0
+B9-span550-1200.log:VERIFIER-B 119-d4 first=9 EXCLUDED tasks=1896 begin=800 end=850 done=50 leaves=0 colOk=0 hasSup=0 has12=0
+B9-span550-1200.log:VERIFIER-B 119-d4 first=9 EXCLUDED tasks=1896 begin=850 end=900 done=50 leaves=0 colOk=0 hasSup=0 has12=0
+B9-span550-1200.log:VERIFIER-B 119-d4 first=9 EXCLUDED tasks=1896 begin=900 end=950 done=50 leaves=0 colOk=0 hasSup=0 has12=0
+B9-span550-1200.log:VERIFIER-B 119-d4 first=9 EXCLUDED tasks=1896 begin=950 end=1000 done=50 leaves=0 colOk=0 hasSup=0 has12=0
+B9-span550-1200.log:VERIFIER-B 119-d4 first=9 EXCLUDED tasks=1896 begin=1000 end=1050 done=50 leaves=0 colOk=0 hasSup=0 has12=0
+B9-span550-1200.log:VERIFIER-B 119-d4 first=9 EXCLUDED tasks=1896 begin=1050 end=1100 done=50 leaves=0 colOk=0 hasSup=0 has12=0
+B9-span550-1200.log:VERIFIER-B 119-d4 first=9 EXCLUDED tasks=1896 begin=1100 end=1150 done=50 leaves=0 colOk=0 hasSup=0 has12=0
+B9-span550-1200.log:VERIFIER-B 119-d4 first=9 EXCLUDED tasks=1896 begin=1150 end=1200 done=50 leaves=0 colOk=0 hasSup=0 has12=0
+B9-span150-550.log:VERIFIER-B 119-d4 first=9 EXCLUDED tasks=1896 begin=150 end=200 done=50 leaves=0 colOk=0 hasSup=0 has12=0
+B9-span150-550.log:VERIFIER-B 119-d4 first=9 EXCLUDED tasks=1896 begin=200 end=250 done=50 leaves=0 colOk=0 hasSup=0 has12=0
+B9-span150-550.log:VERIFIER-B 119-d4 first=9 EXCLUDED tasks=1896 begin=250 end=300 done=50 leaves=0 colOk=0 hasSup=0 has12=0
+B9-span150-550.log:VERIFIER-B 119-d4 first=9 EXCLUDED tasks=1896 begin=300 end=350 done=50 leaves=0 colOk=0 hasSup=0 has12=0
+B9-span150-550.log:VERIFIER-B 119-d4 first=9 EXCLUDED tasks=1896 begin=350 end=400 done=50 leaves=79 colOk=79 hasSup=79 has12=79
+B9-span150-550.log:VERIFIER-B 119-d4 first=9 EXCLUDED tasks=1896 begin=400 end=450 done=50 leaves=231 colOk=231 hasSup=231 has12=231
+B9-span150-550.log:VERIFIER-B 119-d4 first=9 EXCLUDED tasks=1896 begin=450 end=500 done=50 leaves=0 colOk=0 hasSup=0 has12=0
+B9-span150-550.log:VERIFIER-B 119-d4 first=9 EXCLUDED tasks=1896 begin=500 end=550 done=50 leaves=0 colOk=0 hasSup=0 has12=0
+VERIFIER-B 119-first7 c11>=1: EXCLUDED nPhase1=717623 leaves=1017043 hasSup=997855 has12=279358

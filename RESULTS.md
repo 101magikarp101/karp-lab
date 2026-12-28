@@ -250,3 +250,8 @@ anchored 10 by 10 block with 56 through 60 ones. Two checks rule
 out 61 and 62, and a counting argument rules out 63 or more.
 The upper endpoint 60 is attained by a block in isolation.
 See [the edge anchor](docs/z18.md#an-edge-anchor-in-the-11-regular-case).
+
+The two independent strip enumerations and both completion
+checks also agree at weight 58. A hypothetical 11-regular
+198-one square must have a heaviest corner of weight 56 or 57.
+The full 196–198 interval is still open.

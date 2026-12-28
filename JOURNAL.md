@@ -1516,3 +1516,21 @@ profile enumeration and independent replay of the 121 negative
 profiles are also in flight. A range [750,800) completed with eight
 leaves and no pack. The B9 completed ranges reached 1,050 out of
 1,896 with no pack. The k=3 Boolean run returned unknown.
+
+## 2026-12-28 · Recover completed Linux searches
+
+The restored workspace has completed dual checks at corner weight
+58. Both strip enumerations produced the exact same 13,160 supports
+up to column order, and both full-completion searches excluded
+every support. For 57 the independent corner enumerator reproduced
+all 10,559 ordered blocks and the first strip checker completed
+60,872 strips across 835 representatives. The completion checks run
+on those stored strips. For 56, 826,489 blocks are in the complete
+132-profile list. The other 121 filtered profiles had zero blocks
+in the independent run. Grouping the 56 list is active.
+
+Recovered A8 coverage through task 999 and B9 through task 1199
+without any pack. B at first=7, mode 1, excluded the case with an
+11-column in 295.951 user seconds (717,623 first-phase matrices,
+1,017,043 leaves). Mode 2 stopped after 1,059.599 reported user
+seconds without a verdict. Raw summaries under experiments/z18/.

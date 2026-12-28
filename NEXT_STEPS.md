@@ -49,14 +49,13 @@ and was stopped after about 950 reported CPU seconds without a
 verdict. Restart using the new ranges. The verifier now also supports
 half-open ranges and per-task receipts, e.g. append 0 100 to its
 arguments for the first one hundred reverse-order tasks.
-The completed B9 range is now [0,1050), with 598 leaves and no pack.
-The remainder of the [550,1200) queue is active in blocks of 50. The first7
-verifier modes 1, 2 and 0 are queued at lower priority. A padded vector prototype and outside-12 feasibility prototype
+The completed B9 range is [0,1200), with 598 leaves and no pack.
+Resume B9 from 1200. Verifier B first7 mode 1 finished with no pack. Mode 2 stopped without a verdict and mode 0 has yet to run. A padded vector prototype and outside-12 feasibility prototype
 completed [210,220) in about 79 CPU seconds each with zero leaves,
 already covered by the first 500. The buffer-reuse comparison was
 stopped to give CPU time to new ranges. Continue the uncovered ranges
-of A after those benchmarks. The single-swap run completed [500,800) in six blocks, with
-1,106 leaves and no pack. It continues from 800 in blocks of 50. The committed full canonical rule keeps 1,233
+of A after those benchmarks. The single-swap run completed [500,1000) in ten blocks, with
+1,106 leaves and no pack. Resume at 1000 in blocks of 50. The committed full canonical rule keeps 1,233
 of 2,632 depth-four tasks. It uses the same original indices and
 prints completed-task receipts. Example restart commands:
 
@@ -64,8 +63,8 @@ prints completed-task receipts. Example restart commands:
 mkdir -p build runs/z18
 g++ -O3 -march=native -std=c++20 -pthread solvers/z18_119_d4.cpp -o build/z18_119_d4
 g++ -O3 -march=native -std=c++20 -pthread verifiers/z18_119_d4_B.cpp -o build/z18_119_d4_B
-(ulimit -t 900 -v 2000000; time build/z18_119_d4_B 9 1) >runs/z18/B9.log 2>&1
-(ulimit -t 900 -v 2000000; time build/z18_119_d4 8 1 800 850 --canonical) >runs/z18/A8-800-850.log 2>&1
+(ulimit -t 900 -v 2000000; time build/z18_119_d4_B 9 1 1200 1250) >runs/z18/B9.log 2>&1
+(ulimit -t 900 -v 2000000; time build/z18_119_d4 8 1 1000 1050 --canonical) >runs/z18/A8-1000-1050.log 2>&1
 ```
 
 Count only completed half-open ranges. For the 11-regular case, use
@@ -120,21 +119,21 @@ under the completed first corner enumeration. At weight 58 the first enumeration
 viable profiles. Their 47 representatives and maps are saved in
 experiments/z18/. The row-based check produced 13,160 strips.
 The first completion search rejected them all both at 198 and in
-the one-defect 197 model. The second corner, strip and completion
-checks for 58 are in progress. Weight-57 and weight-56 corner
-enumerations are running restricted to the profiles found viable
-in the completed first screen.
+the one-defect 197 model. The second corner, strip and completion checks for 58 all matched.
+The remaining regular cases have maximum corner weight 56 or 57.
 
-At weight 57, enumerating all blocks on the 37 feasible profiles
-gave 10,559 ordered blocks and 835 representatives. Run the
-row-based strip verifier on them. At weight 56, the new inequality
-only allows 253 profiles, of which 132 passed the first corner
-screen. Generate these with
-python3 verifiers/z18_regular_edge.py --heaviest --weight 56 and
-run the corner solver on them. The strip verifier applies the same
-budget to partial strips at 56. The earlier unfiltered and the
-filtered runs are both in progress. The raw results remain in
-runs/z18/. Recompute via the profile and grouping tools if needed.
+At weight 57, two corner enumerations agreed on 10,559 ordered
+blocks, reduced to 835 representatives. The first strip enumeration
+found 60,872 strips. Both regular completion checks and the 197
+variant are running. At weight 56, 132 feasible heaviest profiles
+gave 826,489 ordered blocks. The independent negative check on the
+other 121 profiles completed with zero blocks. Isomorphism grouping
+is active. Reproduce the profile filter with
+python3 verifiers/z18_regular_edge.py --heaviest --weight 56.
+Retain the viable profiles by the first-existence run, then enumerate
+with verifiers/z18_corner_profiles.cpp and group using
+verifiers/z18_edge_group.py. Run the strip checker on representatives.
+Do not assume every profile or strip supports a full square.
 
 From a clean checkout, reproduce a pipeline under Bash:
 
