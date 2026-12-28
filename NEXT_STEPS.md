@@ -15,7 +15,7 @@ No helper queues launched by the main thread.
 
 - Main thread coordinates, checks results and develops exact bounds.
 - A · [Unrestricted](queue/z18-A.md) through 11049. Best 12 conflicts. Next 11050 long-cycle continuation.
-- B · [Structured search](queue/z18-B.md) excludes C3 free on both sides for all degrees. Next C3 with fixed points. Unused seed 12020.
+- B · [C3 fixed triples](queue/z18-B.md) through t=11 descending. Next t=10. Unused seed 12020.
 - C · [Exact checks](queue/z18-C.md) minimum 7 deletions, 8 changed rows and columns. Neutral distance 14. Next 7 8 roots 0–9 and A 11043.
 
 ## Completed · Order 207 solved — $M(16) = 209$
