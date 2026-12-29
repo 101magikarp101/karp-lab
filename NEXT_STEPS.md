@@ -29,11 +29,11 @@ Proving just `P(10) ≤ 102` and `P(11) ≤ 109` drops `basic_pairs` in `verifie
   - Batch 3 tail (10 slow depth-5 tasks split into 314 depth-6 subtasks via `packQ()`): **314 / 314** (`experiments/z18/load110-d6-complete.tsv`, **`148,988,120` leaves**), **sole survivor `4222` proved `empty`** by `complete11` (`experiments/z18/load110-d6-4222-result.tsv`).
 - **Load 110 max-row-7 (`--min-column 8`)**:
   - **`pair ≥ 6`** (`p=7` and `p=6`): **EXCLUDED in 5.67 s** (`solvers/z18_110_m7_pair6.cpp`, `experiments/z18/load110-m7-pair6.txt`, `272,609` leaves, 0 packed).
-  - **`pair ≤ 5`** (`solvers/z18_110_m7_pair5.cpp`, `avoid5` + `packQ` + depth-6 canonical splitting: `36,298` raw → **`1,730` canonical**): **1,158 / 1,730 done** (`experiments/z18/load110-m7p5-d6-partial.tsv`, **`307,020,669` leaves, `0` packing survivors**). **Only 572 tasks left** (`experiments/z18/load110-m7p5-d6-todo.ids`).
+  - **`pair ≤ 5`** (`solvers/z18_110_m7_pair5.cpp`, `avoid5` + `packQ` + depth-6 canonical splitting: `36,298` raw → **`1,730` canonical**): **1,160 / 1,730 done** (`experiments/z18/load110-m7p5-d6-partial.tsv`, **`325,484,672` leaves, `0` packing survivors**). **570 tasks left** (`experiments/z18/load110-m7p5-d6-todo.ids`).
 - **Key speedup committed**: `packQ()` in `solvers/z18_anchor_mt.cpp` (forbidden-quadruple bitset-OR adjacency) cut `tPack` by **3.1×** (`13.68 s → 4.39 s`, verified byte-for-byte SHA-256 on load-103 task `149`).
 - **Extra lower-bound checks pushed**: New symmetric **`z2_6_sym`** 12-conflict basin (`experiments/z18/197-z2_6_sym.txt`, degree `{10:1, 11:17}`, row pair `{4:1, 5:7, 6:74, 7:71}`); all 240 unique cyclic $17\times 17$ $k=10$ matrices + 1 border ruled out (`maxSum=18 < 26`).
 
-**Exact resume command (572 remaining `m7p5_d6` tasks, 0 repeated work):**
+**Exact resume command (570 remaining `m7p5_d6` tasks, 0 repeated work):**
 ```bash
 clang++ -O3 -mcpu=native -std=c++20 -pthread -DSPLIT_D=6 solvers/z18_110_m7_pair5.cpp -o build/m7p5_d6
 mkdir -p runs/z18/m7p5_d6
