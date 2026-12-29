@@ -16,6 +16,11 @@ matrix checkers.
 
 ### Current CPU target · Weight 197
 
+Start with the remaining near-regular corner range
+`[219240,231855)` below. Finishing that range addresses the
+profile with one degree-ten vertex on each side. The other
+degree profiles are separate open branches.
+
 ```bash
 mkdir -p runs/z18
 make z18
@@ -99,10 +104,15 @@ The unfiltered primary run completed depth-four tasks [0,148)
 and stopped inside task 148. The completion checker rejected all
 3,030 cores in the closed range and all 1,001 additional cores
 emitted by task 148. It also rejected all 1,142 cores emitted
-by the interrupted verifier run. Continue with
-`103 7 1 197 --min-column 7 --canonical --list-cores --receipts --tasks 148 845`.
-The canonical filter preserves the original task indices.
-Only a `done-task` receipt certifies a completed later task.
+by the interrupted verifier run. The canonical restart yielded
+another 748 checked cores in task 148 before it was stopped.
+Split that task with `-DANCHOR_SPLIT_DEPTH=5` and run
+`103 7 1 197 --min-column 7 --list-cores --receipts --tasks 2242 2265`
+in small, separately scheduled ranges. These 23 raw depth-five
+tasks cover depth-four task 148. Continue after it with
+`103 7 1 197 --min-column 7 --canonical --list-cores --receipts --tasks 149 845`
+on the depth-four build. Only a `done-task` receipt certifies
+a completed later task.
 
 A separate route starts with eleven neighbours of load 110.
 Compile `solvers/z18_anchor_mt.cpp` with `-DELEVEN` and run
@@ -118,12 +128,14 @@ The long unindexed maximum-eight run reached its CPU limit
 without a verdict. The indexed canonical run accepts
 `--receipts --list-cores`. Its [0,30) pilot finished with
 393,244 leaves and 387,791 cores having a size-eleven support.
-No core admitted excess six. The next batch [30,60) is active.
-The full raw task table has 229 indices, with 141 canonical.
-Where the earlier note calls [30,60) active, it has now finished
-with 63,689 leaves and zero packs. The [60,90) run is active. The primary enumerator accepts
-`--tasks begin end` for
-half-open ranges of its deterministic depth-four table.
+No core admitted excess six. The [30,60) batch finished with
+63,689 leaves and zero packs. The full raw task table has 229
+indices, with 141 canonical. Of the canonical tasks in [60,132),
+49 completed with no packing survivor. Tasks 64, 65 and 70
+still need work. Use the [per-task receipts](experiments/z18/load110-max8-shards.tsv)
+and `--canonical --task-map` to select work. The attempted
+150-second runs for tasks 132, 133 and 135 also timed out.
+Use depth five or six for those subtrees.
 
 The exact integer degree-class model enumerates each possible
 neighbour-count vector. The 499 profile pairs with maximum degree
@@ -163,7 +175,7 @@ permutation maps. The decompressed representative table SHA-256 is
 `59f54c2c0e070b23c16d32fe40e5ca971a3eec05d9ebaed7bfc26fd5015bbe01`.
 It extends the earlier 101,042-representative prefix exactly.
 The independent column-triple corner enumeration with prefix
-pruning is running over the same 1,220 profiles. Compare corner
+pruning can replay the same 1,220 profiles. Compare corner
 classes by grouping the union of both outputs, rather than
 comparing the raw lists, because prefix pruning can select a
 different member of each orbit.
@@ -171,16 +183,23 @@ different member of each orbit.
 The [shard receipts](experiments/z18/197-nearregular-shards.tsv)
 record completed ranges. Weight 57 is fully closed. At weight 56
 the broad search covered [0,154290) and the least-anchor
-search covered [166578,185010) before the latest restart.
-Use the column-capacity replay wherever the broad receipts have
-only a column-pair check. Continue [154290,166578) and the
-remaining tail with the least-anchor mode on the same table.
+search covered [154290,219240). The last 12,615 representatives
+are waiting for both strip and completion checks. Use the
+column-capacity replay wherever the broad receipts have only a
+column-pair check. After compiling the binaries below, resume with
+
+```bash
+mkdir -p runs/z18
+gzip -dc experiments/z18/197-nearregular56-distinct.tsv.gz >runs/z18/corners56.tsv
+bash experiments/run_z18_nearregular_shards.sh runs/z18/corners56.tsv \
+  56 219240 231855 --least-anchor >runs/z18/nearregular56-final.log
+```
 
 The primary seven-line repair of the 196 benchmark has been
 started with total range [0,63648). The [0,20) canonical
 load-103 pilot completed with no packing survivors; its raw
 depth-four table has 845 tasks, 460 canonical. The fixed-profile
-SAT pilot at index 8008 of the degree-pair table is active.
+SAT pilot at index 8008 of the degree-pair table has no saved verdict.
 Install `python-sat` in the environment and use
 `python3 solvers/z18_sat.py --profile build/degree197-pairs.tsv 8008 --conflicts 450000 --out runs/z18/197-profile8008.txt`.
 
@@ -213,9 +232,10 @@ The alternative width-eleven depth-five build uses
 1,211 raw tasks for the maximum-eight load-110 case. The heavy
 old task 64 splits into [138,143). In the unfiltered depth-five
 order [141,143) is already complete with 18,024 leaves and no
-pack. If continuing that subtree, run [138,141) without the
-canonical filter, so the smaller prefix covers exactly the
-old task's remaining children.
+pack. Continue [138,141) without the canonical filter to cover
+its remaining children. Tasks 65, 70, 132, 133 and 135 map to
+[143,155), [184,224), [452,457), [457,469) and [480,482),
+respectively.
 
 The seeded fixed-margin CPU trial with seed 15101 finished
 210 wall seconds with no improvement on its 17-rectangle
@@ -232,8 +252,8 @@ degree-twelve--degree-twelve edge. For a tight degree-twelve
 anchor, the necessary packing target is excess six. Compile
 both `solvers/z18_119_d4.cpp` and
 `verifiers/z18_119_d4_B.cpp` with `-DREQUIRED_EXCESS=6`.
-The maximum-nine runs are being started. A possible pack is
-a relaxation and requires a full square check.
+The maximum-nine branch has no completed receipt. A possible
+pack is a relaxation and requires a full square check.
 The general width-twelve builds with `-DTWELVE` and
 `--min-column 9` independently excluded load-119 row
 maxima 10–12 at weight 197. See the

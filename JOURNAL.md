@@ -1816,3 +1816,12 @@ height-ten screen at 64 and above is in flight.
   cores from the interrupted independent enumeration.
   Recorded the two general load-119 exclusions at maximum
   row sizes 10–12 and restarted the near-regular tail.
+
+- 2026-12-29. Lean checked the benchmark certificate and the
+  tight-vertex counting step. The restarted weight-56 searches
+  completed 46,518 corner representatives and both completion
+  programs rejected all 81,224 retained strips. This leaves
+  [219240,231855) in the primary coverage. The canonical
+  load-103 restart found another 748 checked cores in task 148.
+  Saved the depth-five split for that task and 49 completed
+  load-110 maximum-eight tasks.
