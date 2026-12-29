@@ -294,10 +294,11 @@ nonregular case, 9,424 wing representatives at weight 65
 produced 1,931 strips and 1,379 distinct corner row lists.
 Both core searches agreed on 19 load-119 cores, and both
 packing checks excluded every one. The 196-one lower
-certificate passes both independent matrix verifiers.
+certificate passes both independent matrix verifiers. Lean also
+checks the [196-one certificate and the tight-vertex counting step](lean/Z18.lean).
 
 At weight 197, two [width-ten checks](docs/z18.md#a-width-ten-restriction-at-weight-197)
-also reduce the load cap for ten neighbours to 104. Four
+reduce the load cap for ten neighbours to 103. Four
 [CPU construction runs](experiments/z18/construct197-cpu.jsonl)
 found no witness. The best run tied the previous minimum of
 12 forbidden rectangles.

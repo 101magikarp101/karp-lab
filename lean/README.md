@@ -112,3 +112,15 @@ compiler trust as at 181.
 order 207. Given a size bound of 13 at that order, the list of class
 sizes in any valid partition must be a permutation of one 12 and
 fifteen 13s. Check this implication with `make lean-search`.
+
+## Checking the Zarankiewicz certificate and slack count
+
+Run `make lean-z18` to check [Z18.lean](Z18.lean). The theorem
+`Z18.benchmark196` evaluates the stored square and checks that it
+has 196 marks and that each set of four rows has at most three
+common columns. This evaluation uses `native_decide`.
+
+The theorem `Z18.ten_tight_vertices` proves the tight-vertex count
+for weight 197 from the degree sum, path-count identity and local
+load caps. The finite searches that establish the caps are replayed
+separately. See [the weight-197 proof](../docs/z18.md#tight-vertices-at-weight-197).

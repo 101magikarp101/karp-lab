@@ -151,9 +151,11 @@ $(LB)/Triple%.olean: lean/Triple%.lean $(LB)/libSearch.so
 $(LB)/Bound%.olean: lean/Bound%.lean $(LB)/Triple%.olean $(LB)/Cases.olean $(LB)/libNormalize.so
 	$(CHECK_LEAN) --plugin=$(abspath $(LB)/libNormalize.so) -o $@ $<
 
-.PHONY: lean181 lean209
+.PHONY: lean181 lean209 lean-z18
 lean181: $(LB)/Bound181.olean
 lean209: $(LB)/Bound209.olean
+lean-z18:
+	$(LEAN) lean/Z18.lean
 
 $(B)/checkrepair207: verifiers/repair207.cpp | $(B)
 	$(CXX) $(CXXFLAGS) -march=native $< -o $@
