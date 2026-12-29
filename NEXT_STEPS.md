@@ -127,9 +127,9 @@ remain incomplete.
 
 For the near-regular degree pair (one ten on each side), choose
 a heaviest edge incident to a full-degree column missing the
-short row. Two searches now exclude weights 58 through 62.
+short row. Two searches now exclude weights 57 through 62.
 The [receipts](experiments/z18/197-nearregular-corners.tsv)
-record the exact counts. Weight 57 is active. At weight 56
+record the exact counts. At weight 56
 one can choose a corner with convex column penalty at most six,
 reducing the table from 2,074 profiles to 1,220. The packed
 selection is enumerating that reduced table.
@@ -157,12 +157,24 @@ corners with column penalty above six before comparing with the
 packed enumeration. Do not transpose a representative.
 
 The [shard receipts](experiments/z18/197-nearregular-shards.tsv)
-record completed ranges. At the snapshot the column-only 56
-run covers [5120,65024), with separate full row/column checks
-covering [0,5120) and [50176,55808). Use the receipts for exact
-interval endpoints. The column-only 57 run covers 2,560 of
-2,982 indices. Two completion checkers run on every strip.
-The capacity cross-check is independently replaying strip lists.
+record completed ranges. Use the most recent half-open ranges. Weight 57 is complete:
+both corner enumerations agree on 15,742 lists, and the certified
+grouping gives 2,982 representatives. Both strip procedures agree
+on 61,624 strips and both completion checks reject them all.
+Only weight 56 remains for this degree profile. Its broad and
+reduced corner enumerations are still active. All permutation
+maps for the compressed 101,042-representative prefix were
+independently checked over 532,686 inputs. The same compiled
+grouper accepts an optional map path. Replay the maps using
+`verifiers/z18_edge_group_maps.cpp`.
+
+The primary seven-line repair of the 196 benchmark has been
+started with total range [0,63648). The [0,20) canonical
+load-103 pilot completed with no packing survivors; its raw
+depth-four table has 845 tasks, 460 canonical. The fixed-profile
+SAT pilot at index 8008 of the degree-pair table is active.
+Install `python-sat` in the environment and use
+`python3 solvers/z18_sat.py --profile build/degree197-pairs.tsv 8008 --conflicts 450000 --out runs/z18/197-profile8008.txt`.
 
 Compile the C++20 sources with `-O3 -march=native`. Use
 `build/check_z18_nearregular_strip` and

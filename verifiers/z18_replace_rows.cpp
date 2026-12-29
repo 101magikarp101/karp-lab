@@ -43,7 +43,7 @@ bool forbidden(Mask mask, const std::vector<Mask>& overlaps) {
 
 struct Check {
     std::vector<Mask> fixed, pairs, triples, options;
-    std::array<Mask, 6> selected{};
+    std::array<Mask, 7> selected{};
     int lines;
 
     bool choose(int depth, int start, int weight) {
@@ -121,7 +121,7 @@ int main(int argc, char** argv) {
     Grid base = read(argv[1]);
     int lines = std::stoi(argv[2]), target = std::stoi(argv[3]);
     int begin = std::stoi(argv[4]), end = std::stoi(argv[5]);
-    if (lines < 2 || lines > 6 || begin < 0 || begin >= end) throw std::invalid_argument("invalid search range");
+    if (lines < 2 || lines > 7 || begin < 0 || begin >= end) throw std::invalid_argument("invalid search range");
     for (Mask mask = 0; mask < limit; ++mask) bySize[std::popcount(mask)].push_back(mask);
     std::vector<Mask> groups;
     for (Mask mask = 0; mask < limit; ++mask) if (std::popcount(mask) == lines) groups.push_back(mask);

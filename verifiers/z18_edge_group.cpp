@@ -4,6 +4,7 @@
 #include <bit>
 #include <cstdint>
 #include <iostream>
+#include <fstream>
 #include <stdexcept>
 #include <unordered_map>
 #include <utility>
@@ -14,6 +15,10 @@ constexpr int width = 10, limit = 1 << width;
 using Lines = std::array<Mask, width>;
 using Colors = std::array<int, width>;
 using Key = std::array<std::uint64_t, 2>;
+struct Labeling {
+    Key key;
+    Colors rows, columns;
+};
 
 Lines transpose(const Lines& rows) {
     Lines columns{};
@@ -52,7 +57,7 @@ void stabilize(const Lines& rows, const Lines& cols, Colors& rowColors, Colors& 
     }
 }
 
-Key canonical(const Lines& rows, const Lines& cols, Colors rowColors, Colors colColors) {
+Labeling canonical(const Lines& rows, const Lines& cols, Colors rowColors, Colors colColors) {
     stabilize(rows, cols, rowColors, colColors);
     std::array<int, width> sizes{};
     for (int color : rowColors) ++sizes[color];
@@ -61,17 +66,24 @@ Key canonical(const Lines& rows, const Lines& cols, Colors rowColors, Colors col
         if (sizes[color] > 1 && (split < 0 || sizes[color] < sizes[split])) split = color;
 
     if (split < 0) {
+        Labeling result{};
         Lines ordered{};
-        for (int i = 0; i < width; ++i) ordered[rowColors[i]] = rows[i];
+        for (int i = 0; i < width; ++i) {
+            ordered[rowColors[i]] = rows[i];
+            result.rows[rowColors[i]] = i;
+        }
         auto columns = transpose(ordered);
-        std::sort(columns.begin(), columns.end());
-        Key result{};
-        for (int j = 0; j < width; ++j)
-            result[j / 5] = (result[j / 5] << width) | columns[j];
+        std::array<std::pair<Mask,int>, width> orderedColumns;
+        for (int j = 0; j < width; ++j) orderedColumns[j] = {columns[j], j};
+        std::sort(orderedColumns.begin(), orderedColumns.end());
+        for (int j = 0; j < width; ++j) {
+            result.key[j / 5] = (result.key[j / 5] << width) | orderedColumns[j].first;
+            result.columns[j] = orderedColumns[j].second;
+        }
         return result;
     }
 
-    Key least{UINT64_MAX, UINT64_MAX};
+    Labeling least{{UINT64_MAX, UINT64_MAX}, {}, {}};
     std::array<bool, limit> tried{};
     for (int i = 0; i < width; ++i) {
         if (rowColors[i] != split || tried[rows[i]]) continue;
@@ -81,7 +93,8 @@ Key canonical(const Lines& rows, const Lines& cols, Colors rowColors, Colors col
         // own class at the beginning of the split class.
         for (int j = 0; j < width; ++j)
             if (j != i && rowColors[j] >= split) ++next[j];
-        least = std::min(least, canonical(rows, cols, next, colColors));
+        auto result = canonical(rows, cols, next, colColors);
+        if (result.key < least.key) least = result;
     }
     return least;
 }
@@ -93,8 +106,18 @@ struct Hash {
 };
 }
 
-int main() {
-    std::unordered_map<Key, unsigned, Hash> seen;
+int main(int argc, char** argv) {
+    if (argc > 2) throw std::invalid_argument("usage: z18_edge_group [permutation-output]");
+    std::ofstream maps;
+    if (argc == 2) {
+        maps.open(argv[1]);
+        if (!maps) throw std::runtime_error("could not open permutation file");
+    }
+    struct Representative {
+        unsigned index;
+        Colors rows, columns;
+    };
+    std::unordered_map<Key, Representative, Hash> seen;
     Lines rows;
     unsigned total = 0;
     while (std::cin >> rows[0]) {
@@ -102,11 +125,25 @@ int main() {
         for (int i = 1; i < width; ++i)
             if (!(std::cin >> rows[i]) || rows[i] >= limit)
                 throw std::invalid_argument("invalid row mask");
+        auto label = canonical(rows, transpose(rows), {}, {});
+        auto [it, fresh] = seen.try_emplace(label.key, Representative{unsigned(seen.size()), label.rows, label.columns});
+        if (maps) {
+            Colors r, c;
+            auto& representative = it->second;
+            for (int j = 0; j < width; ++j) {
+                r[representative.rows[j]] = label.rows[j];
+                c[representative.columns[j]] = label.columns[j];
+            }
+            maps << total << '\t' << representative.index;
+            for (int value : r) maps << '\t' << value;
+            for (int value : c) maps << '\t' << value;
+            maps << '\n';
+        }
         ++total;
-        auto key = canonical(rows, transpose(rows), {}, {});
-        if (!seen.try_emplace(key, total).second) continue;
+        if (!fresh) continue;
         for (int i = 0; i < width; ++i)
             std::cout << rows[i] << (i + 1 == width ? '\n' : '\t');
     }
+    if (maps.is_open() && !maps) throw std::runtime_error("could not write permutations");
     std::cerr << total << '\t' << seen.size() << '\n';
 }

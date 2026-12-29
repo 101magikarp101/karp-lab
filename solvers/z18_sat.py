@@ -233,6 +233,8 @@ def main():
     source.add_argument("--regular-defects", nargs=2, type=int, choices=range(9),
                         metavar=("ROW_TWELVES", "COLUMN_TWELVES"),
                         help="exact profiles with degrees ten through twelve")
+    source.add_argument("--profile", nargs=2, metavar=("PAIRS_TSV", "INDEX"),
+                        help="exact degree sequences at a zero-based index")
     parser.add_argument("--free-rows", type=indices)
     parser.add_argument("--free-columns", type=indices)
     parser.add_argument("--deletions", type=int)
@@ -263,10 +265,24 @@ def main():
             parser.error("the reference weight must equal the target when preserving margins")
         columns = [sum(column) for column in zip(*reference)]
         encoding.set_margins(list(map(sum, reference)), columns)
-    if args.regular_defects is not None:
+    if args.regular_defects is not None or args.profile:
         if args.target != WEIGHT or args.max_rectangles:
             parser.error("the degree profiles require a weight-197 rectangle-free square")
-        row_degrees, column_degrees = map(near_regular, args.regular_defects)
+        if args.profile:
+            path, index_text = args.profile
+            pairs = Path(path).read_text().splitlines()
+            index = int(index_text)
+            if not 0 <= index < len(pairs):
+                parser.error("profile index outside table")
+            profile = [sorted(map(int, part.split())) for part in pairs[index].split("\t")]
+            if len(profile) != 2 or any(
+                len(side) != ORDER or sum(side) != WEIGHT
+                or any(not 7 <= degree <= 15 for degree in side) for side in profile
+            ):
+                parser.error("invalid weight-197 profile")
+            row_degrees, column_degrees = profile
+        else:
+            row_degrees, column_degrees = map(near_regular, args.regular_defects)
         encoding.set_margins(row_degrees, column_degrees, use_load_bounds=True)
         encoding.sort_margins(row_degrees, column_degrees)
     if args.max_rectangles:

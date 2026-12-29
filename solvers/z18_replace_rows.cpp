@@ -60,7 +60,7 @@ struct Search {
     std::vector<Quad> quads;
     std::vector<unsigned char> capacities = std::vector<unsigned char>(limit);
     std::vector<Mask> candidates;
-    std::array<Mask, 6> selected{}, original{};
+    std::array<Mask, 7> selected{}, original{};
     std::uint64_t nodes = 0;
 
     Search(const Grid& input, int lines, int weight, bool different)
@@ -147,7 +147,7 @@ int main(int argc, char** argv) {
     Grid grid = read(argv[1]);
     int lines = std::stoi(argv[2]), target = std::stoi(argv[3]);
     int begin = std::stoi(argv[4]), end = std::stoi(argv[5]);
-    if ((lines < 2 || lines > 6) || target < 1 || target > order * order || begin < 0 || begin >= end)
+    if ((lines < 2 || lines > 7) || target < 1 || target > order * order || begin < 0 || begin >= end)
         throw std::invalid_argument("invalid search parameters");
     std::vector<Mask> groups;
     for (Mask m = 1; m < limit; ++m)
