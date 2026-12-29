@@ -1,0 +1,4 @@
+# Independent Verifier B (build/gpu_B_d5) load 110 max-row-7 pair>=6 minCol=8
+DONE VerifierB-GPU dt=5.79564s leaves=191885 rate=33108.5 leaves/s supports=190367 gpuSent=189756 cpuFall=611 packed=0
+# Without --canonical (all 5707 raw depth-5 tasks)
+DONE VerifierB-GPU dt=60.9028s leaves=2193196 rate=36011.4 leaves/s supports=2173822 gpuSent=2168661 cpuFall=5161 packed=0
