@@ -16,10 +16,9 @@ matrix checkers.
 
 ### Current CPU target · Weight 197
 
-Start with the remaining near-regular corner range
-`[219240,231855)` below. Finishing that range addresses the
-profile with one degree-ten vertex on each side. The other
-degree profiles are separate open branches.
+The near-regular primary range is complete. Replay earlier column-only
+receipts independently. Continue load 103 using the task ranges below.
+Metal seed 15003 is running with asymmetric margins 197_d/197_e.
 
 ```bash
 mkdir -p runs/z18
@@ -183,10 +182,10 @@ different member of each orbit.
 The [shard receipts](experiments/z18/197-nearregular-shards.tsv)
 record completed ranges. Weight 57 is fully closed. At weight 56
 the broad search covered [0,154290) and the least-anchor
-search covered [154290,219240). The last 12,615 representatives
-are waiting for both strip and completion checks. Use the
+search covered [154290,231855). Both finishers rejected all 111,023
+retained strips from the last 12,615 corners. Use the
 column-capacity replay wherever the broad receipts have only a
-column-pair check. After compiling the binaries below, resume with
+column-pair check. After compiling the binaries below, replay with
 
 ```bash
 mkdir -p runs/z18

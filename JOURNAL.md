@@ -1825,3 +1825,12 @@ height-ten screen at 64 and above is in flight.
   load-103 restart found another 748 checked cores in task 148.
   Saved the depth-five split for that task and 49 completed
   load-110 maximum-eight tasks.
+
+## 29 December 2026 CST · Mac continuation
+
+Pulled 8afdbf3. The representative SHA-256 matched. Ran 25 disjoint
+least-anchor shards of at most 512 from 219240 to 231855 on nine CPUs.
+The driver compared the two strip sets, then both completion logs
+were checked for complete consecutive indices and all-zero flags
+(111023 retained). Previous receipt union exactly [0,219240).
+Earlier column-only strip replays still needed. make z18 passed.

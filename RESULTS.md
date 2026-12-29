@@ -320,3 +320,7 @@ The first exact pattern model rejects 364 of the 499 remaining
 degree-profile pairs whose maximum degree is 15. It returns 100
 feasible relaxations and 35 time limits. These are profile-specific
 exclusions and do not eliminate degree fifteen.
+
+The primary near-regular search excludes the 197 profile with one
+ten and seventeen elevens per side. [Coverage and remaining replay
+work](docs/z18.md#a-near-regular-edge-reduction-at-weight-197).
