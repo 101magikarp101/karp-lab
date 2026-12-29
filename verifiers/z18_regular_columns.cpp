@@ -14,6 +14,10 @@ using Mask = unsigned;
 using Set = std::array<std::uint64_t,16>;
 constexpr int width = 10, length = 7, limit = 1 << width;
 Set bySize[11], contains[10], avoid[limit];
+constexpr int quadCount = 210;
+using QuadSet = std::array<std::uint64_t, 4>;
+std::array<QuadSet, limit> quadruples{};
+std::array<Set, quadCount> omitQuad{};
 
 void insert(Set& set, Mask m) { set[m >> 6] |= std::uint64_t(1) << (m & 63); }
 void intersect(Set& a, const Set& b) {
@@ -55,7 +59,23 @@ struct Search {
     int targets[8]{};
     int weight = 0;
     int outputId = -1;
-    bool nearRegular = false;
+    bool nearRegular = false, capacities = false;
+    std::array<QuadSet, length> seenOnce{};
+
+    void forbidQuads(Set& candidates, const QuadSet& forbidden) const {
+        for (int w = 0; w < int(forbidden.size()); ++w)
+            for (auto bits = forbidden[w]; bits; bits &= bits-1)
+                intersect(candidates, omitQuad[w * 64 + std::countr_zero(bits)]);
+    }
+
+    void addColumn(int depth, Mask m, Set& next) {
+        QuadSet newSaturated;
+        for (int j = 0; j < int(newSaturated.size()); ++j) {
+            newSaturated[j] = quadruples[m][j] & seenOnce[depth][j];
+            seenOnce[depth+1][j] = quadruples[m][j] | seenOnce[depth][j];
+        }
+        forbidQuads(next, newSaturated);
+    }
     std::uint64_t nodes = 0, count = 0;
 
     const Set& compatible(Mask m) {
@@ -104,7 +124,9 @@ struct Search {
                     slack[j] -= cost;
                 }
                 Set next = candidates;
-                if (left > 1) {
+                if (left > 1 && capacities) {
+                    addColumn(depth, m, next);
+                } else if (left > 1) {
                     intersect(next, compatible(m));
                     for (int j = 0; j < depth; ++j)
                         if (std::popcount(selected[j] & m) >= 4)
@@ -141,10 +163,20 @@ struct Search {
         }
         Set start;
         start.fill(~std::uint64_t(0));
-        for (int i = 0; i < width; ++i)
-            for (int j = 0; j < i; ++j)
-                if (std::popcount(core[i]&core[j]) >= 4)
-                    intersect(start, avoid[core[i]&core[j]]);
+        if (capacities) {
+            QuadSet saturated{};
+            for (Mask m : core)
+                for (int j = 0; j < int(saturated.size()); ++j) {
+                    saturated[j] |= seenOnce[0][j] & quadruples[m][j];
+                    seenOnce[0][j] |= quadruples[m][j];
+                }
+            forbidQuads(start, saturated);
+        } else {
+            for (int i = 0; i < width; ++i)
+                for (int j = 0; j < i; ++j)
+                    if (std::popcount(core[i]&core[j]) >= 4)
+                        intersect(start, avoid[core[i]&core[j]]);
+        }
         for (const auto& p : profiles(weight, nearRegular)) {
             int penalty = 0;
             for (int d : p) penalty += (d-6)*(d-7);
@@ -159,12 +191,25 @@ struct Search {
 }
 
 int main(int argc, char** argv) {
-    bool list = false, nearRegular = false;
+    bool list = false, nearRegular = false, capacities = false;
     for (int i = 1; i < argc; ++i) {
         std::string_view arg = argv[i];
         if (arg == "--list") list = true;
         else if (arg == "--near-regular") nearRegular = true;
-        else throw std::invalid_argument("usage: check_z18_regular_columns [--list] [--near-regular]");
+        else if (arg == "--capacities") capacities = true;
+        else throw std::invalid_argument("usage: check_z18_regular_columns [--list] [--near-regular] [--capacities]");
+    }
+    if (capacities) {
+        int q = 0;
+        for (Mask subset = 0; subset < limit; ++subset) {
+            if (std::popcount(subset) != 4) continue;
+            for (Mask m = 0; m < limit; ++m) {
+                if ((m & subset) == subset) quadruples[m][q / 64] |= std::uint64_t(1) << (q % 64);
+                else insert(omitQuad[q], m);
+            }
+            ++q;
+        }
+        if (q != quadCount) throw std::logic_error("incorrect quadruple count");
     }
     for (Mask m = 0; m < limit; ++m) {
         insert(bySize[std::popcount(m)], m);
@@ -179,6 +224,7 @@ int main(int argc, char** argv) {
             if (!(std::cin >> rows[i])) throw std::runtime_error("incomplete corner");
         Search search;
         search.nearRegular = nearRegular;
+        search.capacities = capacities;
         if (list) search.outputId = id;
         search.run(rows);
         auto& receipts = list ? std::cerr : std::cout;

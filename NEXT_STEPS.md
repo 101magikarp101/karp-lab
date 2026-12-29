@@ -108,7 +108,9 @@ without a verdict. The indexed canonical run accepts
 `--receipts --list-cores`. Its [0,30) pilot finished with
 393,244 leaves and 387,791 cores having a size-eleven support.
 No core admitted excess six. The next batch [30,60) is active.
-The full raw task table has 229 indices, with 141 canonical. The primary enumerator accepts
+The full raw task table has 229 indices, with 141 canonical.
+Where the earlier note calls [30,60) active, it has now finished
+with 63,689 leaves and zero packs. The [60,90) run is active. The primary enumerator accepts
 `--tasks begin end` for
 half-open ranges of its deterministic depth-four table.
 
@@ -140,21 +142,48 @@ Generate the profiles using
 `10 --packed`. Group the outputs by row and column relabelling
 using `verifiers/z18_edge_group.py` or compile
 `verifiers/z18_edge_group.cpp` for the same coverage. The two
-groupers agree exactly on all 235 weight-58 corner lists.
+groupers agree on all 235 weight-58 corners and the first
+20,000 corners of the weight-56 packed list.
 
-For full replay, compile the C++20 sources with `-O3 -march=native`.
-Use binaries `build/check_z18_nearregular_strip` and
+Two stable representative tables are compressed under
+`experiments/z18/`. The weight-57 table contains all 2,982
+representatives from the primary enumeration. The 101,042-entry
+weight-56 table is a prefix only, from the first 532,686 ordered
+packed outputs. Its SHA-256 after decompression is
+`e07a7cf5570a1dd89fe9321b0e616e97c53652c06e4c1628e662107409a7958c`.
+The complete table must preserve this prefix exactly. For the
+primary broad 56 check use all 2,074 profiles and discard output
+corners with column penalty above six before comparing with the
+packed enumeration. Do not transpose a representative.
+
+The [shard receipts](experiments/z18/197-nearregular-shards.tsv)
+record completed ranges. At the snapshot the column-only 56
+run covers [5120,65024), with separate full row/column checks
+covering [0,5120) and [50176,55808). Use the receipts for exact
+interval endpoints. The column-only 57 run covers 2,560 of
+2,982 indices. Two completion checkers run on every strip.
+The capacity cross-check is independently replaying strip lists.
+
+Compile the C++20 sources with `-O3 -march=native`. Use
+`build/check_z18_nearregular_strip` and
 `build/check_z18_nearregular_columns` from the corresponding
 `verifiers/z18_regular_*.cpp` files. The completion binaries are
 `build/z18_nearregular_finish` from the solver and
 `build/check_z18_nearregular_finish` from the verifier, both
 from `z18_regular_finish.cpp`. The
 [shard driver](experiments/run_z18_nearregular_shards.sh)
-takes the representative table, corner weight, start and end,
-and compares both strip lists and completion checks.
+takes the representative table, corner weight, start and end.
+Its default compares both strip lists. Pass `--columns-only`
+for the faster column enumeration, with both completion checks,
+then replay its receipt logs using
+`bash experiments/crosscheck_z18_nearregular_shards.sh receipt.log`.
+The replay uses the four-row capacity strip model. After reset,
+if local files are unavailable regenerate the covered strips
+before replaying their exact lists.
 
-The seeded fixed-margin CPU trial is using seed 15101, 210
-seconds and four degree-12 vertices on each side. Its
+The seeded fixed-margin CPU trial with seed 15101 finished
+210 wall seconds with no improvement on its 17-rectangle
+start. It keeps four degree-12 vertices on each side. Its
 `--init` matrix is the benchmark with zero-based entry (6,6)
 changed to one. Compile `solvers/z18_switch_A.cpp`. The
 maximum-15 model now accepts `--mixed-four` to count four-sets

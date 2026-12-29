@@ -1,6 +1,7 @@
 // Independent strip enumeration by rows, up to permutation of the
 // seven strip columns. Input is ten corner row masks per line.
 #include <algorithm>
+#include <algorithm>
 #include <array>
 #include <bit>
 #include <cstdint>
@@ -32,6 +33,9 @@ struct Search {
     int minDegree = 4, maxDegree = length;
     bool list = false, pairBudget = false, reorder = false, nearRegular = false;
     std::array<int,length> original{};
+    std::array<unsigned,width> columnHistory{};
+    std::array<std::array<unsigned short, 1024>, length+1> wingSizes{};
+    bool lookahead = false;
 
     bool anchorFeasible(int depth) const {
         std::array<int, width> low;
@@ -62,6 +66,26 @@ struct Search {
         return penalty <= anchorBudget;
     }
 
+    void prepareWingSizes() {
+        std::array<unsigned,length> columns{};
+        for (int i = 0; i < length; ++i)
+            for (unsigned m = core[i]; m; m &= m-1)
+                columns[std::countr_zero(m)] |= 1u << i;
+        std::vector<unsigned> common;
+        for (int i = 0; i < length; ++i)
+            for (int j = 0; j < i; ++j)
+                if (std::popcount(columns[i] & columns[j]) >= 4)
+                    common.push_back(columns[i] & columns[j]);
+        for (unsigned m = 0; m < 1024; ++m) {
+            int size = std::popcount(m);
+            if (size < minDegree || size > maxDegree) continue;
+            if (std::any_of(common.begin(), common.end(),
+                            [&](unsigned x) { return std::popcount(m & x) >= 4; })) continue;
+            for (int d = 0; d <= length; ++d)
+                wingSizes[d][m & ((1u << d) - 1)] |= 1u << size;
+        }
+    }
+
     void visit(int depth, unsigned ties) {
         ++nodes;
         if (weight <= 56 && depth >= 6 && !anchorFeasible(depth)) return;
@@ -86,13 +110,24 @@ struct Search {
             return;
         }
         unsigned forced = 0, full = 0;
+        int maximumTotal = 0, minimumTotal = 0;
         for (int j = 0; j < width; ++j) {
             int reach = degrees[j] + length - depth;
             int lower = minDegree, upper = maxDegree;
             if (reach < lower || degrees[j] > upper) return;
             if (reach == lower) forced |= 1u << j;
             if (degrees[j] == upper) full |= 1u << j;
+            if (lookahead) {
+                unsigned prefix = columnHistory[j];
+                unsigned maximums = wingSizes[depth][prefix];
+                if (!maximums) return;
+                maximumTotal += std::bit_width(maximums) - 1;
+                minimumTotal += std::countr_zero(maximums);
+                if (!wingSizes[depth+1][prefix]) forced |= 1u << j;
+                if (!wingSizes[depth+1][prefix | (1u << depth)]) full |= 1u << j;
+            }
         }
+        if (lookahead && (maximumTotal < 100 - weight || minimumTotal > 100 - weight)) return;
         Set choices = remaining[depth][depth];
         meet(choices, ordered[ties]);
         for (unsigned m = forced; m; m &= m-1)
@@ -142,7 +177,11 @@ struct Search {
                     viable = next[0] || next[1];
                 }
                 if (!viable) continue;
-                for (unsigned m = mask; m; m &= m-1) ++degrees[std::countr_zero(m)];
+                for (unsigned m = mask; m; m &= m-1) {
+                    int j = std::countr_zero(m);
+                    ++degrees[j];
+                    if (lookahead) columnHistory[j] |= 1u << depth;
+                }
                 int old = overlapPenalty[depth];
                 if (pairBudget) {
                     overlapPenalty[depth] = thisRow;
@@ -153,7 +192,11 @@ struct Search {
                     overlapPenalty[depth] = old;
                     for (int j = 0; j < depth; ++j) overlapPenalty[j] -= addedPenalty[j];
                 }
-                for (unsigned m = mask; m; m &= m-1) --degrees[std::countr_zero(m)];
+                for (unsigned m = mask; m; m &= m-1) {
+                    int j = std::countr_zero(m);
+                    --degrees[j];
+                    if (lookahead) columnHistory[j] ^= 1u << depth;
+                }
             }
     }
 
@@ -216,20 +259,22 @@ struct Search {
             overlapPenalty[i] = (degree - 5) * (degree - 6);
             for (unsigned m = core[i]; m; m &= m-1) edgeBase[i] += columnCounts[std::countr_zero(m)];
         }
+        if (lookahead) prepareWingSizes();
         visit(0, 126);
     }
 };
 }
 
 int main(int argc, char** argv) {
-    bool list = false, pairBudget = false, reorder = false, nearRegular = false;
+    bool list = false, pairBudget = false, reorder = false, nearRegular = false, lookahead = false;
     for (int i = 1; i < argc; ++i) {
         std::string option = argv[i];
         if (option == "--list") list = true;
         else if (option == "--pair-budget") pairBudget = true;
         else if (option == "--reorder") reorder = true;
         else if (option == "--near-regular") nearRegular = true;
-        else throw std::runtime_error("usage: check_z18_regular_strip [--list] [--pair-budget] [--reorder] [--near-regular]");
+        else if (option == "--lookahead") lookahead = true;
+        else throw std::runtime_error("usage: check_z18_regular_strip [--list] [--pair-budget] [--reorder] [--near-regular] [--lookahead]");
     }
     if (pairBudget && nearRegular) throw std::invalid_argument("incompatible anchor assumptions");
     for (unsigned m = 0; m < 128; ++m) {
@@ -259,6 +304,7 @@ int main(int argc, char** argv) {
         search.pairBudget = pairBudget;
         search.reorder = reorder;
         search.nearRegular = nearRegular;
+        search.lookahead = lookahead;
         search.run();
         (list ? std::cerr : std::cout) << id++ << '\t' << search.nodes << '\t' << search.count << std::endl;
     }

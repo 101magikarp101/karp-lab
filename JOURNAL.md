@@ -1770,3 +1770,15 @@ height-ten screen at 64 and above is in flight.
   replay driver. The unindexed width-eleven maximum-eight
   run ended without a verdict. Its indexed [0,30) prefix
   finished with 393,244 leaves and no pack.
+
+- 2026-12-29. The compiled exact grouper processed the
+  532,686-corner weight-56 prefix in 1.924 user seconds and
+  found 101,042 representatives. Both groupers produced
+  the same ordered representatives on a 20,000-corner control.
+  The two strip modes now include a four-row capacity replay
+  for the faster column campaign. The row lookahead preserved
+  both 512-corner strip controls and cut the first node count
+  from 22,184,778 to 13,873,654. The [30,60) width-eleven batch
+  finished with 63,689 leaves and no packs. The weight-56
+  and weight-57 strip receipts and their indexed tables are
+  saved in the repository.
