@@ -862,3 +862,6 @@ The depth-five rows in the table are raw tasks for depth-four task 148.
 
 Depth-five raw load-110 receipts are in experiments/z18/load110-depth5-mac.tsv.
 Skip recorded zero-survivor tasks. Complete any positive packs separately.
+
+The updated z18_complete_ten replaces mask scans with direct generation.
+Task 527 passed both versions. Rebuild with -DCORE_WIDTH=11 for load 110.

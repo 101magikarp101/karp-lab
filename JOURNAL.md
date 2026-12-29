@@ -1875,3 +1875,10 @@ byte-identical best 23 but took 15.946 vs 14.676 GPU seconds.
 Kept original loss kernel. Seed 15005 197_a/197_d 16384 524288
 65536 448 started. Depth-four load-110 canonical tasks 136..228
 started in runs/z18/mac110d4. These are separate from depth five.
+
+29 December CST. Full completion now generates legal supports directly
+by highest bit and stores old triple thresholds, preserving ascending
+mask order within degrees. Original and new output agree bytewise on
+all 3442 cores in load-103 task 527, including search node counts.
+CPU 18.94 to 15.98 seconds on that range (wall 21.824 to 18.883).
+Width 11 and 12 builds compiled. Their runtime equivalence is untested.

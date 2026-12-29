@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <array>
 #include <bit>
+#include <bitset>
 #include <cstdint>
 #include <fstream>
 #include <iostream>
@@ -139,11 +140,32 @@ struct Completion {
         const int needed = target - old_width - load;
         required_excess = needed - 10 * outside;
         const auto pairs = intersections<2>(old);
-        const auto triples = intersections<3>(old);
+        // A fourth row covering an old column triple would form a K44.
+        // Generate subsets by highest bit, preserving ascending mask order
+        // within each size. Split off the anchor to enforce its load cap.
+        using Triples = std::bitset<old_width*(old_width-1)*(old_width-2)/6>;
+        std::array<Triples,rows> covered{};
+        int id = 0;
+        for (Mask t : intersections<3>(old)) {
+            for (Mask bits=t; bits; bits &= bits-1)
+                covered[std::countr_zero(bits)].set(id);
+            ++id;
+        }
+        std::array<std::vector<Mask>,rows+1> by_size;
+        auto generate = [&](auto&& self, int i, Mask chosen, int n, int low, int high,
+                            Triples one, Triples two, Triples three) -> void {
+            if (n >= low) by_size[n].push_back(chosen);
+            if (n >= high) return;
+            for (int j=std::max(0,low-n-1); j<i; ++j) {
+                const auto& t=covered[j];
+                if ((three&t).none())
+                    self(self,j,chosen|(1u<<j),n+1,low,high,one|t,two|(one&t),three|(two&t));
+            }
+        };
+        generate(generate,17,0,0,11,17,{},{},{});
         std::vector<Mask> high;
-        for (Mask m = 0; m < anchor; ++m)
-            if (std::popcount(m) > 10 && compatible(m, triples)) high.push_back(m);
-        std::stable_sort(high.begin(), high.end(), [](Mask a, Mask b) { return gain(a) > gain(b); });
+        for(int d=17;d>10;--d)
+            high.insert(high.end(),by_size[d].begin(),by_size[d].end());
         ExcessBound bound{pairs};
         bound.improve(high, 0, outside);
         excess_upper = bound.stopped && !high.empty() ? outside * gain(high.front()) : bound.best;
@@ -152,11 +174,12 @@ struct Completion {
         // Any shortfall below ten must be paid for by positive excess.
         const int least = std::max(0, 10 + required_excess - excess_upper);
         supports = high;
-        for (int degree = 10; degree >= least; --degree)
-            for (Mask m = 0; m < limit; ++m) {
-                if ((m & anchor) && degree > next_load_cap + 1 - load) continue;
-                if (std::popcount(m) == degree && compatible(m, triples)) supports.push_back(m);
-            }
+        generate(generate,17,0,0,least,10,{},{},{});
+        int cap=std::min(10,next_load_cap+1-load);
+        if (cap>=least && cap>=1)
+            generate(generate,17,anchor,1,least,cap,covered[17],{},{});
+        for (int d=10;d>=least;--d)
+            supports.insert(supports.end(),by_size[d].begin(),by_size[d].end());
 
         if (supports.empty()) return false;
         std::size_t words = (supports.size() + 63) / 64;
