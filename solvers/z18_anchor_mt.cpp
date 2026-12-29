@@ -70,12 +70,18 @@ bool canonical(const U* rows) {
     return true;
 }
 
+#if !defined(ELEVEN) && !defined(TWELVE) && !defined(ROW_INTERSECTIONS)
+using Triples = __uint128_t;
+Triples triples[limit];
+#endif
+
 struct Worker {
     U rows[17], cols[width], blocked[17][17][17];
     std::array<int, width> columns{};
     vector<U> options;
     long long nodes[18]{}, passed = 0, packed = 0;
 
+    U pairMasks[width*(width-1)/2];
     bool pack(int n, int left, int slots) {
         if (left <= 0) return true;
         if (!slots) return false;
@@ -87,11 +93,9 @@ struct Worker {
             vector<U> save;
             for (int j = 0; j <= i; j++) {
                 U common = options[i] & options[j];
-                bool ok = true;
-                for (int a = 1; a < width && ok; a++)
-                    for (int b = 0; b < a; b++)
-                        if (popcount(common & cols[a] & cols[b]) >= 4) { ok = false; break; }
-                if (ok) save.push_back(options[j]);
+                int bad=0;
+                for (U pair : pairMasks) bad |= popcount(common & pair) >= 4;
+                if (!bad) save.push_back(options[j]);
             }
             int end = save.size();
             options.swap(save);
@@ -115,10 +119,39 @@ struct Worker {
         }
     }
 
+#if !defined(ELEVEN) && !defined(TWELVE) && !defined(ROW_INTERSECTIONS)
+    // All 120 triples of ten columns fit in two machine words.
+    Triples on[18]{},tw[18]{},th[18]{},four[18]{};
+    void selectRows(int i, U mask, int n, Triples one, Triples two, Triples three) {
+        if (n >= 11) options.push_back(mask);
+        while (i && n+i >= 11) {
+            // Every remaining row is forced. Combine the prefix counts
+            // with the chosen rows, rejecting totals of four or more.
+            if (n+i == 11) {
+                if (!(four[i] | (on[i]&three) | (tw[i]&two) | (th[i]&one)))
+                    options.push_back(mask | ((1u<<i)-1));
+                break;
+            }
+            Triples t = triples[rows[--i]];
+            if (!(t & three))
+                selectRows(i, mask | (1u << i), n+1, one | t, two | (one & t), three | (two & t));
+        }
+    }
+#endif
+
     bool complete() {
         fill(cols, cols + width, 0);
         for (int i = 0; i < 17; i++)
             for (int j = 0; j < width; j++) cols[j] |= (rows[i] >> j & 1) << i;
+#if !defined(ELEVEN) && !defined(TWELVE) && !defined(ROW_INTERSECTIONS)
+        options.clear();
+        for(int i=0;i<11;i++) {
+            auto t=triples[rows[i]];
+            on[i+1]=on[i]|t; tw[i+1]=tw[i]|(on[i]&t);
+            th[i+1]=th[i]|(tw[i]&t); four[i+1]=four[i]|(th[i]&t);
+        }
+        selectRows(17, 0, 0, 0, 0, 0);
+#else
         for (int i = 0; i < 17; i++) {
             for (int j = i + 1; j < 17; j++) {
                 U ij = rows[i] & rows[j];
@@ -139,8 +172,12 @@ struct Worker {
         }
         options.clear();
         supports(0, 131071, 0);
+#endif
         if (options.empty()) return false;
         passed++;
+        int index=0;
+        for(int a=1;a<width;a++) for(int b=0;b<a;b++)
+            pairMasks[index++]=cols[a]&cols[b];
         sort(options.begin(), options.end(), [](U a, U b) { return popcount(a) < popcount(b); });
         return pack(options.size(), need, 18 - width);
     }
@@ -244,6 +281,13 @@ void collect(int n, int weight, int high, int start, U ties, const Pool& pool) {
 }
 
 int main(int argc, char** argv) {
+#if !defined(ELEVEN) && !defined(TWELVE) && !defined(ROW_INTERSECTIONS)
+    int idx = 0;
+    for (U t=0; t<limit; ++t) if (popcount(t)==3) {
+        for (U m=t; m<limit; ++m) if ((m&t)==t) triples[m] |= Triples(1)<<idx;
+        ++idx;
+    }
+#endif
     std::size_t startTask = 0, endTask = 0;
     bool range = false, mapTasks = false, reduce = false, receipts = false;
     while (argc > 3) {

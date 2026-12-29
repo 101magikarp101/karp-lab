@@ -1834,3 +1834,22 @@ The driver compared the two strip sets, then both completion logs
 were checked for complete consecutive indices and all-zero flags
 (111023 retained). Previous receipt union exactly [0,219240).
 Earlier column-only strip replays still needed. make z18 passed.
+
+## 29 December 2026 CST · Mac width-ten acceleration
+
+Depth-five raw tasks 2242..2264 all complete, 1648639 leaves,
+1894 packed cores, all rejected by z18_complete_ten (3000000 nodes
+per core). Continue depth four with canonical prefixes starting 149.
+Only rows in experiments/z18/load103-mac.tsv are claimed here.
+
+Apple Clang native C++20, one thread, load 103 max seven, minimum
+column seven. On task 2242 the original used 15.91 user s, counting
+triples in two words took 15.39, also caching pair masks took 11.92.
+On [2243,2245) original 19.16, pair cache plus triples 13.88, adding
+forced-prefix aggregation 9.40 s. All packed masks byte-identical on
+the respective comparisons. Timing under concurrent load. Width ten
+stores 120 triple counts as three threshold bitsets. If all remaining
+rows are needed, detect a fourth occurrence by combining precomputed
+prefix counts with those already selected (4+0, 3+1, 2+2, 1+3).
+The deferred raw-row method remains selectable via -DROW_INTERSECTIONS.
+make z18-anchor-check and 20 regression tests passed with GNU 16.

@@ -105,7 +105,7 @@ and stopped inside task 148. The completion checker rejected all
 emitted by task 148. It also rejected all 1,142 cores emitted
 by the interrupted verifier run. The canonical restart yielded
 another 748 checked cores in task 148 before it was stopped.
-Split that task with `-DANCHOR_SPLIT_DEPTH=5` and run
+All 23 subtasks finished, with 1894 cores rejected. Replay with `-DANCHOR_SPLIT_DEPTH=5` and run
 `103 7 1 197 --min-column 7 --list-cores --receipts --tasks 2242 2265`
 in small, separately scheduled ranges. These 23 raw depth-five
 tasks cover depth-four task 148. Continue after it with
@@ -850,3 +850,13 @@ The search is complete. Use the replay command above for 207.
 Use one thread per search with at most four concurrent workers. For
 example, run `ulimit -t 1800 -v 5000000 -f 65536` in a Bash subshell.
 A failed search within a quotient gives no general nonexistence result.
+
+### Mac load-103 checkpoint
+
+For the depth-four canonical range 149..844 skip only task IDs recorded
+at depth four in experiments/z18/load103-mac.tsv, plus indices absent
+from the canonical task map. For each task i save stdout as i.out and
+stderr as i.err. Run z18_complete_ten with 3000000 nodes per core and
+save its stdout as i.result. Inspect any witness or unknown before
+running python3 experiments/z18_mac_receipts.py runs/z18/mac103.
+The depth-five rows in the table are raw tasks for depth-four task 148.
