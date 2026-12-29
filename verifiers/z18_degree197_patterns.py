@@ -3,8 +3,8 @@ import argparse
 from collections import Counter
 from ctypes import CDLL, c_char_p, c_void_p
 from functools import lru_cache
-from itertools import combinations
-from math import comb
+from itertools import combinations, combinations_with_replacement, product
+from math import comb, prod
 from pathlib import Path
 
 from z18_degree197 import CAP, caps
@@ -44,7 +44,24 @@ def linear(terms):
     return parts[0] if len(parts) == 1 else f"(+ {' '.join(parts)})"
 
 
-def neighbourhood_model(first, second, milliseconds, strong_unions=False):
+def brute_patterns(degrees, available, degree, minimum):
+    for vector in product(*(range(n + 1) for n in available)):
+        if sum(vector) != degree:
+            continue
+        prefix = 0
+        size = 0
+        legal = True
+        for d, count in zip(degrees, vector):
+            for _ in range(count):
+                prefix += d - 1
+                size += 1
+                legal &= prefix <= CAP[size]
+        if legal and prefix >= minimum:
+            yield vector
+
+
+def neighbourhood_model(first, second, milliseconds, strong_unions=False,
+                       mixed_four=False, brute=False):
     deg_a, count_a, moment_a, cap_a = summary(first)
     deg_b, count_b, moment_b, cap_b = summary(second)
     charges_a = sum(d * (d - 14) + 143 - cap_b[d] for d in first)
@@ -62,7 +79,11 @@ def neighbourhood_model(first, second, milliseconds, strong_unions=False):
         tables = []
         for i, (own, count) in enumerate(zip(own_degrees, own_counts)):
             table = []
-            for j, vector in enumerate(patterns(other_degrees, other_counts, own, cap[own] - residual)):
+            vectors = list(patterns(other_degrees, other_counts, own, cap[own] - residual))
+            if brute and sorted(vectors) != sorted(brute_patterns(
+                    other_degrees, other_counts, own, cap[own] - residual)):
+                raise ValueError("neighbourhood pattern mismatch")
+            for j, vector in enumerate(vectors):
                 name = f"{directions}{i}_{j}"
                 commands.extend([f"(declare-const {name} Int)", f"(assert (>= {name} 0))"])
                 table.append((vector, name))
@@ -100,6 +121,19 @@ def neighbourhood_model(first, second, milliseconds, strong_unions=False):
                                  for table in weighted for value, name in table]
                         terms.append(f"(<= {linear(above)} {limit - 4 * pivot})")
                     commands.append(f"(assert (or {' '.join(terms)}))")
+        if mixed_four:
+            for types in combinations_with_replacement(indices, 4):
+                multiplicities = Counter(types)
+                budget = 3 * prod(comb(other_counts[j], n) for j, n in multiplicities.items())
+                if not budget:
+                    continue
+                weighted = [[(prod(comb(vector[j], n) for j, n in multiplicities.items()), name)
+                             for vector, name in table] for table in tables]
+                upper = sum(count * max(value for value, _ in table)
+                            for count, table in zip(own_counts, weighted))
+                if upper > budget:
+                    terms = [term for table in weighted for term in table]
+                    commands.append(f"(assert (<= {linear(terms)} {budget}))")
         return tables
 
     lhs = side("a", deg_a, count_a, deg_b, count_b, cap_b, residual_a)
@@ -148,6 +182,8 @@ def main():
     parser.add_argument("--maximum-at-least", type=int, default=0)
     parser.add_argument("--maximum-at-most", type=int, default=18)
     parser.add_argument("--strong-unions", action="store_true")
+    parser.add_argument("--mixed-four", action="store_true")
+    parser.add_argument("--brute-patterns", action="store_true")
     parser.add_argument("--indices", type=Path, help="file of selected input indices")
     args = parser.parse_args()
     z3 = Z3()
@@ -162,7 +198,8 @@ def main():
         first, second = (tuple(map(int, text.split())) for text in lines[i].split("\t"))
         if not args.maximum_at_least <= max(*first, *second) <= args.maximum_at_most:
             continue
-        program, count = neighbourhood_model(first, second, args.milliseconds, args.strong_unions)
+        program, count = neighbourhood_model(first, second, args.milliseconds, args.strong_unions,
+                                             args.mixed_four, args.brute_patterns)
         print(i, max(*first, *second), count, "unsat" if program is None else z3.check(program),
               sep="\t", flush=True)
 

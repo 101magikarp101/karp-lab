@@ -8,20 +8,21 @@ struct Chain {
     Grid a{};
     int energy{};
 };
+array<int,18> degreeProfile(int n) {
+    array<int,18> d;
+    d.fill(11);
+    fill_n(d.begin(),n,12);
+    fill_n(d.end()-n-1,n+1,10);
+    return d;
+}
+
 Grid realize(int rows,int cols,mt19937 &rng) {
-    auto profile=[](int n) {
-        array<int,18> d;
-        d.fill(11);
-        fill_n(d.begin(),n,12);
-        fill_n(d.end()-n-1,n+1,10);
-        return d;
-    };
     Grid a{};
-    auto d=profile(cols);
+    auto d=degreeProfile(cols);
     array<int,18> order;
     iota(order.begin(),order.end(),0);
     int i=0;
-    for(int r:profile(rows)) {
+    for(int r:degreeProfile(rows)) {
         shuffle(order.begin(),order.end(),rng);
         stable_sort(order.begin(),order.end(),[&](int x,int y){return d[x]>d[y];});
         for(int k=0;k<r;k++) {
@@ -46,9 +47,31 @@ Grid realize(int rows,int cols,mt19937 &rng) {
     return a;
 }
 
+Grid readGrid(const char* file, int rows, int cols) {
+    std::ifstream input(file);
+    Grid result{};
+    std::string line;
+    for (auto& row : result) {
+        if (!(input >> line) || line.size() != 18 || line.find_first_not_of("01") != std::string::npos)
+            throw std::invalid_argument("invalid start matrix");
+        for (int j = 0; j < 18; ++j) row |= Word(line[j] == '1') << j;
+    }
+    auto matches = [](const Grid& grid, int k) {
+        auto expected = degreeProfile(k);
+        array<int,18> actual;
+        for (int i = 0; i < 18; ++i) actual[i] = std::popcount(grid[i]);
+        std::sort(actual.rbegin(), actual.rend());
+        return actual == expected;
+    };
+    if (!matches(result, rows) || !matches(transpose(result), cols))
+        throw std::invalid_argument("start matrix has different margins");
+    return result;
+}
+
 int main(int argc,char **argv) {
-    if(argc!=6) {
-        cerr<<"switch seed seconds output row12 col12\n";
+    bool seeded = argc == 8 && std::string(argv[6]) == "--init";
+    if (argc != 6 && !seeded) {
+        cerr << "switch seed seconds output row12 col12 [--init matrix]\n";
         return 2;
     }
     mt19937 rng(stoul(argv[1]));
@@ -59,13 +82,19 @@ int main(int argc,char **argv) {
     auto elapsed=[&]{return chrono::duration<double>(Clock::now()-start).count();};
     constexpr double temp[]={.43,.55,.66,.78,.91,1.07,1.27,1.55};
     Chain p[8];
-    int best=1000000;
+    int best = 1000000;
+    Grid elite{};
+    if (seeded) {
+        elite = readGrid(argv[7], rows, cols);
+        best = count44(elite);
+        save(elite, argv[3], best);
+    }
     long steps=0,moves=0,exchanges=0,attempts=0;
     for(int sweep=0;best && (seconds?elapsed()<seconds:sweep<3);sweep++) {
         for(int h=0;h<8 && best;h++) {
             auto &[a,e]=p[h];
             if(sweep%3000==0) {
-                a=realize(rows,cols,rng);
+                a = seeded && (sweep == 0 || h < 4) ? elite : realize(rows,cols,rng);
                 e=count44(a);
             }
             for(int k=0;k<48 && best;k++) {
@@ -99,6 +128,7 @@ int main(int argc,char **argv) {
                 e+=delta;
                 if(e<best) {
                     best=e;
+                    elite=a;
                     save(a,argv[3],e);
                 }
             }

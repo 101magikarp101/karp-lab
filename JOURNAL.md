@@ -1759,3 +1759,14 @@ height-ten screen at 64 and above is in flight.
   stronger degree-union test on the remaining 135 pairs.
   Also started the good-column near-regular corner search,
   with a two-check exclusion of 9-by-10 corners at 56 or more.
+
+- 2026-12-29. Both near-regular checks exclude corner weights
+  58 through 62. The two algorithms gave exactly 235 ordered
+  corners at 58, 59 after grouping, with 13,208 strips and
+  zero completions. The rewritten independent defect
+  checker uses a required full-row pivot and ran the 60-mark
+  check in 0.110 user seconds. Added the good-column penalty
+  reduction at 56, a compiled canonical grouper, and a
+  replay driver. The unindexed width-eleven maximum-eight
+  run ended without a verdict. Its indexed [0,30) prefix
+  finished with 393,244 leaves and no pack.

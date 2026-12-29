@@ -103,9 +103,12 @@ exclude maximum row sizes 9–11. The minimum-column option
 now initializes the counts from its fixed prefix. Run
 `make z18-anchor-check` to compare the filtered and unfiltered
 core lists on a retained positive control.
-The unindexed maximum-eight run is being supplemented by an indexed replay.
-The new indexed canonical run accepts `--receipts --list-cores`.
-A [0,30) pilot has printed individual negative receipts. The primary enumerator accepts
+The long unindexed maximum-eight run reached its CPU limit
+without a verdict. The indexed canonical run accepts
+`--receipts --list-cores`. Its [0,30) pilot finished with
+393,244 leaves and 387,791 cores having a size-eleven support.
+No core admitted excess six. The next batch [30,60) is active.
+The full raw task table has 229 indices, with 141 canonical. The primary enumerator accepts
 `--tasks begin end` for
 half-open ranges of its deterministic depth-four table.
 
@@ -122,17 +125,41 @@ remain incomplete.
 
 For the near-regular degree pair (one ten on each side), choose
 a heaviest edge incident to a full-degree column missing the
-short row. This gives a 10-by-10 corner, with weight 56 through
-60. Generate the profiles with
-`python3 verifiers/z18_nearregular_profiles.py weight`.
-The first 60-mark enumeration is running. Use
-`build/check_z18_corner_nearregular` from
-`verifiers/z18_corner_profiles.cpp`, and check strips with
-`build/check_z18_nearregular_strip --near-regular --list --reorder`
-from `verifiers/z18_regular_strip.cpp`. Complete with
-`build/z18_nearregular_finish --197-last` from
-`solvers/z18_regular_finish.cpp`. Feed the corner masks followed
-by the seven strip column masks, as in the regular driver.
+short row. Two searches now exclude weights 58 through 62.
+The [receipts](experiments/z18/197-nearregular-corners.tsv)
+record the exact counts. Weight 57 is active. At weight 56
+one can choose a corner with convex column penalty at most six,
+reducing the table from 2,074 profiles to 1,220. The packed
+selection is enumerating that reduced table.
+
+Generate the profiles using
+`python3 verifiers/z18_nearregular_profiles.py weight`
+(add `--representative` only at weight 56). The corner checker
+`build/check_z18_corner_nearregular` is
+`verifiers/z18_corner_profiles.cpp`. Its packed mode is
+`10 --packed`. Group the outputs by row and column relabelling
+using `verifiers/z18_edge_group.py` or compile
+`verifiers/z18_edge_group.cpp` for the same coverage. The two
+groupers agree exactly on all 235 weight-58 corner lists.
+
+For full replay, compile the C++20 sources with `-O3 -march=native`.
+Use binaries `build/check_z18_nearregular_strip` and
+`build/check_z18_nearregular_columns` from the corresponding
+`verifiers/z18_regular_*.cpp` files. The completion binaries are
+`build/z18_nearregular_finish` from the solver and
+`build/check_z18_nearregular_finish` from the verifier, both
+from `z18_regular_finish.cpp`. The
+[shard driver](experiments/run_z18_nearregular_shards.sh)
+takes the representative table, corner weight, start and end,
+and compares both strip lists and completion checks.
+
+The seeded fixed-margin CPU trial is using seed 15101, 210
+seconds and four degree-12 vertices on each side. Its
+`--init` matrix is the benchmark with zero-based entry (6,6)
+changed to one. Compile `solvers/z18_switch_A.cpp`. The
+maximum-15 model now accepts `--mixed-four` to count four-sets
+of every degree composition. Use `--brute-patterns` to
+cross-check the count-vector generator on selected indices.
 
 ### Earlier upper-bound computations
 

@@ -29,6 +29,8 @@ def main():
     parser.add_argument("weight", type=int, choices=range(56, 63))
     parser.add_argument("--height", type=int, choices=(9, 10), default=10)
     parser.add_argument("--transpose", action="store_true")
+    parser.add_argument("--representative", action="store_true",
+                        help="use the good-column penalty bound at weight 56")
     args = parser.parse_args()
     height, weight = args.height, args.weight
     if height == 9:
@@ -39,6 +41,8 @@ def main():
         low, extra = divmod(100 - weight, 7)
         needed = (7 - extra) * (low - 6) * (low - 7) + extra * (low - 5) * (low - 6)
         budget = 11 * weight - 606 - needed
+        if args.representative and weight == 56:
+            budget = min(budget, 6)
         columns = [degrees for degrees in profiles(10, 10, weight, 2, 7)
                    if degrees.count(2) <= 1
                    and sum((d - 5) * (d - 6) for d in degrees) <= budget]

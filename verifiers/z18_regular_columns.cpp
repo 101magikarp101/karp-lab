@@ -21,25 +21,27 @@ void intersect(Set& a, const Set& b) {
 }
 
 using Sizes = std::array<int,length>;
-const std::vector<Sizes>& profiles(int weight) {
-    static std::map<int,std::vector<Sizes>> tables;
-    auto [it, fresh] = tables.try_emplace(weight);
+const std::vector<Sizes>& profiles(int weight, bool nearRegular) {
+    static std::map<std::pair<int, bool>,std::vector<Sizes>> tables;
+    auto [it, fresh] = tables.try_emplace({weight, nearRegular});
     if (!fresh) return it->second;
     Sizes sizes;
+    int minimum = nearRegular && weight > 56 ? 3 : 4;
     auto visit = [&](auto&& self, int depth, int cap, int sum, int spent) -> void {
         if (depth == length) {
             if (sum == 0) it->second.push_back(sizes);
             return;
         }
         if (sum > cap * (length-depth)) return;
-        for (int d = 4; d <= cap && d <= sum - 4*(length-depth-1); ++d) {
+        for (int d = minimum; d <= cap && d <= sum - minimum*(length-depth-1); ++d) {
+            if (d == 3 && depth > 0 && sizes[depth-1] == 3) continue;
             int next = spent + (d-6)*(d-7);
             if (next > 11*weight-606) continue;
             sizes[depth] = d;
             self(self, depth+1, d, sum-d, next);
         }
     };
-    visit(visit, 0, width, 100-weight, 0);
+    visit(visit, 0, nearRegular ? 8 : width, 100-weight, 0);
     return it->second;
 }
 
@@ -53,6 +55,7 @@ struct Search {
     int targets[8]{};
     int weight = 0;
     int outputId = -1;
+    bool nearRegular = false;
     std::uint64_t nodes = 0, count = 0;
 
     const Set& compatible(Mask m) {
@@ -142,7 +145,7 @@ struct Search {
             for (int j = 0; j < i; ++j)
                 if (std::popcount(core[i]&core[j]) >= 4)
                     intersect(start, avoid[core[i]&core[j]]);
-        for (const auto& p : profiles(weight)) {
+        for (const auto& p : profiles(weight, nearRegular)) {
             int penalty = 0;
             for (int d : p) penalty += (d-6)*(d-7);
             if (penalty > budget) continue;
@@ -156,9 +159,13 @@ struct Search {
 }
 
 int main(int argc, char** argv) {
-    bool list = argc == 2 && std::string_view(argv[1]) == "--list";
-    if (argc > 1 && !list)
-        throw std::invalid_argument("usage: check_z18_regular_columns [--list]");
+    bool list = false, nearRegular = false;
+    for (int i = 1; i < argc; ++i) {
+        std::string_view arg = argv[i];
+        if (arg == "--list") list = true;
+        else if (arg == "--near-regular") nearRegular = true;
+        else throw std::invalid_argument("usage: check_z18_regular_columns [--list] [--near-regular]");
+    }
     for (Mask m = 0; m < limit; ++m) {
         insert(bySize[std::popcount(m)], m);
         for (Mask z=m; z; z&=z-1) insert(contains[std::countr_zero(z)], m);
@@ -171,6 +178,7 @@ int main(int argc, char** argv) {
         for (int i = 1; i < width; ++i)
             if (!(std::cin >> rows[i])) throw std::runtime_error("incomplete corner");
         Search search;
+        search.nearRegular = nearRegular;
         if (list) search.outputId = id;
         search.run(rows);
         auto& receipts = list ? std::cerr : std::cout;
