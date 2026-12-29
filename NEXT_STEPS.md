@@ -871,3 +871,4 @@ Latest Mac checkpoint — Load 103 through 398 completed tasks with 26437 cores 
 Latest Mac checkpoint — Width eleven triple masks matched tasks 139 and 140 in 57.02 vs 65.59 CPU seconds.
 
 Latest Mac checkpoint — 54 depth-five load-110 tasks finished without packing survivors.
+Partial load-103 tasks 653 and 655 each have 12000 rejected prefix cores. Do not skip either whole task without a full receipt.
