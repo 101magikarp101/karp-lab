@@ -1741,3 +1741,10 @@ height-ten screen at 64 and above is in flight.
   exclusions at maximum row sizes nine through eleven. Added a
   positive prefix regression test. The general outside-column solver
   also checked the 18,493 saved load-119 cores at target 197.
+
+- 2026-12-29. Exhausted all two-, three-, four- and five-line
+  replacement groups of the 196-one benchmark, on either axis.
+  The capacity and row-intersection solvers both ruled out a
+  gain of one mark. Both passed a weight-196 positive control.
+  The six-line primary search is active. Free-run seed 15002
+  finished 390,028,800 steps and gave no improvement.

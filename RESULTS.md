@@ -306,3 +306,10 @@ Two complete enumerations and two independent completion
 checks further lower the [ten-neighbour cap to 103](docs/z18.md#a-width-ten-restriction-at-weight-197).
 This forces at least ten tight vertices attaining the load
 caps at degrees 10, 11 or 12 in any 197-one square.
+
+Two exact searches find no 197-one extension after replacing
+any two through five rows or any two through five columns
+of the 196-one benchmark. One checks capacities of column
+quadruples, and the other intersects fixed rows directly.
+The [receipts](experiments/z18/197-benchmark-replacements.tsv)
+give the covered ranges and digests.

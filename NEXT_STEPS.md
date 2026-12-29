@@ -32,14 +32,33 @@ A search that still contains a forbidden rectangle provides no certificate.
 The first [four CPU runs](experiments/z18/construct197-cpu.jsonl)
 did not find a witness. Flex seed 11057 tied the previous best
 at [12 forbidden rectangles](experiments/z18/197-flex-11057.txt).
-The next unused flex seed is 11058. The 180-second free-run seed
-15002 is active, with the same start matrix and lambda 4.
+The next unused flex seed is 11058. The free-run seed 15002 completed 390,028,800 steps with best
+432 forbidden rectangles. The next unused free seed is 15003.
 
 The [repair receipts](experiments/z18/197-repairs.tsv) cover
 mixed row and column SAT neighbourhoods and exact three-line
 redistribution. The three-line sweep found no improving move.
 The four-line trial used a focus and node limit. It does not
 exclude other four-line moves.
+
+Two exact algorithms now exclude a weight-197 completion
+after arbitrary replacement of any two through five rows,
+or any two through five columns, of the 196-one benchmark.
+The same-axis six-line search is running on [0,37128).
+Replay with:
+
+```bash
+g++ -O3 -march=native -std=c++20 solvers/z18_replace_rows.cpp -o build/z18_replace_rows
+g++ -O3 -march=native -std=c++20 verifiers/z18_replace_rows.cpp -o build/check_z18_replace_rows
+m=problems/benchmarks/z18_4_196.txt
+(ulimit -t 900 -v 2000000; build/z18_replace_rows "$m" 6 197 0 37128 runs/z18/197-replaced6.txt) 2>runs/z18/197-replaced6.log
+(ulimit -t 900 -v 2000000; build/check_z18_replace_rows "$m" 6 197 0 37128) >runs/z18/197-replaced6-cross.log
+```
+
+For lines 2 through 5, the exclusive limits are 306, 1632,
+6120, and 17136. Only a result with a full group range is
+exhaustive. A positive must pass both matrix checkers. See the
+[receipt summary](experiments/z18/197-benchmark-replacements.tsv).
 
 For SAT, install `python-sat` and use `solvers/z18_sat.py`.
 The flags `--near`, `--free-rows`, `--free-columns` and
