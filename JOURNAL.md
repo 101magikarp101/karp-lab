@@ -1748,3 +1748,14 @@ height-ten screen at 64 and above is in flight.
   gain of one mark. Both passed a weight-196 positive control.
   The six-line primary search is active. Free-run seed 15002
   finished 390,028,800 steps and gave no improvement.
+
+- 2026-12-29. Both checkers finished all 37,128 six-line
+  replacement groups without a 197-one extension. One exact
+  mixed-block check exhausted 324 one-row/one-column groups
+  and 5,508 groups with two rows and one column in either
+  orientation. The five-line 196 search found no distinct
+  repaired row multiset. The integer degree-class screen
+  excluded 364 of 499 maximum-15 profile pairs. Started a
+  stronger degree-union test on the remaining 135 pairs.
+  Also started the good-column near-regular corner search,
+  with a two-check exclusion of 9-by-10 corners at 56 or more.

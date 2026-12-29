@@ -56,14 +56,15 @@ struct Search {
     const Grid& grid;
     const int replaced;
     const int target;
+    const bool other;
     std::vector<Quad> quads;
     std::vector<unsigned char> capacities = std::vector<unsigned char>(limit);
     std::vector<Mask> candidates;
-    std::array<Mask, 6> selected{};
+    std::array<Mask, 6> selected{}, original{};
     std::uint64_t nodes = 0;
 
-    Search(const Grid& input, int lines, int weight)
-        : grid(input), replaced(lines), target(weight) {
+    Search(const Grid& input, int lines, int weight, bool different)
+        : grid(input), replaced(lines), target(weight), other(different) {
         auto cols = transpose(grid);
         for (int d = 3; d < order; ++d)
             for (int c = 2; c < d; ++c)
@@ -75,7 +76,13 @@ struct Search {
 
     bool pick(int depth, int start, int remaining) {
         ++nodes;
-        if (depth == replaced) return remaining <= 0;
+        if (depth == replaced) {
+            if (remaining > 0) return false;
+            if (!other) return true;
+            auto sorted = selected;
+            std::sort(sorted.begin(), sorted.begin() + replaced);
+            return sorted != original;
+        }
         int slots = replaced - depth;
         for (int i = start; i < int(candidates.size()); ++i) {
             Mask m = candidates[i];
@@ -100,6 +107,12 @@ struct Search {
     }
 
     bool repair(Mask erased) {
+        if (other) {
+            int i = 0;
+            for (Mask bits = erased; bits; bits &= bits - 1)
+                original[i++] = grid[std::countr_zero(bits)];
+            std::sort(original.begin(), original.begin() + replaced);
+        }
         Mask fixed = (limit - 1) ^ erased;
         int needed = target;
         for (Mask bits = fixed; bits; bits &= bits - 1) needed -= std::popcount(grid[std::countr_zero(bits)]);
@@ -128,7 +141,9 @@ struct Search {
 }
 
 int main(int argc, char** argv) {
-    if (argc != 7) throw std::invalid_argument("usage: z18_replace_rows matrix lines target begin end output");
+    bool other = argc == 8 && std::string(argv[7]) == "--other";
+    if (argc != 7 && !other)
+        throw std::invalid_argument("usage: z18_replace_rows matrix lines target begin end output [--other]");
     Grid grid = read(argv[1]);
     int lines = std::stoi(argv[2]), target = std::stoi(argv[3]);
     int begin = std::stoi(argv[4]), end = std::stoi(argv[5]);
@@ -140,7 +155,7 @@ int main(int argc, char** argv) {
     if (end > 2 * int(groups.size())) throw std::invalid_argument("invalid range");
     for (int orientation = 0; orientation < 2; ++orientation) {
         auto rows = orientation ? transpose(grid) : grid;
-        Search search(rows, lines, target);
+        Search search(rows, lines, target, other);
         int offset = orientation * groups.size();
         for (int id = std::max(begin, offset); id < std::min(end, offset + int(groups.size())); ++id) {
             Mask erased = groups[id - offset];
@@ -156,4 +171,5 @@ int main(int argc, char** argv) {
             }
         }
     }
+    return 0;
 }

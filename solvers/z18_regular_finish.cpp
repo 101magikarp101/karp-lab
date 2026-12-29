@@ -135,12 +135,15 @@ struct Search {
                 if ((strip[j] >> i) & 1) rows[i+1] |= 1u << (10+j);
         for (int i = 1; i < top; ++i)
             if (std::popcount(rows[i]) != 10 || !legal(rows[i], i, 3)) return false;
+        int overflow = 0;
         for (int j = 0; j < width; ++j) {
             deficit[j] = 11;
             for (int i = 0; i < top; ++i) deficit[j] -= (rows[i] >> j) & 1;
-            if (deficit[j] < 0 || deficit[j] > needed) return false;
+            if (deficit[j] < 0 || deficit[j] > needed + int(defectMode != 0)) return false;
+            overflow += deficit[j] > needed;
         }
 
+        if (overflow > 1) return false;
         for (int i = 0; i < top; ++i)
             for (int j = 0; j < i; ++j) {
                 Mask shared = rows[i] & rows[j];

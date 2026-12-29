@@ -42,9 +42,12 @@ The four-line trial used a focus and node limit. It does not
 exclude other four-line moves.
 
 Two exact algorithms now exclude a weight-197 completion
-after arbitrary replacement of any two through five rows,
-or any two through five columns, of the 196-one benchmark.
-The same-axis six-line search is running on [0,37128).
+after arbitrary replacement of any two through six rows,
+or any two through six columns, of the 196-one benchmark.
+A separate exact search checked all 324 one-row/one-column
+blocks and 5,508 two-row/one-column blocks in both directions.
+The optional --other flag seeks a new row multiset at the
+same weight. All five-line groups were empty for this test.
 Replay with:
 
 ```bash
@@ -100,10 +103,36 @@ exclude maximum row sizes 9–11. The minimum-column option
 now initializes the counts from its fixed prefix. Run
 `make z18-anchor-check` to compare the filtered and unfiltered
 core lists on a retained positive control.
-The maximum-eight, minimum-column-seven run has been started on
-this two-CPU workspace. The primary enumerator accepts
+The unindexed maximum-eight run is being supplemented by an indexed replay.
+The new indexed canonical run accepts `--receipts --list-cores`.
+A [0,30) pilot has printed individual negative receipts. The primary enumerator accepts
 `--tasks begin end` for
 half-open ranges of its deterministic depth-four table.
+
+The exact integer degree-class model enumerates each possible
+neighbour-count vector. The 499 profile pairs with maximum degree
+15 yielded 364 infeasible systems, 100 relaxed feasible systems
+and 35 time limits. See
+[the verdicts](experiments/z18/197-degree15-patterns.tsv).
+Run `python3 verifiers/z18_degree197_patterns.py build/degree197-pairs.tsv --maximum-at-least 15 --maximum-at-most 15 --milliseconds 900`.
+The input is the 8,636-pair list from `z18_degree197.py`. Follow up
+with `--indices file --strong-unions --milliseconds 2000` on the
+remaining indices. Both this and the broader maximum-14 screen
+remain incomplete.
+
+For the near-regular degree pair (one ten on each side), choose
+a heaviest edge incident to a full-degree column missing the
+short row. This gives a 10-by-10 corner, with weight 56 through
+60. Generate the profiles with
+`python3 verifiers/z18_nearregular_profiles.py weight`.
+The first 60-mark enumeration is running. Use
+`build/check_z18_corner_nearregular` from
+`verifiers/z18_corner_profiles.cpp`, and check strips with
+`build/check_z18_nearregular_strip --near-regular --list --reorder`
+from `verifiers/z18_regular_strip.cpp`. Complete with
+`build/z18_nearregular_finish --197-last` from
+`solvers/z18_regular_finish.cpp`. Feed the corner masks followed
+by the seven strip column masks, as in the regular driver.
 
 ### Earlier upper-bound computations
 

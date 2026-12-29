@@ -30,7 +30,7 @@ struct Search {
     std::uint64_t nodes = 0, count = 0;
     int weight = 0, id = 0, anchorBudget = 0;
     int minDegree = 4, maxDegree = length;
-    bool list = false, pairBudget = false, reorder = false;
+    bool list = false, pairBudget = false, reorder = false, nearRegular = false;
     std::array<int,length> original{};
 
     bool anchorFeasible(int depth) const {
@@ -66,6 +66,7 @@ struct Search {
         ++nodes;
         if (weight <= 56 && depth >= 6 && !anchorFeasible(depth)) return;
         if (depth == length) {
+            if (nearRegular && std::count(degrees.begin(), degrees.end(), 3) > 1) return;
             for (int i = 0; i < length; ++i) {
                 int edgeWeight = edgeBase[i];
                 for (unsigned m = wing[i]; m; m &= m-1)
@@ -200,6 +201,10 @@ struct Search {
         anchorBudget = 11*weight - 606;
         for (int d : columnCounts) anchorBudget -= (d-5) * (d-6);
         if (anchorBudget < 0) return;
+        if (nearRegular) {
+            if (weight > 56) minDegree = 3;
+            maxDegree = 8;
+        }
         if (weight <= 56) {
             while ((minDegree-6)*(minDegree-7) > anchorBudget) ++minDegree;
             while ((maxDegree-6)*(maxDegree-7) > anchorBudget) --maxDegree;
@@ -217,14 +222,16 @@ struct Search {
 }
 
 int main(int argc, char** argv) {
-    bool list = false, pairBudget = false, reorder = false;
+    bool list = false, pairBudget = false, reorder = false, nearRegular = false;
     for (int i = 1; i < argc; ++i) {
         std::string option = argv[i];
         if (option == "--list") list = true;
         else if (option == "--pair-budget") pairBudget = true;
         else if (option == "--reorder") reorder = true;
-        else throw std::runtime_error("usage: check_z18_regular_strip [--list] [--pair-budget] [--reorder]");
+        else if (option == "--near-regular") nearRegular = true;
+        else throw std::runtime_error("usage: check_z18_regular_strip [--list] [--pair-budget] [--reorder] [--near-regular]");
     }
+    if (pairBudget && nearRegular) throw std::invalid_argument("incompatible anchor assumptions");
     for (unsigned m = 0; m < 128; ++m) {
         insert(sizeMask[std::popcount(m)], m);
         for (int i = 0; i < 7; ++i) if (m >> i & 1) insert(site[i], m);
@@ -251,6 +258,7 @@ int main(int argc, char** argv) {
         search.list = list;
         search.pairBudget = pairBudget;
         search.reorder = reorder;
+        search.nearRegular = nearRegular;
         search.run();
         (list ? std::cerr : std::cout) << id++ << '\t' << search.nodes << '\t' << search.count << std::endl;
     }

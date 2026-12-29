@@ -308,8 +308,14 @@ This forces at least ten tight vertices attaining the load
 caps at degrees 10, 11 or 12 in any 197-one square.
 
 Two exact searches find no 197-one extension after replacing
-any two through five rows or any two through five columns
+any two through six rows or any two through six columns
 of the 196-one benchmark. One checks capacities of column
 quadruples, and the other intersects fixed rows directly.
 The [receipts](experiments/z18/197-benchmark-replacements.tsv)
 give the covered ranges and digests.
+
+
+The first exact pattern model rejects 364 of the 499 remaining
+degree-profile pairs whose maximum degree is 15. It returns 100
+feasible relaxations and 35 time limits. These are profile-specific
+exclusions and do not eliminate degree fifteen.

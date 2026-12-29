@@ -6,6 +6,7 @@
 #include <atomic>
 #include <bit>
 #include <iostream>
+#include <mutex>
 #include <thread>
 #include <string_view>
 #include <vector>
@@ -240,10 +241,13 @@ void collect(int n, int weight, int high, int start, U ties, const Pool& pool) {
 
 int main(int argc, char** argv) {
     std::size_t startTask = 0, endTask = 0;
-    bool range = false, mapTasks = false, reduce = false;
+    bool range = false, mapTasks = false, reduce = false, receipts = false;
     while (argc > 3) {
         std::string_view last = argv[argc - 1];
-        if (last == "--task-map") {
+        if (last == "--receipts") {
+            receipts = true;
+            --argc;
+        } else if (last == "--task-map") {
             mapTasks = true;
             --argc;
         } else if (last == "--canonical") {
@@ -300,13 +304,14 @@ int main(int argc, char** argv) {
         }
         return 0;
     }
-    if (range) cerr << "tasks [" << startTask << ',' << endTask << ") of " << tasks.size() << endl;
+    if (range || receipts) cerr << "tasks [" << startTask << ',' << endTask << ") of " << tasks.size() << endl;
     atomic<size_t> nextTask{startTask};
     atomic<bool> found{false};
     vector<Worker> workers(nthreads);
     vector<thread> pool;
     U witness[17]{};
     atomic<int> winner{-1};
+    mutex receiptMutex;
     for (int t = 0; t < nthreads; t++) {
         pool.emplace_back([&, t]() {
             auto& wk = workers[t];
@@ -322,12 +327,18 @@ int main(int argc, char** argv) {
                         for (U bits = row; bits; bits &= bits - 1)
                             ++wk.columns[countr_zero(bits)];
                 }
+                long long leaves = wk.nodes[17], supports = wk.passed, packed = wk.packed;
                 if (wk.visit(SPLIT_DEPTH, tk.weight, tk.high, tk.start, tk.ties, tk.pool, found)) {
                     if (!found.exchange(true)) {
                         copy(wk.rows, wk.rows + 17, witness);
                         winner.store(t);
                     }
                     break;
+                }
+                if (receipts && !found.load(memory_order_relaxed)) {
+                    lock_guard lock(receiptMutex);
+                    cerr << "done-task\t" << idx << '\t' << wk.nodes[17] - leaves
+                         << '\t' << wk.passed - supports << '\t' << wk.packed - packed << endl;
                 }
             }
         });
