@@ -1853,3 +1853,13 @@ rows are needed, detect a fourth occurrence by combining precomputed
 prefix counts with those already selected (4+0, 3+1, 2+2, 1+3).
 The deferred raw-row method remains selectable via -DROW_INTERSECTIONS.
 make z18-anchor-check and 20 regression tests passed with GNU 16.
+
+## 29 December 2026 CST · Strip replay
+
+Earlier ranges with column-only coverage formed exactly [101042,154290).
+Replayed in 104 least-anchor shards. Every raw count matched the prior
+receipt, both implementations produced identical strip sets, and both
+finishers reported zero witnesses at all retained indices. Raw 20808,
+retained 2098. Union of non-column-only receipts now covers [0,231855).
+Depth-five load-110 work started in the six listed ranges, except the
+already completed children 141 and 142. See NEXT_STEPS.md.

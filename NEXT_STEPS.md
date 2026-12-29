@@ -16,8 +16,7 @@ matrix checkers.
 
 ### Current CPU target · Weight 197
 
-The near-regular primary range is complete. Replay earlier column-only
-receipts independently. Continue load 103 using the task ranges below.
+The near-regular primary range is complete. The earlier column-only strip receipts have been cross-checked. Continue load 103 using the task ranges below.
 Metal seed 15003 is running with asymmetric margins 197_d/197_e.
 
 ```bash
