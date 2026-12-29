@@ -9,7 +9,8 @@ to `origin work`. Do not post to any other service.
 One investigator, local only. See [plan](PLAN.md), [proof](docs/z18.md)
 and [queue](queue/z18.md). The verified interval is **196–197**. The remaining question is whether
 a 197-one square exists. The [new upper bound](docs/z18.md#excluding-weight-198)
-closes the regular case and the last degree-twelve edge weights.
+closes the regular case and the last degree-twelve edge weights. The
+[two-page note](paper/z18-bound197.pdf) can be rebuilt with `make paper`.
 Preserve the 196-one certificate and verify any improvement with both
 matrix checkers.
 
@@ -31,7 +32,8 @@ A search that still contains a forbidden rectangle provides no certificate.
 The first [four CPU runs](experiments/z18/construct197-cpu.jsonl)
 did not find a witness. Flex seed 11057 tied the previous best
 at [12 forbidden rectangles](experiments/z18/197-flex-11057.txt).
-The next unused seeds in these runs are 11058 and 15002.
+The next unused flex seed is 11058. The 180-second free-run seed
+15002 is active, with the same start matrix and lambda 4.
 
 The [repair receipts](experiments/z18/197-repairs.tsv) cover
 mixed row and column SAT neighbourhoods and exact three-line
@@ -79,7 +81,9 @@ exclude maximum row sizes 9–11. The minimum-column option
 now initializes the counts from its fixed prefix. Run
 `make z18-anchor-check` to compare the filtered and unfiltered
 core lists on a retained positive control.
-The primary enumerator accepts `--tasks begin end` for
+The maximum-eight, minimum-column-seven run has been started on
+this two-CPU workspace. The primary enumerator accepts
+`--tasks begin end` for
 half-open ranges of its deterministic depth-four table.
 
 ### Earlier upper-bound computations
@@ -113,7 +117,7 @@ python3 verifiers/z18_expand.py runs/z18/maps runs/z18/all --compare runs/z18/fu
 M3 Pro 5P+6E, 18 GiB, 149 GiB free disk, initial memory_pressure -Q 49%
 free. No Linux cgroups. Use single-thread jobs, ~9 concurrent, ~100 MiB
 per union job. GNU for legacy bitset extensions. Avoid -DNDEBUG.
-[Paper](paper/z18.pdf) and [source](paper/z18.tex) cover 199. Rebuild
+[Earlier note](paper/z18.pdf) and [source](paper/z18.tex) give the upper bound 198. Rebuild
 with make paper. See docs/z18.md for the individual proof checks.
 
 ### Linux CPU restart

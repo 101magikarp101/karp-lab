@@ -287,7 +287,8 @@ cores. Both packing checks rejected every core.
 
 ### Balanced Zarankiewicz bound at 197
 
-**196 ≤ z(18,18;4,4) ≤ 197.** The [proof and replay](docs/z18.md#excluding-weight-198)
+**196 ≤ z(18,18;4,4) ≤ 197.** The [two-page note](paper/z18-bound197.pdf)
+summarizes the exclusion. The [proof and replay](docs/z18.md#excluding-weight-198)
 exclude weight 198 in both degree regimes. In the last
 nonregular case, 9,424 wing representatives at weight 65
 produced 1,931 strips and 1,379 distinct corner row lists.

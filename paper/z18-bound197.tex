@@ -1,0 +1,117 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\repo}{https://github.com/101magikarp101/karp-lab/blob/work}
+\begin{document}
+{\large\textsc{Karp Lab}\hfill\small 29 December 2026}
+
+\vspace{5pt}
+{\LARGE\bfseries At most 197 ones in an \(18\times18\) binary matrix}
+
+\vspace{4pt}
+\textbf{Theorem.} If an \(18\times18\) binary matrix has no all-one
+\(4\times4\) submatrix, then it has at most 197 ones. The checked
+196-one construction of Muhammad Dawood gives
+\[
+196\le z(18,18;4,4)\le197.
+\]
+Whether 197 ones are possible remains open.
+
+\section*{Reduction at weight 198}
+View the matrix as a bipartite graph. A vertex of degree \(d\) has load
+\(P=\sum_{u\sim v}(\deg u-1)\). This counts the ones in the
+\(17\times d\) rectangle on its neighbours after deleting the vertex.
+The \href{\repo/paper/z18.pdf}{preceding note} gives the upper bound 198. The rectangular
+load caps and a count of length-two paths at equality force all degrees
+to lie in \(\{10,11,12\}\), with respective loads 103, 110 and 119.
+The same number \(k\) of vertices have degree ten and degree twelve
+on each side, by equating the load sum on one side with the degree
+moment on the other. The case \(k=0\) is 11-regular.
+See the \href{\repo/docs/z18.md}{proof and source references} for the
+load caps and the degree reduction.
+
+\section*{The regular case}
+Choose an edge contained in the largest number \(b\) of 4-cycles.
+Remove its endpoints and keep the block between their other neighbours.
+The resulting \(10\times10\) corner has \(b\) ones and avoids an
+all-one \(3\times3\). For a vertex on either side, write \(d_i\) for
+its overlaps with the other 17 vertices on that side. Its incident
+edge counts sum to
+\[
+\sum_i d_i(d_i-1)=606+\sum_i(d_i-6)(d_i-7).
+\]
+Here \(\sum_i d_i=110\). Hence \(b\ge56\), and the final sum is at
+most \(11b-606\). The corner degrees are at least three.
+A triple count gives \(b\le62\), and two checks exclude 61 and 62.
+
+For each remaining corner, adjoin seven columns to obtain the fixed
+ten rows and then try the last seven rows of the square. The row and
+column strip enumerations and the independent completion checks give
+zero regular squares. The last case at weight 56 uses 146,688 corner
+representatives and 192,255 strips.
+The \href{\repo/experiments/z18/edge56-ranges.tsv}{indexed receipts}
+give the full coverage of this case.
+
+\newpage
+\section*{The nonregular case}
+Write \(E(a,b)\) for the number of edges from degree \(a\) on the
+row side to degree \(b\) on the column side. The loads of degree-ten
+columns and degree-twelve rows yield
+\[
+E(12,10)=E(10,10)+3k,\qquad
+E(12,12)=E(12,10)-k=E(10,10)+2k .
+\]
+When \(k>0\), select an edge with both endpoints of degree twelve.
+Its \(11\times11\) corner avoids an all-one \(3\times3\).
+At either endpoint, the \(17\times12\) neighbourhood rectangle
+has load 119. Searches at row sizes nine through twelve exclude these
+maxima, so each line of the shared corner has size at most seven.
+Writing \(b\) for its weight, each \(11\times6\) wing has \(108-b\)
+ones after transposing one wing.
+
+Any three wing columns have at most three common ones. Each
+column has at most eight ones. Triple counting bounds the wing weight
+by 46. At weight 46 the column zero sets include either five triples,
+or four triples and two four-sets. The union of any three zero sets
+must have size at least eight. Intersecting triples can only form
+disjoint pairs, and their intersections have size one. Five triples
+would use at least 13 rows. For four triples, one intersecting pair
+leaves disjoint unions of sizes five and six, while two pairs leave
+disjoint unions of size five and one unused row. In either case a
+four-set has room for at most three of its elements. Thus each wing
+has at most 45 marks and \(b\ge63\). Triple counting in the corner
+gives \(b\le73\).
+
+\begin{center}
+\begin{tabular}{@{}rl@{}}
+\toprule
+Corner weight & Exhaustive check\\
+\midrule
+63 & 153 ordered wings yield no strip.\\
+64 & 499 wing classes give 172 corner lists and no core.\\
+65 & 9,424 wing classes give 19 cores and no compatible packing.\\
+66 & 334,037 corner lists give 18,454 cores and no packing.\\
+67 & 3,711 corner lists give 20 cores and no packing.\\
+68--69 & 92 and 2 corner lists yield no core.\\
+70--73 & No feasible corner.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Here a core is a load-119 neighbourhood rectangle. When a core
+exists, the six columns outside the neighbourhood must contribute
+67 ones. The check bounds their positive excess above ten by testing
+supports of sizes eleven and twelve for compatibility with pairs
+of core columns. A valid square needs excess at least seven.
+Independent pair-intersection and capacity programs checked the
+core extensions and packing exclusions.
+
+\smallskip
+\small Reproduce from the \href{\repo/docs/z18.md\#excluding-weight-198}{weight-198
+exclusion and replay instructions}, the
+\href{\repo/experiments/z18/edge65-ranges.tsv}{last wing receipts}, and the
+\href{\repo/problems/benchmarks/z18_4_196.txt}{196-one lower certificate}.
+\end{document}
