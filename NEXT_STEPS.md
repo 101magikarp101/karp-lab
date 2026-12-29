@@ -14,6 +14,82 @@ closes the regular case and the last degree-twelve edge weights. The
 Preserve the 196-one certificate and verify any improvement with both
 matrix checkers.
 
+### Start here · 29 December 2026 CST, Mac stopped
+
+**196–197 remains open.** A 197-one witness settles it. An upper proof
+must exclude every surviving case. No jobs left running. This section
+supersedes old launch instructions and seed numbers below.
+
+**Keep the exact searches. Change the construction strategy.** A
+hypothetical 197 square has at least ten vertices attaining a load cap.
+Load counts ones on the neighbours of the chosen vertex after deleting
+that vertex. Exhausting the three possibilities (degree, load) = (10,103),
+(11,110), (12,119) would rule out 197. They need not all occur in one
+square. A packing survivor still needs an actual square completion.
+The near-regular profile with one ten per side is closed. All 231855
+corner representatives are covered, including the earlier strip replay.
+
+1. **Finish load 103 first.** Only canonical depth-four tasks **653 and
+   655** remain in [149,845). The [Mac receipts](experiments/z18/load103-mac.tsv)
+   cover 375 depth-four tasks plus all 23 children of task 148. Both
+   outstanding tasks were interrupted. Their first 12000 emitted cores
+   each were rejected, not counted among 26437 fully checked cores.
+   Split by the first four masks to avoid repeating another long run.
+   The depth-five map is raw so no further symmetry proof is needed.
+   Use a fresh directory, never reuse a partial result as a receipt.
+
+```bash
+mkdir -p build runs/z18/tail
+for d in 4 5; do
+  clang++ -O3 -mcpu=native -std=c++20 -DANCHOR_SPLIT_DEPTH=$d solvers/z18_anchor_mt.cpp -o build/a$d
+  build/a$d 103 7 1 197 --task-map >build/map$d
+done
+awk 'NR==FNR {if($1==653 || $1==655) p[$2,$3,$4,$5]=1;next} ($2,$3,$4,$5) in p {print $1}' build/map4 build/map5 >build/tail.ids
+clang++ -O3 -mcpu=native -std=c++20 solvers/z18_complete_ten.cpp -o build/complete10
+xargs -P 9 -n 1 bash -ec '
+ i=$1; p=runs/z18/tail/$i
+ build/a5 103 7 1 197 --min-column 7 --list-cores --receipts --tasks "$i" "$((i+1))" >"$p.out" 2>"$p.err"
+ grep -q "^done-task" "$p.err"
+ build/complete10 "$p.word" 3000000 <"$p.out" >"$p.result"
+' _ <build/tail.ids
+python3 experiments/z18_mac_receipts.py runs/z18/tail >build/tail.tsv
+```
+
+   Compare every ID to tail.ids and counts to done-task. Check any
+   word with both matrix verifiers. Rerun unknowns at higher limits.
+   Independently cross-check before promoting a cap. If 103 is excluded,
+   substitute 102 at ten in a copy of the degree screen and rerun it.
+   This also forces minimum column eight at load 110 (110 minus 102).
+2. **Load 110, maximum row eight.** The [depth-five receipts](experiments/z18/load110-depth5-mac.tsv)
+   cover [138,141), [143,155), [184,224), all with zero packs. Together
+   with prior [141,143) this closes old tasks 64,65,70. Resume raw
+   depth five [452,469), [480,482) and canonical depth four [136,229).
+   Interrupted depth-four 137–139 and depth-five 452–455 have no verdict.
+   Use -DELEVEN, 110 8 1 197, minimum column seven until 102 is proved,
+   and -DCORE_WIDTH=11 for completions. Maximum seven is still open.
+3. **Alternative upper routes.** Load 119 is the other necessary branch.
+   Prioritize the corner and wing reductions below. Use the degree-class
+   screening to target the cheapest remaining cases. Try conditioning on
+   two tight vertices simultaneously, bounding their common neighbours
+   before generating whole strips. Validate pruning against small
+   unrestricted controls. This is a proposal, not a proved reduction.
+4. **Pivot GPU work now.** Original and asymmetric runs repeatedly
+   reached 12 conflicts. More identical annealing schedules have weak
+   evidence of payoff. Seed 15005 on 197_a/197_d finished at 16. GPU4
+   seed 15006 was stopped, with [12 conflicts](experiments/z18/197-mac15006.txt)
+   by direct recount. Next seed 15007. Try SAT repair on this matrix
+   using the union of conflicting cells plus a movable boundary, enlarge
+   on infeasibility, and allow row and column margins to change. A local
+   UNSAT verdict is not global. Compare distinct basins by both row and
+   column intersection histograms. Alternatively use Metal as a batched
+   filter on exact support tests, retaining a CPU replay for exclusions.
+5. Keep jobs small enough for frequent receipts and push to origin work
+   after each batch. The forced-prefix triple bitsets cut CPU time from
+   19.16 to 9.40 s on tasks 2243–44 and from 65.59 to 57.02 s at width
+   eleven on 139–140. Direct support generation cut 18.94 to 15.98 s
+   on task 527. All control outputs matched. Keep the original GPU
+   kernel, the alternate loss loop was slower.
+
 ### Current CPU target · Weight 197
 
 The near-regular primary range is complete. The earlier column-only strip receipts have been cross-checked. Continue load 103 using the task ranges below.

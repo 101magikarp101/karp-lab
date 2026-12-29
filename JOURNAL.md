@@ -1894,3 +1894,9 @@ rejected by macComplete at 3000000 nodes per core. Prefix receipts
 only. Metal seed 15005 finished 8589934592 updates best 16 in 500.38 s
 with final recount. GPU4 continuation 15006, 32768 x 524288,
 period 32768 spread 128 mode 1 initialized from 15005.
+
+29 December CST wrap-up. Stopped all campaign jobs on request. The
+55 completed load-110 depth-five tasks have no packs. The two remaining
+load-103 tasks and active load-110 tasks were interrupted. Saved the
+15006 intermediate board, weight 197, twelve K44 by direct recount.
+See NEXT_STEPS.md for the exact split and pivot recommendation.
