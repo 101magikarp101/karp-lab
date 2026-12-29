@@ -859,3 +859,6 @@ stderr as i.err. Run z18_complete_ten with 3000000 nodes per core and
 save its stdout as i.result. Inspect any witness or unknown before
 running python3 experiments/z18_mac_receipts.py runs/z18/mac103.
 The depth-five rows in the table are raw tasks for depth-four task 148.
+
+Depth-five raw load-110 receipts are in experiments/z18/load110-depth5-mac.tsv.
+Skip recorded zero-survivor tasks. Complete any positive packs separately.

@@ -1863,3 +1863,6 @@ finishers reported zero witnesses at all retained indices. Raw 20808,
 retained 2098. Union of non-column-only receipts now covers [0,231855).
 Depth-five load-110 work started in the six listed ranges, except the
 already completed children 141 and 142. See NEXT_STEPS.md.
+
+29 December CST. First 395 load-103 tasks checked on Mac reject 13036
+cores. Started load-110 depth-five receipts for the remaining heavy tasks.
