@@ -161,6 +161,23 @@ vector<OrbitDef> buildOrbits(const string& name) {
         array<int, 18> pr = {1,2,0, 4,5,3, 7,8,6, 10,11,9, 13,14,12, 15,16,17};
         array<int, 18> pc = {1,2,0, 4,5,3, 7,8,6, 10,11,9, 12,13,14,15,16,17};
         apply(pr, pc);
+    } else if (name == "z2_6_sym") {
+        array<int, 18> g = {1,0,3,2, 5,4,7,6, 9,8,11,10, 12,13,14,15,16,17};
+        apply(g, g); applyT();
+    } else if (name == "z3_6_sym") {
+        array<int, 18> g = {1,2,0, 4,5,3, 7,8,6, 10,11,9, 12,13,14,15,16,17};
+        apply(g, g); applyT();
+    } else if (name == "z3_0_sym") {
+        array<int, 18> g = {1,2,0, 4,5,3, 7,8,6, 10,11,9, 13,14,12, 16,17,15};
+        apply(g, g); applyT();
+    } else if (name == "z2_2_6") {
+        array<int, 18> pr = {1,0,3,2, 5,4,7,6, 9,8,11,10, 13,12,15,14, 16,17};
+        array<int, 18> pc = {1,0,3,2, 5,4,7,6, 9,8,11,10, 12,13,14,15,16,17};
+        apply(pr, pc);
+    } else if (name == "z2_4_6") {
+        array<int, 18> pr = {1,0,3,2, 5,4,7,6, 9,8,11,10, 13,12, 14,15,16,17};
+        array<int, 18> pc = {1,0,3,2, 5,4,7,6, 9,8,11,10, 12,13,14,15,16,17};
+        apply(pr, pc);
     } else { cerr << "unknown sym: " << name << endl; abort(); }
 
     vector<OrbitDef> res;
