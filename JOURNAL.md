@@ -1900,3 +1900,17 @@ period 32768 spread 128 mode 1 initialized from 15005.
 load-103 tasks and active load-110 tasks were interrupted. Saved the
 15006 intermediate board, weight 197, twelve K44 by direct recount.
 See NEXT_STEPS.md for the exact split and pivot recommendation.
+
+2026-12-29 20:07 UTC. Paused load-110 m7p5_d6 (Solver A) cleanly on user request.
+Seven additional tasks finished with 0 packing survivors (+61,776,293 leaves):
+4206 (6,303,562), 4207 (11,658,113), 4209 (2,820,901), 4290 (10,960,830),
+4291 (12,807,888), 4292 (7,503,173), and 4295 (9,721,826). Cumulative
+m7p5_d6 progress is 1,165/1,730 canonical tasks (368,796,962 leaves, 0
+survivors), leaving 565 tasks in experiments/z18/load110-m7p5-d6-todo.ids.
+Task 4289 was in flight when stopped and remains in todo.ids. Measured
+throughput on the 4-vCPU Xeon (after killing orphaned Dec 27 bench_bit.lean
+PID 39128) is ~6,300 leaves/s/core (~25,000 leaves/s total). Confirmed
+verifiers/z18_degree197.py yields basic_pairs=0 with CAP[10]=102 and
+CAP[11]=109. Added multithreaded, task-split independent Verifier B at
+verifiers/z18_anchor_B_mt.cpp (compiled cleanly with -Wall -Wextra, not
+yet run).
