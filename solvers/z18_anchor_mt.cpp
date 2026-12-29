@@ -21,7 +21,11 @@ constexpr int width = 10, maxLoad = 105, previous = 100;
 #endif
 constexpr int limit = 1 << width;
 constexpr int words = width == 10 ? 4 : width == 11 ? 8 : 15;
-constexpr int SPLIT_DEPTH = 4;
+#ifndef ANCHOR_SPLIT_DEPTH
+#define ANCHOR_SPLIT_DEPTH 4
+#endif
+constexpr int SPLIT_DEPTH = ANCHOR_SPLIT_DEPTH;
+static_assert(SPLIT_DEPTH >= 4 && SPLIT_DEPTH <= 6);
 using Set = array<unsigned long long, words>;
 using Pool = array<Set, width + 1>;
 vector<U> masks[width + 1];

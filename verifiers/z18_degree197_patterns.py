@@ -60,8 +60,35 @@ def brute_patterns(degrees, available, degree, minimum):
             yield vector
 
 
+def balanced(lines, weight, moment):
+    size, rest = divmod(weight, lines)
+    return (lines-rest) * moment(size) + rest * moment(size+1)
+
+
+@lru_cache(maxsize=None)
+def corner_cap(rows, columns):
+    if rows > columns:
+        return corner_cap(columns, rows)
+    if (rows, columns) == (9, 10):
+        return 55
+    if (rows, columns) == (10, 10):
+        return 60
+    triple = lambda d: comb(d, 3)
+    for weight in range(rows * columns, -1, -1):
+        if (balanced(rows, weight, triple) <= 2 * comb(columns, 3)
+                and balanced(columns, weight, triple) <= 2 * comb(rows, 3)):
+            return weight
+    raise AssertionError("the empty corner is feasible")
+
+
+def enough_cycles(own, degrees, vector):
+    load = sum((degree - 1) * count for degree, count in zip(degrees, vector))
+    minimum = balanced(17, load, lambda d: d * (d-1))
+    return sum(corner_cap(own-1, degree-1) * count for degree, count in zip(degrees, vector)) >= minimum
+
+
 def neighbourhood_model(first, second, milliseconds, strong_unions=False,
-                       mixed_four=False, brute=False):
+                       mixed_four=False, brute=False, cycle_bounds=False):
     deg_a, count_a, moment_a, cap_a = summary(first)
     deg_b, count_b, moment_b, cap_b = summary(second)
     charges_a = sum(d * (d - 14) + 143 - cap_b[d] for d in first)
@@ -83,6 +110,8 @@ def neighbourhood_model(first, second, milliseconds, strong_unions=False,
             if brute and sorted(vectors) != sorted(brute_patterns(
                     other_degrees, other_counts, own, cap[own] - residual)):
                 raise ValueError("neighbourhood pattern mismatch")
+            if cycle_bounds:
+                vectors = [v for v in vectors if enough_cycles(own, other_degrees, v)]
             for j, vector in enumerate(vectors):
                 name = f"{directions}{i}_{j}"
                 commands.extend([f"(declare-const {name} Int)", f"(assert (>= {name} 0))"])
@@ -184,6 +213,7 @@ def main():
     parser.add_argument("--strong-unions", action="store_true")
     parser.add_argument("--mixed-four", action="store_true")
     parser.add_argument("--brute-patterns", action="store_true")
+    parser.add_argument("--cycle-bounds", action="store_true")
     parser.add_argument("--indices", type=Path, help="file of selected input indices")
     args = parser.parse_args()
     z3 = Z3()
@@ -199,7 +229,7 @@ def main():
         if not args.maximum_at_least <= max(*first, *second) <= args.maximum_at_most:
             continue
         program, count = neighbourhood_model(first, second, args.milliseconds, args.strong_unions,
-                                             args.mixed_four, args.brute_patterns)
+                                             args.mixed_four, args.brute_patterns, args.cycle_bounds)
         print(i, max(*first, *second), count, "unsat" if program is None else z3.check(program),
               sep="\t", flush=True)
 

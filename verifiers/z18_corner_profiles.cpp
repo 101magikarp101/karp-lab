@@ -4,7 +4,6 @@
 #include <bit>
 #include <bitset>
 #include <cstdint>
-#include <cstdint>
 #include <iostream>
 #include <numeric>
 #include <stdexcept>
@@ -62,8 +61,38 @@ struct Search {
     bool intersections = false;
     std::uint64_t nodes = 0, count = 0;
 
+    std::array<int,width> sameDegreeEnd{};
+    bool canonicalPrefix = false;
+
+    bool minimalPrefix(int depth) const {
+        std::array<Mask,width> histories{};
+        for (int j = 0; j < width; ++j)
+            for (int i = 0; i < depth; ++i)
+                histories[j] = (histories[j] << 1) | ((choice[i] >> j) & 1);
+        for (int i = 0; i < depth; ++i)
+            for (int j = i + 1; j < depth && rows[j] == rows[i]; ++j) {
+                if (choice[i] == choice[j]) continue;
+                auto moved = histories;
+                int first = depth-1-i, second = depth-1-j;
+                Mask flip = (1u << first) | (1u << second);
+                for (Mask& value : moved)
+                    if (((value >> first) ^ (value >> second)) & 1) value ^= flip;
+                for (int a = 0; a < width; a = sameDegreeEnd[a])
+                    std::sort(moved.begin()+a, moved.begin()+sameDegreeEnd[a], std::greater<Mask>());
+                for (int r = 0; r < depth; ++r) {
+                    Mask mask = 0;
+                    for (int c = 0; c < width; ++c)
+                        mask |= ((moved[c] >> (depth-1-r)) & 1) << c;
+                    if (mask < choice[r]) return false;
+                    if (mask > choice[r]) break;
+                }
+            }
+        return true;
+    }
+
     void visitPacked(int depth, Mask tied, Mask lower, const Pool& possible) {
         ++nodes;
+        if (canonicalPrefix && (depth == 4 || depth == 6) && !minimalPrefix(depth)) return;
         if (depth == height) {
             ++count;
             for (int i = 0; i < height; ++i)
@@ -101,6 +130,7 @@ struct Search {
 
     void visit(int depth, Mask tied, Mask lower, TripleMask seen, TripleMask twice) {
         ++nodes;
+        if (canonicalPrefix && (depth == 4 || depth == 6) && !minimalPrefix(depth)) return;
         if (depth == height) {
             ++count;
             for (int i = 0; i < height; ++i)
@@ -144,16 +174,23 @@ bool valid(Sequence& seq) {
 
 int main(int argc, char** argv) {
     int height = argc > 1 ? std::stoi(argv[1]) : width;
-    bool intersections = argc == 3 && std::string_view(argv[2]) == "--intersections";
-    bool packed = argc == 3 && std::string_view(argv[2]) == "--packed";
-    if ((argc > 2 && !intersections && !packed) || height < 1 || height > width)
-        throw std::runtime_error("invalid corner height");
+    bool intersections = false, packed = false, canonicalPrefix = false;
+    for (int i = 2; i < argc; ++i) {
+        std::string_view option = argv[i];
+        if (option == "--intersections") intersections = true;
+        else if (option == "--packed") packed = true;
+        else if (option == "--canonical-prefix") canonicalPrefix = true;
+        else throw std::invalid_argument("invalid corner option");
+    }
+    if ((packed && intersections) || height < 1 || height > width)
+        throw std::runtime_error("invalid corner configuration");
     prepare(packed);
     int id = 0;
     while (true) {
         Search job;
         job.height = height;
         job.intersections = intersections;
+        job.canonicalPrefix = canonicalPrefix;
         if (!(std::cin >> job.rows[0])) break;
         for (int i = 1; i < height; ++i)
             if (!(std::cin >> job.rows[i])) throw std::runtime_error("missing row degree");
@@ -166,6 +203,11 @@ int main(int argc, char** argv) {
         Mask tied = 0;
         for (int i = 1; i < width; ++i)
             if (job.cols[i] == job.cols[i-1]) tied |= 1u << i;
+        if (canonicalPrefix) {
+            for (int a = width - 1; a >= 0; --a)
+                job.sameDegreeEnd[a] = a + 1 < width && job.cols[a] == job.cols[a+1]
+                    ? job.sameDegreeEnd[a+1] : a+1;
+        }
         if (packed) job.visitPacked(0, tied, 0, belowThree[0]);
         else job.visit(0, tied, 0, 0, 0);
         std::cerr << id++ << '\t' << job.nodes << '\t' << job.count << std::endl;

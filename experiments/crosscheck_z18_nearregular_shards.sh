@@ -10,7 +10,7 @@ for receipts in "$@"; do
     if [[ ! "$w" =~ ^[0-9]+$ || ! "$a" =~ ^[0-9]+$ ||
           ! "$b" =~ ^[0-9]+$ || ! "$strips" =~ ^[0-9]+$ ]]; then continue; fi
     shard="runs/z18/nearregular-columns-${w}-${a}-${b}"
-    if [[ -f "$shard.capacity-ok" ]] && sha256sum --check --status "$shard.capacity-ok"; then
+    if [[ -f "$shard.capacity-ok" ]] && sha256sum --check --status "$shard.capacity-ok" 2>/dev/null; then
       continue
     fi
     build/check_z18_nearregular_columns --near-regular --list --capacities \

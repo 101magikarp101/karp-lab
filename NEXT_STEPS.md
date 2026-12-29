@@ -145,28 +145,28 @@ using `verifiers/z18_edge_group.py` or compile
 groupers agree on all 235 weight-58 corners and the first
 20,000 corners of the weight-56 packed list.
 
-Two stable representative tables are compressed under
-`experiments/z18/`. The weight-57 table contains all 2,982
-representatives from the primary enumeration. The 101,042-entry
-weight-56 table is a prefix only, from the first 532,686 ordered
-packed outputs. Its SHA-256 after decompression is
-`e07a7cf5570a1dd89fe9321b0e616e97c53652c06e4c1628e662107409a7958c`.
-The complete table must preserve this prefix exactly. For the
-primary broad 56 check use all 2,074 profiles and discard output
-corners with column penalty above six before comparing with the
-packed enumeration. Do not transpose a representative.
+The final compressed 56-mark table in `experiments/z18/`
+contains 231,855 representatives from the packed enumeration
+of 1,216,578 ordered corners. A separate verifier checked all
+permutation maps. The decompressed representative table SHA-256 is
+`59f54c2c0e070b23c16d32fe40e5ca971a3eec05d9ebaed7bfc26fd5015bbe01`.
+It extends the earlier 101,042-representative prefix exactly.
+The independent column-triple corner enumeration with prefix
+pruning is running over the same 1,220 profiles. Compare corner
+classes by grouping the union of both outputs, rather than
+comparing the raw lists, because prefix pruning can select a
+different member of each orbit.
 
 The [shard receipts](experiments/z18/197-nearregular-shards.tsv)
-record completed ranges. Use the most recent half-open ranges. Weight 57 is complete:
-both corner enumerations agree on 15,742 lists, and the certified
-grouping gives 2,982 representatives. Both strip procedures agree
-on 61,624 strips and both completion checks reject them all.
-Only weight 56 remains for this degree profile. Its broad and
-reduced corner enumerations are still active. All permutation
-maps for the compressed 101,042-representative prefix were
-independently checked over 532,686 inputs. The same compiled
-grouper accepts an optional map path. Replay the maps using
-`verifiers/z18_edge_group_maps.cpp`.
+record completed ranges. Weight 57 is fully closed. At weight 56
+the packed-column search finished [0,101042), with the first
+portion also checked by the row solver and the rest cross-checked
+by the four-row capacity model. The broad continuation starts
+at 101042. The least-anchor search is active on [166578,231855)
+using two strip and two completion checks. Both cover the same
+ordered representative table. The previously active broad
+tail can stop after reaching 166578. Replay the broad tail
+strip lists through the capacity checker when they finish.
 
 The primary seven-line repair of the 196 benchmark has been
 started with total range [0,63648). The [0,20) canonical
@@ -192,6 +192,22 @@ then replay its receipt logs using
 The replay uses the four-row capacity strip model. After reset,
 if local files are unavailable regenerate the covered strips
 before replaying their exact lists.
+
+For the optimized tail, compile `verifiers/z18_nearregular_anchor.cpp`
+as `build/z18_nearregular_anchor` and pass `--least-anchor` to
+the shard driver. Least-anchor receipts count the retained
+strips. The corresponding `.anchors` log records the raw and
+retained counts. Choosing a least anchor changes the number
+of strips without changing square coverage.
+
+The alternative width-eleven depth-five build uses
+`-DANCHOR_SPLIT_DEPTH=5` together with `-DELEVEN`. It has
+1,211 raw tasks for the maximum-eight load-110 case. The heavy
+old task 64 splits into [138,143). In the unfiltered depth-five
+order [141,143) is already complete with 18,024 leaves and no
+pack. If continuing that subtree, run [138,141) without the
+canonical filter, so the smaller prefix covers exactly the
+old task's remaining children.
 
 The seeded fixed-margin CPU trial with seed 15101 finished
 210 wall seconds with no improvement on its 17-rectangle
