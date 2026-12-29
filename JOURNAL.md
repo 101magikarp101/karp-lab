@@ -1731,3 +1731,7 @@ height-ten screen at 64 and above is in flight.
   rejected any strict extension containing all its ones. The
   three-line sweep found no improving move from the 12-rectangle
   start, and the subsequent walk did not improve its score.
+
+- Used the odd slack on each side to exclude degree sixteen.
+  It forces five degree-twelve vertices to share all six
+  degree-ten neighbours, contradicting avoidance.

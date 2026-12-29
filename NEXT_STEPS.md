@@ -50,10 +50,10 @@ matrix. A nonzero count never certifies a lower bound.
 For the exact route, the [completed load-104 search](docs/z18.md#a-width-ten-restriction-at-weight-197)
 gives a cap of 103 at weight 197. At least ten vertices must
 attain one of the caps (10,103), (11,110), or (12,119).
-Every degree lies from 7 through 16. A degree-seven vertex
-rules out degrees above 14, and a degree-eight vertex
-rules out degree 16. These restrictions follow from the
-[26-unit slack budget](docs/z18.md#extra-restrictions-on-extreme-degrees).
+Every degree lies from 7 through 15. A degree-seven vertex
+rules out degree 15 as well. See the
+[slack restrictions](docs/z18.md#extra-restrictions-on-extreme-degrees)
+and the [degree-sixteen proof](docs/z18.md#excluding-degree-sixteen).
 For load 103 at weight 197, max row sizes 8–10 are excluded.
 The [first max-seven core](experiments/z18/load103-first-core.txt)
 passed the excess-four relaxation. Enumerate this branch with
