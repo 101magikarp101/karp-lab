@@ -11,13 +11,15 @@
 #include <vector>
 using namespace std;
 using U = unsigned;
-#ifdef ELEVEN
+#if defined(TWELVE)
+constexpr int width = 12, maxLoad = 119, previous = 114;
+#elif defined(ELEVEN)
 constexpr int width = 11, maxLoad = 112, previous = 106;
 #else
 constexpr int width = 10, maxLoad = 105, previous = 100;
 #endif
 constexpr int limit = 1 << width;
-constexpr int words = width == 10 ? 4 : 8;
+constexpr int words = width == 10 ? 4 : width == 11 ? 8 : 15;
 constexpr int SPLIT_DEPTH = 4;
 using Set = array<unsigned long long, words>;
 using Pool = array<Set, width + 1>;
@@ -31,8 +33,37 @@ struct Task {
     int weight, high, start;
     U ties;
     Pool pool;
-    std::array<int, width> columns;
 };
+
+// A globally least completion cannot have a smaller reordered
+// prefix. Try every permutation of its equal-size prefix rows,
+// ordering columns by their histories to give the least masks for
+// that row order. The task indices themselves stay unchanged.
+bool canonical(const U* rows) {
+    array<int, SPLIT_DEPTH> order, sizes;
+    for (int i = 0; i < SPLIT_DEPTH; ++i) {
+        order[i] = i;
+        sizes[i] = popcount(rows[i]);
+    }
+    while (next_permutation(order.begin(), order.end())) {
+        bool sameSizes = true;
+        for (int i = 0; i < SPLIT_DEPTH; ++i)
+            sameSizes &= sizes[i] == sizes[order[i]];
+        if (!sameSizes) continue;
+        U columns[width]{};
+        for (int i : order)
+            for (int j = 0; j < width; ++j)
+                columns[j] = (columns[j] << 1) | ((rows[i] >> j) & 1);
+        sort(columns, columns+width, greater<U>());
+        U reordered[SPLIT_DEPTH]{};
+        for (int i = 0; i < SPLIT_DEPTH; ++i)
+            for (int j = 0; j < width; ++j)
+                reordered[i] |= ((columns[j] >> (SPLIT_DEPTH - 1 - i)) & 1) << j;
+        if (lexicographical_compare(reordered, reordered + SPLIT_DEPTH, rows, rows + SPLIT_DEPTH))
+            return false;
+    }
+    return true;
+}
 
 struct Worker {
     U rows[17], cols[width], blocked[17][17][17];
@@ -170,7 +201,6 @@ struct Worker {
 long long prefixNodes[18]{};
 vector<Task> tasks;
 U prefixRows[SPLIT_DEPTH];
-std::array<int, width> prefixColumns{};
 
 void collect(int n, int weight, int high, int start, U ties, const Pool& pool) {
     if (n == SPLIT_DEPTH) {
@@ -202,11 +232,7 @@ void collect(int n, int weight, int high, int start, U ties, const Pool& pool) {
                     for (int v = floorRow; v <= upper; v++)
                         for (int j = 0; j < words; j++) next[v][j] &= avoid4[common][v][j];
                 }
-                if (minColumn)
-                    for (U b = m; b; b &= b - 1) ++prefixColumns[countr_zero(b)];
                 collect(n + 1, weight - d, d, k, ties & ~(m ^ (m << 1)), next);
-                if (minColumn)
-                    for (U b = m; b; b &= b - 1) --prefixColumns[countr_zero(b)];
             }
         }
     }
@@ -214,10 +240,16 @@ void collect(int n, int weight, int high, int start, U ties, const Pool& pool) {
 
 int main(int argc, char** argv) {
     std::size_t startTask = 0, endTask = 0;
-    bool range = false;
+    bool range = false, mapTasks = false, reduce = false;
     while (argc > 3) {
         std::string_view last = argv[argc - 1];
-        if (last == "--list-cores") {
+        if (last == "--task-map") {
+            mapTasks = true;
+            --argc;
+        } else if (last == "--canonical") {
+            reduce = true;
+            --argc;
+        } else if (last == "--list-cores") {
             listCores = true;
             --argc;
         } else if (argc >= 5 && std::string_view(argv[argc - 2]) == "--min-column") {
@@ -258,6 +290,16 @@ int main(int argc, char** argv) {
     collect(0, target, width, 0, limit - 2, avoid4[0]);
     if (!range) endTask = tasks.size();
     if (startTask > endTask || endTask > tasks.size()) return 2;
+    if (mapTasks) {
+        for (std::size_t i = startTask; i < endTask; ++i) {
+            const auto& task = tasks[i];
+            if (reduce && !canonical(task.rows)) continue;
+            cout << i;
+            for (U row : task.rows) cout << '\t' << row;
+            cout << '\n';
+        }
+        return 0;
+    }
     if (range) cerr << "tasks [" << startTask << ',' << endTask << ") of " << tasks.size() << endl;
     atomic<size_t> nextTask{startTask};
     atomic<bool> found{false};
@@ -272,8 +314,14 @@ int main(int argc, char** argv) {
                 size_t idx = nextTask.fetch_add(1, memory_order_relaxed);
                 if (idx >= endTask) break;
                 const auto& tk = tasks[idx];
+                if (reduce && !canonical(tk.rows)) continue;
                 copy(tk.rows, tk.rows + SPLIT_DEPTH, wk.rows);
-                wk.columns = tk.columns;
+                if (minColumn) {
+                    wk.columns.fill(0);
+                    for (U row : tk.rows)
+                        for (U bits = row; bits; bits &= bits - 1)
+                            ++wk.columns[countr_zero(bits)];
+                }
                 if (wk.visit(SPLIT_DEPTH, tk.weight, tk.high, tk.start, tk.ties, tk.pool, found)) {
                     if (!found.exchange(true)) {
                         copy(wk.rows, wk.rows + 17, witness);

@@ -1735,3 +1735,9 @@ height-ten screen at 64 and above is in flight.
 - Used the odd slack on each side to exclude degree sixteen.
   It forces five degree-twelve vertices to share all six
   degree-ten neighbours, contradicting avoidance.
+
+- Replayed the width-eleven checks after correcting the minimum-column
+  filter's fixed-prefix counts. Both enumerators agreed on the
+  exclusions at maximum row sizes nine through eleven. Added a
+  positive prefix regression test. The general outside-column solver
+  also checked the 18,493 saved load-119 cores at target 197.

@@ -189,3 +189,13 @@ z18: $(B)/check_z18_4 $(B)/z18_4
 	$(B)/z18_4 --test
 	python3 verifiers/z18_4.py --min-weight 196 problems/benchmarks/z18_4_196.txt
 	$(B)/check_z18_4 --min-weight 196 problems/benchmarks/z18_4_196.txt
+
+.PHONY: z18-anchor-check
+$(B)/z18_anchor_mt: solvers/z18_anchor_mt.cpp | $(B)
+	$(CXX) $(CXXFLAGS) -march=native -pthread $< -o $@
+
+z18-anchor-check: $(B)/z18_anchor_mt
+	$(B)/z18_anchor_mt 104 7 1 197 --tasks 73 74 --list-cores >$(B)/z18-anchor-prefix.tsv
+	$(B)/z18_anchor_mt 104 7 1 197 --tasks 73 74 --min-column 8 --list-cores >$(B)/z18-anchor-filtered.tsv
+	grep -Fxf experiments/z18/load104-first-core.txt $(B)/z18-anchor-prefix.tsv
+	cmp $(B)/z18-anchor-prefix.tsv $(B)/z18-anchor-filtered.tsv

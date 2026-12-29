@@ -54,6 +54,9 @@ Every degree lies from 7 through 15. A degree-seven vertex
 rules out degree 15 as well. See the
 [slack restrictions](docs/z18.md#extra-restrictions-on-extreme-degrees)
 and the [degree-sixteen proof](docs/z18.md#excluding-degree-sixteen).
+Run `python3 verifiers/z18_degree197.py --pairs runs/z18/profile-pairs.tsv`
+for the 8,636 ordered-up-to-transpose profile pairs surviving
+the local and degree-class flow constraints.
 For load 103 at weight 197, max row sizes 8–10 are excluded.
 The [first max-seven core](experiments/z18/load103-first-core.txt)
 passed the excess-four relaxation. Enumerate this branch with
@@ -71,7 +74,11 @@ Compile `solvers/z18_anchor_mt.cpp` with `-DELEVEN` and run
 `build/eleven197 110 8 1 197 --min-column 7` before tackling the
 maximum-seven branch. Every column has at least seven marks
 because removing it leaves a ten-neighbour core of load at
-most 103. The primary runs at maximum sizes 9–11 were empty.
+most 103. The [two exact checks](experiments/z18/load110-at197.tsv)
+exclude maximum row sizes 9–11. The minimum-column option
+now initializes the counts from its fixed prefix. Run
+`make z18-anchor-check` to compare the filtered and unfiltered
+core lists on a retained positive control.
 The primary enumerator accepts `--tasks begin end` for
 half-open ranges of its deterministic depth-four table.
 

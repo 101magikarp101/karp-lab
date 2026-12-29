@@ -1,4 +1,7 @@
-// Complete ten anchored columns by packing eight supports into four-row capacities.
+// Complete an anchored neighbourhood by packing outside columns into four-row capacities.
+#ifndef CORE_WIDTH
+#define CORE_WIDTH 10
+#endif
 #include <algorithm>
 #include <array>
 #include <bit>
@@ -12,7 +15,9 @@
 namespace {
 using Mask = unsigned;
 using Bits = std::uint64_t;
-constexpr int rows = 18, old_width = 10, outside = 8, target = 197;
+constexpr int rows = 18, old_width = CORE_WIDTH, outside = rows - old_width, target = 197;
+static_assert(old_width >= 10 && old_width <= 12);
+constexpr int next_load_cap = old_width == 10 ? 110 : old_width == 11 ? 119 : 128;
 constexpr Mask anchor = 1u << 17, limit = 1u << rows;
 constexpr int quad_count = 3060;
 using Pool = std::vector<Bits>;
@@ -149,7 +154,7 @@ struct Completion {
         supports = high;
         for (int degree = 10; degree >= least; --degree)
             for (Mask m = 0; m < limit; ++m) {
-                if ((m & anchor) && degree > 111 - load) continue;
+                if ((m & anchor) && degree > next_load_cap + 1 - load) continue;
                 if (std::popcount(m) == degree && compatible(m, triples)) supports.push_back(m);
             }
 
@@ -185,12 +190,14 @@ int main_impl(int argc, char** argv) {
         cols.fill(anchor);
         int load = 0;
         for (int i = 0; i < rows - 1; ++i) {
-            if (rows_masks[i] >= 1u << old_width) throw std::invalid_argument("expected ten-bit rows");
+            if (rows_masks[i] >= 1u << old_width) throw std::invalid_argument("row mask exceeds core width");
             load += std::popcount(rows_masks[i]);
             for (int j = 0; j < old_width; ++j)
                 cols[j] |= ((rows_masks[i] >> j) & 1u) << i;
         }
-        if (load != 103 && load != 104) throw std::invalid_argument("expected load 103 or 104");
+        if (old_width == 10 ? (load != 103 && load != 104)
+                            : load != (old_width == 11 ? 110 : 119))
+            throw std::invalid_argument("unexpected load for this width");
         Completion search(max_nodes);
         bool found = search.run(cols, load);
         std::cout << case_index << '\t' << load << '\t' << search.excess_upper << '\t'

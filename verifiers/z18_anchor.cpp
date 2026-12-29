@@ -7,7 +7,9 @@
 #include <string_view>
 using namespace std;
 using U=unsigned;
-#ifdef ELEVEN
+#if defined(TWELVE)
+constexpr int width=12, maxLoad=119, previous=114;
+#elif defined(ELEVEN)
 constexpr int width=11, maxLoad=112, previous=106;
 #else
 constexpr int width=10, maxLoad=105, previous=100;
@@ -18,7 +20,8 @@ Masks degreeSet[width+1],covers[limit],ordered[limit];
 vector<int> fours[limit];
 using Triples=bitset<width*(width-1)*(width-2)/6>;
 Triples triples[limit];
-int used[limit],target,fixedDegree,edgeTarget;
+int used[limit],target,fixedDegree,edgeTarget,minColumn;
+int columnCounts[width];
 U row[17];
 long long nodes[18],live,packed;
 bool listCores;
@@ -79,6 +82,17 @@ void undo(int n,U x) {
 
 bool visit(int n,int left,int upper,U ties,const Masks& available) {
     nodes[n]++;
+    U required=0;
+    if(minColumn) {
+        int deficit=0;
+        for(int j=0;j<width;++j) {
+            int needHere=minColumn-columnCounts[j];
+            if(needHere>17-n) return false;
+            if(needHere==17-n) required|=1u<<j;
+            deficit+=max(0,needHere);
+        }
+        if(deficit>left) return false;
+    }
     if(n==17) {
         columns.clear();
         choose(17,0,0,{},{},{});
@@ -98,6 +112,7 @@ bool visit(int n,int left,int upper,U ties,const Masks& available) {
         if(n==0 && fixedDegree && d!=fixedDegree) continue;
         Masks choices=degreeSet[d]&available&ordered[ties];
         for(U x=choices._Find_first();x<limit;x=choices._Find_next(x)) {
+            if((x&required)!=required) continue;
             if(n>=2 && d==upper) {
                 int delta=popcount(x&row[0])-popcount(row[n-1]&row[0]);
                 if(delta>0 || (!delta && x<row[n-1])) continue;
@@ -110,7 +125,11 @@ bool visit(int n,int left,int upper,U ties,const Masks& available) {
             Masks future=available;
             for(int f:fours[x]) if(++used[f]==2) future&=~covers[f];
             row[n]=x;
+            if(minColumn)
+                for(U bits=x;bits;bits&=bits-1) ++columnCounts[countr_zero(bits)];
             if(visit(n+1,left-d,d,ties&~(x^(x<<1)),future)) return true;
+            if(minColumn)
+                for(U bits=x;bits;bits&=bits-1) --columnCounts[countr_zero(bits)];
             for(int f:fours[x]) used[f]--;
             if(pivot) undo(n,x);
         }
@@ -118,8 +137,16 @@ bool visit(int n,int left,int upper,U ties,const Masks& available) {
     return false;
 }
 int main(int argc,char** argv) {
-    listCores=argc>1 && string_view(argv[argc-1])=="--list-cores";
-    if(listCores) --argc;
+    while(argc>3) {
+        if(string_view(argv[argc-1])=="--list-cores") {
+            listCores=true;
+            --argc;
+        } else if(argc>=5 && string_view(argv[argc-2])=="--min-column") {
+            minColumn=stoi(argv[argc-1]);
+            if(minColumn<0 || minColumn>17) return 2;
+            argc-=2;
+        } else break;
+    }
     if(argc!=3 && argc!=4) return 2;
     edgeTarget=argc==4 ? stoi(argv[3]) : 199;
     target=stoi(argv[1]); fixedDegree=stoi(argv[2]);
