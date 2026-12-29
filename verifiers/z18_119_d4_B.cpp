@@ -16,6 +16,12 @@
 #include <vector>
 using namespace std;
 using U = unsigned;
+#ifndef REQUIRED_EXCESS
+#define REQUIRED_EXCESS 7
+#endif
+constexpr int requiredExcess = REQUIRED_EXCESS;
+static_assert(requiredExcess == 6 || requiredExcess == 7);
+
 constexpr int WIDTH = 12, LIMIT = 1 << WIDTH, W = 15, SPLIT_DEPTH = 4;
 using Set = array<uint64_t, W>;
 using Pool = array<Set, 13>;
@@ -28,7 +34,7 @@ int firstRow;
 inline void setBit(Set& s, int k) { s[k >> 6] |= 1ULL << (k & 63); }
 inline void andEq(Set& a, const Set& b, int nw) { for (int w = 0; w < nw; w++) a[w] &= b[w]; }
 
-static bool canPackExcess7(const U rows[17], long long& colOk, long long& hasSup, long long& has12) {
+static bool canPackOutside(const U rows[17], long long& colOk, long long& hasSup, long long& has12) {
     U cols[12]{};
     int c9 = 0, c11 = 0;
     for (int j = 0; j < 12; j++) {
@@ -68,8 +74,8 @@ static bool canPackExcess7(const U rows[17], long long& colOk, long long& hasSup
     if (sups.empty()) return false;
     hasSup++;
     sort(sups.begin(), sups.end(), [](U x, U y) { return popcount(x) < popcount(y); });
-    if (popcount(sups.back()) < 12) return false;
-    has12++;
+    if (popcount(sups.back()) == 12) ++has12;
+    else if (requiredExcess == 7) return false;
     U pairMask[66]; int np = 0;
     for (int a = 0; a < 12; a++)
         for (int b = a + 1; b < 12; b++) {
@@ -95,7 +101,7 @@ static bool canPackExcess7(const U rows[17], long long& colOk, long long& hasSup
         }
         return false;
     };
-    return pack(pack, sups, 7, 6);
+    return pack(pack, sups, requiredExcess, 6);
 }
 
 struct Task { U rows[SPLIT_DEPTH]; int weight, high, start; U ties; Pool pool; int colCnt[12]; };
@@ -158,7 +164,7 @@ static int checkSavedCores() {
                     if (popcount(rows[i] & rows[j] & rows[k]) >= 4)
                         throw invalid_argument("forbidden rectangle through the anchor");
         long long colOk = 0, hasSupport = 0, hasTwelve = 0;
-        bool packed = canPackExcess7(rows, colOk, hasSupport, hasTwelve);
+        bool packed = canPackOutside(rows, colOk, hasSupport, hasTwelve);
         if (!colOk) throw invalid_argument("invalid load-119 column degrees");
         cout << id << '\t' << hasSupport << '\t' << hasTwelve << '\t' << packed << '\n';
         if (packed) return 1;
@@ -201,7 +207,7 @@ int main(int argc, char** argv) {
             U rows[17]; int colCnt[12];
             auto visit = [&](auto& self, int n, int weight, int high, int start, U ties, Pool pl) -> bool {
                 if (found.load(memory_order_relaxed)) return false;
-                if (n == 17) { leaves[t]++; return canPackExcess7(rows, colOk[t], hasSup[t], has12[t]); }
+                if (n == 17) { leaves[t]++; return canPackOutside(rows, colOk[t], hasSup[t], has12[t]); }
                 int left = 17 - n, deficit = 0;
                 int low = (weight + left - 1) / left;
                 high = min(high, weight - 4 * (left - 1));

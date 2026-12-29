@@ -1801,3 +1801,10 @@ height-ten screen at 64 and above is in flight.
   canonicalization covers the same classes on the last 50
   weight-57 profiles. The width-eleven depth-five run
   exhausted two children of task 64 with no packing.
+
+- 2026-12-29. The degree-10--12 family with at least nine
+  degree-twelve vertices in total must have a degree-12 edge.
+  Added the excess-six branch to both load-119 core packers.
+  A deleting-column bound gives minimum column size seven
+  for the load-103 cores. The near-regular middle range now
+  uses the least-anchor branch after index 157874.

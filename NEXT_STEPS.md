@@ -93,6 +93,12 @@ The [first checked prefixes](experiments/z18/load103-completion-prefix.tsv)
 returned no completions. Use only complete 17-mask lines from a
 partial enumeration. A per-core `unknown` needs another check.
 
+Each column of a load-103 core has at least seven marks:
+deleting it leaves a 17-by-9 rectangle with at most 96.
+The indexed canonical run `103 7 1 197 --min-column 7 --canonical --list-cores --receipts --tasks 20 50`
+is active. It uses the same prefix indices as the unfiltered
+run. That older run was paused at its first unfinished index.
+
 A separate route starts with eleven neighbours of load 110.
 Compile `solvers/z18_anchor_mt.cpp` with `-DELEVEN` and run
 `build/eleven197 110 8 1 197 --min-column 7` before tackling the
@@ -217,6 +223,20 @@ changed to one. Compile `solvers/z18_switch_A.cpp`. The
 maximum-15 model now accepts `--mixed-four` to count four-sets
 of every degree composition. Use `--brute-patterns` to
 cross-check the count-vector generator on selected indices.
+
+For profiles entirely in 10--12 with at least nine degree-twelve
+vertices in total, the signed load equations force a
+degree-twelve--degree-twelve edge. For a tight degree-twelve
+anchor, the necessary packing target is excess six. Compile
+both `solvers/z18_119_d4.cpp` and
+`verifiers/z18_119_d4_B.cpp` with `-DREQUIRED_EXCESS=6`.
+The maximum-nine runs are being started. A possible pack is
+a relaxation and requires a full square check.
+
+The weight-56 broad follow-up is finished through index 157874
+under the primary list mode. The least-anchor driver now covers
+the middle [157874,166578) and upper [166578,231855) intervals
+with both strip algorithms, keeping the completed broad work.
 
 ### Earlier upper-bound computations
 

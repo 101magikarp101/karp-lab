@@ -14,6 +14,12 @@
 #include <vector>
 using namespace std;
 using U = unsigned;
+#ifndef REQUIRED_EXCESS
+#define REQUIRED_EXCESS 7
+#endif
+constexpr int requiredExcess = REQUIRED_EXCESS;
+static_assert(requiredExcess == 6 || requiredExcess == 7);
+
 constexpr int WIDTH = 12, LIMIT = 1 << WIDTH, W = 15, SPLIT_DEPTH = 4;
 using Set = array<uint64_t, W>;
 using Pool = array<Set, 13>;
@@ -141,9 +147,9 @@ struct Worker {
         if (options.empty()) return false;
         hasSup++;
         sort(options.begin(), options.end(), [](U a, U b) { return popcount(a) < popcount(b); });
-        if (popcount(options.back()) < 12) return false;
-        has12++;
-        return pack(options.size(), 7, 6);
+        if (popcount(options.back()) == 12) ++has12;
+        else if (requiredExcess == 7) return false;
+        return pack(options.size(), requiredExcess, 6);
     }
 
     bool visit(int n, int weight, int high, int start, U ties, Pool pool, atomic<bool>& stop) {
