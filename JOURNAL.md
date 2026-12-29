@@ -1885,4 +1885,4 @@ Width 11 and 12 builds compiled. Their runtime equivalence is untested.
 
 29 December CST. Load 103 through 398 completed tasks with 26437 cores rejected.
 
-29 December CST. Width eleven triple masks matched tasks 139 and 140 in 57.02 vs 65.59 CPU seconds && git add solvers/z18_anchor_mt.cpp.
+29 December CST. Width eleven triple masks matched tasks 139 and 140 in 57.02 vs 65.59 CPU seconds.

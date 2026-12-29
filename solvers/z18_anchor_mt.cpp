@@ -1,3 +1,4 @@
+#include <bitset>
 // Multi-threaded weighted outside-column packing, width 10 or compile with -DELEVEN.
 // Splits the search tree at depth SPLIT_DEPTH across worker threads, preserving
 // exact identical node and support counts as single-threaded solvers/z18_anchor.cpp.
@@ -70,8 +71,12 @@ bool canonical(const U* rows) {
     return true;
 }
 
-#if !defined(ELEVEN) && !defined(TWELVE) && !defined(ROW_INTERSECTIONS)
+#if !defined(TWELVE) && !defined(ROW_INTERSECTIONS)
+#ifdef ELEVEN
+using Triples = std::bitset<165>;
+#else
 using Triples = __uint128_t;
+#endif
 Triples triples[limit];
 #endif
 
@@ -119,8 +124,8 @@ struct Worker {
         }
     }
 
-#if !defined(ELEVEN) && !defined(TWELVE) && !defined(ROW_INTERSECTIONS)
-    // All 120 triples of ten columns fit in two machine words.
+#if !defined(TWELVE) && !defined(ROW_INTERSECTIONS)
+    // One bit per triple (120 at width ten, 165 at eleven).
     Triples on[18]{},tw[18]{},th[18]{},four[18]{};
     void selectRows(int i, U mask, int n, Triples one, Triples two, Triples three) {
         if (n >= 11) options.push_back(mask);
@@ -128,12 +133,12 @@ struct Worker {
             // Every remaining row is forced. Combine the prefix counts
             // with the chosen rows, rejecting totals of four or more.
             if (n+i == 11) {
-                if (!(four[i] | (on[i]&three) | (tw[i]&two) | (th[i]&one)))
+                if ((four[i] | (on[i]&three) | (tw[i]&two) | (th[i]&one))==Triples{})
                     options.push_back(mask | ((1u<<i)-1));
                 break;
             }
             Triples t = triples[rows[--i]];
-            if (!(t & three))
+            if ((t & three)==Triples{})
                 selectRows(i, mask | (1u << i), n+1, one | t, two | (one & t), three | (two & t));
         }
     }
@@ -143,7 +148,7 @@ struct Worker {
         fill(cols, cols + width, 0);
         for (int i = 0; i < 17; i++)
             for (int j = 0; j < width; j++) cols[j] |= (rows[i] >> j & 1) << i;
-#if !defined(ELEVEN) && !defined(TWELVE) && !defined(ROW_INTERSECTIONS)
+#if !defined(TWELVE) && !defined(ROW_INTERSECTIONS)
         options.clear();
         for(int i=0;i<11;i++) {
             auto t=triples[rows[i]];
@@ -281,7 +286,7 @@ void collect(int n, int weight, int high, int start, U ties, const Pool& pool) {
 }
 
 int main(int argc, char** argv) {
-#if !defined(ELEVEN) && !defined(TWELVE) && !defined(ROW_INTERSECTIONS)
+#if !defined(TWELVE) && !defined(ROW_INTERSECTIONS)
     int idx = 0;
     for (U t=0; t<limit; ++t) if (popcount(t)==3) {
         for (U m=t; m<limit; ++m) if ((m&t)==t) triples[m] |= Triples(1)<<idx;
