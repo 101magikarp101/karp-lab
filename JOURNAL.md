@@ -1882,3 +1882,5 @@ mask order within degrees. Original and new output agree bytewise on
 all 3442 cores in load-103 task 527, including search node counts.
 CPU 18.94 to 15.98 seconds on that range (wall 21.824 to 18.883).
 Width 11 and 12 builds compiled. Their runtime equivalence is untested.
+
+29 December CST. Load 103 through 398 completed tasks with 26437 cores rejected.

@@ -865,3 +865,5 @@ Skip recorded zero-survivor tasks. Complete any positive packs separately.
 
 The updated z18_complete_ten replaces mask scans with direct generation.
 Task 527 passed both versions. Rebuild with -DCORE_WIDTH=11 for load 110.
+
+Latest Mac checkpoint — Load 103 through 398 completed tasks with 26437 cores rejected.
