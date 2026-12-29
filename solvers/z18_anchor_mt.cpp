@@ -86,29 +86,160 @@ struct Worker {
     vector<U> options;
     long long nodes[18]{}, passed = 0, packed = 0;
 
+    static constexpr int MAXB = 1024;
+    static constexpr int MW = MAXB / 64;
+    uint64_t adj[MAXB][MW];
+    uint8_t gains[MAXB];
+    int curN = 0, curW = 0;
     U pairMasks[width*(width-1)/2];
-    bool pack(int n, int left, int slots) {
+    int nPairs = 0;
+
+    inline bool packBit(const uint64_t* cand, int maxW, int left, int slots) {
+        if (left <= 0) return true;
+        if (!slots) return false;
+        for (int w = maxW; w >= 0; w--) {
+            uint64_t word = cand[w];
+            while (word) {
+                int b = 63 - countl_zero(word);
+                int i = (w << 6) + b;
+                int g = gains[i];
+                if (g * slots < left) return false;
+                if (g >= left) return true;
+                word ^= 1ULL << b;
+                if (slots == 1) continue;
+                uint64_t next[MW];
+                int ncand = 0;
+                uint64_t maskHi = (b == 63) ? ~0ULL : ((1ULL << (b + 1)) - 1);
+                for (int k = 0; k < w; k++) {
+                    uint64_t v = cand[k] & adj[i][k];
+                    next[k] = v;
+                    ncand += popcount(v);
+                }
+                uint64_t vw = cand[w] & maskHi & adj[i][w];
+                next[w] = vw;
+                ncand += popcount(vw);
+                if (!ncand) continue;
+                if (g * (slots - 1) < left - g || (g == 1 && ncand < left - 1)) continue;
+                if (packBit(next, w, left - g, slots - 1)) return true;
+            }
+        }
+        return false;
+    }
+
+    inline bool packBit1(uint64_t cand, int left, int slots) {
+        if (left <= 0) return true;
+        if (!slots) return false;
+        while (cand) {
+            int i = 63 - countl_zero(cand);
+            int g = gains[i];
+            if (g * slots < left) return false;
+            if (g >= left) return true;
+            cand ^= 1ULL << i;
+            if (slots == 1) continue;
+            uint64_t maskHi = (i == 63) ? ~0ULL : ((1ULL << (i + 1)) - 1);
+            uint64_t next = (cand | (1ULL << i)) & maskHi & adj[i][0];
+            if (!next) continue;
+            if (g * (slots - 1) < left - g || (g == 1 && popcount(next) < left - 1)) continue;
+            if (packBit1(next, left - g, slots - 1)) return true;
+        }
+        return false;
+    }
+
+    inline bool isCompatSlow(U a, U b) const {
+        U common = a & b;
+        if (popcount(common) < 4) return true;
+        int bad = 0;
+        for (int p = 0; p < nPairs; p++) bad |= (popcount(common & pairMasks[p]) >= 4);
+        return !bad;
+    }
+
+    bool packSlow(int n, int left, int slots) {
         if (left <= 0) return true;
         if (!slots) return false;
         for (int i = n - 1; i >= 0; i--) {
             int gain = popcount(options[i]) - 10;
             if (gain * slots < left) break;
             if (gain >= left) return true;
-
             vector<U> save;
-            for (int j = 0; j <= i; j++) {
-                U common = options[i] & options[j];
-                int bad=0;
-                for (U pair : pairMasks) bad |= popcount(common & pair) >= 4;
-                if (!bad) save.push_back(options[j]);
-            }
+            for (int j = 0; j <= i; j++)
+                if (isCompatSlow(options[i], options[j])) save.push_back(options[j]);
             int end = save.size();
             options.swap(save);
-            bool found = pack(end, left - gain, slots - 1);
+            bool found = packSlow(end, left - gain, slots - 1);
             options.swap(save);
             if (found) return true;
         }
         return false;
+    }
+
+    bool pack(int n, int left, int slots) {
+        if (n > MAXB) {
+            nPairs = 0;
+            for (int a = 1; a < width; a++)
+                for (int b = 0; b < a; b++) {
+                    U pm = cols[a] & cols[b];
+                    if (popcount(pm) >= 4) pairMasks[nPairs++] = pm;
+                }
+            return packSlow(n, left, slots);
+        }
+        curN = n;
+        curW = (n + 63) >> 6;
+        uint64_t inRow[17][MW];
+        for (int r = 0; r < 17; r++)
+            for (int w = 0; w < curW; w++) inRow[r][w] = 0;
+        for (int i = 0; i < n; i++) {
+            U oi = options[i];
+            gains[i] = uint8_t(popcount(oi) - 10);
+            int iw = i >> 6;
+            uint64_t bit = 1ULL << (i & 63);
+            for (U x = oi; x; x &= x - 1) inRow[countr_zero(x)][iw] |= bit;
+        }
+        uint64_t allMask[MW]{};
+        for (int w = 0; w < curW - 1; w++) allMask[w] = ~0ULL;
+        int rem = n & 63;
+        allMask[curW - 1] = rem ? ((1ULL << rem) - 1) : ~0ULL;
+        for (int i = 0; i < n; i++)
+            for (int w = 0; w < curW; w++) adj[i][w] = allMask[w];
+
+        for (int a = 1; a < width; a++)
+            for (int b = 0; b < a; b++) {
+                U pm = cols[a] & cols[b];
+                if (popcount(pm) < 4) continue;
+                int idx[17], len = 0;
+                for (U x = pm; x; x &= x - 1) idx[len++] = countr_zero(x);
+                for (int i0 = 0; i0 < len; i0++) {
+                    int ra = idx[i0];
+                    for (int i1 = i0 + 1; i1 < len; i1++) {
+                        int rb = idx[i1];
+                        uint64_t ab[MW];
+                        bool anyAB = false;
+                        for (int w = 0; w < curW; w++) { ab[w] = inRow[ra][w] & inRow[rb][w]; anyAB |= (ab[w] != 0); }
+                        if (!anyAB) continue;
+                        for (int i2 = i1 + 1; i2 < len; i2++) {
+                            int rc = idx[i2];
+                            uint64_t abc[MW];
+                            bool anyABC = false;
+                            for (int w = 0; w < curW; w++) { abc[w] = ab[w] & inRow[rc][w]; anyABC |= (abc[w] != 0); }
+                            if (!anyABC) continue;
+                            for (int i3 = i2 + 1; i3 < len; i3++) {
+                                int rd = idx[i3];
+                                uint64_t q[MW], nq[MW];
+                                bool anyQ = false;
+                                for (int w = 0; w < curW; w++) { q[w] = abc[w] & inRow[rd][w]; nq[w] = ~q[w]; anyQ |= (q[w] != 0); }
+                                if (!anyQ) continue;
+                                for (int w = 0; w < curW; w++) {
+                                    for (uint64_t bits = q[w]; bits; bits &= bits - 1) {
+                                        int i = (w << 6) + countr_zero(bits);
+                                        for (int k = 0; k < curW; k++) adj[i][k] &= nq[k];
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        if (curW == 1) return packBit1(allMask[0], left, slots);
+        return packBit(allMask, curW - 1, left, slots);
     }
 
     void supports(U selected, U pool, int size) {
@@ -180,9 +311,11 @@ struct Worker {
 #endif
         if (options.empty()) return false;
         passed++;
-        int index=0;
-        for(int a=1;a<width;a++) for(int b=0;b<a;b++)
-            pairMasks[index++]=cols[a]&cols[b];
+        int maxSz = 0;
+        for (U x : options) { int sz = popcount(x); if (sz > maxSz) maxSz = sz; }
+        int maxGain = maxSz - 10;
+        if (maxGain * (18 - width) < need) return false;
+        if (maxGain >= need) return true;
         sort(options.begin(), options.end(), [](U a, U b) { return popcount(a) < popcount(b); });
         return pack(options.size(), need, 18 - width);
     }
