@@ -35,7 +35,16 @@ constexpr int width = 10, maxLoad = 105, previous = 100;
 #endif
 constexpr int SPLIT_DEPTH = SPLIT_D;
 constexpr int limit = 1 << width;
-using Masks = bitset<limit>;
+constexpr int MWORDS = limit / 64;
+struct Masks {
+    uint64_t w[MWORDS]{};
+    Masks& set() { for (int i = 0; i < MWORDS; ++i) w[i] = ~0ULL; return *this; }
+    Masks& set(U bit) { w[bit >> 6] |= 1ULL << (bit & 63); return *this; }
+    Masks& operator&=(const Masks& o) { for (int i = 0; i < MWORDS; ++i) w[i] &= o.w[i]; return *this; }
+    Masks operator&(const Masks& o) const { Masks r; for (int i = 0; i < MWORDS; ++i) r.w[i] = w[i] & o.w[i]; return r; }
+    Masks operator~() const { Masks r; for (int i = 0; i < MWORDS; ++i) r.w[i] = ~w[i]; return r; }
+    void andNot(const Masks& o) { for (int i = 0; i < MWORDS; ++i) w[i] &= ~o.w[i]; }
+};
 using Triples = bitset<width * (width - 1) * (width - 2) / 6>;
 
 Masks degreeSet[width + 1], covers[limit], ordered[limit];
@@ -184,7 +193,9 @@ struct Worker {
             if (n == 0 && fixedDegree && d != fixedDegree) continue;
             if (pair7Min >= 0 && !hasHighPair && d < 7) break;
             Masks choices = degreeSet[d] & available & ordered[ties];
-            for (U x = choices._Find_first(); x < limit; x = choices._Find_next(x)) {
+            for (int wi = 0; wi < MWORDS; ++wi)
+            for (uint64_t bits = choices.w[wi]; bits; bits &= bits - 1) {
+                U x = (wi << 6) + countr_zero(bits);
                 if ((x & required) != required) continue;
                 if (n > 0 && d == upper && x < row[n - 1]) continue;
                 if (d == 7 && pair7Max < 7) {
@@ -199,7 +210,7 @@ struct Worker {
                         if (popcount(row[k]) == 7 && popcount(row[k] & x) >= pair7Min) { nhp = true; break; }
                 }
                 Masks future = available;
-                for (int f : fours[x]) if (++used[f] == 2) future &= ~covers[f];
+                for (int f : fours[x]) if (++used[f] == 2) future.andNot(covers[f]);
                 row[n] = x;
                 if (minColumn)
                     for (U b = x; b; b &= b - 1) ++columnCounts[countr_zero(b)];
@@ -252,7 +263,9 @@ void gen_tasks(int n, int left, int upper, U ties, const Masks& available, bool 
     for (int d = high; d * (17 - n) >= left; --d) {
         if (n == 0 && fixedDegree && d != fixedDegree) continue;
         Masks choices = degreeSet[d] & available & ordered[ties];
-        for (U x = choices._Find_first(); x < limit; x = choices._Find_next(x)) {
+        for (int wi = 0; wi < MWORDS; ++wi)
+        for (uint64_t bits = choices.w[wi]; bits; bits &= bits - 1) {
+            U x = (wi << 6) + countr_zero(bits);
             if ((x & required) != required) continue;
             if (n > 0 && d == upper && x < genRow[n - 1]) continue;
             if (d == 7 && pair7Max < 7) {
@@ -267,7 +280,7 @@ void gen_tasks(int n, int left, int upper, U ties, const Masks& available, bool 
                     if (popcount(genRow[k]) == 7 && popcount(genRow[k] & x) >= pair7Min) { nhp = true; break; }
             }
             Masks future = available;
-            for (int f : fours[x]) if (++genUsed[f] == 2) future &= ~covers[f];
+            for (int f : fours[x]) if (++genUsed[f] == 2) future.andNot(covers[f]);
             genRow[n] = x;
             if (minColumn)
                 for (U b = x; b; b &= b - 1) ++genCol[countr_zero(b)];
