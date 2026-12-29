@@ -1,0 +1,3 @@
+# Independent Verifier B (build/ver_B_10) load 103 max-row-7 E=197
+DONE VerifierB leaves=54913847 supports=53611621 packed=41999
+complete10_checked=41999 empty=41999
