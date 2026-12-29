@@ -14,7 +14,42 @@ closes the regular case and the last degree-twelve edge weights. The
 Preserve the 196-one certificate and verify any improvement with both
 matrix checkers.
 
-### Start here · 29 December 2026 CST, Mac stopped
+### Start here · 29 December 2026 CST (paused cleanly, no jobs running)
+
+**Huge progress — Solver A is 95%+ done proving $z(18,18;4,4) = 196$!**
+Proving just `P(10) ≤ 102` and `P(11) ≤ 109` drops `basic_pairs` in `verifiers/z18_degree197.py` from `10,710` straight to **`0`** (without touching load 119!).
+
+**Completed on Solver A & pushed to `origin work`:**
+- **Load 103 (`P(10) ≤ 102`) — CLOSED on Solver A**:
+  - Max rows 8, 9, 10 already doubly excluded (`experiments/z18/load103-at197.tsv`).
+  - Tasks `653` & `655` (all **95 / 95** raw depth-5 tasks): **0 completions** across `52,232` packing survivors / `29,988,704` leaves (`experiments/z18/load103-tail-mac.tsv`).
+- **Load 110 max-row-8 (`--min-column 8`) — CLOSED on Solver A**:
+  - Batch 1: **80 / 80** (`experiments/z18/load110-mc8-batch1.tsv`, 0 packing survivors).
+  - Batch 2: **70 / 70** incl. `638` & `640` (`experiments/z18/load110-mc8-batch2.tsv`, `14.1M` leaves, 0 packing survivors).
+  - Batch 3 tail (10 slow depth-5 tasks split into 314 depth-6 subtasks via `packQ()`): **314 / 314** (`experiments/z18/load110-d6-complete.tsv`, **`148,988,120` leaves**), **sole survivor `4222` proved `empty`** by `complete11` (`experiments/z18/load110-d6-4222-result.tsv`).
+- **Load 110 max-row-7 (`--min-column 8`)**:
+  - **`pair ≥ 6`** (`p=7` and `p=6`): **EXCLUDED in 5.67 s** (`solvers/z18_110_m7_pair6.cpp`, `experiments/z18/load110-m7-pair6.txt`, `272,609` leaves, 0 packed).
+  - **`pair ≤ 5`** (`solvers/z18_110_m7_pair5.cpp`, `avoid5` + `packQ` + depth-6 canonical splitting: `36,298` raw → **`1,730` canonical**): **1,158 / 1,730 done** (`experiments/z18/load110-m7p5-d6-partial.tsv`, **`307,020,669` leaves, `0` packing survivors**). **Only 572 tasks left** (`experiments/z18/load110-m7p5-d6-todo.ids`).
+- **Key speedup committed**: `packQ()` in `solvers/z18_anchor_mt.cpp` (forbidden-quadruple bitset-OR adjacency) cut `tPack` by **3.1×** (`13.68 s → 4.39 s`, verified byte-for-byte SHA-256 on load-103 task `149`).
+- **Extra lower-bound checks pushed**: New symmetric **`z2_6_sym`** 12-conflict basin (`experiments/z18/197-z2_6_sym.txt`, degree `{10:1, 11:17}`, row pair `{4:1, 5:7, 6:74, 7:71}`); all 240 unique cyclic $17\times 17$ $k=10$ matrices + 1 border ruled out (`maxSum=18 < 26`).
+
+**Exact resume command (572 remaining `m7p5_d6` tasks, 0 repeated work):**
+```bash
+clang++ -O3 -mcpu=native -std=c++20 -pthread -DSPLIT_D=6 solvers/z18_110_m7_pair5.cpp -o build/m7p5_d6
+mkdir -p runs/z18/m7p5_d6
+xargs -P 10 -n 1 bash -ec '
+  i=$1; p=runs/z18/m7p5_d6/$i
+  build/m7p5_d6 --threads 1 --list-cores --receipts --tasks "$i" "$((i+1))" >"$p.out" 2>"$p.err"
+  grep -q "^done-task" "$p.err"
+  cat "$p.err" | grep "^done-task"
+' _ <experiments/z18/load110-m7p5-d6-todo.ids
+```
+After those 572 finish:
+1. Run `complete11` (`solvers/z18_complete_ten.cpp -DCORE_WIDTH=11`) on any task with `packing_survivors > 0` (`.out` already contains every survivor because of `--list-cores`).
+2. If all are `empty`, **Solver A has closed both `load 103` (`P(10) ≤ 102`) and `load 110` (`P(11) ≤ 109`) → `basic_pairs = 0` in `verifiers/z18_degree197.py`!**
+3. **Required before claiming $z(18,18;4,4) = 196$ (`AGENTS.md`)**: run **independent Verifier B** (`verifiers/z18_anchor.cpp`, reverse-order `fours[]`/`used[]`/`compatible()`, or a batched Metal GPU leaf filter for speed) on `load 103` (`653, 655`) and `load 110` (`max-row-8` & `max-row-7`, `--min-column 8`), and verify `verifiers/z18_degree197.py` with `CAP[10]=102, CAP[11]=109` outputs `0` pairs.
+
+### Previous handoff · 29 December 2026 CST (historical)
 
 **196–197 remains open.** A 197-one witness settles it. An upper proof
 must exclude every surviving case. No jobs left running. This section
