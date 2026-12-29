@@ -1808,3 +1808,11 @@ height-ten screen at 64 and above is in flight.
   A deleting-column bound gives minimum column size seven
   for the load-103 cores. The near-regular middle range now
   uses the least-anchor branch after index 157874.
+
+- 2026-12-29. Resumed from GitHub at `1aa79d8`. The
+  complete primary load-103 tasks [0,148) yielded 3,030
+  cores. The exact completion checker also rejected the
+  1,001 cores emitted by unfinished task 148 and all 1,142
+  cores from the interrupted independent enumeration.
+  Recorded the two general load-119 exclusions at maximum
+  row sizes 10–12 and restarted the near-regular tail.

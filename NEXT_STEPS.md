@@ -95,9 +95,14 @@ partial enumeration. A per-core `unknown` needs another check.
 
 Each column of a load-103 core has at least seven marks:
 deleting it leaves a 17-by-9 rectangle with at most 96.
-The indexed canonical run `103 7 1 197 --min-column 7 --canonical --list-cores --receipts --tasks 20 50`
-is active. It uses the same prefix indices as the unfiltered
-run. That older run was paused at its first unfinished index.
+The unfiltered primary run completed depth-four tasks [0,148)
+and stopped inside task 148. The completion checker rejected all
+3,030 cores in the closed range and all 1,001 additional cores
+emitted by task 148. It also rejected all 1,142 cores emitted
+by the interrupted verifier run. Continue with
+`103 7 1 197 --min-column 7 --canonical --list-cores --receipts --tasks 148 845`.
+The canonical filter preserves the original task indices.
+Only a `done-task` receipt certifies a completed later task.
 
 A separate route starts with eleven neighbours of load 110.
 Compile `solvers/z18_anchor_mt.cpp` with `-DELEVEN` and run
@@ -165,14 +170,11 @@ different member of each orbit.
 
 The [shard receipts](experiments/z18/197-nearregular-shards.tsv)
 record completed ranges. Weight 57 is fully closed. At weight 56
-the packed-column search finished [0,101042), with the first
-portion also checked by the row solver and the rest cross-checked
-by the four-row capacity model. The broad continuation starts
-at 101042. The least-anchor search is active on [166578,231855)
-using two strip and two completion checks. Both cover the same
-ordered representative table. The previously active broad
-tail can stop after reaching 166578. Replay the broad tail
-strip lists through the capacity checker when they finish.
+the broad search covered [0,154290) and the least-anchor
+search covered [166578,185010) before the latest restart.
+Use the column-capacity replay wherever the broad receipts have
+only a column-pair check. Continue [154290,166578) and the
+remaining tail with the least-anchor mode on the same table.
 
 The primary seven-line repair of the 196 benchmark has been
 started with total range [0,63648). The [0,20) canonical
@@ -232,6 +234,10 @@ both `solvers/z18_119_d4.cpp` and
 `verifiers/z18_119_d4_B.cpp` with `-DREQUIRED_EXCESS=6`.
 The maximum-nine runs are being started. A possible pack is
 a relaxation and requires a full square check.
+The general width-twelve builds with `-DTWELVE` and
+`--min-column 9` independently excluded load-119 row
+maxima 10–12 at weight 197. See the
+[receipts](experiments/z18/load119-at197.tsv).
 
 The weight-56 broad follow-up is finished through index 157874
 under the primary list mode. The least-anchor driver now covers

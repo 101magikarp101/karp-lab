@@ -1,3 +1,6 @@
 enumerator	cores	completed	unknown	prefix_sha256
 row-intersections	120	0	0	da44f02543c1b5e91548069c4d8fe7041ffb5ceebd0f970aec9142fb6e27fa4d
 four-column-capacities	60	0	0	89574af49514cc6452f5b3a81dc09c03d812b5367fea38ee60a3d653a929938e
+row-intersections-tasks-0-148	3030	0	0	454cbd20d4f8b1e5b571f12b341a647e76e983450b96cc878af3e7749f887181
+row-intersections	4031	0	0	b8e88833f0d9ed66816aa640e753877d0d92748a1b8c294084f2c6955a706a32
+four-column-capacities	1142	0	0	9a21cb29385f965d1dab6dacc5aef287e43c3c9bc95cfff664836488783e65db
