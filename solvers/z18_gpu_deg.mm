@@ -22,9 +22,9 @@ void check(const DChain& s, const array<int, 18>& rdeg, const array<int, 18>& cd
              << " low=" << count44(b) << "/" << s.low << endl;
         abort();
     }
-    Grid at = transpose(a);
+    Grid at = transpose(a), bt=transpose(b);
     for (int i = 0; i < 18; i++) {
-        if (popcount(a[i]) != rdeg[i] || popcount(at[i]) != cdeg[i]) {
+        if (popcount(a[i]) != rdeg[i] || popcount(at[i]) != cdeg[i] || popcount(b[i]) != rdeg[i] || popcount(bt[i]) != cdeg[i]) {
             cerr << "DEG FAIL i=" << i << " r=" << popcount(a[i]) << "/" << rdeg[i]
                  << " c=" << popcount(at[i]) << "/" << cdeg[i] << endl;
             abort();
@@ -64,6 +64,13 @@ Grid makeRealization(const array<int, 18>& rdeg, const array<int, 18>& cdeg, mt1
     return a;
 }
 array<int, 18> parseDeg(const string& name) {
+    if (name == "197_d" || name == "197_e") {
+        int k=name=="197_d"?1:2;
+        array<int,18> d; d.fill(11);
+        fill_n(d.begin(),k+1,10);
+        fill_n(d.end()-k,k,12);
+        return d;
+    }
     if (name == "reg11") { array<int, 18> d; d.fill(11); return d; } // W=198
     if (name == "198_k3") return {10,10,10, 11,11,11,11,11,11,11,11,11,11,11,11, 12,12,12};
     if (name == "198_k4") return {10,10,10,10, 11,11,11,11,11,11,11,11,11,11, 12,12,12,12};
@@ -83,7 +90,10 @@ int main(int argc, char** argv) {
     uint64_t seed = stoull(argv[2]);
     uint n = stoul(argv[3]), steps = stoul(argv[4]), period = stoul(argv[5]), baseT = stoul(argv[6]);
     const char* outPath = argv[7];
-    auto rdeg = parseDeg(prof), cdeg = rdeg;
+    auto slash = prof.find('/');
+    auto rdeg = parseDeg(prof.substr(0,slash));
+    auto cdeg = slash==string::npos ? rdeg : parseDeg(prof.substr(slash+1));
+    if(accumulate(rdeg.begin(),rdeg.end(),0)!=accumulate(cdeg.begin(),cdeg.end(),0)) return 2;
     @autoreleasepool {
         id<MTLDevice> dev = MTLCreateSystemDefaultDevice();
         if (!dev) { cerr << "Metal unavailable\n"; return 3; }
@@ -135,7 +145,7 @@ int main(int argc, char** argv) {
              << " n=" << n << " steps=" << steps << " period=" << period << " baseT=" << baseT << endl;
         auto wall = Clock::now();
         double gpuS = 0;
-        const uint chunk = 4096;
+        const uint chunk = 256;
         for (uint done = 0; done < steps; done += chunk) {
             uint take = min(chunk, steps - done);
             uint param[4] = {done, take, period, baseT};
@@ -151,6 +161,7 @@ int main(int argc, char** argv) {
             [enc endEncoding];
             [cb commit];
             [cb waitUntilCompleted];
+            if (cb.status!=MTLCommandBufferStatusCompleted) return 7;
             gpuS += cb.GPUEndTime - cb.GPUStartTime;
             auto* out = (DChain*)cBuf.contents;
             uint best = 0;
@@ -168,7 +179,7 @@ int main(int argc, char** argv) {
         uint best = 0;
         for (uint i = 0; i < n; i++) {
             if (out[i].low < out[best].low) best = i;
-            if (i < 64 || i == best) check(out[i], rdeg, cdeg);
+            check(out[i], rdeg, cdeg);
         }
         writeGrid(grid(out[best].best), outPath);
         cout << "PASS final recount (best=" << out[best].low << ")" << endl;

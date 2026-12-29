@@ -1866,3 +1866,12 @@ already completed children 141 and 142. See NEXT_STEPS.md.
 
 29 December CST. First 395 load-103 tasks checked on Mac reject 13036
 cores. Started load-110 depth-five receipts for the remaining heavy tasks.
+
+29 December CST. Apple M3 Pro Metal solver now accepts row/column
+profiles separately and checks all chains including best degrees.
+Seed 15003 197_d/197_e 16384 524288 32768 512 best 21 in 463.275 s.
+On 15004 8192 32768 8192 480 the smallest-index loss loop gave
+byte-identical best 23 but took 15.946 vs 14.676 GPU seconds.
+Kept original loss kernel. Seed 15005 197_a/197_d 16384 524288
+65536 448 started. Depth-four load-110 canonical tasks 136..228
+started in runs/z18/mac110d4. These are separate from depth five.
