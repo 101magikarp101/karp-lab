@@ -1725,3 +1725,9 @@ height-ten screen at 64 and above is in flight.
   their first 120 and 60 cores, every one had an outside
   excess bound of four and no completion. The new support
   solver also matched all 194 negative primary controls at 104.
+
+- Checked mixed-line SAT repairs and exact three-line redistribution
+  at weight 197. The SAT controls accepted the 196 benchmark and
+  rejected any strict extension containing all its ones. The
+  three-line sweep found no improving move from the 12-rectangle
+  start, and the subsequent walk did not improve its score.

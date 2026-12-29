@@ -33,6 +33,20 @@ did not find a witness. Flex seed 11057 tied the previous best
 at [12 forbidden rectangles](experiments/z18/197-flex-11057.txt).
 The next unused seeds in these runs are 11058 and 15002.
 
+The [repair receipts](experiments/z18/197-repairs.tsv) cover
+mixed row and column SAT neighbourhoods and exact three-line
+redistribution. The three-line sweep found no improving move.
+The four-line trial used a focus and node limit. It does not
+exclude other four-line moves.
+
+For SAT, install `python-sat` and use `solvers/z18_sat.py`.
+The flags `--near`, `--free-rows`, `--free-columns` and
+`--preserve-margins` describe a repair region. The flag
+`--regular-defects` specifies the numbers of degree-twelve
+vertices on the two sides when all degrees are ten through
+twelve. Use `--max-rectangles` only to improve an intermediate
+matrix. A nonzero count never certifies a lower bound.
+
 For the exact route, the [completed load-104 search](docs/z18.md#a-width-ten-restriction-at-weight-197)
 gives a cap of 103 at weight 197. At least ten vertices must
 attain one of the caps (10,103), (11,110), or (12,119).
