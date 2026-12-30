@@ -1,5 +1,21 @@
 # Results and provenance
 
+## Balanced Zarankiewicz $z(18,18;4,4) = 196$ · 30 December 2026
+
+**$z(18,18;4,4) = 196$** (doubly verified by two independent engines).
+
+Combining the verified 196-one construction with the exclusion of weight 197:
+
+- **`P(10) ≤ 102`** (`load 103` at `E=197`):
+  - Max rows `8, 9, 10`: doubly excluded (`experiments/z18/load103-at197.tsv`).
+  - Max row `7`: Solver A (`experiments/z18/load103-tail-mac.tsv`, `52,232/52,232` `complete10` `empty`); independent Verifier B (`build/ver_B_10`, `experiments/z18/load103-verB-complete.txt`, `54,913,847` leaves, `53,611,621` supports, **`41,999/41,999` `complete10` `empty`**).
+- **`P(11) ≤ 109`** (`load 110`, `--min-column 8` forced by `P(10) ≤ 102`):
+  - Max rows `9, 10, 11`: doubly excluded (`experiments/z18/load110-at197.tsv`).
+  - Max row `8`: Solver A (`experiments/z18/load110-d6-complete.tsv`, `148,988,120` tail leaves, sole survivor `4222` `empty`); independent Verifier B (`build/gpu_B_d5`, `experiments/z18/load110-max8-verB-complete.txt`, `407,611,446` leaves, `406,288,845` supports, sole survivor `4222` exact match, **`empty`** via `complete11` and independent Python).
+  - Max row `7, pair ≥ 6`: Solver A (`experiments/z18/load110-m7-pair6.txt`, `272,609` leaves, `0` packed); independent Verifier B (`experiments/z18/load110-m7-pair6-verB.txt`, `2,193,196` uncanonicalized raw leaves, `0` packed).
+  - Max row `7, pair ≤ 5`: Solver A (`experiments/z18/load110-m7p5-d6-complete.tsv`, `1,730/1,730`, **`1,573,635,266` leaves, `1,568,612,854` supports, `56` survivors**); independent Verifier B (`build/gpu_B_d6`, `experiments/z18/load110-m7p5-verB-complete.txt`, `1,730/1,730`, **`1,573,635,266` leaves, `1,568,612,854` supports, `56` exact-match survivors** — 100% exact parity). All **`56/56`** survivors proved **`empty`** by `complete11` (`experiments/z18/load110-m7p5-d6-survivors-result.tsv`).
+- **Degree-profile closure**: Running `verifiers/z18_degree197.py` with `CAP[10]=102, CAP[11]=109` returns **`initial_profiles 740`, `local_profile_pairs 0`, `side_slack_pairs 0`, `flow_profile_pairs 0`**.
+
 ## Reproduced constructions · 27 December 2026
 
 Both [unordered sums](verifiers/sums.py) and

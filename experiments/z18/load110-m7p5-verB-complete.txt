@@ -1,0 +1,6 @@
+# Independent Verifier B (build/gpu_B_d6) load 110 max-row-7 pair<=5 minCol=8 E=197
+DONE VerifierB-GPU dt=38809.1s leaves=1573635266 rate=40548.1 leaves/s supports=1568612854 gpuSent=1518965436 cpuFall=49647418 packed=56
+tasks=1730 leaves=1573635266 supports=1568612854 packed=56
+exact_parity_with_solver_A=True
+all_56_survivors_exact_match=True
+complete11_checked=56 empty=56

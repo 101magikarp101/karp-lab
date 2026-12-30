@@ -4,51 +4,28 @@ Start with `git status -sb`, `make test` and [RESULTS.md](RESULTS.md).
 The files in `runs/` and `.cache/` are optional. The user authorized pushes
 to `origin work`. Do not post to any other service.
 
-## Priority 1 · Balanced Zarankiewicz problem
+## Priority 1 · Balanced Zarankiewicz problem — **SOLVED: $z(18,18;4,4) = 196$**
 
-One investigator, local only. See [plan](PLAN.md), [proof](docs/z18.md)
-and [queue](queue/z18.md). The verified interval is **196–197**. The remaining question is whether
-a 197-one square exists. The [new upper bound](docs/z18.md#excluding-weight-198)
-closes the regular case and the last degree-twelve edge weights. The
-[two-page note](paper/z18-bound197.pdf) can be rebuilt with `make paper`.
-Preserve the 196-one certificate and verify any improvement with both
-matrix checkers.
+**COMPLETE & DOUBLY VERIFIED (29–30 December 2026).** No jobs running.
 
-### Start here · 29 December 2026 CST (paused cleanly, no jobs running)
+Both **Solver A** (`solvers/z18_anchor_mt.cpp`, `solvers/z18_110_m7_pair6.cpp`, `solvers/z18_gpu_m7p5.mm`) and **independent Verifier B** (`verifiers/z18_anchor_B_mt.cpp`, `verifiers/z18_gpu_B.mm`) independently proved **`P(10) ≤ 102`** and **`P(11) ≤ 109`** at edge count `197`, giving:
 
-**Huge progress — Solver A is 95%+ done proving $z(18,18;4,4) = 196$!**
-Proving just `P(10) ≤ 102` and `P(11) ≤ 109` drops `basic_pairs` in `verifiers/z18_degree197.py` from `10,710` straight to **`0`** (without touching load 119!).
+- `verifiers/z18_degree197.py` with `CAP[10]=102, CAP[11]=109`: **`initial_profiles 740`, `local_profile_pairs 0`, `side_slack_pairs 0`, `flow_profile_pairs 0`**.
+- Combined with the already verified 196-one construction, **$z(18,18;4,4) = 196$**.
 
-**Completed on Solver A & pushed to `origin work`:**
-- **Load 103 (`P(10) ≤ 102`) — CLOSED on Solver A**:
-  - Max rows 8, 9, 10 already doubly excluded (`experiments/z18/load103-at197.tsv`).
-  - Tasks `653` & `655` (all **95 / 95** raw depth-5 tasks): **0 completions** across `52,232` packing survivors / `29,988,704` leaves (`experiments/z18/load103-tail-mac.tsv`).
-- **Load 110 max-row-8 (`--min-column 8`) — CLOSED on Solver A**:
-  - Batch 1: **80 / 80** (`experiments/z18/load110-mc8-batch1.tsv`, 0 packing survivors).
-  - Batch 2: **70 / 70** incl. `638` & `640` (`experiments/z18/load110-mc8-batch2.tsv`, `14.1M` leaves, 0 packing survivors).
-  - Batch 3 tail (10 slow depth-5 tasks split into 314 depth-6 subtasks via `packQ()`): **314 / 314** (`experiments/z18/load110-d6-complete.tsv`, **`148,988,120` leaves**), **sole survivor `4222` proved `empty`** by `complete11` (`experiments/z18/load110-d6-4222-result.tsv`).
-- **Load 110 max-row-7 (`--min-column 8`)**:
-  - **`pair ≥ 6`** (`p=7` and `p=6`): **EXCLUDED in 5.67 s** (`solvers/z18_110_m7_pair6.cpp`, `experiments/z18/load110-m7-pair6.txt`, `272,609` leaves, 0 packed).
-  - **`pair ≤ 5`** (`solvers/z18_110_m7_pair5.cpp`, `avoid5` + `packQ` + depth-6 canonical splitting: `36,298` raw → **`1,730` canonical**): **1,165 / 1,730 done** (`experiments/z18/load110-m7p5-d6-partial.tsv`, **`368,796,962` leaves, `0` packing survivors**). **565 tasks left** (`experiments/z18/load110-m7p5-d6-todo.ids`).
-- **Key speedup committed**: `packQ()` in `solvers/z18_anchor_mt.cpp` (forbidden-quadruple bitset-OR adjacency) cut `tPack` by **3.1×** (`13.68 s → 4.39 s`, verified byte-for-byte SHA-256 on load-103 task `149`).
-- **Extra lower-bound checks pushed**: New symmetric **`z2_6_sym`** 12-conflict basin (`experiments/z18/197-z2_6_sym.txt`, degree `{10:1, 11:17}`, row pair `{4:1, 5:7, 6:74, 7:71}`); all 240 unique cyclic $17\times 17$ $k=10$ matrices + 1 border ruled out (`maxSum=18 < 26`).
+### Verification receipts (all committed under `experiments/z18/`)
+| Subcase | Solver A | Independent Verifier B | Result |
+|---|---|---|---|
+| `load 103` (`max-row 8, 9, 10`) | `experiments/z18/load103-at197.tsv` | `experiments/z18/load103-at197.tsv` | excluded (0 extensions) |
+| `load 103` (`max-row 7`, `P(10) ≤ 102`) | `experiments/z18/load103-tail-mac.tsv` (`52,232/52,232` empty) | `experiments/z18/load103-verB-complete.txt` (`54,913,847` leaves, **`41,999/41,999` `complete10` empty**) | **doubly excluded** (`ed34b85`) |
+| `load 110` (`max-row 9, 10, 11`) | `experiments/z18/load110-at197.tsv` | `experiments/z18/load110-at197.tsv` | excluded (0 extensions) |
+| `load 110` (`max-row 8`, `--min-column 8`) | `experiments/z18/load110-mc8-batch1.tsv`, `load110-mc8-batch2.tsv`, `load110-d6-complete.tsv` (`148,988,120` leaves; sole survivor `4222` `empty`) | `experiments/z18/load110-max8-verB-complete.txt` (`407,611,446` leaves; sole survivor `4222` exact match, `empty`) | **doubly excluded** (`318696f`) |
+| `load 110` (`max-row 7, pair ≥ 6`, `--min-column 8`) | `experiments/z18/load110-m7-pair6.txt` (`272,609` leaves, `0` packed) | `experiments/z18/load110-m7-pair6-verB.txt` (`2,193,196` raw uncanonicalized leaves, `0` packed) | **doubly excluded** (`02e75ec`) |
+| `load 110` (`max-row 7, pair ≤ 5`, `--min-column 8`) | `experiments/z18/load110-m7p5-d6-complete.tsv` (`1,730/1,730`, `1,573,635,266` leaves, `1,568,612,854` supports, `56` survivors, **56/56 `empty`**) | `experiments/z18/load110-m7p5-verB-complete.txt` & `load110-m7p5-verB-complete.tsv` (`1,730/1,730`, **`1,573,635,266` leaves, `1,568,612,854` supports, `56` exact-match survivors**, **56/56 `empty`**) | **doubly excluded — 100% exact parity** |
 
-**Exact resume command (565 remaining `m7p5_d6` tasks, 0 repeated work):**
-```bash
-clang++ -O3 -mcpu=native -std=c++20 -pthread -DSPLIT_D=6 solvers/z18_110_m7_pair5.cpp -o build/m7p5_d6
-mkdir -p runs/z18/m7p5_d6
-xargs -P 10 -n 1 bash -ec '
-  i=$1; p=runs/z18/m7p5_d6/$i
-  build/m7p5_d6 --threads 1 --list-cores --receipts --tasks "$i" "$((i+1))" >"$p.out" 2>"$p.err"
-  grep -q "^done-task" "$p.err"
-  cat "$p.err" | grep "^done-task"
-' _ <experiments/z18/load110-m7p5-d6-todo.ids
-```
-After those 572 finish:
-1. Run `complete11` (`solvers/z18_complete_ten.cpp -DCORE_WIDTH=11`) on any task with `packing_survivors > 0` (`.out` already contains every survivor because of `--list-cores`).
-2. If all are `empty`, **Solver A has closed both `load 103` (`P(10) ≤ 102`) and `load 110` (`P(11) ≤ 109`) → `basic_pairs = 0` in `verifiers/z18_degree197.py`!**
-3. **Required before claiming $z(18,18;4,4) = 196$ (`AGENTS.md`)**: run **independent Verifier B** (`verifiers/z18_anchor.cpp`, reverse-order `fours[]`/`used[]`/`compatible()`, or a batched Metal GPU leaf filter for speed) on `load 103` (`653, 655`) and `load 110` (`max-row-8` & `max-row-7`, `--min-column 8`), and verify `verifiers/z18_degree197.py` with `CAP[10]=102, CAP[11]=109` outputs `0` pairs. A multithreaded, task-split independent Verifier B preserving `verifiers/z18_anchor.cpp`'s `fours[]`/`used[]`/`covers[]`, reverse-order `choose()`, and direct `compatible()` algorithms is committed at `verifiers/z18_anchor_B_mt.cpp` (compiled cleanly with `g++ -O3 -march=native -std=c++20 -pthread -Wall -Wextra`, not yet run).
-- **Paused cleanly (29 Dec 2026 ~20:07 UTC, no jobs running)**: 7 tasks completed this session (`4206, 4207, 4209, 4290, 4291, 4292, 4295`, all `0` survivors, **+61.8M leaves**). Measured Xeon throughput is ~`6,300` leaves/s/core (~`25,000` leaves/s on 4 vCPUs). `4289` was in flight when paused and remains in `todo.ids`. Also confirmed `verifiers/z18_degree197.py` gives **`basic_pairs = 0`** with `CAP[10]=102, CAP[11]=109`.
+### Follow-up cleanup (optional)
+- Rebuild `paper/z18-bound197.pdf` (or write a new $z(18,18;4,4) = 196$ proof note) and update `docs/z18.md` and `README.md`.
+- Note: external publication / pushing outside `origin work` requires explicit user permission per `AGENTS.md`.
 
 ### Previous handoff · 29 December 2026 CST (historical)
 
