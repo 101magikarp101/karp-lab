@@ -6,6 +6,42 @@ The user authorized pushes to `origin work` only.
 
 ## Current status · 30 December 2026
 
+### Paused 30 December CST · resume width-ten Lean certificates
+
+All my jobs stopped. Rebuild on the next host with Lean 4.24.0 and C++20.
+The compressed restart file contains 15,633 raw packing survivors from
+5,193 of 5,196 canonical depth-five tasks. Each prefix count matched its
+completed receipt. It is a checkpoint, not proof of coverage. Discard
+all local partial and overlapping depth-six/nine outputs. Re-run the three
+missing prefixes from scratch with raw depth-nine splitting as follows.
+
+```bash
+set -e
+make lean-z18 lean-z18-pack
+mkdir -p build/replay
+c++ -O3 -std=c++20 -pthread -DSPLIT_D=9 verifiers/z18_anchor_B_mt.cpp -o build/replay/b9
+gzip -dc experiments/z18/load103-lean-prefix.txt.gz >build/replay/all.rows
+for pair in "11640 444 469" "11696 469 489" "11697 469 490"; do
+  read -r id a b <<< "$pair"
+  build/replay/b9 103 7 197 --min-column 7 --threads 10 --list-cores --receipts \
+    --prefix-row 127 --prefix-row 399 --prefix-row 435 --prefix-row "$a" --prefix-row "$b" \
+    >build/replay/$id.rows 2>build/replay/$id.log
+  grep '^DONE VerifierB' build/replay/$id.log
+  cat build/replay/$id.rows >>build/replay/all.rows
+done
+python3 verifiers/z18_reduce103.py build/replay/all.rows --write
+```
+
+Expected total 41,999. For an independent full restart compile without
+`-DSPLIT_D=9` and run `103 7 197 --min-column 7 --threads 10 --list-cores --canonical --receipts`
+without prefix flags. New prefix mode was smoke tested only. For bounded
+memory split the 11640 prefix by its sixth mask (task map at depth six).
+Mirror `lean/z18/Survivors.lean` with `runTen`, width 10, eight outside
+columns, target 84 and the generated representative count. The parallel
+2,088-image pilot was interrupted. Do not assume all pass. Python relabelling
+and full enumeration coverage remain external. Check for concurrent edits
+from the separate Book Ramsey campaign before staging files.
+
 **Current priority — Lean certificates.** See [the subset proof](docs/z18.md#subset-caps).
 Run `make lean-z18` with Lean 4.24.0. The reduction now compiles and proves
 the matrix identities and deletion argument. `FiniteChecks` is still open.

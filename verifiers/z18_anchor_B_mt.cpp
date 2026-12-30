@@ -226,6 +226,8 @@ struct Worker {
 };
 
 vector<Task> tasks;
+// Optional raw subtree replay. Task indices are local to this prefix.
+vector<U> prefixRows;
 int genUsed[limit]{};
 int genCol[width]{};
 array<U, SPLIT_DEPTH> genRow{};
@@ -267,6 +269,7 @@ void gen_tasks(int n, int left, int upper, U ties, const Masks& available, bool 
         for (uint64_t bits = choices.w[wi]; bits; bits &= bits - 1) {
             U x = (wi << 6) + countr_zero(bits);
             if ((x & required) != required) continue;
+            if (n < int(prefixRows.size()) && x != prefixRows[n]) continue;
             if (n > 0 && d == upper && x < genRow[n - 1]) continue;
             if (d == 7 && pair7Max < 7) {
                 bool bad = false;
@@ -296,7 +299,13 @@ int main(int argc, char** argv) {
     vector<string_view> pos;
     for (int i = 1; i < argc; ++i) {
         string_view a = argv[i];
-        if (a == "--list-cores") listCores = true;
+        if (a == "--prefix-row") {
+            if (++i >= argc || prefixRows.size() >= SPLIT_DEPTH) return 2;
+            auto x = stoul(argv[i]);
+            if (x >= limit) return 2;
+            prefixRows.push_back(U(x));
+        }
+        else if (a == "--list-cores") listCores = true;
         else if (a == "--canonical") doCanon = true;
         else if (a == "--task-map") taskMap = true;
         else if (a == "--receipts") receipts = true;
@@ -332,6 +341,15 @@ int main(int argc, char** argv) {
     }
 
     gen_tasks(0, target, width, limit - 2, Masks{}.set(), false);
+    if (!prefixRows.empty()) {
+        if (doCanon || tasks.empty()) {
+            cerr << "prefix replay requires a nonempty raw subtree without --canonical\n";
+            return 2;
+        }
+        cerr << "prefix";
+        for (auto x : prefixRows) cerr << ' ' << x;
+        cerr << endl;
+    }
     if (taskMap) {
         for (size_t i = 0; i < tasks.size(); ++i) {
             if (doCanon && !is_canonical(tasks[i].rows)) continue;
