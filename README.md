@@ -1,53 +1,41 @@
-# Karp Lab · finite optimization
+# Karp Lab · Finite Optimization
 
-The modular Sidon–Ramsey number $M(k)$ is the first positive order at
-which a cyclic group cannot be partitioned into at most $k$ Sidon sets.
+Verified exact values established in this repository:
 
-- **$M(15) = 181$.** The [two-page draft](paper/cyclic15.pdf) explains
-  the proof. We supply [the colourings](records/cyclic15.tsv) and
-  [two independent searches at 181](docs/obstruction.md). Lean also
-  checks the [full theorem](lean/Bound181.lean).
-- **$M(16) = 209$.** The [certificates](records/cyclic16.tsv) cover every
-  order from 181 through 208 (extending the earlier orders through 180).
-  Two independent exhaustive searches at
-  [209](docs/obstruction.md#fourteen-marks-at-207-and-209) rule out a
-  14-mark Sidon set, and Lean checks the [full theorem](lean/Bound209.lean).
-  The [two-page draft](paper/cyclic16.pdf) summarises the proof.
+| Problem | Exact value | Proof PDF | Verification |
+|---|---|---|---|
+| Modular Sidon–Ramsey $M(15)$ | **$181$** | [cyclic15.pdf](paper/cyclic15.pdf) | [Certificates](records/cyclic15.tsv), [two searches at 181](docs/obstruction.md), [Lean theorem](lean/Bound181.lean) |
+| Modular Sidon–Ramsey $M(16)$ | **$209$** | [cyclic16.pdf](paper/cyclic16.pdf) | [Certificates](records/cyclic16.tsv), [two searches at 209](docs/obstruction.md#fourteen-marks-at-207-and-209), [Lean theorem](lean/Bound209.lean) |
+| Balanced Zarankiewicz $z(18,18;4,4)$ | **$196$** | [z18-eq196.pdf](paper/z18-eq196.pdf) | [196-one matrix](problems/benchmarks/z18_4_196.txt), [weight-198 exclusion](paper/z18-bound197.pdf), [doubly-verified receipts](experiments/z18/) |
 
-## Reproduce the results
+## Quick reproduction
 
-For order-207 experiments, `make library207` restores the 493 affine
-bases in the original search order. To regenerate independently of
-the stored rows see [the restart guide](NEXT_STEPS.md#restart-from-a-clean-checkout).
-
-Use GNU C++20 and Python 3.12 from the repository root. Lean is optional.
+Use GNU/Apple C++20 and Python 3.12 from the repository root. Lean 4.24.0 and `pdflatex` are optional.
 
 | Command | What it checks |
 |---|---|
-| `make test` | Published benchmarks and regression tests |
-| `make verify15` | All orders through 180 and the minimum-third search at 181 |
-| `make crosscheck181` | A second enumeration by circular distances at 181 |
+| `make test` | Published benchmarks and unit/regression tests |
+| `make verify15` | Cyclic colourings through 180 and minimum-third exclusion at 181 |
+| `make crosscheck181` | Independent circular-distance exclusion at 181 |
+| `make verify16` | All saved 16-colour certificates through order 208 |
+| `make crosscheck209` | Circular-distance exclusion of 14 marks at 209 (`crosscheck207` at 207) |
 | `make crosschecklibrary207` | Independent enumeration of all 493 affine classes at 207 |
-| `make verify16` | Every saved sixteen-colour certificate through order 208 |
-| `make crosscheck209` | Circular-distance exclusion of 14 marks at 209 (and `crosscheck207` at 207) |
-| `make lean` | All positive colourings through 208 and the counting argument in Lean 4.24.0 |
-| `make lean-search` | Search completeness, affine symmetry reduction and small controls |
-| `make lean181` | All four finite cases and the full proof of $M(15)=181$ |
-| `make lean209` | All four finite cases at 209 and the full proof of $M(16)=209$ |
+| `make lean` / `make lean-search` | Counting arguments, search completeness, and symmetry checks in Lean |
+| `make lean181` / `make lean209` | Full Lean proofs of $M(15)=181$ and $M(16)=209$ |
+| `make paper` | Rebuild all PDFs in `paper/` |
 
-The [Lean notes](lean/README.md) explain the proof and its reliance on
-the Lean compiler for finite evaluation. The positive certificates can
-be checked without the solvers.
+For $z(18,18;4,4)=196$, see [z18-eq196.pdf](paper/z18-eq196.pdf) and [RESULTS.md](RESULTS.md#balanced-zarankiewicz-z181844--196--30-december-2026) for the degree-profile closure (`verifiers/z18_degree197.py` with `CAP[10]=102, CAP[11]=109` → `0` pairs) and exact receipts under `experiments/z18/`.
 
-## Active search
+## Repository map
 
-**196 ≤ z(18,18;4,4) ≤ 197.** [Proof and reproduction](docs/z18.md#excluding-weight-198) · [Earlier paper](paper/z18.pdf) · [Research log](queue/z18.md)
+- **[RESULTS.md](RESULTS.md)** — Headline results, provenance, and verification commands.
+- **[NEXT_STEPS.md](NEXT_STEPS.md)** — Current status and reproduction notes (all active campaigns complete).
+- **[JOURNAL.md](JOURNAL.md)** — Full chronological research log.
+- **[paper/](paper/)** — LaTeX sources and compiled proof PDFs.
+- **[docs/](docs/)** — Detailed mathematical notes (`z18.md`, `obstruction.md`, `cyclic16.md`).
+- **[solvers/](solvers/) & [verifiers/](verifiers/)** — Primary solvers and independent verifiers.
+- **[experiments/](experiments/) & [records/](records/)** — Minimal certificates and verification receipts.
+- **[lean/](lean/)** — Lean 4.24.0 formalizations ([lean/README.md](lean/README.md)).
+- **[RESEARCH.md](RESEARCH.md)**, **[research/SOURCES.md](research/SOURCES.md)**, **[AGENTS.md](AGENTS.md)** — Candidate backlog, source audit, and research conventions.
 
-## Research notes
-
-- [Results and provenance](RESULTS.md)
-- [Research journal](JOURNAL.md) and [restart guide](NEXT_STEPS.md)
-- [Twenty candidates and ranked research plan](RESEARCH.md)
-- [Source audit](research/SOURCES.md) and [working conventions](AGENTS.md)
-
-Research in progress. No leaderboard or paper submissions.
+Local research only. No external leaderboard or paper submissions.

@@ -1,8 +1,16 @@
 # Results and provenance
 
+## Summary of solved problems
+
+| Problem | Exact value | Proof PDF | Key certificates / receipts |
+|---|---|---|---|
+| $M(15)$ (modular Sidon–Ramsey) | **$181$** | [cyclic15.pdf](paper/cyclic15.pdf) | [cyclic15.tsv](records/cyclic15.tsv), [Bound181.lean](lean/Bound181.lean) |
+| $M(16)$ (modular Sidon–Ramsey) | **$209$** | [cyclic16.pdf](paper/cyclic16.pdf) | [cyclic16.tsv](records/cyclic16.tsv), [Bound209.lean](lean/Bound209.lean) |
+| $z(18,18;4,4)$ (balanced Zarankiewicz) | **$196$** | [z18-eq196.pdf](paper/z18-eq196.pdf) | [z18_4_196.txt](problems/benchmarks/z18_4_196.txt), [experiments/z18/](experiments/z18/) |
+
 ## Balanced Zarankiewicz $z(18,18;4,4) = 196$ · 30 December 2026
 
-**$z(18,18;4,4) = 196$** (doubly verified by two independent engines).
+**$z(18,18;4,4) = 196$** (doubly verified by two independent engines). See the self-contained proof in [paper/z18-eq196.pdf](paper/z18-eq196.pdf) (preceded by [paper/z18-bound197.pdf](paper/z18-bound197.pdf) for the weight-198 exclusion).
 
 Combining the verified 196-one construction with the exclusion of weight 197:
 

@@ -1,0 +1,214 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\repo}{https://github.com/101magikarp101/karp-lab/blob/work}
+\begin{document}
+{\large\textsc{Karp Lab}\hfill\small 30 December 2026}
+
+\vspace{5pt}
+{\LARGE\bfseries Exact value of the balanced Zarankiewicz number \(z(18,18;4,4)\)}
+
+\vspace{4pt}
+\textbf{Theorem.} Every \(18\times18\) binary matrix without an all-one
+\(4\times4\) submatrix contains at most \(196\) ones. Together with the
+checked \(196\)-one construction of Muhammad Dawood,
+\[
+z(18,18;4,4) = 196.
+\]
+
+\section*{1. Proof strategy}
+View an \(18\times18\) binary matrix \(A\) as a bipartite graph between
+\(18\) row vertices and \(18\) column vertices, and assume \(A\) contains
+no \(K_{4,4}\). For a vertex \(v\) of degree \(d\), define its
+\emph{neighbourhood load}
+\[
+P(v) = \sum_{u\sim v} (\deg u - 1),
+\]
+which equals the number of ones in the \(17\times d\) submatrix
+(the \emph{core}) formed by the \(d\) neighbours of \(v\) and the
+\(17\) vertices on \(v\)'s side other than \(v\). Because \(A\) is
+\(K_{4,4}\)-free, the core contains no all-one \(4\times 3\) submatrix
+(three columns in the core together with \(v\) would form a \(K_{4,4}\)).
+Write \(P(d)\) for the maximum attainable load of any vertex of degree \(d\).
+
+The preceding note \href{\repo/paper/z18-bound197.pdf}{\texttt{z18-bound197.pdf}}
+already proves \(z(18,18;4,4)\le 197\) by ruling out weight \(198\).
+To rule out weight \(197\), we strengthen only two load caps:
+\[
+P(10) \le 102 \qquad\text{and}\qquad P(11) \le 109.
+\]
+Once both inequalities hold, the degree-profile checker
+\href{\repo/verifiers/z18_degree197.py}{\texttt{verifiers/z18\_degree197.py}}
+with \texttt{CAP[10]=102} and \texttt{CAP[11]=109} eliminates every
+possible pair of row and column degree sequences at weight \(197\)
+(without revisiting load \(119\) at degree \(12\)):
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Filter stage (\texttt{CAP[10]=102, CAP[11]=109}) & Surviving count\\
+\midrule
+Initial single-side degree profiles & 740\\
+Local profile pairs & \textbf{0}\\
+Side-slack profile pairs & \textbf{0}\\
+Class-flow profile pairs & \textbf{0}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Since no pair of row and column degree profiles survives even the local
+cap filter, no \(K_{4,4}\)-free \(18\times18\) binary matrix of weight
+\(197\) can exist.
+
+\section*{2. Excluding load 103 at degree 10 (\(P(10)\le 102\))}
+A hypothetical \(197\)-one matrix containing a vertex \(v\) of degree
+\(10\) and load \(103\) yields a \(17\times10\) core of weight \(103\)
+that avoids an all-one \(4\times 3\) submatrix. The remaining
+\(18-10=8\) columns outside the core contribute
+\[
+197 - 10 - 103 = 84
+\]
+ones across the \(17\) rows, i.e., total positive excess \(84-8\cdot 10 = 4\)
+above \(10\) ones per outside column. Equivalently, a core extends to a
+\(197\)-one square only if \(8\) compatible subsets of size at least
+\(10\) (each avoiding a \(K_{4,4}\) with every core column and with every
+other chosen outside column) reach total excess at least \(4\).
+
+Rows of maximum size \(8, 9,\) and \(10\) were already doubly excluded
+(\href{\repo/experiments/z18/load103-at197.tsv}{\texttt{load103-at197.tsv}}).
+At maximum row size \(7\), both independent engines enumerated the full
+depth-5 canonical core space, collected every packing survivor whose
+outside-column subsets achieve excess at least \(4\) in \(8\) slots, and
+verified with \texttt{complete10} that none extends to a full \(197\)-one
+matrix:
+\begin{itemize}
+\item \textbf{Solver A} (\texttt{solvers/z18\_anchor\_mt.cpp}):
+  all 95/95 depth-5 tail subtasks of tasks 653 and 655 closed
+  (\(29{,}988{,}704\) leaves, \(52{,}232/52{,}232\) packing survivors
+  returned \texttt{empty},
+  \href{\repo/experiments/z18/load103-tail-mac.tsv}{\texttt{load103-tail-mac.tsv}}).
+\item \textbf{Independent Verifier B} (\texttt{verifiers/z18\_anchor\_B\_mt.cpp}):
+  \(54{,}913{,}847\) leaves, \(53{,}611{,}621\) supports,
+  \(41{,}999/41{,}999\) packing survivors returned \texttt{empty} under
+  \texttt{complete10}
+  (\href{\repo/experiments/z18/load103-verB-complete.txt}{\texttt{load103-verB-complete.txt}}).
+\end{itemize}
+Hence \(P(10)\le 102\) is doubly verified.
+
+\section*{3. Forcing minimum column sum 8 at load 110}
+Suppose a \(197\)-one matrix contains a vertex \(v\) of degree \(11\)
+and load \(110\), forming a \(17\times11\) core of weight \(110\).
+Each column \(u\) of the core corresponds to a neighbour of \(v\) whose
+degree in the full matrix is \(\deg u = 1 + c_u\), where \(c_u\) is the
+column sum inside the core. Deleting \(u\) leaves a \(10\)-element subset
+of \(N(v)\) whose neighbourhood load is \(110 - (\deg u - 1) = 110 - c_u\).
+By the already proved bound \(P(10)\le 102\),
+\[
+110 - c_u \le 102 \implies c_u \ge 8
+\]
+for every column \(u\) of the core. This forces the exact constraint
+\texttt{--min-column 8} in all load-\(110\) searches.
+
+The remaining \(18-11=7\) outside columns contribute
+\(197-11-110 = 76\) ones, so a valid extension requires packing \(7\)
+compatible outside columns of size at least \(10\) with total excess
+at least \(76 - 7\cdot 10 = 6\).
+
+\section*{4. Excluding load 110 at degree 11 (\(P(11)\le 109\))}
+Rows of maximum size \(9, 10,\) and \(11\) were already doubly excluded
+(\href{\repo/experiments/z18/load110-at197.tsv}{\texttt{load110-at197.tsv}}).
+At maximum row size \(7\), the deficit from \(17\cdot 7 = 119\) is \(9\).
+Because every core row has size at least \(4\), each row contributes at
+most \(3\) to the deficit, forcing at least \(17-9=8\) rows of size \(7\).
+Thus depth-6 canonical splitting with six leading size-7 rows is sound.
+We split maximum row size \(7\) into two disjoint cases by the maximum
+overlap \(p\) between any two size-7 rows: \(p\ge 6\) and \(p\le 5\).
+
+\begin{center}
+\begin{tabular}{@{}llrrl@{}}
+\toprule
+Load-110 subcase (\texttt{minCol=8}) & Engine & Leaves & Survivors & Status\\
+\midrule
+Max row 8 & Solver A & \(14.1\text{M}+148{,}988{,}120\) & 1 (\texttt{4222}) & \texttt{empty}\\
+Max row 8 & Verifier B & \(407{,}611{,}446\) & 1 (\texttt{4222}) & exact match, \texttt{empty}\\
+\addlinespace[2pt]
+Max row 7, \(p\ge 6\) & Solver A & \(272{,}609\) & 0 & excluded\\
+Max row 7, \(p\ge 6\) & Verifier B & \(2{,}193{,}196\) (raw) & 0 & excluded\\
+\addlinespace[2pt]
+Max row 7, \(p\le 5\) & Solver A & \(1{,}573{,}635{,}266\) & 56 & 56/56 \texttt{empty}\\
+Max row 7, \(p\le 5\) & Verifier B & \(1{,}573{,}635{,}266\) & 56 & exact parity, 56/56 \texttt{empty}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In the decisive \(1{,}730\)-task canonical depth-6 case
+(\(p\le 5\)), Solver A and independent Verifier B agreed identically on
+every single count across the entire search space:
+\begin{itemize}
+\item Canonical depth-6 tasks: \(1{,}730\) vs.\ \(1{,}730\).
+\item Leaves visited: \(1{,}573{,}635{,}266\) vs.\ \(1{,}573{,}635{,}266\).
+\item Outside-column supports: \(1{,}568{,}612{,}854\) vs.\ \(1{,}568{,}612{,}854\).
+\item Packing survivors: \(56\) vs.\ \(56\) (core-for-core identical).
+\item Completion check (\texttt{complete11}): all \(56/56\) return \texttt{empty}.
+\end{itemize}
+For maximum row size \(8\), both engines emitted the exact same sole
+packing survivor \texttt{4222}
+(\texttt{(255, 459, 726, 748, 799, 871, 945, 1334, 1401, 1422, 1477, 1581, 1619, 1722, 1884, 1929, 2018)}),
+proved \texttt{empty} by both \texttt{complete11} and an independent
+Python check.
+
+\section*{5. Independence of Solver A and Verifier B}
+To eliminate single-implementation errors, every upper-bound case was
+checked by two distinct codebases:
+\begin{itemize}
+\item \textbf{Solver A}
+  (\texttt{solvers/z18\_anchor\_mt.cpp},
+   \texttt{solvers/z18\_110\_m7\_pair6.cpp},
+   \texttt{solvers/z18\_gpu\_m7p5.mm}):
+  row pruning via precomputed \texttt{avoid4}/\texttt{avoid5\_7} bitset
+  pools, prefix-triple tables for outside-column generation, and
+  forbidden-quadruple bitset-OR packing (\texttt{packQ()}).
+\item \textbf{Independent Verifier B}
+  (\texttt{verifiers/z18\_anchor\_B\_mt.cpp},
+   \texttt{verifiers/z18\_gpu\_B.mm}):
+  row pruning via \texttt{fours[]}/\texttt{used[]}/\texttt{covers[]}
+  reference counts, reverse-order \texttt{choose()} enumeration, and
+  direct four-row intersection checks (\texttt{compatible()}).
+\end{itemize}
+For load \(110\), both engines optionally offloaded exact packing
+checks with at most \(256\) outside-column options to a batched Metal
+GPU kernel (\texttt{solvers/z18\_gpu\_pack.metal}, \texttt{packCores11}).
+Every GPU hit, overflow, or leaf with more than \(256\) options was
+re-verified on the CPU using each engine's own independent packing
+routine (and in Verifier B, direct \texttt{compatible()}).
+
+\section*{6. Reproducibility and certificates}
+All minimal certificates and task-level receipts are version-controlled
+under \href{\repo/experiments/z18}{\texttt{experiments/z18/}}:
+\begin{itemize}
+\item Lower bound (\(196\) ones):
+  \href{\repo/problems/benchmarks/z18_4_196.txt}{\texttt{problems/benchmarks/z18\_4\_196.txt}}.
+\item Degree-profile closure:
+  \href{\repo/verifiers/z18_degree197.py}{\texttt{verifiers/z18\_degree197.py}}
+  with \texttt{CAP[10]=102, CAP[11]=109}.
+\item Load \(103\):
+  \texttt{load103-at197.tsv},
+  \texttt{load103-tail-mac.tsv},
+  \texttt{load103-verB-complete.txt}.
+\item Load \(110\):
+  \texttt{load110-at197.tsv},
+  \texttt{load110-d6-complete.tsv},
+  \texttt{load110-d6-4222-core.txt},
+  \texttt{load110-d6-4222-result.tsv},
+  \texttt{load110-max8-verB-complete.txt},
+  \texttt{load110-m7-pair6.txt},
+  \texttt{load110-m7-pair6-verB.txt},
+  \texttt{load110-m7p5-d6-complete.tsv},
+  \texttt{load110-m7p5-d6-survivors.txt},
+  \texttt{load110-m7p5-d6-survivors-result.tsv},
+  \texttt{load110-m7p5-verB-complete.tsv},
+  \texttt{load110-m7p5-verB-complete.txt}.
+\end{itemize}
+Build and run \texttt{make paper} to regenerate this PDF.
+\end{document}
