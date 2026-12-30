@@ -213,14 +213,9 @@ def noExcessHigh (two : Array UInt32) : Nat → Nat → Array UInt32 → Bool
       let ex := (pop32 m).toNat - 10
       if ex ≥ needExc then false
       else
-        let next := Id.run do
-          let mut out : Array UInt32 := Array.mkEmpty (high.size - i)
-          for j in [i:high.size] do
-            let n := high.getD j 0
-            let both := m &&& n
-            if two.all fun t => thin32 (both &&& t) then
-              out := out.push n
-          return out
+        let next := (high.extract i high.size).filter fun n =>
+          let both := m &&& n
+          two.all fun t => thin32 (both &&& t)
         noExcessHigh two rem (needExc - ex) next
 
 def leafReject10 (outNeed : Nat) (revRows : List UInt32) : Bool :=
@@ -230,72 +225,44 @@ def leafReject10 (outNeed : Nat) (revRows : List UInt32) : Bool :=
   let high := collectRows10 rowsArr 11 0 17 0 0 0 0 0 0 0 0 h1
   if high.isEmpty then true
   else
-    let cols : Array UInt32 := (List.range 10).toArray.map fun j =>
-      revRows.foldl (fun acc r => (acc <<< 1) ||| ((r >>> j.toUInt32) &&& 1)) 1
-    let pairsArr : Array UInt32 := Id.run do
-      let mut ps : Array UInt32 := Array.mkEmpty 45
-      for a in [:10] do
-        let ca := cols.getD a 0
-        for b in [a+1:10] do
-          let cab := ca &&& cols.getD b 0
-          if !thin32 cab then ps := ps.push cab
-      return ps
-    if noExcessHigh pairsArr 8 (outNeed - 80) high then true
+    let rowsNat := rowsArr.toList.map UInt32.toNat
+    let r := Pack.rules rowsNat 10
+    let two := Pack.fastList r.two
+    if noExcessHigh two 8 (outNeed - 80) high then true
     else
-      -- Fast BB-collected `all` (size ≥ 10) instead of scanning 109,500 masks!
       let a1 := collectRows10 rowsArr 9 ((1 : UInt32) <<< 17) 17 0 0 (~~~(0 : UInt64)) 0 0 all56 0 0 #[]
       let all := collectRows10 rowsArr 10 0 17 0 0 0 0 0 0 0 0 a1
-      let rowsNat := rowsArr.toList.map UInt32.toNat
-      let r := Pack.rules rowsNat 10
       let three := Pack.fastList r.three
-      let two := Pack.fastList r.two
       Pack.reject32 three two all 8 outNeed high []
 
-def isCanon4 (r0 r1 r2 r3 : UInt32) : Bool := Id.run do
-  let rs : Array UInt32 := #[r0, r1, r2, r3]
-  let ps : Array UInt32 := #[pop32 r0, pop32 r1, pop32 r2, pop32 r3]
-  let perms : Array (Array Nat) := #[
-    #[0,1,3,2], #[0,2,1,3], #[0,2,3,1], #[0,3,1,2], #[0,3,2,1],
-    #[1,0,2,3], #[1,0,3,2], #[1,2,0,3], #[1,2,3,0], #[1,3,0,2], #[1,3,2,0],
-    #[2,0,1,3], #[2,0,3,1], #[2,1,0,3], #[2,1,3,0], #[2,3,0,1], #[2,3,1,0],
-    #[3,0,1,2], #[3,0,2,1], #[3,1,0,2], #[3,1,2,0], #[3,2,0,1], #[3,2,1,0]
-  ]
-  for perm in perms do
-    let p0 := perm.getD 0 0; let p1 := perm.getD 1 0
-    let p2 := perm.getD 2 0; let p3 := perm.getD 3 0
-    if ps.getD p0 0 != ps.getD 0 0 || ps.getD p1 0 != ps.getD 1 0 ||
-       ps.getD p2 0 != ps.getD 2 0 || ps.getD p3 0 != ps.getD 3 0 then continue
-    let a0 := rs.getD p0 0; let a1 := rs.getD p1 0
-    let a2 := rs.getD p2 0; let a3 := rs.getD p3 0
-    let mut cols : Array UInt32 := Array.mkEmpty 10
-    for j in [:10] do
-      let ju := j.toUInt32
-      let h := (((a0 >>> ju) &&& 1) <<< 3) ||| (((a1 >>> ju) &&& 1) <<< 2) |||
-               (((a2 >>> ju) &&& 1) <<< 1) ||| ((a3 >>> ju) &&& 1)
-      cols := cols.push h
-    for i in [1:10] do
-      let v := cols.getD i 0
-      let mut t := i
-      while t > 0 && cols.getD (t - 1) 0 < v do
-        cols := cols.set! t (cols.getD (t - 1) 0)
-        t := t - 1
-      cols := cols.set! t v
-    let mut b0 : UInt32 := 0; let mut b1 : UInt32 := 0
-    let mut b2 : UInt32 := 0; let mut b3 : UInt32 := 0
-    for j in [:10] do
-      let c := cols.getD j 0
-      let bit := (1 : UInt32) <<< j.toUInt32
-      if (c &&& 8) != 0 then b0 := b0 ||| bit
-      if (c &&& 4) != 0 then b1 := b1 ||| bit
-      if (c &&& 2) != 0 then b2 := b2 ||| bit
-      if (c &&& 1) != 0 then b3 := b3 ||| bit
-    if b0 < r0 then return false
-    if b0 == r0 then
-      if b1 < r1 then return false
-      if b1 == r1 then
-        if b2 < r2 then return false
-        if b2 == r2 && b3 < r3 then return false
-  return true
+def perms4 : List (Nat × Nat × Nat × Nat) := [
+  (0,1,3,2), (0,2,1,3), (0,2,3,1), (0,3,1,2), (0,3,2,1),
+  (1,0,2,3), (1,0,3,2), (1,2,0,3), (1,2,3,0), (1,3,0,2), (1,3,2,0),
+  (2,0,1,3), (2,0,3,1), (2,1,0,3), (2,1,3,0), (2,3,0,1), (2,3,1,0),
+  (3,0,1,2), (3,0,2,1), (3,1,0,2), (3,1,2,0), (3,2,0,1), (3,2,1,0)
+]
+
+def colHist4 (a0 a1 a2 a3 : UInt32) (j : Nat) : UInt32 :=
+  let ju := j.toUInt32
+  (((a0 >>> ju) &&& 1) <<< 3) ||| (((a1 >>> ju) &&& 1) <<< 2) |||
+  (((a2 >>> ju) &&& 1) <<< 1) ||| ((a3 >>> ju) &&& 1)
+
+def rowFromCols (cols : List UInt32) (bitMask : UInt32) : UInt32 :=
+  (cols.foldr (fun c acc => (acc <<< 1) ||| (if (c &&& bitMask) != 0 then 1 else 0)) 0)
+
+def isCanon4 (r0 r1 r2 r3 : UInt32) : Bool :=
+  let getR : Nat → UInt32 | 0 => r0 | 1 => r1 | 2 => r2 | _ => r3
+  let p0 := pop32 r0; let p1 := pop32 r1; let p2 := pop32 r2; let p3 := pop32 r3
+  perms4.all fun (i0, i1, i2, i3) =>
+    let a0 := getR i0; let a1 := getR i1; let a2 := getR i2; let a3 := getR i3
+    if pop32 a0 != p0 || pop32 a1 != p1 || pop32 a2 != p2 || pop32 a3 != p3 then true
+    else
+      let cols := ((List.range 10).map (colHist4 a0 a1 a2 a3)).mergeSort (fun x y => x ≥ y)
+      let b0 := rowFromCols cols 8
+      let b1 := rowFromCols cols 4
+      let b2 := rowFromCols cols 2
+      let b3 := rowFromCols cols 1
+      !(b0 < r0 || (b0 == r0 && (b1 < r1 || (b1 == r1 && (b2 < r2 || (b2 == r2 && b3 < r3))))))
 
 /-- Tail-recursive pool update (zero ForInStep/Prod allocations!). -/
 def updateBucket (pool : Array Word4) (base : Nat) (v upper : Nat) : Array Word4 :=
@@ -366,8 +333,12 @@ decreasing_by
     | 0 => true
     | h' + 1 => allDownRange h' lo f
 
-/-- Pure tail-recursive, `@[specialize]`-inlined bitset-pool DFS for width 10. -/
-def dfsPool10 (outNeed floorRow : Nat) :
+@[inline] def hash4 (r0 r1 r2 r3 : UInt32) : Nat :=
+  r0.toNat + 31 * r1.toNat + 997 * r2.toNat + 31337 * r3.toNat
+
+/-- Pure tail-recursive, `@[specialize]`-inlined bitset-pool DFS for width 10.
+Hash-sharded at depth 4 (`rem == 12`) for zero-duplication soundness and balanced 10-core scaling! -/
+def dfsPool10 (outNeed floorRow shardIdx numShards : Nat) :
     Nat → UInt32 → Nat → Nat → UInt32 → UInt64 → UInt32 → Array Word4 → List UInt32 → Bool
   | 0, left, _, _, _, _, defSum, _, prev =>
     if left != 0 || defSum != 0 then true
@@ -376,13 +347,15 @@ def dfsPool10 (outNeed floorRow : Nat) :
     let remU := (rem + 1).toUInt32
     if defSum > left || left.toNat < floorRow * (rem + 1) then true
     else
-      let canonOk :=
+      let passDepth4 :=
         if rem == 12 then
           match prev with
-          | [r3, r2, r1, r0] => isCanon4 r0 r1 r2 r3
+          | [r3, r2, r1, r0] =>
+            (numShards ≤ 1 || hash4 r0 r1 r2 r3 % numShards == shardIdx) &&
+            isCanon4 r0 r1 r2 r3
           | _ => true
         else true
-      if !canonOk then true
+      if !passDepth4 then true
       else
         let forced := checkCols10Fast remU colRem
         if forced == (0xffffffff : UInt32) then true
@@ -416,68 +389,14 @@ def dfsPool10 (outNeed floorRow : Nat) :
                 let nleft := left - d.toUInt32
                 let nupper := if rem == 0 then 0 else min d (nleft.toNat - floorRow * (rem - 1))
                 let npool := if rem == 0 then pool else updatePool pool prev m floorRow nupper
-                dfsPool10 outNeed floorRow rem nleft d kIdx nt ncr ndef npool (m :: prev)
+                dfsPool10 outNeed floorRow shardIdx numShards rem nleft d kIdx nt ncr ndef npool (m :: prev)
 
-/-- Run width-10 bitset-pool verification for shard `shardIdx` of `numShards` (split at depth 4). -/
+/-- Run width-10 bitset-pool verification for shard `shardIdx` of `numShards` (hash-sharded at depth 4). -/
 def check10Shard (target maxPop minCol floorRow totalW shardIdx numShards : Nat) : Bool :=
   let outNeed := totalW - 10 - target
   let ties0 : UInt32 := 511
   let cr0 := initColRem10 minCol
   let def0 : UInt32 := (10 * minCol).toUInt32
-  if numShards ≤ 1 then
-    dfsPool10 outNeed floorRow 17 target.toUInt32 (min 10 maxPop) 0 ties0 cr0 def0 fullPool10 []
-  else
-    let rec collect4 : Nat → UInt32 → Nat → Nat → UInt32 → UInt64 → UInt32 → Array Word4 → List UInt32 →
-        Array (UInt32 × Nat × Nat × UInt32 × UInt64 × UInt32 × Array Word4 × List UInt32) →
-        Array (UInt32 × Nat × Nat × UInt32 × UInt64 × UInt32 × Array Word4 × List UInt32)
-      | 0, left, hiPop, startIdx, ties, colRem, defSum, pool, prev, acc =>
-        let ok := match prev with
-          | [r3, r2, r1, r0] => isCanon4 r0 r1 r2 r3
-          | _ => true
-        if ok then acc.push (left, hiPop, startIdx, ties, colRem, defSum, pool, prev) else acc
-      | s + 1, left, hiPop, startIdx, ties, colRem, defSum, pool, prev, acc =>
-        let rem := 13 + s
-        if defSum > left || left.toNat < floorRow * (rem + 1) then acc
-        else Id.run do
-          let mut out := acc
-          let low := (left.toNat + rem) / (rem + 1)
-          let high := min hiPop (left.toNat - floorRow * rem)
-          if high < low then return out
-          let canonBase := ties.toNat * 11
-          let mut d := high
-          while true do
-            let begin := if d == hiPop then startIdx else 0
-            let startW := begin >>> 6
-            let bk := bks10.getD d #[]
-            let w4 := Word4.and (pool.getD d ⟨0,0,0,0⟩) (canonTable.getD (canonBase + d) ⟨0,0,0,0⟩)
-            for w in [startW:4] do
-              let mut bits := w4.getWord w
-              if w == startW then bits := bits &&& ((~~~(0 : UInt64)) <<< (begin &&& 63).toUInt64)
-              while bits != 0 do
-                let b := ctz64 bits
-                bits := bits &&& (bits - 1)
-                let kIdx := (w <<< 6) + b
-                let m := bk.getD kIdx 0
-                let nt := nextTies ties m
-                let nz := (colRem ||| (colRem >>> 1) ||| (colRem >>> 2) ||| (colRem >>> 3)) &&& (0x1111111111111111 : UInt64)
-                let dec := nz &&& nib10.getD m.toNat 0
-                let ncr := colRem - dec
-                let ndef := defSum - pop64 dec
-                let nleft := left - d.toUInt32
-                let nupper := min d (nleft.toNat - floorRow * (rem - 1))
-                let npool := updatePool pool prev m floorRow nupper
-                out := collect4 s nleft d kIdx nt ncr ndef npool (m :: prev) out
-            if d == low then break
-            d := d - 1
-          return out
-    let tasks := collect4 4 target.toUInt32 (min 10 maxPop) 0 ties0 cr0 def0 fullPool10 [] #[]
-    Id.run do
-      for idx in [:tasks.size] do
-        if idx % numShards == shardIdx then
-          let (left, hiPop, startIdx, ties, colRem, defSum, pool, prev) :=
-            tasks.getD idx (0,0,0,0,0,0,#[],[])
-          if !dfsPool10 outNeed floorRow 13 left hiPop startIdx ties colRem defSum pool prev then
-            return false
-      return true
+  dfsPool10 outNeed floorRow shardIdx numShards 17 target.toUInt32 (min 10 maxPop) 0 ties0 cr0 def0 fullPool10 []
 
 end Z18Eq196.Fast10

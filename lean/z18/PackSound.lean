@@ -6,20 +6,20 @@ def Admissible (r : Rules) (xs : List Nat) : Prop :=
   (∀ m ∈ xs, m < 262144 ∧ ∀ t ∈ r.three, size (m &&& t) ≤ 3) ∧
   xs.Pairwise (fun m n => ∀ t ∈ r.two, size (m &&& n &&& t) ≤ 3)
 
-private theorem pop32_eq (x : Nat) (hx : x < 262144) :
+theorem pop32_eq (x : Nat) (hx : x < 262144) :
     (pop32 x.toUInt32).toNat = size x := by
   have tab : (List.range 262144).all (fun i => (pop32 i.toUInt32).toNat == size i) = true := by
     native_decide
   exact beq_iff_eq.mp (List.all_eq_true.mp tab x (List.mem_range.mpr hx))
 
-private theorem thin32_correct (x : Nat) (hx : x < 262144) (h : size x ≤ 3) :
+theorem thin32_correct (x : Nat) (hx : x < 262144) (h : size x ≤ 3) :
     thin32 x.toUInt32 = true := by
   have tab : (List.range 262144).all (fun i => thin32 i.toUInt32 == decide (size i ≤ 3)) = true := by
     native_decide
   have t := List.all_eq_true.mp tab x (List.mem_range.mpr hx)
   simpa [h] using t
 
-private theorem fastList_sub (xs : List Nat) (u : UInt32) (hu : u ∈ (fastList xs).toList) :
+theorem fastList_sub (xs : List Nat) (u : UInt32) (hu : u ∈ (fastList xs).toList) :
     ∃ t ∈ xs, t.toUInt32 = u := by
   unfold fastList at hu
   simp only [List.mem_append, List.mem_filter, List.mem_map] at hu
@@ -152,7 +152,10 @@ private theorem permWeight {xs ys : List Nat} (p : xs.Perm ys) :
   | swap => simp only [List.map_cons, List.sum_cons]; omega
   | trans _ _ h1 h2 => exact h1.trans h2
 
-theorem unordered {r : Rules} {n need : Nat} (pass : check r n need = true)
+theorem unorderedWithPools {r : Rules} {n need : Nat} {all high : Array UInt32}
+    (ha : ∀ m : Nat, m < 262144 → (∀ t ∈ r.three, size (m &&& t) ≤ 3) → 10 ≤ size m → m.toUInt32 ∈ all.toList)
+    (hh : ∀ m : Nat, m < 262144 → (∀ t ∈ r.three, size (m &&& t) ≤ 3) → 10 < size m → m.toUInt32 ∈ high.toList)
+    (pass : reject32 (fastList r.three) (fastList r.two) all n need high [] = true)
     {xs : List Nat} (len : xs.length = n) (ok : Admissible r xs) :
     (xs.map size).sum < need := by
   let ys := xs.mergeSort before
@@ -175,14 +178,6 @@ theorem unordered {r : Rules} {n need : Nat} (pass : check r n need = true)
   rw [← sumEq]
   have ulen : us.length = n := by simp [us, p.length_eq, len]
   subst n
-  have ha : ∀ m : UInt32, m.toNat < 262144 → valid32 three m = true →
-      10 ≤ (pop32 m).toNat → m ∈ (largeMasks32.filter (valid32 three)).toList := by
-    intro m hm v big
-    refine (mem_array_filter _ _ _).mpr ⟨?_, v⟩
-    unfold largeMasks32
-    refine (mem_array_filter _ _ _).mpr ⟨mem_allMasks32 m hm, ?_⟩
-    simp only [ge_iff_le, decide_eq_true_eq, UInt32.le_iff_toNat_le]
-    exact big
   have pack : Packing32 three two us := by
     constructor
     · intro u hu
@@ -238,16 +233,49 @@ theorem unordered {r : Rules} {n need : Nat} (pass : check r n need = true)
         exact aux2 ys ord yrel hlt
       exact List.pairwise_map.mpr pw
   rw [← ulen] at pass
-  apply sound32 three two us pack need _ _ [] _ _ _ pass
-  · intro m hm ge
-    obtain ⟨lt, v⟩ := pack.1 m hm
-    exact ha m lt v ge
-  · intro m hm big
-    obtain ⟨lt, v⟩ := pack.1 m hm
-    refine (mem_array_filter _ _ _).mpr ⟨ha m lt v (by omega), ?_⟩
-    simp only [gt_iff_lt, decide_eq_true_eq, UInt32.lt_iff_toNat_lt]
-    exact big
+  apply sound32 three two us pack need all high [] _ _ _ pass
+  · intro u hu ge
+    obtain ⟨m, hm, rfl⟩ := List.mem_map.mp hu
+    obtain ⟨lt, vm⟩ := ok.1 m (p.mem_iff.mp hm)
+    rw [pop32_eq m lt] at ge
+    exact ha m lt vm ge
+  · intro u hu big
+    obtain ⟨m, hm, rfl⟩ := List.mem_map.mp hu
+    obtain ⟨lt, vm⟩ := ok.1 m (p.mem_iff.mp hm)
+    rw [pop32_eq m lt] at big
+    exact hh m lt vm big
   · simp
+
+theorem unordered {r : Rules} {n need : Nat} (pass : check r n need = true)
+    {xs : List Nat} (len : xs.length = n) (ok : Admissible r xs) :
+    (xs.map size).sum < need := by
+  unfold check at pass
+  refine unorderedWithPools ?_ ?_ pass len ok
+  · intro m hm vm ge
+    refine (mem_array_filter _ _ _).mpr ⟨?_, ?_⟩
+    · unfold largeMasks32
+      refine (mem_array_filter _ _ _).mpr ⟨mem_allMasks32 m.toUInt32 (by simp [Nat.toUInt32]; omega), ?_⟩
+      simp only [ge_iff_le, decide_eq_true_eq, UInt32.le_iff_toNat_le, pop32_eq m hm]
+      exact ge
+    · apply (array_all_iff _ _).mpr
+      intro t ht
+      obtain ⟨t0, ht0, rfl⟩ := fastList_sub r.three t ht
+      rw [← toUInt32_and]
+      exact thin32_correct _ (Nat.lt_of_le_of_lt Nat.and_le_left hm) (vm t0 ht0)
+  · intro m hm vm gt
+    refine (mem_array_filter _ _ _).mpr ⟨?_, ?_⟩
+    · refine (mem_array_filter _ _ _).mpr ⟨?_, ?_⟩
+      · unfold largeMasks32
+        refine (mem_array_filter _ _ _).mpr ⟨mem_allMasks32 m.toUInt32 (by simp [Nat.toUInt32]; omega), ?_⟩
+        simp only [ge_iff_le, decide_eq_true_eq, UInt32.le_iff_toNat_le, pop32_eq m hm]
+        change 10 ≤ size m; omega
+      · apply (array_all_iff _ _).mpr
+        intro t ht
+        obtain ⟨t0, ht0, rfl⟩ := fastList_sub r.three t ht
+        rw [← toUInt32_and]
+        exact thin32_correct _ (Nat.lt_of_le_of_lt Nat.and_le_left hm) (vm t0 ht0)
+    · simp only [gt_iff_lt, decide_eq_true_eq, UInt32.lt_iff_toNat_lt, pop32_eq m hm]
+      exact gt
 
 theorem parallelAll_eq (f : Core → Bool) (n : Nat) (rows : List Core) :
     parallelAll f n rows = rows.all f := by

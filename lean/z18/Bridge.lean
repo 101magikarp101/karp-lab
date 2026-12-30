@@ -309,6 +309,7 @@ theorem coreAndOutside (M : Square) (free : Free M) (a : I) (cs : List I)
     (hprev : ∀ sub : List I, sub.Nodup → (∀ j ∈ sub, M a j = true) →
       sub.length + 1 = cs.length → (sub.map (deg (tr M))).sum ≤ capPrev + sub.length) :
     ∃ (ms outs : List Nat),
+      (∃ r c, r.length = 17 ∧ c.length = cs.length ∧ (a :: r).Nodup ∧ c.Nodup ∧ (∀ j ∈ c, M a j = true) ∧ Canon M r c ∧ ms = encode M r c) ∧
       Form cs.length ms ∧
       ms.length = 17 ∧
       outs.length = 18 - cs.length ∧
@@ -519,6 +520,6 @@ theorem coreAndOutside (M : Square) (free : Free M) (a : I) (cs : List I)
       rw [(q.filter fun i => M i cj).length_eq, List.filter_cons, hitC cj hcjMem]
       simp
     omega
-  exact ⟨ms, outs, hform, hmsLen, houtLen, hadm, hsum, hcoreSumCS, hminCol⟩
+  exact ⟨ms, outs, ⟨r, c, hrLen, hcLen, ndAR, ndC, hitC, can, rfl⟩, hform, hmsLen, houtLen, hadm, hsum, hcoreSumCS, hminCol⟩
 
 end Z18Eq196.Bridge
