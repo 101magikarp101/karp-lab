@@ -1,3 +1,4 @@
+import Canon
 import Pack
 
 /-!
@@ -356,6 +357,7 @@ def dfsPool10 (outNeed floorRow shardIdx numShards : Nat) :
           | _ => true
         else true
       if !passDepth4 then true
+      else if (rem == 10 || rem == 9) && Rect.improves 10 (prev.reverse.map UInt32.toNat) then true
       else
         let forced := checkCols10Fast remU colRem
         if forced == (0xffffffff : UInt32) then true

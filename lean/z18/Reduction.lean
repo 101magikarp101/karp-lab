@@ -2,12 +2,13 @@ import Width9
 import ElevenSound
 import Run11
 import Run10
+import NinePruned
 namespace Z18Eq196
 open Z18 RectSearch
 
 /-- Matrix theorem with the remaining computational goals made explicit. -/
 theorem reduce (ten : TenBound) (seven : canonicalTest 7 = true)
-    (eight : canonicalTest 8 = true) (nine : canonicalTest 9 = true) :
+    (eight : canonicalTest 8 = true) :
     (∃ M : Square, RectangleFree M ∧ weight M = 196) ∧
     (∀ M : Square, RectangleFree M → weight M ≤ 196) := by
   have tests : ∀ d, 7 ≤ d → d ≤ 11 → test11 d = true ∨ canonicalTest d = true := by
@@ -16,7 +17,7 @@ theorem reduce (ten : TenBound) (seven : canonicalTest 7 = true)
     rcases this with rfl|rfl|rfl|rfl|rfl
     · exact Or.inr seven
     · exact Or.inr eight
-    · exact Or.inr nine
+    · exact Or.inr ninePruned
     · exact Or.inl run10
     · exact Or.inl run11
   apply exactFromLarge

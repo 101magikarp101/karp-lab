@@ -14,7 +14,9 @@ No C++ search or saved survivor lists are needed. `Certified10.lean`
 preserves the implementation covered by Fast10Sound. The local draft
 Fast10 and Fast11 optimizations are not part of the proof. Width nine
 and the width-ten soundness theorem compiled cleanly from source.
-The 40 native shard evaluations are in progress. Width 11 remains open.
+The 40 native shard evaluations are in progress. Width 11 first sizes
+9, 10 and 11 passed. Sizes 7 and 8 remain open. Run `bash lean/z18/eleven.sh`
+after replay.sh to check the reduction including NinePruned.
 Older C++ restart instructions below are historical only.
 
 ### Lean update · 30 December afternoon

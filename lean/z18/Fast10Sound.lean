@@ -1,3 +1,4 @@
+import CanonSound
 import Bridge
 import RectSound
 import Width9
@@ -2351,6 +2352,20 @@ private theorem dfsPool10_sound (outNeed floorRow shardIdx numShards : Nat)
       unfold dfsPool10 at hpass
       have hcond1 : ((defSum > left || left.toNat < floorRow * (rem + 1))) = false := by
         simp only [Bool.or_eq_false_iff, decide_eq_false_iff_not]; exact not_or.mp hnotPrune
+      have noPerm : improves 10 (prev.reverse.map UInt32.toNat) = false := by
+        let n := prev.length
+        have can2 : Canon M (r.take n ++ r.drop n) c := by rw [List.take_append_drop]; exact can
+        have cp := canonicalPrefix M (r.take n) (r.drop n) c can2
+        have eq : encode M (r.take n) c = prev.reverse.map UInt32.toNat := by
+          unfold encode
+          rw [List.map_take]
+          change (encode M r c).take n = _
+          rw [← hcat]
+          have le : n = (prev.reverse.map UInt32.toNat).length := by simp [n]
+          rw [le,List.take_left]
+        rw [hcLen,eq] at cp
+        exact cp
+      simp only [noPerm, Bool.and_false, Bool.false_eq_true, ↓reduceIte] at hpass
       simp only [hcond1, Bool.false_eq_true, ↓reduceIte] at hpass
       have hpass2 : (if (checkCols10Fast (rem + 1).toUInt32 colRem == (0xffffffff : UInt32)) = true then true else
           allDownRange (min hiPop (left.toNat - floorRow * rem)) ((left.toNat + rem) / (rem + 1)) fun d =>
