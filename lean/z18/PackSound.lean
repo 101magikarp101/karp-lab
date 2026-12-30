@@ -79,10 +79,66 @@ theorem check_sound {r : Rules} {n need : Nat} (pass : check r n need = true)
   subst n
   have ha : ∀ m, m < 262144 → valid r m = true → 10 ≤ size m → m ∈ pool r := by
     intro m hm v big
-    simp [pool, hm, v, big]
+    simp [pool, largeMasks, hm, v, big]
   apply sound r _ ha xs pack need _ [] _ _ pass
   · intro m hm big
     obtain ⟨lt, v⟩ := pack.1 m hm
     exact List.mem_filter.mpr ⟨ha m lt v (by omega), by simp [big]⟩
   · simp
+
+/-- Intersection conditions in terms of ordinary bit counts. -/
+def Admissible (r : Rules) (xs : List Nat) : Prop :=
+  (∀ m ∈ xs, m < 262144 ∧ ∀ t ∈ r.three, size (m &&& t) ≤ 3) ∧
+  xs.Pairwise (fun m n => ∀ t ∈ r.two, size (m &&& n &&& t) ≤ 3)
+
+private theorem thin_correct (x : Nat) (hx : x < 262144) (h : size x ≤ 3) :
+    thin x = true := by
+  have tab : (List.range 262144).all (fun i => thin i == decide (size i ≤ 3)) = true := by
+    native_decide
+  have t := List.all_eq_true.mp tab x (List.mem_range.mpr hx)
+  simpa [h] using t
+
+private theorem permWeight {xs ys : List Nat} (p : xs.Perm ys) :
+    (xs.map size).sum = (ys.map size).sum := by
+  induction p with
+  | nil => rfl
+  | cons _ _ ih => simp [ih]
+  | swap => simp only [List.map_cons, List.sum_cons]; omega
+  | trans _ _ h1 h2 => exact h1.trans h2
+
+theorem unordered {r : Rules} {n need : Nat} (pass : check r n need = true)
+    {xs : List Nat} (len : xs.length = n) (ok : Admissible r xs) :
+    (xs.map size).sum < need := by
+  let ys := xs.mergeSort before
+  have p : ys.Perm xs := List.mergeSort_perm xs before
+  have ord : ys.Pairwise (fun a b => before a b = true) :=
+    List.sorted_mergeSort (by simp [before]; omega) (by simp [before]; omega) xs
+  rw [← permWeight p]
+  apply check_sound pass (p.length_eq.trans len)
+  constructor
+  · intro m hm
+    obtain ⟨lt, v⟩ := ok.1 m (p.mem_iff.mp hm)
+    exact ⟨lt, List.all_eq_true.mpr fun t ht =>
+      thin_correct _ (Nat.lt_of_le_of_lt Nat.and_le_left lt) (v t ht)⟩
+  · have rel : xs.Pairwise (fun a b => compatible r a b = true) := by
+      have aux (l : List Nat) (h : Admissible r l) :
+          l.Pairwise (fun a b => compatible r a b = true) := by
+        induction l with
+        | nil => simp
+        | cons a l ih =>
+          have sub := List.pairwise_cons.mp h.2
+          have lt := (h.1 a (by simp)).1
+          apply List.pairwise_cons.mpr
+          refine ⟨?_, ih ⟨fun m hm => h.1 m (by simp [hm]), sub.2⟩⟩
+          intro b hb
+          exact List.all_eq_true.mpr fun t ht => thin_correct _
+            (Nat.lt_of_le_of_lt (Nat.le_trans Nat.and_le_left Nat.and_le_left) lt)
+            (sub.1 b hb t ht)
+      exact aux xs ok
+    have sym : ∀ {a b}, compatible r a b = true → compatible r b a = true := by
+      intro a b
+      unfold compatible
+      rw [Nat.and_comm a b]
+      exact id
+    simpa only [follows, Bool.and_eq_true] using ord.and (p.symm.pairwise rel sym)
 end Pack

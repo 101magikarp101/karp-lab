@@ -9,6 +9,9 @@ The user authorized pushes to `origin work` only.
 **Current priority — Lean certificates.** See [the subset proof](docs/z18.md#subset-caps).
 Run `make lean-z18` with Lean 4.24.0. The reduction now compiles and proves
 the matrix identities and deletion argument. `FiniteChecks` is still open.
+Run `make lean-z18-pack` to verify the 57 width-eleven survivors from
+their masks in Lean. The proof allows arbitrary column order. It does
+not establish coverage of the input lists or the matrix-to-mask bridge.
 The tightened caps apply to arbitrary selections, because completion
 includes outside columns meeting the anchor. The resulting 36 > 26
 slack contradiction supersedes the profile enumeration below. Verify
@@ -16,7 +19,7 @@ shared Metal negatives independently before claiming full independence.
 
 - **$M(15) = 181$** — Complete & Lean-verified ([paper/cyclic/cyclic15.pdf](paper/cyclic/cyclic15.pdf)).
 - **$M(16) = 209$** — Complete & Lean-verified ([paper/cyclic/cyclic16.pdf](paper/cyclic/cyclic16.pdf)).
-- **$z(18,18;4,4) = 196$** — Complete & doubly verified ([paper/z18/z18-eq196.pdf](paper/z18/z18-eq196.pdf)).
+- **$z(18,18;4,4) = 196$** — Computational result ([paper/z18/z18-eq196.pdf](paper/z18/z18-eq196.pdf)).
 - **$R(B_5, B_{20})$ (Active, global bounds `46–50`)** — Independent `N=45` witness (`experiments/b5_20/n45_3c15_pass.txt`, `cost=0 PASS`); **`N=46` down to `cost=15`** (`experiments/b5_20/n46_3c15_cost15.txt`, `3×C15+1`: `deg=[15,17]`, `maxRedCN=5 (bad=15)`, `maxBlueCN=19 (bad=0)`).
 
 ### Resuming $R(B_5, B_{20})$ next session

@@ -45,8 +45,10 @@ def compatible (r : Rules) (m n : Nat) : Bool :=
 def before (m n : Nat) : Bool :=
   size m > size n || (size m == size n && m ≥ n)
 
-def pool (r : Rules) :=
-  (List.range 262144).filter fun m => size m ≥ 10 && valid r m
+-- Shared between every core in the batch.
+def largeMasks := (List.range 262144).filter fun m => size m ≥ 10
+
+def pool (r : Rules) := largeMasks.filter (valid r)
 
 /-- The first mask must be at least the average size. While that exceeds
 ten, enumerate only high supports. At equality also allow ten-bit masks, deferring all low-support compatibility tests until then. -/
