@@ -48,7 +48,7 @@ private theorem bits_eq_above {k m : Nat} (hk : k ≤ 12) (hm : m < 2 ^ k) :
   have := step (12 - k) m hm
   rwa [Nat.add_sub_cancel' hk] at this
 
-private theorem pop32_bits {k m : Nat} (hk : k ≤ 12) (hm : m < 2 ^ k) :
+theorem pop32_bits {k m : Nat} (hk : k ≤ 12) (hm : m < 2 ^ k) :
     (pop32 m.toUInt32).toNat = bits k m := by
   have lt12 : m < 4096 := Nat.lt_of_lt_of_le hm (Nat.pow_le_pow_right (by omega) hk)
   have tab : (List.range 4096).all (fun i => (pop32 i.toUInt32).toNat == bits 12 i) = true := by

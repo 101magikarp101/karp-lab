@@ -155,3 +155,15 @@ from the actual matrix condition. It counts four-column selections in
 both directions, separates the full anchor, then checks linear lower
 bounds for the binomial coefficients. Theorem `exactFromLarge` needs
 only the single-orientation predicate `Large` for widths 9 through 11.
+
+### Lean-only upper bound work
+
+`bash lean/z18/replay.sh` builds the prerequisites and runs 40 width-ten
+shards. Each theorem computes from scratch using Lean's native compiler.
+The solver in Certified10 is the version covered by Fast10Sound.
+A resume is valid only for unchanged sources, dependencies and toolchain.
+`bash lean/z18/eleven.sh` builds the extension proof after the common
+prerequisites are available. Add `nine` to run the larger first-row-9 case.
+`Reduction.lean` lists the remaining hypotheses. A successful build of this
+module alone is **not** a proof of the exact value. The row masks in the
+old replay files are unnecessary for the upper bound path.
