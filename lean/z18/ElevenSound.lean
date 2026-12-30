@@ -52,7 +52,7 @@ theorem eleven_sound {ms outs : List Nat} (form : Form 11 ms)
     (len : ms.length = 17) (minCol : ∀ j < 11, 8 ≤ colWeight ms j)
     (nout : outs.length = 7) (ok : Pack.Admissible (Pack.rules ms 11) outs)
     (wt : (outs.map Pack.size).sum + (ms.map (bits 11)).sum + 11 = 197)
-    (tests : ∀ d, 7 ≤ d → d ≤ 11 → test11 d = true ∨ canonicalTest d = true ∨ pooled d = true) :
+    (tests : ∀ d, 7 ≤ d → d ≤ 11 → test11 d = true ∨ canonicalTest d = true ∨ (∃ n, 0 < n ∧ ∀ s < n, shard d s n = true)) :
     (ms.map (bits 11)).sum < 110 := by
   cases ms with
   | nil => simp at len
@@ -76,7 +76,8 @@ theorem eleven_sound {ms outs : List Nat} (form : Form 11 ms)
         unfold pruned; rw [no a b split, symmOK a b split]; rfl
       rcases fast with e|e
       · exact extension_sound (by decide) (by decide) e form len u
-      · exact pooled_sound e form len u
+      · obtain ⟨n,hn,parts⟩ := e
+        exact shards_sound hn parts form len u
     intro a b split
     have e := eight _ form minCol a b split
     have l := congrArg List.length split
@@ -117,7 +118,7 @@ def TenBound := ∀ (M : Square), Free M → weight M = 197 →
   ∀ (i : I) (c : List I), c.Nodup → (∀ j ∈ c, M i j = true) →
     c.length = 10 → (c.map (deg (tr M))).sum ≤ cap 10 + 10
 
-theorem width11Bound (ten : TenBound) (tests : ∀ d, 7 ≤ d → d ≤ 11 → test11 d = true ∨ canonicalTest d = true ∨ pooled d = true)
+theorem width11Bound (ten : TenBound) (tests : ∀ d, 7 ≤ d → d ≤ 11 → test11 d = true ∨ canonicalTest d = true ∨ (∃ n, 0 < n ∧ ∀ s < n, shard d s n = true))
     (M : Square) (free : Free M) (w : weight M = 197)
     (i : I) (c : List I) (nd : c.Nodup) (hit : ∀ j ∈ c, M i j = true)
     (len : c.length = 11) : (c.map (deg (tr M))).sum ≤ cap 11 + 11 := by

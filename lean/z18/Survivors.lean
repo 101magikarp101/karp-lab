@@ -2,6 +2,10 @@ import PackSound
 
 namespace Pack
 
+def batch : List Core :=
+  parse (include_str "../../experiments/z18/load110-d6-4222-core.txt") ++
+  parse (include_str "../../experiments/z18/load110-m7p5-d6-survivors.txt")
+
 theorem replay : batch.length = 57 ∧ batch.all run = true := by
   rw [← parallelAll_eq run 3]
   native_decide

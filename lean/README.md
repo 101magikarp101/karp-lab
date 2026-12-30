@@ -167,3 +167,17 @@ prerequisites are available. It includes the symmetry-pruned first-row-9 check.
 `Reduction.lean` lists the remaining hypotheses. A successful build of this
 module alone is **not** a proof of the exact value. The row masks in the
 old replay files are unnecessary for the upper bound path.
+
+### Full proof target (verification pending)
+
+Run `bash lean/z18/verify.sh` from the root with Lean 4.24.0. For a
+compatible interrupted build use `bash lean/z18/verify.sh resume` after
+the common modules have built. The wrapper checks source hashes. Only
+resume locally built files. The native compiler is trusted by
+`native_decide`. All algorithms and proof decisions are written in Lean.
+
+The final target requires 40 width-ten evaluations and 256 width-eleven
+evaluations. `Generate.lean` writes the latter and their checked case
+split. An individual result is useful only for its specified index.
+`Exact.lean` imports both aggregate proofs and prints the assumptions.
+Its presence in the tree does not mean the full build has passed.

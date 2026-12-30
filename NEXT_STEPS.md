@@ -6,6 +6,21 @@ The user authorized pushes to `origin work` only.
 
 ## Current status · 30 December 2026
 
+### Current target · Lean only
+
+Use `bash lean/z18/verify.sh` from the repository root. For just the
+shared modules and size-nine proof use `bash lean/z18/verify.sh base`.
+Then `bash lean/z18/verify.sh resume` checks compatible local outputs,
+runs the remaining shards and imports the aggregation in Exact.lean.
+The native compiler is trusted. All mathematical computations in this
+path use Lean source. No external witness, saved search outputs, Metal
+or C++ solver are needed. Older instructions are historical.
+
+**Pending.** Do not claim full verification until Exact.lean builds.
+The width-10 and width-11 proof obligations are 40 and 256 evaluations
+respectively. Width 11 splits at six rows, using the reversed prefix.
+The soundness theorem proves coverage for any positive shard count.
+
 ### Lean-only replay · 30 December evening
 
 Use `bash lean/z18/replay.sh` for a fresh build through the width-10

@@ -34,22 +34,40 @@ def shrink (m : Nat) (p : Nat) : List Nat → Nat
       let m := s.log2
       f m && foreachMask f fuel (s % (1 <<< m))
 
-def tree (start : Nat) : Nat → Nat → Nat → Nat → UInt32 → List Nat → Nat → Bool
+@[specialize] def parallelMasks (f : Nat → Bool) : Nat → Nat → Bool
+  | 0,s => s == 0
+  | fuel+1,s =>
+    if s == 0 then true else
+      let m := s.log2
+      let task := Task.spawn fun _ => f m
+      parallelMasks f fuel (s % (1 <<< m)) && task.get
+
+@[inline] def schedule (rem : Nat) (f : Nat → Bool) (s : Nat) :=
+  if rem == 12 || rem == 11 then parallelMasks f 2048 s else foreachMask f 2048 s
+
+def bucket (n : Nat) (rs : List Nat) : Nat :=
+  (rs.foldl (fun h m => (h * 16777619) ^^^ m.toUInt64) (2166136261 : UInt64)).toNat % n
+
+def skip (s n rem : Nat) (prev : List Nat) :=
+  rem == 11 && n > 1 && bucket n prev != s
+
+def tree (start s n : Nat) : Nat → Nat → Nat → Nat → UInt32 → List Nat → Nat → Bool
   | 0, need, _, _, _, prev, _ =>
     decide (0 < need) || cut11 start (prev.map Nat.toUInt32) 0
   | r+1, need, hi, lo, ties, prev, pool =>
     let rem := r+1
     let stop := if rem > 13 && rem != 16 then false else pruned start (prev.map Nat.toUInt32) rem
-    if stop then true else
+    if skip s n rem prev || stop then true else
     let allowed := if ties == 0 then pool else pool &&& byTie.getD ties.toNat 0
     allDown hi fun d =>
       if d * rem < need then true else
       let avail := allowed &&& byWeight.getD d 0
       let usable := if d == hi && lo != 0 then avail &&& atLeast.getD lo 0 else avail
-      foreachMask (fun m =>
+      schedule rem (fun m =>
         let next := shrink m pool prev
-        tree start r (need-d) d m (nextTies ties m.toUInt32) (m::prev) next)
-        2048 usable
+        tree start s n r (need-d) d m (nextTies ties m.toUInt32) (m::prev) next)
+        usable
 
-def pooled (d : Nat) := tree d 17 110 11 0 (initTies 11) [] ((1 <<< 2048)-1)
+def shard (d s n : Nat) := tree d s n 17 110 11 0 (initTies 11) [] ((1 <<< 2048)-1)
+def pooled (d : Nat) := shard d 0 1
 end Z18Eq196.RectSearch

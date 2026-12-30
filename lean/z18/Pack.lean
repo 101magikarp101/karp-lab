@@ -106,10 +106,6 @@ def parse (s : String) : List Core :=
   (s.trim.splitOn "\n").map fun row =>
     (row.splitOn " ").map fun x => x.toNat?.getD 999999
 
-def batch : List Core :=
-  parse (include_str "../../experiments/z18/load110-d6-4222-core.txt") ++
-  parse (include_str "../../experiments/z18/load110-m7p5-d6-survivors.txt")
-
 def run (rows : Core) : Bool :=
   rows.length == 17 && rows.all (· < 2048) && check (rules rows 11) 7 76
 

@@ -31,6 +31,7 @@ if [[ ${1:-} != resume ]]; then
   compile Bridge
   compile Fast10Sound --plugin="$LEAN_PATH/libCertified10.so" --plugin="$LEAN_PATH/libRectSearch.so"
 fi
+if [[ ${1:-} == base ]]; then exit 0; fi
 for f in lean/z18/shards10/*.lean; do
   name=$(basename "$f" .lean)
   if [[ ${1:-} != resume || ! -f "$LEAN_PATH/shards10/$name.olean" ]]; then echo "$name"; fi

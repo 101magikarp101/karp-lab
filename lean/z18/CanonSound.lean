@@ -27,13 +27,13 @@ theorem lexPrefix (a b : List Nat) (u v : List Nat)
       · exact .rel lt
       · exact .cons (ih ys he)
 
-theorem improvePerm (k : Nat) (target src todo rev : List Nat)
-    (h : stepBetter k (target.map (key k)) src todo rev = true) :
+theorem improvePerm (k : Nat) (target src todo rev groups : List Nat)
+    (h : stepBetter k (target.map (key k)) src todo rev groups = true) :
     ∃ a b js : List Nat, (a ++ b).Perm (rev.reverse ++ src) ∧
       js.Perm (List.range k) ∧
       (a.map (fun t => key k (shuffleMask js t))).lex
         ((target.map (key k)).take a.length) = true := by
-  induction todo generalizing src rev with
+  induction todo generalizing src rev groups with
   | nil => simp [stepBetter] at h
   | cons x xs ih =>
     rw [stepBetter] at h
@@ -42,12 +42,14 @@ theorem improvePerm (k : Nat) (target src todo rev : List Nat)
     dsimp only at better
     split at better
     · contradiction
-    rcases Bool.or_eq_true _ _ |>.mp better with lt|step
+    split at better
+    · contradiction
+    split at better
+    · obtain ⟨a,b,js,q,z,v⟩ := ih rest (m::rev) _ better
+      exact ⟨a,b,js,q.trans (by simpa using p),z,v⟩
     · refine ⟨(m::rev).reverse, rest, _, ?_, List.mergeSort_perm _ (fun i j => hist (m::rev) i ≥ hist (m::rev) j), ?_⟩
       · simpa using p
-      · simpa only [List.length_map] using lt
-    · obtain ⟨a,b,js,q,z,v⟩ := ih rest (m::rev) ((Bool.and_eq_true _ _).mp step).2
-      exact ⟨a,b,js,q.trans (by simpa using p),z,v⟩
+      · simpa only [List.length_map] using better
 
 private theorem mask_testBit_eq (p : I → Bool) (c : List I) (j : Nat) (hj : j < c.length) :
     (mask p c).testBit j = p (c[j]'hj) := by
@@ -85,7 +87,7 @@ theorem canonicalPrefix (M : Square) (a b c : List I) (can : Canon M (a++b) c) :
   apply Bool.eq_false_iff.mpr
   intro h
   obtain ⟨r,s,js,p,q,lt⟩ := improvePerm c.length (encode M a c) (encode M a c)
-    (encode M a c) [] h
+    (encode M a c) [] _ h
   obtain ⟨u,v,hp,hu⟩ := select (fun i => mask (M i) c) r s a p
   have idc : (List.range c.length).map (atCol c) = c := by
     apply List.ext_getElem (by simp)
