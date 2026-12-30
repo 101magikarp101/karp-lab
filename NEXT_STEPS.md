@@ -7,6 +7,8 @@ The user authorized pushes to `origin work` only.
 ## Current status · 30 December 2026
 
 **Current priority — Lean certificates.** See [the subset proof](docs/z18.md#subset-caps).
+Run `make lean-z18` with Lean 4.24.0. The reduction now compiles and proves
+the matrix identities and deletion argument. `FiniteChecks` is still open.
 The tightened caps apply to arbitrary selections, because completion
 includes outside columns meeting the anchor. The resulting 36 > 26
 slack contradiction supersedes the profile enumeration below. Verify

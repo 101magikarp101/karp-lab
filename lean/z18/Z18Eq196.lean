@@ -218,7 +218,8 @@ private theorem eraseWeight (M : Square) (a b : I) (hit : M a b = true) :
           · subst j; simp [erase, hit] at *; omega
           · cases v : M a j <;> simp [erase, eq, v] at * <;> omega
       simpa [deg, one] using aux ids
-    · simp [deg, erase, e]
+    · have same : erase M a b i = M i := by funext j; simp [erase, e]
+      simp [deg, same, e]
   have eq : (fun i => deg (erase M a b) i + (if i == a then 1 else 0)) = deg M :=
     funext row
   have t := addSum ids (deg (erase M a b)) (fun i => if i == a then 1 else 0)

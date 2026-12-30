@@ -155,8 +155,9 @@ $(LB)/Bound%.olean: lean/cyclic/Bound%.lean $(LB)/Triple%.olean $(LB)/Cases.olea
 .PHONY: lean181 lean209 lean-z18
 lean181: $(LB)/Bound181.olean
 lean209: $(LB)/Bound209.olean
-lean-z18:
-	$(LEAN) lean/z18/Z18.lean
+lean-z18: | $(LB)
+	$(LEAN) --root=lean/z18 -o $(LB)/Z18.olean lean/z18/Z18.lean
+	LEAN_PATH=$(abspath $(LB)) $(LEAN) --root=lean/z18 -o $(LB)/Z18Eq196.olean lean/z18/Z18Eq196.lean
 
 $(B)/checkrepair207: verifiers/repair207.cpp | $(B)
 	$(CXX) $(CXXFLAGS) -march=native $< -o $@

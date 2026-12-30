@@ -115,7 +115,7 @@ fifteen 13s. Check this implication with `make lean-search`.
 
 ## Checking the Zarankiewicz certificate and slack count
 
-Run `make lean-z18` to check [Z18.lean](Z18.lean). The theorem
+Run `make lean-z18` to check [Z18.lean](z18/Z18.lean). The theorem
 `Z18.benchmark196` evaluates the stored square and checks that it
 has 196 marks and that each set of four rows has at most three
 common columns. This evaluation uses `native_decide`.
@@ -124,3 +124,12 @@ The theorem `Z18.ten_tight_vertices` proves the tight-vertex count
 for weight 197 from the degree sum, path-count identity and local
 load caps. The finite searches that establish the caps are replayed
 separately. See [the weight-197 proof](../docs/z18.md#tight-vertices-at-weight-197).
+
+The same target checks [Z18Eq196.lean](z18/Z18Eq196.lean) with Lean 4.24.0.
+Its conditional theorem proves monotonicity by deleting one edge at a time,
+the ordered-tail bound, both matrix counting identities, and the final
+contradiction. The explicit remaining obligation `FiniteChecks` requires
+all selections of at most eleven neighbours on each side of a free
+weight-197 square to satisfy the cap table. It counts full degrees, so
+the bound for k selected neighbours is cap(k) + k. The search logs do
+not discharge this obligation in Lean.
