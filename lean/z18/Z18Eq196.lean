@@ -24,7 +24,7 @@ theorem min_column_eight {a : List Nat} {c : Nat}
   change a.sum ≤ 102 + 10 at t
   omega
 
-private theorem permSum {a b : List Nat} (h : a.Perm b) : a.sum = b.sum := by
+theorem permSum {a b : List Nat} (h : a.Perm b) : a.sum = b.sum := by
   induction h with
   | nil => rfl
   | cons _ _ ih => simp [ih]

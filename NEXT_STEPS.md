@@ -6,6 +6,12 @@ The user authorized pushes to `origin work` only.
 
 ## Current status · 30 December 2026
 
+### Lean update · 30 December afternoon
+
+Run `make lean-z18`. Theorem `Z18Eq196.exactFromLarge` reduces the open
+formal work to widths 9–11, with transposition and widths 0–8 proved.
+The packing replays remain separate until coverage and encoding are proved.
+
 ### Paused 30 December CST · resume width-ten Lean certificates
 
 All my jobs stopped. Rebuild on the next host with Lean 4.24.0 and C++20.

@@ -149,3 +149,9 @@ seven outside columns and target 76, via `native_decide`.
 This trusts Lean's native compiler. This step establishes neither input
 coverage nor the bridge from arbitrary matrices to the mask constraints.
 No external C++ or Metal decision is imported as a proof.
+
+[Small.lean](z18/Small.lean) now discharges widths zero through eight
+from the actual matrix condition. It counts four-column selections in
+both directions, separates the full anchor, then checks linear lower
+bounds for the binomial coefficients. Theorem `exactFromLarge` needs
+only the single-orientation predicate `Large` for widths 9 through 11.

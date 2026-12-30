@@ -158,6 +158,7 @@ lean209: $(LB)/Bound209.olean
 lean-z18: | $(LB)
 	$(LEAN) --root=lean/z18 -o $(LB)/Z18.olean lean/z18/Z18.lean
 	LEAN_PATH=$(abspath $(LB)) $(LEAN) --root=lean/z18 -o $(LB)/Z18Eq196.olean lean/z18/Z18Eq196.lean
+	LEAN_PATH=$(abspath $(LB)) $(LEAN) --root=lean/z18 -o $(LB)/Small.olean lean/z18/Small.lean
 
 $(B)/checkrepair207: verifiers/repair207.cpp | $(B)
 	$(CXX) $(CXXFLAGS) -march=native $< -o $@
