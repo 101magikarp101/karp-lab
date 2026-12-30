@@ -4,6 +4,8 @@ import Std
 Check outside-column exclusions without using the C++ or Metal packers.
 Bit 17 is the anchor. Each other bit indexes a supplied row mask.
 We use only necessary constraints involving at least two fixed columns.
+Optimized with unboxed UInt32 bitmasks, SWAR popcount, flat Arrays,
+and popcount-ordered non-vacuous constraint lists.
 -/
 namespace Pack
 abbrev Core := List Nat
@@ -27,6 +29,16 @@ def size (x : Nat) := bits 18 x
 @[inline] def clear (x : Nat) := x &&& (x - 1)
 @[inline] def thin (x : Nat) := clear (clear (clear x)) == 0
 
+@[inline] def clear32 (x : UInt32) : UInt32 := x &&& (x - 1)
+@[inline] def thin32 (x : UInt32) : Bool := clear32 (clear32 (clear32 x)) == 0
+
+@[inline] def pop32 (x : UInt32) : UInt32 :=
+  let x := x - ((x >>> 1) &&& (0x55555555 : UInt32))
+  let x := (x &&& (0x33333333 : UInt32)) + ((x >>> 2) &&& (0x33333333 : UInt32))
+  let x := (x + (x >>> 4)) &&& (0x0f0f0f0f : UInt32)
+  let x := x + (x >>> 8)
+  (x + (x >>> 16)) &&& (0x3f : UInt32)
+
 structure Rules where
   three : List Nat
   two : List Nat
@@ -35,42 +47,60 @@ def rules (rows : Core) (k : Nat) : Rules :=
   let cs := (List.range k).map (column rows)
   ⟨triples cs, pairs cs⟩
 
-def valid (r : Rules) (m : Nat) : Bool :=
-  r.three.all fun t => thin (m &&& t)
+/-- Drop vacuous masks (popcount ≤ 3) and place high-popcount masks first
+for early exit, keeping a subset of the original list for trivial soundness. -/
+def fastList (xs : List Nat) : Array UInt32 :=
+  let us := xs.map Nat.toUInt32
+  let hi := us.filter fun t => pop32 t ≥ 6
+  let md := us.filter fun t => pop32 t == 5
+  let lo := us.filter fun t => pop32 t == 4
+  (hi ++ md ++ lo).toArray
 
-def compatible (r : Rules) (m n : Nat) : Bool :=
+@[inline] def valid32 (three : Array UInt32) (m : UInt32) : Bool :=
+  three.all fun t => thin32 (m &&& t)
+
+@[inline] def compatible32 (two : Array UInt32) (m n : UInt32) : Bool :=
   let both := m &&& n
-  r.two.all fun t => thin (both &&& t)
+  two.all fun t => thin32 (both &&& t)
+
+@[inline] def before32 (m n : UInt32) : Bool :=
+  let sm := pop32 m
+  let sn := pop32 n
+  sm > sn || (sm == sn && m ≥ n)
 
 def before (m n : Nat) : Bool :=
   size m > size n || (size m == size n && m ≥ n)
 
--- Shared between every core in the batch.
-def largeMasks := (List.range 262144).filter fun m => size m ≥ 10
+-- Precomputed shared UInt32 arrays (built once per process).
+def allMasks32 : Array UInt32 :=
+  ((List.range 262144).map Nat.toUInt32).toArray
 
-def pool (r : Rules) := largeMasks.filter (valid r)
+def largeMasks32 : Array UInt32 :=
+  allMasks32.filter fun u => pop32 u ≥ 10
 
-/-- The first mask must be at least the average size. While that exceeds
-ten, enumerate only high supports. At equality also allow ten-bit masks, deferring all low-support compatibility tests until then. -/
-def reject (r : Rules) (all : List Nat) : Nat → Nat → List Nat → List Nat → Bool
-  | 0, need, _, _ => decide (0 < need)
-  | n+1, need, high, prior =>
+def reject32 (three two : Array UInt32) :
+    Array UInt32 → Nat → Nat → Array UInt32 → List UInt32 → Bool
+  | _, 0, need, _, _ => decide (0 < need)
+  | all, n+1, need, high, prior =>
     if need ≤ 10*(n+1) then
       let candidates := if 9*(n+1) < need then all else
-        (List.range 262144).filter fun m => size m * (n+1) ≥ need && valid r m
+        allMasks32.filter fun m => (pop32 m).toNat * (n+1) ≥ need && valid32 three m
       candidates.all fun m =>
-        !(prior.all fun p => before p m && compatible r p m) ||
-        reject r all n (need - size m)
-          (high.filter fun t => before m t && compatible r m t) (m::prior)
+        !(prior.all fun p => before32 p m && compatible32 two p m) ||
+        let nextAll := all.filter fun t => before32 m t && compatible32 two m t
+        let nextHigh := high.filter fun t => before32 m t && compatible32 two m t
+        reject32 three two nextAll n (need - (pop32 m).toNat) nextHigh (m::prior)
     else
       high.all fun m =>
-        size m * (n+1) < need ||
-        reject r all n (need - size m)
-          (high.filter fun t => before m t && compatible r m t) (m::prior)
+        (pop32 m).toNat * (n+1) < need ||
+        let nextHigh := high.filter fun t => before32 m t && compatible32 two m t
+        reject32 three two all n (need - (pop32 m).toNat) nextHigh (m::prior)
 
 def check (r : Rules) (n need : Nat) : Bool :=
-  let all := pool r
-  reject r all n need (all.filter fun m => size m > 10) []
+  let three := fastList r.three
+  let two := fastList r.two
+  let all := largeMasks32.filter (valid32 three)
+  reject32 three two all n need (all.filter fun m => pop32 m > 10) []
 
 def parse (s : String) : List Core :=
   (s.trim.splitOn "\n").map fun row =>

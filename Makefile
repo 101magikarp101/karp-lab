@@ -159,6 +159,11 @@ lean-z18: | $(LB)
 	$(LEAN) --root=lean/z18 -o $(LB)/Z18.olean lean/z18/Z18.lean
 	LEAN_PATH=$(abspath $(LB)) $(LEAN) --root=lean/z18 -o $(LB)/Z18Eq196.olean lean/z18/Z18Eq196.lean
 	LEAN_PATH=$(abspath $(LB)) $(LEAN) --root=lean/z18 -o $(LB)/Small.olean lean/z18/Small.lean
+	LEAN_PATH=$(abspath $(LB)) $(LEAN) --root=lean/z18 -o $(LB)/Rect.olean lean/z18/Rect.lean
+	$(LEAN) --root=lean/z18 -o $(LB)/RectSearch.olean -c $(LB)/RectSearch.c lean/z18/RectSearch.lean
+	$(LEANC) -DLEAN_EXPORTING -O3 -fPIC -shared -o $(LB)/libRectSearch.so $(LB)/RectSearch.c
+	LEAN_PATH=$(abspath $(LB)) $(LEAN) --root=lean/z18 -o $(LB)/RectSound.olean lean/z18/RectSound.lean
+	LEAN_PATH=$(abspath $(LB)) $(LEAN) --plugin=$(abspath $(LB)/libRectSearch.so) --root=lean/z18 -o $(LB)/Width9.olean lean/z18/Width9.lean
 
 $(B)/checkrepair207: verifiers/repair207.cpp | $(B)
 	$(CXX) $(CXXFLAGS) -march=native $< -o $@
@@ -211,3 +216,5 @@ lean-z18-pack: | $(LB)
 	LEAN_PATH=$(abspath $(LB)) $(LEAN) --root=lean/z18 -o $(LB)/PackSound.olean lean/z18/PackSound.lean
 	$(LEANC) -DLEAN_EXPORTING -O3 -fPIC -shared -o $(LB)/libPack.so $(LB)/Pack.c
 	LEAN_PATH=$(abspath $(LB)) $(LEAN) --plugin=$(LB)/libPack.so --root=lean/z18 -o $(LB)/Survivors.olean lean/z18/Survivors.lean
+	LEAN_PATH=$(abspath $(LB)) $(LEAN) --plugin=$(LB)/libPack.so --root=lean/z18 -o $(LB)/Ten.olean lean/z18/Ten.lean
+	LEAN_PATH=$(abspath $(LB)) $(LEAN) --root=lean/z18 -o $(LB)/Bridge.olean lean/z18/Bridge.lean
