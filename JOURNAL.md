@@ -1993,3 +1993,12 @@ load. Started a fresh set of shards using the optimized definition.
 ProjectedSound proves that initial support generation can ignore column
 eleven, then filter against the full eleven. Applied only at first rows
 7 and 8. No timings for those two cases yet.
+
+Clean Lean-only base replay (arm64 Lean 4.24.0) checked all dependencies
+through Reduction in 166.7 s elapsed under concurrent load. This includes
+the width-9 proof and width-11 maximum row 9–11. Width-10 pilot workers
+passed 32/40 before switching builds, with uneven runtimes. The 128-way
+width-11 pilot passed Part8_0. No pilot binary counts toward the final
+result. The full replay now schedules both groups in one queue to
+prevent idle cores while a slow width-10 worker finishes. Checkpoints
+are reusable only on matching sources and compiler.

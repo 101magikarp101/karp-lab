@@ -25,8 +25,39 @@ if [[ ${1:-} == base ]]; then
   bash lean/z18/eleven.sh
   exit 0
 fi
-bash lean/z18/replay.sh "${1:-}"
-bash lean/z18/eleven.sh
-bash lean/z18/parts.sh "${1:-}"
-export LEAN_PATH="$LEAN_PATH/parts:$LEAN_PATH"
-lean --root=lean/z18 -o build/pure/Exact.olean lean/z18/Exact.lean
+if [[ ${1:-} != resume || ! -s "$LEAN_PATH/Reduction.olean" ]]; then
+  bash lean/z18/replay.sh base
+  bash lean/z18/eleven.sh
+fi
+mkdir -p "$LEAN_PATH/parts"
+lean --run lean/z18/Generate.lean "$LEAN_PATH/parts" 128
+run_one() {
+  local m=$1 modroot="$LEAN_PATH/parts" root="$LEAN_PATH" lib=libPool.so src="$LEAN_PATH/parts" dest="$LEAN_PATH/parts"
+  if [[ $m == W10_* ]]; then
+    modroot=lean/z18
+    src=lean/z18/shards10
+    dest="$root/shards10"
+    lib=libCertified10.so
+  fi
+  echo "start $m $(date +%s)"
+  lean -s65536 -j1 --root="$modroot" --plugin="$root/$lib" -o "$dest/$m.olean" "$src/$m.lean" >"$dest/$m.log" 2>&1 || { tail "$dest/$m.log"; return 1; }
+  echo "pass $m $(date +%s)"
+}
+export -f run_one
+{
+  for f in lean/z18/shards10/*.lean; do
+    m=$(basename "$f" .lean)
+    if [[ ${1:-} != resume || ! -s "$LEAN_PATH/shards10/$m.olean" ]]; then echo "$m"; fi
+  done
+  for ((i=0; i<128; ++i)); do
+    for d in 7 8; do
+      m=Part${d}_$i
+      if [[ ${1:-} != resume || ! -s "$LEAN_PATH/parts/$m.olean" ]]; then echo "$m"; fi
+    done
+  done
+} | xargs -n1 -P "${JOBS:-10}" bash -ec 'run_one "$1"' _
+lean --root=lean/z18 -o "$LEAN_PATH/Width10.olean" lean/z18/Width10.lean
+root=$LEAN_PATH
+export LEAN_PATH="$root/parts:$root"
+lean --root="$root/parts" -o "$root/parts/Verified.olean" "$root/parts/Verified.lean"
+lean --root=lean/z18 -o "$root/Exact.olean" lean/z18/Exact.lean
