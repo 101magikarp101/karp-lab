@@ -7,17 +7,17 @@ namespace Z18Eq196
 open Z18 RectSearch
 
 /-- Matrix theorem with the remaining computational goals made explicit. -/
-theorem reduce (ten : TenBound) (seven : canonicalTest 7 = true)
-    (eight : canonicalTest 8 = true) :
+theorem reduce (ten : TenBound) (seven : pooled 7 = true)
+    (eight : pooled 8 = true) :
     (∃ M : Square, RectangleFree M ∧ weight M = 196) ∧
     (∀ M : Square, RectangleFree M → weight M ≤ 196) := by
-  have tests : ∀ d, 7 ≤ d → d ≤ 11 → test11 d = true ∨ canonicalTest d = true := by
+  have tests : ∀ d, 7 ≤ d → d ≤ 11 → test11 d = true ∨ canonicalTest d = true ∨ pooled d = true := by
     intro d h l
     have : d = 7 ∨ d = 8 ∨ d = 9 ∨ d = 10 ∨ d = 11 := by omega
     rcases this with rfl|rfl|rfl|rfl|rfl
-    · exact Or.inr seven
-    · exact Or.inr eight
-    · exact Or.inr ninePruned
+    · exact Or.inr (Or.inr seven)
+    · exact Or.inr (Or.inr eight)
+    · exact Or.inr (Or.inl ninePruned)
     · exact Or.inl run10
     · exact Or.inl run11
   apply exactFromLarge
