@@ -4,7 +4,7 @@ import RectSearch
 namespace Z18Eq196.RectSearch
 open Z18 Z18Eq196 Z18Eq196.Rect
 
-private theorem allDown_true {hi : Nat} {f : Nat → Bool} (h : allDown hi f = true) :
+theorem allDown_true {hi : Nat} {f : Nat → Bool} (h : allDown hi f = true) :
     ∀ d ≤ hi, f d = true := by
   induction hi with
   | zero =>
@@ -18,7 +18,7 @@ private theorem allDown_true {hi : Nat} {f : Nat → Bool} (h : allDown hi f = t
     · subst d; exact h.1
     · exact ih h.2 d (by omega)
 
-private theorem array_all_iff {α : Type} (a : Array α) (p : α → Bool) :
+theorem array_all_iff {α : Type} (a : Array α) (p : α → Bool) :
     a.all p = true ↔ ∀ x ∈ a.toList, p x = true := by
   rw [← Array.all_toList, List.all_eq_true]
 
@@ -56,7 +56,7 @@ private theorem pop32_bits {k m : Nat} (hk : k ≤ 12) (hm : m < 2 ^ k) :
   have h := beq_iff_eq.mp (List.all_eq_true.mp tab m (List.mem_range.mpr lt12))
   rw [h, bits_eq_above hk hm]
 
-private theorem thin32_bits {k m : Nat} (hk : k ≤ 12) (hm : m < 2 ^ k) (h : bits k m ≤ 3) :
+theorem thin32_bits {k m : Nat} (hk : k ≤ 12) (hm : m < 2 ^ k) (h : bits k m ≤ 3) :
     thin32 m.toUInt32 = true := by
   have lt12 : m < 4096 := Nat.lt_of_lt_of_le hm (Nat.pow_le_pow_right (by omega) hk)
   have tab : (List.range 4096).all (fun i => thin32 i.toUInt32 == decide (bits 12 i ≤ 3)) = true := by
@@ -65,16 +65,16 @@ private theorem thin32_bits {k m : Nat} (hk : k ≤ 12) (hm : m < 2 ^ k) (h : bi
   rw [bits_eq_above hk hm] at h
   simpa [h] using eq
 
-private theorem toUInt32_and (a b : Nat) : (a &&& b).toUInt32 = a.toUInt32 &&& b.toUInt32 := by
+theorem toUInt32_and (a b : Nat) : (a &&& b).toUInt32 = a.toUInt32 &&& b.toUInt32 := by
   apply UInt32.eq_of_toBitVec_eq
   simp [Nat.toUInt32, UInt32.toBitVec_and]
 
-private theorem bits_le (k m : Nat) : bits k m ≤ k := by
+theorem bits_le (k m : Nat) : bits k m ≤ k := by
   induction k generalizing m with
   | zero => simp [bits]
   | succ n ih => simp only [bits]; have := ih (m / 2); omega
 
-private theorem key_le_unpack {k x y : Nat} (_hx : x < 2 ^ k) (hy : y < 2 ^ k)
+theorem key_le_unpack {k x y : Nat} (_hx : x < 2 ^ k) (hy : y < 2 ^ k)
     (h : key k x ≤ key k y) :
     bits k y ≤ bits k x ∧ (bits k y = bits k x → x ≤ y) := by
   unfold key at h
@@ -91,7 +91,7 @@ private theorem key_le_unpack {k x y : Nat} (_hx : x < 2 ^ k) (hy : y < 2 ^ k)
     rw [eq] at h
     omega
 
-private theorem mem_buckets {k m d : Nat} (hk : k ≤ 12) (hm : m < 2 ^ k) (hd : bits k m = d) :
+theorem mem_buckets {k m d : Nat} (hk : k ≤ 12) (hm : m < 2 ^ k) (hd : bits k m = d) :
     m.toUInt32 ∈ ((buckets k).getD d #[]).toList := by
   have dk : d ≤ k := hd ▸ bits_le k m
   have hlen : (buckets k).size = k + 1 := by simp [buckets]
@@ -108,7 +108,7 @@ private theorem mem_buckets {k m d : Nat} (hk : k ≤ 12) (hm : m < 2 ^ k) (hd :
     simpa [Nat.shiftLeft_eq] using hm
   · simp [pop32_bits hk hm, hd]
 
-private theorem aligned32_of_cols {k m : Nat} {ms : List Nat} {ties : UInt32}
+theorem aligned32_of_cols {k m : Nat} {ms : List Nat} {ties : UInt32}
     (hk : k ≤ 12) (hm : m < 2 ^ k)
     (htDom : ties.toNat < 2 ^ (k - 1))
     (ht : ∀ j, j + 1 < k → ties.toNat.testBit j = true → cols j (m :: ms) = true) :
@@ -171,7 +171,7 @@ private theorem aligned32_of_cols {k m : Nat} {ms : List Nat} {ties : UInt32}
     simpa [cols, same] using hc
   exact ⟨h1, h2, h3⟩
 
-private theorem addPairs_sub (prev : List UInt32) (m : UInt32) (pairs : Array UInt32)
+theorem addPairs_sub (prev : List UInt32) (m : UInt32) (pairs : Array UInt32)
     (P : UInt32 → Prop) (h0 : ∀ p ∈ pairs.toList, P p)
     (h1 : ∀ r ∈ prev, P (r &&& m)) :
     ∀ p ∈ (addPairs prev m pairs).toList, P p := by
@@ -190,7 +190,7 @@ private theorem addPairs_sub (prev : List UInt32) (m : UInt32) (pairs : Array UI
         · exact h1 r (by simp)
     · intro x hx; exact h1 x (by simp [hx])
 
-private theorem maxBitsSum (k d : Nat) (ms : List Nat)
+theorem maxBitsSum (k d : Nat) (ms : List Nat)
     (h : ∀ m ∈ ms, bits k m ≤ d) :
     (ms.map (bits k)).sum ≤ d * ms.length := by
   induction ms with

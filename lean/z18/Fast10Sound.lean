@@ -1,7 +1,7 @@
 import Bridge
 import RectSound
 import Width9
-import Fast10
+import Certified10
 
 /-!
 Soundness proof for the bitset-pool Width-10 verifier `Fast10`.

@@ -6,6 +6,17 @@ The user authorized pushes to `origin work` only.
 
 ## Current status · 30 December 2026
 
+### Lean-only replay · 30 December evening
+
+Use `bash lean/z18/replay.sh` for a fresh build through the width-10
+shards. Lean 4.24.0 and its native compiler are the only proof tools.
+No C++ search or saved survivor lists are needed. `Certified10.lean`
+preserves the implementation covered by Fast10Sound. The local draft
+Fast10 and Fast11 optimizations are not part of the proof. Width nine
+and the width-ten soundness theorem compiled cleanly from source.
+The 40 native shard evaluations are in progress. Width 11 remains open.
+Older C++ restart instructions below are historical only.
+
 ### Lean update · 30 December afternoon
 
 Run `make lean-z18`. Theorem `Z18Eq196.exactFromLarge` reduces the open
