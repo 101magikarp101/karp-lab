@@ -14,7 +14,19 @@ shared Metal negatives independently before claiming full independence.
 
 - **$M(15) = 181$** — Complete & Lean-verified ([paper/cyclic/cyclic15.pdf](paper/cyclic/cyclic15.pdf)).
 - **$M(16) = 209$** — Complete & Lean-verified ([paper/cyclic/cyclic16.pdf](paper/cyclic/cyclic16.pdf)).
-- **$z(18,18;4,4) = 196$** — Computational result ([paper/z18/z18-eq196.pdf](paper/z18/z18-eq196.pdf), computational).
+- **$z(18,18;4,4) = 196$** — Complete & doubly verified ([paper/z18/z18-eq196.pdf](paper/z18/z18-eq196.pdf)).
+- **$R(B_5, B_{20})$ (Active, global bounds `46–50`)** — Independent `N=45` witness (`experiments/b5_20/n45_3c15_pass.txt`, `cost=0 PASS`); **`N=46` down to `cost=15`** (`experiments/b5_20/n46_3c15_cost15.txt`, `3×C15+1`: `deg=[15,17]`, `maxRedCN=5 (bad=15)`, `maxBlueCN=19 (bad=0)`).
+
+### Resuming $R(B_5, B_{20})$ next session
+1. **Immediate high-value target (`N=46` → `cost=0` sets a new lower bound $R(B_5, B_{20}) \ge 47$)**:
+   - Warm-start **`9×C5+1` (`Z_5` symmetry, 207 orbit bits)** and **`15×C3+1` (`Z_3` symmetry)** Block-Tabu directly from `experiments/b5_20/n46_3c15_cost15.txt` (cost 15), plus conflict-guided unstructured Tabu (single + hinge + 2-switch) focused on the 15 bad red edges and their 2-hop neighborhood.
+   - Port Orbit-Tabu / Orbit-SA (`solvers/b5_20_gpu_orbits.metal`) to the 14-core Metal GPU to search `9×C5+1`, `15×C3+1`, `3×C15+1` (and `N=47, 48, 49` abelian/multi-block layouts) at 100M+ orbit-evals/s.
+2. **Current best snapshots** (all checked with `verifiers/b5_20_check.py`):
+   - `N=45`: `experiments/b5_20/n45_3c15_pass.txt` (`3×C15`, **`cost=0 PASS`**)
+   - `N=46`: `experiments/b5_20/n46_3c15_cost15.txt` (`3×C15+1`, **`cost=15`**, `badRed=15, badBlue=0`)
+   - `N=48`: `experiments/b5_20/n48_3z2x8_cost120.txt` (`3×(Z_2×Z_8)`, `cost=120`, `badRed=88, badBlue=8`)
+   - `N=49`: `experiments/b5_20/n49_3z4x4p1_cost224.txt` (`3×(Z_4×Z_4)+1`, `cost=224`, `badRed=144, badBlue=32`)
+   - Exhaustive symmetric Cayley sweeps: `0` witnesses on $\mathbb{Z}_{46}, \mathbb{Z}_{47}, \mathbb{Z}_{48}, \mathbb{Z}_{49}, \mathbb{Z}_7^2$.
 
 See [JOURNAL.md](JOURNAL.md) for the full chronological research log and [RESEARCH.md](RESEARCH.md) for other candidate problems if starting a new campaign.
 

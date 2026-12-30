@@ -1947,7 +1947,12 @@ Completed the full Mac M3 Pro (11 CPU cores + 14-core Metal GPU) campaign:
   `lean/z18/Z18Eq196.lean` (uncompiled locally), organized `paper/` and `lean/`
   into `cyclic/` and `z18/` subfolders, and cleaned up superseded partial files
   (commits `b2156eb`, `3e5bb67`, `5abdf89`).
-- Next campaign started: asymmetric Book Ramsey number `R(B_5, B_20)` (open 49-50).
-  Exhaustive Cayley sweep of all 23,401,350 symmetric Cayley graphs on Z_49 and
-  Z_7 x Z_7 (`solvers/b5_20_cayley49.cpp`, 0.35 s) found 0 witnesses (best
-  half_excess=9 at d=18).
+- Next campaign started: asymmetric Book Ramsey number `R(B_5, B_20)`.
+  - Verified exact global bounds on *Leaps in Bounds*: **`46 <= R(B_5, B_20) <= 50`** (`book-ramsey-5-20-lower-46`, Dec 15, 2026; `book-ramsey-5-20-upper-50`, Dec 25, 2026, Lean 4). Any $(B_5, B_{20})$-free witness on $N \ge 46$ vertices is a new lower bound.
+  - Exhaustive symmetric Cayley sweeps (`solvers/b5_20_cayley49.cpp`, `b5_20_cayley48.cpp`, `b5_20_n46_hunt.cpp`): **0 witnesses** across all symmetric Cayley graphs on $\mathbb{Z}_{46}$ ($2^{23}$, `0.07s`, best `138`), $\mathbb{Z}_{47}$ ($2^{23}$, `0.06s`, best `188`), $\mathbb{Z}_{48}$ ($2^{24}$, `0.24s`), $\mathbb{Z}_{49}$ and $\mathbb{Z}_7 \times \mathbb{Z}_7$ (`23,401,350`, `0.35s`).
+  - Multi-block / abelian / dihedral CPU Tabu & SA solvers (`b5_20_block_tabu.cpp`, `b5_20_abelian_blocks.cpp`, `b5_20_n46_hunt.cpp`) and Metal GPU SIMDgroup SA solvers (`b5_20_gpu.metal` v1 ~200M flips/s; `b5_20_gpu_v2.metal` v2 with hinge moves + degree-preserving 2-switches + 32-band temperature ladder ~85M moves/s):
+    - **`N=45` (`3×C15`)**: **`cost=0 PASS`** (`experiments/b5_20/n45_3c15_pass.txt`, `deg=[15,16]`, `redCN∈{2,3,4}`, `blueCN∈{16..19}`), independently matching `R(B_5, B_20) >= 46`.
+    - **`N=46` (`3×C15+1`)**: **`cost=15`** (`experiments/b5_20/n46_3c15_cost15.txt`, `deg=[15,17]`, `maxRedCN=5 (bad=15)`, `maxBlueCN=19 (bad=0)` — only 15 bad red edges by 1, 0 bad blue pairs!).
+    - **`N=48` (`3×(Z_2×Z_8)`)**: **`cost=120`** (`experiments/b5_20/n48_3z2x8_cost120.txt`, `deg=[18,18]`, `badRed=88`, `badBlue=8`).
+    - **`N=49` (`3×(Z_4×Z_4)+1`)**: **`cost=224`** (`experiments/b5_20/n49_3z4x4p1_cost224.txt`, `deg=[16,19]`, `badRed=144`, `badBlue=32`).
+  - Paused at user request and pushed all solvers, snapshots, and handoff notes to `origin work`.

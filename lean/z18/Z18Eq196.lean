@@ -1,117 +1,257 @@
 import Z18
 
 /-!
-# Formal reduction for $z(18,18;4,4) = 196$
-
-This module extends `Z18.lean` with:
-1. The tightened neighbourhood load cap table `loadCap196`
-   (`CAP[10] = 102`, `CAP[11] = 109`).
-2. The exact implication `min_column_eight`: `P(10) ≤ 102` forces every
-   column sum `c` of a load-110 core to satisfy `c ≥ 8`.
-3. The degree-profile cost/charge definitions matching
-   `verifiers/z18_degree197.py`.
-4. The top-level theorem `exact_value_196`, combining the verified
-   196-one matrix (`Z18.benchmark196`) with the upper bound `≤ 196`
-   under explicit hypotheses for the finite exhaustive caps.
-
-NOTE: The 1.57-billion-leaf exhaustive search behind `P(10) ≤ 102` and
-`P(11) ≤ 109` is doubly verified externally (Solver A and independent
-Verifier B, with exact leaf/support/survivor parity; see
-`paper/z18-eq196.pdf` and `experiments/z18/`). It is taken here as an
-explicit hypothesis rather than re-run inside Lean.
+The remaining computational obligation is SelectedCaps, on both sides.
+Loads below INCLUDE the anchor (sum of full neighbouring degrees).
+No enumeration of degree profiles or assumption of the final bound.
 -/
-
 namespace Z18Eq196
-
 open Z18
 
-/-- Tightened load caps with `P(10) ≤ 102` and `P(11) ≤ 109`. -/
-def loadCap196 (d : Nat) : Int :=
-  if d < 12 then
-    ([0, 17, 34, 51, 53, 61, 71, 81, 90, 96, 102, 109] : List Int).getD d 0
-  else
-    9 * (d : Int) + 11
+def cap (k : Nat) : Nat :=
+  [0,17,34,51,53,61,71,81,90,96,102,109].getD k 0
 
-/-- Tightening `CAP[10]` from 103 to 102 and `CAP[11]` from 110 to 109
-strictly lowers the cap at degrees 10 and 11 and preserves all others. -/
-theorem loadCap196_le_loadCap (d : Nat) : loadCap196 d ≤ loadCap d := by
-  have hfin : ∀ k : Fin 12, loadCap196 k.val ≤ loadCap k.val := by decide
-  by_cases h : d < 12
-  · exact hfin ⟨d, h⟩
-  · unfold loadCap196 loadCap
-    simp [h]
+/-- Select a prefix after any reordering, retaining all other edges. -/
+def Bounded (xs : List Nat) : Prop :=
+  ∀ a b : List Nat, (a ++ b).Perm xs → a.length ≤ 11 →
+    a.sum ≤ cap a.length + a.length
 
-/-- Exact column-sum forcing lemma:
-In a `17 × 11` core of load `110`, deleting a column `u` of core sum `c_u`
-leaves a `10`-element neighbourhood of load `110 - c_u`. If `P(10) ≤ 102`,
-then every column must have sum at least `8` (`--min-column 8`). -/
-theorem min_column_eight (c : Nat) (hsub : (110 : Int) - (c : Int) ≤ loadCap196 10) :
-    8 ≤ c := by
-  change (110 : Int) - (c : Int) ≤ 102 at hsub
+theorem min_column_eight {a : List Nat} {c : Nat}
+    (h : Bounded (a ++ [c+1])) (len : a.length = 10)
+    (tot : a.sum + (c+1) = 121) : 8 ≤ c := by
+  have t := h a [c+1] (.refl _) (by omega)
+  rw [len] at t
+  change a.sum ≤ 102 + 10 at t
   omega
 
-/-- Slack cost of a vertex of degree `d` under `loadCap196`, matching
-`COST` in `verifiers/z18_degree197.py`. -/
-def cost196 (d : Nat) : Int :=
-  (d : Int) * ((d : Int) - 14) + 143 - loadCap196 d
+private theorem permSum {a b : List Nat} (h : a.Perm b) : a.sum = b.sum := by
+  induction h with
+  | nil => rfl
+  | cons _ _ ih => simp [ih]
+  | swap => simp only [List.sum_cons]; omega
+  | trans _ _ h1 h2 => exact h1.trans h2
 
-/-- Degree-profile cost for a list of degrees on one side of an 18×18 square. -/
-def profileCost (p : List Nat) : Int :=
-  (p.map cost196).sum
+private theorem appendSum (a b : List Nat) : (a ++ b).sum = a.sum + b.sum := by
+  induction a with
+  | nil => simp
+  | cons _ _ ih => simp [ih, Nat.add_assoc]
 
-/-- At `E = 197`, every single-side degree profile satisfies the local
-slack budget `26` when every vertex obeys `loadCap196`. -/
-theorem cost196_nonnegative : ∀ d : Fin 19, 0 ≤ cost196 d.val := by
-  decide
-
-/-- Degrees 7 and 15 have cost > 13? Verify the exact tightened costs
-at degrees 10 and 11 (`cost196 10 = 1`, `cost196 11 = 1`). -/
-theorem cost196_ten_eleven : cost196 10 = 1 ∧ cost196 11 = 1 := by
-  decide
-
-/-- The `17 × 11` core of a degree-11, load-110 vertex with max row size 7
-has deficit `17 * 7 - 110 = 9`. Since every row has size at least 4 (deficit ≤ 3),
-at least 8 rows must have size 7 — justifying depth-6 canonical splitting. -/
-theorem at_least_eight_size7_rows (rows : List Nat)
-    (hlen : rows.length = 17)
-    (hsum : rows.sum = 110)
-    (hmax : ∀ r ∈ rows, r ≤ 7) :
-    8 ≤ (rows.filter (fun r => r == 7)).length := by
-  have hdef : ∀ (xs : List Nat),
-      (∀ r ∈ xs, r ≤ 7) →
-      (xs.length : Int) * 7 - (xs.sum : Int) ≥
-        ((xs.filter (fun r => r != 7)).length : Int) := by
-    intro xs hxs
-    induction xs with
-    | nil => simp
-    | cons x rest ih =>
-      have hx : x ≤ 7 := hxs x (by simp)
-      have hrest := ih (fun r hr => hxs r (by simp [hr]))
-      by_cases heq : x = 7
-      · simp [heq] at *
+private theorem smallTail (a b : List Nat) (n : a.length = 11)
+    (ha : a.sum ≤ 120) (ord : ∀ x ∈ a, ∀ y ∈ b, y ≤ x) :
+    b.sum ≤ 10 * b.length := by
+  have small : ∀ y ∈ b, y ≤ 10 := by
+    intro y hy
+    apply Classical.byContradiction
+    intro h
+    have low : ∀ l : List Nat, (∀ x ∈ l, 11 ≤ x) → 11 * l.length ≤ l.sum := by
+      intro l
+      induction l with
+      | nil => simp
+      | cons x xs ih =>
+        intro hx
+        simp only [List.forall_mem_cons] at hx
+        have := ih hx.2
+        simp only [List.sum_cons, List.length_cons]
         omega
-      · simp [heq] at *
-        omega
-  have hpart : ∀ (xs : List Nat),
-      (xs.filter (fun r => r == 7)).length + (xs.filter (fun r => r != 7)).length = xs.length := by
-    intro xs
-    induction xs with
-    | nil => simp
-    | cons x rest ih =>
-      by_cases heq : x = 7 <;> simp [heq] <;> omega
-  have hd := hdef rows hmax
-  have hp := hpart rows
-  rw [hlen, hsum] at hd
-  rw [hlen] at hp
+    have := low a (fun x hx => by have := ord x hx y hy; omega)
+    omega
+  clear ord
+  induction b with
+  | nil => simp
+  | cons x xs ih =>
+    simp only [List.forall_mem_cons] at small
+    have := ih small.2
+    simp only [List.sum_cons, List.length_cons]
+    omega
+
+theorem vertex (xs : List Nat) (h : Bounded xs) :
+    xs.sum + 13 * xs.length ≤ xs.length * xs.length + 142 := by
+  by_cases n : xs.length ≤ 11
+  · have t := h xs [] (by simp) n
+    have tab : ∀ i : Fin 12, cap i.val + i.val + 13*i.val ≤ i.val*i.val + 142 := by decide
+    exact Nat.le_trans (Nat.add_le_add_right t _) (tab ⟨xs.length, by omega⟩)
+  let ge := fun x y : Nat => decide (y ≤ x)
+  let ys := xs.mergeSort ge
+  have perm : ys.Perm xs := List.mergeSort_perm xs ge
+  have ord : List.Pairwise (fun x y => ge x y = true) ys :=
+    List.sorted_mergeSort (by simp [ge]; omega) (by simp [ge]; omega) xs
+  let a := ys.take 11
+  let b := ys.drop 11
+  have split : a ++ b = ys := List.take_append_drop 11 ys
+  have la : a.length = 11 := by simp [a, perm.length_eq]; omega
+  have lb : b.length = xs.length - 11 := by simp [b, perm.length_eq]
+  have ha := h a b (by rw [split]; exact perm) (by omega)
+  rw [la] at ha
+  change a.sum ≤ 120 at ha
+  rw [← split] at ord
+  have tail := smallTail a b la ha (fun x hx y hy =>
+    of_decide_eq_true ((List.pairwise_append.mp ord).2.2 x hx y hy))
+  have sum := permSum perm
+  rw [← split, appendSum] at sum
+  have sq : 23 * xs.length ≤ xs.length * xs.length + 132 := by
+    generalize xs.length = d at *
+    obtain ⟨m, e⟩ := Nat.exists_eq_add_of_le (show 12 ≤ d by omega)
+    rw [e, Nat.add_mul, Nat.mul_add, Nat.mul_add, Nat.mul_add, Nat.mul_comm m 12]
+    omega
   omega
 
-/-- Combined statement of $z(18,18;4,4) = 196$:
-the lower bound comes from `Z18.benchmark196`, and the upper bound follows
-from the doubly-verified exclusion of weight 197 (`no197`). -/
-theorem exact_value_196
-    (no197 : ∀ M : Square, RectangleFree M → weight M ≤ 196) :
+abbrev I := Fin 18
+abbrev ids := List.finRange 18
+def tr (M : Square) : Square := fun i j => M j i
+def deg (M : Square) (i : I) := (ids.filter (M i)).length
+def neigh (M : Square) (i : I) := (ids.filter (M i)).map (deg (tr M))
+def SelectedCaps (M : Square) := ∀ i, Bounded (neigh M i)
+def squares (M : Square) := (ids.map fun i => deg M i * deg M i).sum
+
+private theorem addSum (l : List I) (f g : I → Nat) :
+    (l.map fun i => f i + g i).sum = (l.map f).sum + (l.map g).sum := by
+  induction l with
+  | nil => simp
+  | cons _ _ ih => simp only [List.map_cons, List.sum_cons, ih]; omega
+
+private theorem swapSum (l r : List I) (f : I → I → Nat) :
+    (l.map fun i => (r.map (f i)).sum).sum =
+    (r.map fun j => (l.map fun i => f i j).sum).sum := by
+  induction l with
+  | nil => induction r with
+    | nil => rfl
+    | cons i is ih => simp only [List.map_nil, List.sum_nil, List.map_cons, List.sum_cons, Nat.zero_add] at *; exact ih
+  | cons i is ih =>
+    simp only [List.map_cons, List.sum_cons, ih]
+    exact (addSum r (f i) (fun j => (is.map fun k => f k j).sum)).symm
+
+private theorem filterSum (l : List I) (p : I → Bool) (f : I → Nat) :
+    ((l.filter p).map f).sum = (l.map fun i => if p i then f i else 0).sum := by
+  induction l with
+  | nil => simp
+  | cons i _ ih => cases e : p i <;> simp [e, ih]
+
+private theorem countSum (l : List I) (p : I → Bool) (n : Nat) :
+    (l.map fun i => if p i then n else 0).sum = (l.filter p).length * n := by
+  induction l with
+  | nil => simp
+  | cons i _ ih => cases e : p i <;> simp [e, ih, Nat.add_mul, Nat.add_comm]
+
+theorem transposeWeight (M : Square) : weight (tr M) = weight M := by
+  have t := swapSum ids ids (fun i j => if M i j then 1 else 0)
+  simp only [countSum, Nat.mul_one] at t
+  exact t.symm
+
+theorem paths (M : Square) : (ids.map fun i => (neigh M i).sum).sum = squares (tr M) := by
+  simp only [neigh, filterSum]
+  rw [swapSum ids ids (fun i j => if M i j then deg (tr M) j else 0)]
+  simp only [countSum]
+  rfl
+
+theorem side (M : Square) (h : SelectedCaps M) :
+    squares (tr M) + 13 * weight M ≤ squares M + 18 * 142 := by
+  have aux (l : List I) :
+      (l.map fun i => (neigh M i).sum).sum + 13 * (l.map (deg M)).sum ≤
+      (l.map fun i => deg M i * deg M i).sum + l.length * 142 := by
+    induction l with
+    | nil => simp
+    | cons i _ ih =>
+      have v := vertex _ (h i)
+      have e : (neigh M i).length = deg M i := List.length_map _
+      rw [e] at v
+      simp only [List.map_cons, List.sum_cons, List.length_cons]
+      omega
+  have t := aux ids
+  rw [paths, List.length_finRange] at t
+  exact t
+
+theorem upper (M : Square) (h : SelectedCaps M) (ht : SelectedCaps (tr M)) :
+    weight M ≤ 196 := by
+  have a := side M h
+  have b := side (tr M) ht
+  rw [transposeWeight] at b
+  change squares M + 13 * weight M ≤ _ at b
+  omega
+
+def FiniteChecks := ∀ M : Square, RectangleFree M → weight M = 197 →
+  SelectedCaps M ∧ SelectedCaps (tr M)
+
+theorem exclude197 (checks : FiniteChecks) (M : Square) (free : RectangleFree M)
+    (w : weight M = 197) : False := by
+  obtain ⟨h, ht⟩ := checks M free w
+  have := upper M h ht
+  omega
+
+private theorem filterMono {p q : I → Bool} (h : ∀ i, p i = true → q i = true) :
+    (ids.filter p).length ≤ (ids.filter q).length := by
+  have e : ids.filter p = (ids.filter q).filter p := by
+    rw [List.filter_filter]
+    have : (fun a => p a && q a) = p := by
+      funext a
+      cases hp : p a with
+      | false => simp
+      | true => simp [h a hp]
+    rw [this]
+  rw [e]
+  exact List.length_filter_le _ _
+
+private theorem down {M N : Square} (h : RectangleFree M)
+    (sub : ∀ i j, N i j = true → M i j = true) : RectangleFree N := by
+  intro a b c d ab bc cd
+  apply Nat.le_trans _ (h a b c d ab bc cd)
+  apply filterMono
+  intro j hj
+  simp only [Bool.and_eq_true] at *
+  exact ⟨⟨⟨sub a j hj.1.1.1, sub b j hj.1.1.2⟩, sub c j hj.1.2⟩, sub d j hj.2⟩
+
+def erase (M : Square) (a b : I) : Square :=
+  fun i j => M i j && !(i == a && j == b)
+
+private theorem eraseWeight (M : Square) (a b : I) (hit : M a b = true) :
+    weight (erase M a b) + 1 = weight M := by
+  have one : ∀ k : I, (ids.filter (fun i => i == k)).length = 1 := by decide
+  have row (i : I) : deg (erase M a b) i + (if i == a then 1 else 0) = deg M i := by
+    by_cases e : i = a
+    · subst i
+      have aux (l : List I) :
+          (l.filter (erase M a b a)).length + (l.filter (fun j => j == b)).length =
+          (l.filter (M a)).length := by
+        induction l with
+        | nil => rfl
+        | cons j js ih =>
+          by_cases eq : j = b
+          · subst j; simp [erase, hit] at *; omega
+          · cases v : M a j <;> simp [erase, eq, v] at * <;> omega
+      simpa [deg, one] using aux ids
+    · simp [deg, erase, e]
+  have eq : (fun i => deg (erase M a b) i + (if i == a then 1 else 0)) = deg M :=
+    funext row
+  have t := addSum ids (deg (erase M a b)) (fun i => if i == a then 1 else 0)
+  rw [eq, countSum, one] at t
+  exact t.symm
+
+theorem bound (checks : FiniteChecks) (M : Square) (h : RectangleFree M) :
+    weight M ≤ 196 := by
+  by_cases low : weight M ≤ 196
+  · exact low
+  by_cases eq : weight M = 197
+  · exact False.elim (exclude197 checks M h eq)
+  have hit : ∃ i j, M i j = true := by
+    apply Classical.byContradiction
+    intro hn
+    have empty : M = fun _ _ => false := by
+      funext i j
+      cases v : M i j with
+      | false => rfl
+      | true => exact False.elim (hn ⟨i,j,v⟩)
+    have : weight M = 0 := by rw [empty]; decide
+    omega
+  obtain ⟨a,b,v⟩ := hit
+  have w := eraseWeight M a b v
+  have smaller := bound checks (erase M a b) (down h (by
+    intro i j hij
+    exact (Bool.and_eq_true _ _ |>.mp hij).1))
+  omega
+termination_by weight M
+decreasing_by omega
+
+theorem exact_value_196 (checks : FiniteChecks) :
     (∃ M : Square, RectangleFree M ∧ weight M = 196) ∧
     (∀ M : Square, RectangleFree M → weight M ≤ 196) :=
-  ⟨⟨benchmark, benchmark196.2, benchmark196.1⟩, no197⟩
-
+  ⟨⟨benchmark, benchmark196.2, benchmark196.1⟩, bound checks⟩
 end Z18Eq196
