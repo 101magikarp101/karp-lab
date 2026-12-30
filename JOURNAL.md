@@ -1984,3 +1984,12 @@ columns of sum ≥8. Run10 and Run11 both passed. CanonSound proves
 the prefix permutation test by producing an improving row and column
 ordering under any rejection. Its pruning is optional in ElevenSound.
 The older saved survivor lists are unnecessary on this path.
+
+Native first-row-9 canonical run passed after 127 s elapsed (94 CPU
+seconds). Stopped its unpruned counterpart after more than five minutes
+without a result. The same symmetry test at depths 6 and 7 reduced
+width-ten load-103 shard 14 from about 51 s to 21 s under changing CPU
+load. Started a fresh set of shards using the optimized definition.
+ProjectedSound proves that initial support generation can ignore column
+eleven, then filter against the full eleven. Applied only at first rows
+7 and 8. No timings for those two cases yet.

@@ -876,7 +876,7 @@ private theorem collectRows10_complete_aux (rowsArr : Array UInt32)
       · exact hmemInc
       · exact collectRows10_mono rowsArr minSz _ i sz cur c1l c2l c3l c1h c2h c3h _ m.toUInt32 hmemInc
 
-private theorem collectRows10_complete (rowsArr : Array UInt32) (hlen : rowsArr.size = 17)
+theorem collectRows10_complete (rowsArr : Array UInt32) (hlen : rowsArr.size = 17)
     (hdom : ∀ i < 17, (rowsArr.getD i 0).toNat < 1024)
     (m : Nat) (hm : m < 262144)
     (hvalid : ∀ t ∈ (Pack.rules (rowsArr.toList.map UInt32.toNat) 10).three, Pack.size (m &&& t) ≤ 3)
@@ -1021,7 +1021,7 @@ private theorem remove_at_props {α : Type} (R : α → α → Prop) (hSym : ∀
         · exact hrel x hx
       · exact List.pairwise_cons.mpr ⟨fun x hx => hhead x (hsub x hx), hpw'⟩
 
-private theorem noExcessHigh_sound (two : Array UInt32) :
+theorem noExcessHigh_sound (two : Array UInt32) :
     ∀ (rem needExc : Nat) (high : Array UInt32),
       noExcessHigh two rem needExc high = true →
       ∀ cs : List UInt32, cs.length ≤ rem →
@@ -1080,10 +1080,10 @@ private theorem noExcessHigh_sound (two : Array UInt32) :
           rw [← hai] at hs
           omega
 
-private theorem pop32_eq_pack (m : UInt32) : Fast10.pop32 m = Pack.pop32 m := by
+theorem pop32_eq_pack (m : UInt32) : Fast10.pop32 m = Pack.pop32 m := by
   rfl
 
-private theorem thin32_eq_pack (x : UInt32) : Fast10.thin32 x = Pack.thin32 x := by
+theorem thin32_eq_pack (x : UInt32) : Fast10.thin32 x = Pack.thin32 x := by
   rfl
 
 private theorem leafReject10_sound (outNeed : Nat) (revRows : List UInt32)

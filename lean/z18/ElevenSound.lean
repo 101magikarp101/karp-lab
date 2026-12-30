@@ -1,3 +1,4 @@
+import ProjectedSound
 import Pruned
 import CanonSound
 import ExtendSound
@@ -101,7 +102,10 @@ theorem eleven_sound {ms outs : List Nat} (form : Form 11 ms)
         rw [correctTotal _ form.domain, List.map_reverse (f := Nat.toUInt32), List.reverse_reverse, back _ form.domain]
         apply Bool.eq_false_iff.mpr
         intro passed
-        have := Pack.unordered passed nout ok
+        have : (outs.map Pack.size).sum < 186 - ((x::xs).map (bits 11)).sum := by
+          split at passed
+          · exact Fast10Sound.leaf11_sound _ len _ passed nout ok
+          · exact Pack.unordered passed nout ok
         omega
       · rfl
 

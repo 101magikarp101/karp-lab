@@ -1,3 +1,4 @@
+import Projected
 import Extend
 namespace Z18Eq196.RectSearch
 
@@ -17,7 +18,8 @@ def cut11 (first : Nat) (prev : List UInt32) (rem : Nat) : Bool :=
   else if rem == 0 then
     let ms := prev.reverse.map UInt32.toNat
     let total := (prev.map fun x => (pop32 x).toNat).sum
-    Pack.check (Pack.rules ms 11) 7 (186 - total)
+    if first ≤ 8 then Fast10.leaf11 ms (186 - total)
+    else Pack.check (Pack.rules ms 11) 7 (186 - total)
   else false
 
 def test11 (d : Nat) := checkExtension (cut11 d) 11 17 110
