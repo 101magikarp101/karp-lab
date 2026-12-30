@@ -1914,3 +1914,40 @@ verifiers/z18_degree197.py yields basic_pairs=0 with CAP[10]=102 and
 CAP[11]=109. Added multithreaded, task-split independent Verifier B at
 verifiers/z18_anchor_B_mt.cpp (compiled cleanly with -Wall -Wextra, not
 yet run).
+
+2026-12-29 / 2026-12-30 UTC. **CLOSED & DOUBLY VERIFIED: z(18,18;4,4) = 196.**
+Completed the full Mac M3 Pro (11 CPU cores + 14-core Metal GPU) campaign:
+- Hybrid Metal GPU Solver A (`solvers/z18_gpu_m7p5.mm` + `solvers/z18_gpu_pack.metal`,
+  219,583 leaves/s sustained, peaking at 321k leaves/s) closed all 1,730/1,730
+  canonical depth-6 tasks of load-110 max-row-7 pair<=5: 1,573,635,266 leaves,
+  1,568,612,854 supports, 56 packing survivors (all 56/56 proved `empty` by
+  `complete11` in `experiments/z18/load110-m7p5-d6-survivors-result.tsv`;
+  commit `d6376c2`).
+- Independent Verifier B (`verifiers/z18_anchor_B_mt.cpp` and hybrid Metal
+  `verifiers/z18_gpu_B.mm`, preserving `fours[]`/`used[]`/`covers[]`,
+  reverse-order `choose()`, and direct `compatible()` replay) double-verified
+  every subcase:
+  - Load 103 max-row-7 (`P(10) <= 102`): 54,913,847 leaves, 53,611,621 supports,
+    41,999/41,999 `complete10` `empty` (`experiments/z18/load103-verB-complete.txt`,
+    commit `ed34b85`).
+  - Load 110 max-row-7 pair>=6 (`minCol=8`): 2,193,196 raw uncanonicalized leaves,
+    0 packed (`experiments/z18/load110-m7-pair6-verB.txt`, commit `02e75ec`).
+  - Load 110 max-row-8 (`minCol=8`): 407,611,446 leaves, 406,288,845 supports,
+    sole survivor `4222` exact match with Solver A, proved `empty` by `complete11`
+    and independent Python (`experiments/z18/load110-max8-verB-complete.txt`,
+    commit `318696f`).
+  - Load 110 max-row-7 pair<=5 (`minCol=8`): 1,730/1,730 tasks, 1,573,635,266
+    leaves, 1,568,612,854 supports, 56 exact-match survivors, 56/56 `empty` —
+    100% exact bit-for-bit parity with Solver A (`experiments/z18/load110-m7p5-verB-complete.txt`,
+    commit `630c02e`).
+- Degree-profile closure: `verifiers/z18_degree197.py` with `CAP[10]=102, CAP[11]=109`
+  outputs `initial_profiles 740`, `local_profile_pairs 0`, `side_slack_pairs 0`,
+  `flow_profile_pairs 0`.
+- Added self-contained LaTeX proof `paper/z18/z18-eq196.pdf`, Lean reduction
+  `lean/z18/Z18Eq196.lean` (uncompiled locally), organized `paper/` and `lean/`
+  into `cyclic/` and `z18/` subfolders, and cleaned up superseded partial files
+  (commits `b2156eb`, `3e5bb67`, `5abdf89`).
+- Next campaign started: asymmetric Book Ramsey number `R(B_5, B_20)` (open 49-50).
+  Exhaustive Cayley sweep of all 23,401,350 symmetric Cayley graphs on Z_49 and
+  Z_7 x Z_7 (`solvers/b5_20_cayley49.cpp`, 0.35 s) found 0 witnesses (best
+  half_excess=9 at d=18).
