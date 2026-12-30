@@ -20,7 +20,7 @@ def RectangleFree (M : Square) : Prop :=
   ∀ a b c d : Fin 18, a < b → b < c → c < d →
     ((List.finRange 18).filter fun j => M a j && M b j && M c j && M d j).length ≤ 3
 
-def benchmarkText : String := include_str "../problems/benchmarks/z18_4_196.txt"
+def benchmarkText : String := include_str "../../problems/benchmarks/z18_4_196.txt"
 
 def benchmark : Square := fun i j =>
   let row := (benchmarkText.splitOn "\n").getD i.val ""

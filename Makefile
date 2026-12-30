@@ -102,25 +102,26 @@ crosscheck209: $(B)/distances
 	python3 -c 'import json; r=json.loads(open("build/distances209.jsonl").readlines()[-1]); print(r); exit(r != dict(p=209,goal=14,result="empty",witness=[]))'
 
 paper:
-	for f in cyclic15 cyclic16 z18 z18-bound197 z18-eq196; do \
-	  pdflatex -halt-on-error -interaction=batchmode -output-directory=paper paper/$$f.tex && \
-	  pdflatex -halt-on-error -interaction=batchmode -output-directory=paper paper/$$f.tex || exit 1; \
+	for f in cyclic/cyclic15 cyclic/cyclic16 z18/z18 z18/z18-bound197 z18/z18-eq196; do \
+	  dir=$$(dirname $$f); \
+	  pdflatex -halt-on-error -interaction=batchmode -output-directory=paper/$$dir paper/$$f.tex && \
+	  pdflatex -halt-on-error -interaction=batchmode -output-directory=paper/$$dir paper/$$f.tex || exit 1; \
 	done
-	rm -f paper/*.aux paper/*.log paper/*.out
+	rm -f paper/*/*.aux paper/*/*.log paper/*/*.out
 
 lean:
-	$(LEAN) lean/Cyclic.lean
+	$(LEAN) lean/cyclic/Cyclic.lean
 
 $(LB):
 	mkdir -p $@
 
-$(LB)/Cyclic.olean: lean/Cyclic.lean $(CYCLIC) | $(LB)
+$(LB)/Cyclic.olean: lean/cyclic/Cyclic.lean $(CYCLIC) | $(LB)
 	$(CHECK_LEAN) -o $@ $<
 
-$(LB)/Search.olean $(LB)/Search.c &: lean/Search.lean | $(LB)
+$(LB)/Search.olean $(LB)/Search.c &: lean/cyclic/Search.lean | $(LB)
 	$(CHECK_LEAN) -o $(LB)/Search.olean -c $(LB)/Search.c $<
 
-$(LB)/Normalize.olean $(LB)/Normalize.c &: lean/Normalize.lean $(LB)/Search.olean
+$(LB)/Normalize.olean $(LB)/Normalize.c &: lean/cyclic/Normalize.lean $(LB)/Search.olean
 	$(CHECK_LEAN) -o $(LB)/Normalize.olean -c $(LB)/Normalize.c $<
 
 $(LB)/SearchSound.olean: $(LB)/Search.olean
@@ -130,11 +131,11 @@ $(LB)/Cases.olean: $(LB)/Affine.olean
 $(LB)/Profile.olean: $(LB)/Cyclic.olean
 
 PROOF_MODULES := SearchSound Distances Affine Cases Profile
-$(addprefix $(LB)/,$(addsuffix .olean,$(PROOF_MODULES))): $(LB)/%.olean: lean/%.lean | $(LB)
+$(addprefix $(LB)/,$(addsuffix .olean,$(PROOF_MODULES))): $(LB)/%.olean: lean/cyclic/%.lean | $(LB)
 	$(CHECK_LEAN) -o $@ $<
 
 lean-search: $(LB)/Cases.olean $(LB)/Profile.olean
-	$(CHECK_LEAN) lean/SearchTests.lean
+	$(CHECK_LEAN) lean/cyclic/SearchTests.lean
 
 # Only C emitted by Lean is linked into the evaluation library.
 $(LB)/libSearch.so: $(LB)/Search.c
@@ -145,17 +146,17 @@ $(LB)/libNormalize.so: $(LB)/Search.c $(LB)/Normalize.c
 
 .SECONDARY: $(LB)/Triple181.olean $(LB)/Triple209.olean
 
-$(LB)/Triple%.olean: lean/Triple%.lean $(LB)/libSearch.so
+$(LB)/Triple%.olean: lean/cyclic/Triple%.lean $(LB)/libSearch.so
 	$(CHECK_LEAN) --plugin=$(abspath $(LB)/libSearch.so) -o $@ $<
 
-$(LB)/Bound%.olean: lean/Bound%.lean $(LB)/Triple%.olean $(LB)/Cases.olean $(LB)/libNormalize.so
+$(LB)/Bound%.olean: lean/cyclic/Bound%.lean $(LB)/Triple%.olean $(LB)/Cases.olean $(LB)/libNormalize.so
 	$(CHECK_LEAN) --plugin=$(abspath $(LB)/libNormalize.so) -o $@ $<
 
 .PHONY: lean181 lean209 lean-z18
 lean181: $(LB)/Bound181.olean
 lean209: $(LB)/Bound209.olean
 lean-z18:
-	$(LEAN) lean/Z18.lean
+	$(LEAN) lean/z18/Z18.lean
 
 $(B)/checkrepair207: verifiers/repair207.cpp | $(B)
 	$(CXX) $(CXXFLAGS) -march=native $< -o $@

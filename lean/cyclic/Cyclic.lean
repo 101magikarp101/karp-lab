@@ -56,9 +56,9 @@ theorem impossible {n k b : Nat} (bound : SizeBound n b) (h : k * b < n) :
 /- The TSV files supply witnesses only. No header or result from a search
    is trusted. The propositions below specify every order and colour limit. -/
 private def words : List (Nat × String) :=
-  let input := (include_str "../problems/benchmarks/yang.tsv") ++
-               (include_str "../records/cyclic15.tsv") ++
-               (include_str "../records/cyclic16.tsv")
+  let input := (include_str "../../problems/benchmarks/yang.tsv") ++
+               (include_str "../../records/cyclic15.tsv") ++
+               (include_str "../../records/cyclic16.tsv")
   (input.splitOn "\n").map fun line =>
     let fields := line.splitOn "\t"
     (((fields.getD 1 "").toNat?).getD 0, fields.getD 4 "")

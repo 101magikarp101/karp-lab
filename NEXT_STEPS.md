@@ -8,9 +8,9 @@ The user authorized pushes to `origin work` only.
 
 **All active campaigns are complete. No background jobs are running.**
 
-- **$M(15) = 181$** — Complete & Lean-verified ([paper/cyclic15.pdf](paper/cyclic15.pdf)).
-- **$M(16) = 209$** — Complete & Lean-verified ([paper/cyclic16.pdf](paper/cyclic16.pdf)).
-- **$z(18,18;4,4) = 196$** — Complete & doubly verified ([paper/z18-eq196.pdf](paper/z18-eq196.pdf)).
+- **$M(15) = 181$** — Complete & Lean-verified ([paper/cyclic/cyclic15.pdf](paper/cyclic/cyclic15.pdf)).
+- **$M(16) = 209$** — Complete & Lean-verified ([paper/cyclic/cyclic16.pdf](paper/cyclic/cyclic16.pdf)).
+- **$z(18,18;4,4) = 196$** — Complete & doubly verified ([paper/z18/z18-eq196.pdf](paper/z18/z18-eq196.pdf), self-contained).
 
 See [JOURNAL.md](JOURNAL.md) for the full chronological research log and [RESEARCH.md](RESEARCH.md) for other candidate problems if starting a new campaign.
 
