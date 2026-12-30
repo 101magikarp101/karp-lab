@@ -1965,3 +1965,10 @@ A new Lean packing relaxation rejected all 57 stored width-eleven
 cores at 76 ones in seven slots. One-step lookahead alone left eight
 unresolved. Recursing at average ten closed all eight. Native build
 and replay took 6.82 s. Input coverage remains external.
+
+Width-ten pilot. Caching masks of size ≥ 10 reduced CPU time for the
+same 200 relabelled cores from 8.15 to 5.86 seconds (Apple arm64).
+A conservative cutoff at average < 10 left one unresolved case among
+the first pilot's 2,088 images. Restoring all eligible masks whenever
+the average falls to nine or less rejected that case too. The width-11
+batch passed again using the parallel checker. Timings are local.

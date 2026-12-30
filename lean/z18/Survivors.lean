@@ -3,6 +3,7 @@ import PackSound
 namespace Pack
 
 theorem replay : batch.length = 57 ∧ batch.all run = true := by
+  rw [← parallelAll_eq run 3]
   native_decide
 
 /-- All 57 stored cores fail even the relaxed pairwise packing test.

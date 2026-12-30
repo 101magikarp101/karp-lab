@@ -141,8 +141,9 @@ bit 17 and enumerates every 18-bit outside mask of size at least ten.
 [PackSound](z18/PackSound.lean) proves that a successful check bounds
 the total weight of any ordered list satisfying the bitmask constraints,
 including repetitions. At each recursive step the largest remaining
-mask must meet the average. If that drops below ten the checker fails
-conservatively. [Survivors](z18/Survivors.lean) applies the proof with
+mask must meet the average. When the average falls to nine or below it reopens the full
+18-bit domain. The checker sorts arbitrary admissible packings in the
+proof and verifies the equivalence of its parallel and sequential tests. [Survivors](z18/Survivors.lean) applies the proof with
 seven outside columns and target 76, via `native_decide`.
 
 This trusts Lean's native compiler. This step establishes neither input

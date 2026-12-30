@@ -56,7 +56,9 @@ def reject (r : Rules) (all : List Nat) : Nat → Nat → List Nat → List Nat 
   | 0, need, _, _ => decide (0 < need)
   | n+1, need, high, prior =>
     if need ≤ 10*(n+1) then
-      need == 10*(n+1) && all.all fun m =>
+      let candidates := if 9*(n+1) < need then all else
+        (List.range 262144).filter fun m => size m * (n+1) ≥ need && valid r m
+      candidates.all fun m =>
         !(prior.all fun p => before p m && compatible r p m) ||
         reject r all n (need - size m)
           (high.filter fun t => before m t && compatible r m t) (m::prior)
@@ -80,5 +82,18 @@ def batch : List Core :=
 
 def run (rows : Core) : Bool :=
   rows.length == 17 && rows.all (· < 2048) && check (rules rows 11) 7 76
+
+/-- Evaluate independent sublists concurrently. In Lean's logic
+Task.get of Task.spawn reduces definitionally to the original call. -/
+def parallelAll (f : Core → Bool) : Nat → List Core → Bool
+  | 0, rows => rows.all f
+  | n+1, rows =>
+    let k := rows.length / 2
+    let left := Task.spawn fun _ => parallelAll f n (rows.take k)
+    let right := parallelAll f n (rows.drop k)
+    right && left.get
+
+def runTen (rows : Core) : Bool :=
+  rows.length == 17 && rows.all (· < 1024) && check (rules rows 10) 8 84
 
 end Pack

@@ -46,13 +46,18 @@ private theorem sound (r : Rules) (all : List Nat)
         (high.filter fun t => before x t && compatible r x t) (x::prior) = true := by
       split at pass
       · rename_i low
-        obtain ⟨eq, none⟩ := Bool.and_eq_true _ _ |>.mp pass
-        have en : need = 10 * (xs.length + 1) := by simpa using eq
-        have big : 10 ≤ size x := by
-          apply Nat.le_of_mul_le_mul_right _ (Nat.succ_pos xs.length)
-          rw [← en]; exact Nat.le_of_not_lt small
         obtain ⟨lt, v⟩ := ok x (by simp)
-        have no := List.all_eq_true.mp none x (ha x lt v big)
+        have mx : x ∈ (if 9*(xs.length+1) < need then all else
+            (List.range 262144).filter fun m => size m * (xs.length+1) ≥ need && valid r m) := by
+          split
+          · apply ha x lt v
+            have : 9 < size x := by
+              apply Nat.lt_of_mul_lt_mul_right (a := xs.length + 1)
+              omega
+            omega
+          · exact List.mem_filter.mpr ⟨List.mem_range.mpr lt,
+              (Bool.and_eq_true _ _).mpr ⟨decide_eq_true (Nat.le_of_not_lt small), v⟩⟩
+        have no := List.all_eq_true.mp pass x mx
         have yes : prior.all (fun p => follows r p x) = true :=
           List.all_eq_true.mpr (fits x (by simp))
         unfold follows at yes
@@ -141,4 +146,13 @@ theorem unordered {r : Rules} {n need : Nat} (pass : check r n need = true)
       rw [Nat.and_comm a b]
       exact id
     simpa only [follows, Bool.and_eq_true] using ord.and (p.symm.pairwise rel sym)
+theorem parallelAll_eq (f : Core → Bool) (n : Nat) (rows : List Core) :
+    parallelAll f n rows = rows.all f := by
+  induction n generalizing rows with
+  | zero => rfl
+  | succ n ih =>
+    let k := rows.length / 2
+    change (parallelAll f n (rows.drop k) && parallelAll f n (rows.take k)) = _
+    rw [ih, ih, Bool.and_comm, ← List.all_append, List.take_append_drop]
+
 end Pack
