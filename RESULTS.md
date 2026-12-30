@@ -10,7 +10,7 @@
 
 ## Balanced Zarankiewicz $z(18,18;4,4) = 196$ · 30 December 2026
 
-**$z(18,18;4,4) = 196$** (doubly verified by two independent engines). See the self-contained proof in [paper/z18/z18-eq196.pdf](paper/z18/z18-eq196.pdf).
+**$z(18,18;4,4) = 196$** (computational result, shared packing and completion code). See the computational proof in [paper/z18/z18-eq196.pdf](paper/z18/z18-eq196.pdf).
 
 Combining the verified 196-one construction with the exclusion of weight 197:
 

@@ -6,7 +6,7 @@ Verified exact values established in this repository:
 |---|---|---|---|
 | Modular Sidon–Ramsey $M(15)$ | **$181$** | [cyclic15.pdf](paper/cyclic/cyclic15.pdf) | [Certificates](records/cyclic15.tsv), [two searches at 181](docs/obstruction.md), [Lean theorem](lean/cyclic/Bound181.lean) |
 | Modular Sidon–Ramsey $M(16)$ | **$209$** | [cyclic16.pdf](paper/cyclic/cyclic16.pdf) | [Certificates](records/cyclic16.tsv), [two searches at 209](docs/obstruction.md#fourteen-marks-at-207-and-209), [Lean theorem](lean/cyclic/Bound209.lean) |
-| Balanced Zarankiewicz $z(18,18;4,4)$ | **$196$** | [z18-eq196.pdf](paper/z18/z18-eq196.pdf) | [196-one matrix](problems/benchmarks/z18_4_196.txt), [doubly-verified receipts](experiments/z18/), [Lean reduction](lean/z18/Z18Eq196.lean) |
+| Balanced Zarankiewicz $z(18,18;4,4)$ | **$196$** | [z18-eq196.pdf](paper/z18/z18-eq196.pdf) | [196-one matrix](problems/benchmarks/z18_4_196.txt), [search receipts](experiments/z18/), [Lean reduction](lean/z18/Z18Eq196.lean) |
 
 ## Quick reproduction
 
@@ -24,7 +24,7 @@ Use GNU/Apple C++20 and Python 3.12 from the repository root. Lean 4.24.0 and `p
 | `make lean181` / `make lean209` | Full Lean proofs of $M(15)=181$ and $M(16)=209$ |
 | `make paper` | Rebuild all PDFs in `paper/` |
 
-For $z(18,18;4,4)=196$, see the self-contained [z18-eq196.pdf](paper/z18/z18-eq196.pdf) and [RESULTS.md](RESULTS.md#balanced-zarankiewicz-z181844--196--30-december-2026) for the degree-profile closure (`verifiers/z18_degree197.py` with `CAP[10]=102, CAP[11]=109` → `0` pairs) and exact receipts under `experiments/z18/`.
+For $z(18,18;4,4)=196$, see the computational [z18-eq196.pdf](paper/z18/z18-eq196.pdf) and [RESULTS.md](RESULTS.md#balanced-zarankiewicz-z181844--196--30-december-2026) for the subset-cap proof and exact receipts under `experiments/z18/`.
 
 ## Repository map
 

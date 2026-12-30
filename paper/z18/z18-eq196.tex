@@ -9,7 +9,7 @@
 {\large\textsc{Karp Lab}\hfill\small 30 December 2026}
 
 \vspace{5pt}
-{\LARGE\bfseries Exact value of the balanced Zarankiewicz number \(z(18,18;4,4)\)}
+{\Large\bfseries Exact value of the balanced Zarankiewicz number \(z(18,18;4,4)\)}
 
 \vspace{4pt}
 \textbf{Theorem.} Every \(18\times18\) binary matrix without an all-one
@@ -19,177 +19,109 @@ checked \(196\)-one construction of Muhammad Dawood
 \[
 z(18,18;4,4) = 196.
 \]
-This document is self-contained: it summarizes the complete upper-bound
-argument excluding both weight \(\ge 198\) and weight \(197\), along with
-every doubly-verified computational reduction and certificate.
+It suffices to exclude weight \(197\), since deleting ones preserves
+avoidance. This proof uses finite computations documented in the
+\href{\repo/docs/z18.md}{research notes}. We state their precise scope below.
 
-\section*{1. Neighbourhood loads and slack}
-View an \(18\times18\) binary matrix \(A\) as a bipartite graph between
-\(18\) row vertices and \(18\) column vertices containing no \(K_{4,4}\).
-For any vertex \(v\) of degree \(d\), define its \emph{neighbourhood load}
+\section*{1. Loads on selected neighbours}
+Assume a counterexample with exactly \(197\) edges. On either side of
+the bipartite graph, choose a vertex \(v\) and \emph{any}
+\(S\subseteq N(v)\) of size \(k\). Write
 \[
-P(v) = \sum_{u\sim v} (\deg u - 1).
+P_v(S)=\sum_{u\in S}(\deg u-1),\qquad P(k)=\max_{v,S:\,|S|=k}P_v(S)
 \]
-This equals the number of ones in the \(17\times d\) submatrix
-(the \emph{core}) formed by the \(d\) neighbours of \(v\) and the \(17\)
-other vertices on \(v\)'s side. Because \(A\) is \(K_{4,4}\)-free, the core
-contains no all-one \(4\times 3\) submatrix (three core columns together
-with \(v\) would form a \(K_{4,4}\)). Let \(P(d)\) denote the maximum
-possible load of a vertex of degree \(d\).
-
-Write \(\mathrm{cap}(d)\) for an upper bound on \(P(d)\). The baseline
-rectangular caps are:
+(with zero for an empty maximum). The \(17\times k\) core on the
+remaining rows has weight \(P_v(S)\). No three rows share four
+columns, since adding the anchor row would give a forbidden rectangle.
+The preliminary bounds used below are
 \[
-(\mathrm{cap}(d))_{d=0}^{11} = (0,17,34,51,53,61,71,81,90,96,103,110),
-\qquad
-\mathrm{cap}(d) = 9d+11\ \ (12\le d\le 18).
+(P(k))_{k=0}^{12}\ \le_{\rm coord}\
+(0,17,34,51,53,61,71,81,90,96,103,110,119).
 \]
-Define the non-negative vertex slack
+Through eight columns, the sum of \(\binom{r}{4}\) over core row
+sizes \(r\) is at most \(2\binom{k}{4}\). Balancing row sizes minimizes
+this sum at fixed weight and gives the stated bounds. For nine columns
+use the rectangular check in the notes.
+For ten use the exclusions of loads 105 and 104; for eleven the
+exclusions of 112 and 111. The latter uses excess five at weight 197.
+For twelve the rectangular bound is 120; equality forces all column
+sums to be ten by the eleven-column bound. The two width-twelve searches
+exclude these cores (see the 27 December entries in the
+\href{\repo/JOURNAL.md}{journal}).
+
+\section*{2. Why the computations cover subsets}
+There are \(18-k\) outside columns with \(197-k-P_v(S)\) ones in total.
+An outside column meeting \(v\) has size at most
+\(1+P(k+1)-P_v(S)\). This is at most eight at \((k,P_v(S))=(10,103)\)
+and ten at \((11,110)\). Thus all columns of size above ten miss
+\(v\). Their positive excess over ten must total at least four and
+six respectively. Their supports must pass the packing screen:
+each support intersects each old column triple in at most three rows,
+and each pair of supports intersects each old column pair in at most
+three rows. Dropping the shorter columns here is a relaxation.
+
+For a surviving core, \href{\repo/solvers/z18_complete_ten.cpp}{the completion
+search} restores the shorter columns \emph{including those meeting the
+anchor}. For an upper bound \(B\) on positive excess and required
+excess \(R\), no column is shorter than \(10+R-B\). The second
+short-column generator starts with the anchor bit set and respects
+the above size ceiling. The search allows repeated masks and bounds
+every four-row intersection by three. Thus no step requires
+\(S=N(v)\).
+
+\section*{3. A short slack contradiction}
+Assume the two improved subset caps proved computationally below.
+For degree \(d\ge11\), order the summands of \(P_v(N(v))\) decreasingly.
+The first eleven total at most \(109\), so the eleventh and all later
+terms are at most nine. Hence the full load is at most
+\(109+9(d-11)=9d+10\). Define
 \[
-s(v) = \deg(v)(\deg(v)-1) - P(v) - 13\deg(v) + 143
-     \ge \deg(v)(\deg(v)-14) + 143 - \mathrm{cap}(\deg(v)).
+s(v)=d(d-14)+143-P_v(N(v)).
 \]
-Summing \(s(v)\) over all \(36\) vertices and using the double-counting
-identity \(\sum_v \deg(v)(\deg(v)-1) = \sum_v P(v)\) (both count ordered
-length-\(2\) paths) yields
+For \(d\le9\) the table gives \(s(v)\ge2\); at ten the cap 102 gives
+\(s(v)\ge1\). For \(d\ge11\) the lower bound is
+\(1+(d-11)(d-12)\ge1\). But the sum of full loads counts ordered
+two-edge paths, hence equals \(\sum_v d(v)(d(v)-1)\). Consequently
 \[
-\sum_{v} s(v) = 36\cdot 143 - 13\sum_v \deg(v) = 5148 - 26E,
+36\le\sum_v s(v)=36\cdot143-26\cdot197=26,
 \]
-where \(E\) is the number of ones in \(A\). Under the baseline caps,
-\(\mathrm{cost}(d) = d(d-14)+143-\mathrm{cap}(d) \ge 0\) for all
-\(0\le d\le 18\), with equality \emph{only} at
-\((d,\mathrm{cap}(d))\in\{(10,103),(11,110),(12,119)\}\).
+a contradiction. No degree-profile enumeration is required.
 
-\section*{2. Excluding weight \(E \ge 198\)}
-Since \(\sum_v s(v) = 5148 - 26E \ge 0\), we immediately have \(E\le 198\).
-At \(E=198\), \(\sum_v s(v) = 0\), so \emph{every} vertex has slack zero:
-all degrees lie in \(\{10,11,12\}\) with exact loads \(103, 110,\) and \(119\).
-Equating the load sum on one side with the degree moment on the other
-forces the same number \(k\) of vertices of degree \(10\) and degree \(12\)
-on each side.
-
-\paragraph{Regular case (\(k=0\)).}
-Every vertex has degree \(11\) and load \(110\). Choose an edge contained
-in the largest number \(b\) of \(4\)-cycles. Removing its endpoints leaves
-a \(K_{3,3}\)-free \(10\times10\) corner of weight \(b\). Writing \(d_i\)
-for the overlaps of an endpoint with the other \(17\) vertices on its side,
-\(\sum_i d_i = 110\) and
-\[
-\sum_i d_i(d_i-1) = 606 + \sum_i (d_i-6)(d_i-7).
-\]
-This forces \(b\ge 56\) and minimum corner line size \(3\). Triple counting
-gives \(b\le 62\); two independent checks rule out \(61\) and \(62\). For
-each remaining corner \(b\in[56,60]\), adjoining seven columns forms the
-first ten rows and the remaining seven rows are searched exhaustively,
-yielding zero regular squares. The final case \(b=56\) covers \(146{,}688\)
-corner representatives and \(192{,}255\) strips
-(\href{\repo/experiments/z18/edge56-ranges.tsv}{\texttt{edge56-ranges.tsv}}).
-
-\paragraph{Nonregular case (\(k>0\)).}
-Writing \(E(a,b)\) for edges from row-degree \(a\) to column-degree \(b\),
-the loads of degree-\(10\) columns and degree-\(12\) rows yield
-\[
-E(12,10) = E(10,10)+3k, \qquad E(12,12) = E(12,10)-k = E(10,10)+2k.
-\]
-Thus an edge exists with both endpoints of degree \(12\). Its shared
-\(11\times11\) corner avoids a \(K_{3,3}\). Searches at load \(119\)
-exclude maximum row sizes \(9\) through \(12\), so each corner line has
-size at most \(7\). Writing \(b\) for the corner weight, each \(11\times6\)
-wing has \(108-b\) ones (after transposing one wing).
-
-Any three wing columns share at most three ones and each column has at
-most eight ones. Triple counting bounds the wing weight by \(46\).
-At weight \(46\), the column zero sets include either five triples, or
-four triples and two four-sets; the union of any three zero sets has size
-at least \(8\). Intersecting triples form disjoint pairs meeting in one
-element. Five triples require at least \(13\) rows; for four triples,
-one intersecting pair leaves disjoint unions of sizes \(5\) and \(6\), and
-two pairs leave disjoint unions of size \(5\) and one unused row. In either
-case a four-set has room for at most three elements. Hence each wing has
-at most \(45\) marks, forcing \(b\ge 63\). Triple counting in the corner
-gives \(b\le 73\).
-
-\begin{center}
-\begin{tabular}{@{}rl@{}}
-\toprule
-Corner weight \(b\) & Exhaustive check at \(E=198, k>0\)\\
-\midrule
-63 & 153 ordered wings yield no strip.\\
-64 & 499 wing classes give 172 corner lists and no core.\\
-65 & 9,424 wing classes give 19 cores and no compatible packing.\\
-66 & 334,037 corner lists give 18,454 cores and no packing.\\
-67 & 3,711 corner lists give 20 cores and no packing.\\
-68--69 & 92 and 2 corner lists yield no core.\\
-70--73 & No feasible corner.\\
-\bottomrule
-\end{tabular}
-\end{center}
-Every surviving load-\(119\) core requires the \(6\) outside columns to
-contribute \(67\) ones (excess \(\ge 7\) above \(10\)); independent
-pair-intersection and capacity checkers ruled out all extensions
-(\href{\repo/experiments/z18/edge65-ranges.tsv}{\texttt{edge65-ranges.tsv}}).
-Therefore \(E\le 197\).
-
-\section*{3. Degree-profile reduction at weight \(E = 197\)}
-At \(E=197\), the total slack across all \(36\) vertices is \(5148-26\cdot 197 = 26\).
-To eliminate weight \(197\), it suffices to strengthen \emph{only two} load caps:
-\[
-P(10) \le 102 \qquad\text{and}\qquad P(11) \le 109.
-\]
-With \(\mathrm{cap}(10)=102\) and \(\mathrm{cap}(11)=109\) (and all other
-baseline caps unchanged), running the degree-profile checker
-\href{\repo/verifiers/z18_degree197.py}{\texttt{verifiers/z18\_degree197.py}}
-eliminates every possible pair of row and column degree sequences at
-weight \(197\) (without revisiting load \(119\) at degree \(12\)):
-\begin{center}
-\begin{tabular}{@{}lr@{}}
-\toprule
-Filter stage (\texttt{CAP[10]=102, CAP[11]=109}) & Surviving count\\
-\midrule
-Initial single-side degree profiles & 740\\
-Local profile pairs & \textbf{0}\\
-Side-slack profile pairs & \textbf{0}\\
-Class-flow profile pairs & \textbf{0}\\
-\bottomrule
-\end{tabular}
-\end{center}
-Thus establishing \(P(10)\le 102\) and \(P(11)\le 109\) proves \(E\le 196\).
-
-\section*{4. Excluding load 103 at degree 10 (\(P(10)\le 102\))}
-A \(197\)-one matrix with a degree-\(10\), load-\(103\) vertex \(v\)
-yields a \(17\times10\) core of weight \(103\) avoiding \(K_{4,3}\).
+\section*{4. Excluding load 103 on ten neighbours (\(P(10)\le 102\))}
+A \(197\)-one matrix with a load-\(103\) selection of ten neighbours of \(v\)
+yields a \(17\times10\) core of weight \(103\) with no three rows sharing four columns.
 The \(18-10=8\) outside columns contribute \(197-10-103 = 84\) ones,
 requiring total excess at least \(84 - 8\cdot 10 = 4\) above \(10\) ones
 per outside column.
 
-Maximum row sizes \(8, 9,\) and \(10\) were doubly excluded
+Maximum row sizes \(8, 9,\) and \(10\) were excluded
 (\href{\repo/experiments/z18/load103-at197.tsv}{\texttt{load103-at197.tsv}}).
-At maximum row size \(7\), both independent engines enumerated the
+At maximum row size \(7\), both enumeration engines enumerated the
 depth-5 canonical core space, emitted every packing survivor achieving
 excess \(\ge 4\) in \(8\) slots, and checked with \texttt{complete10}
 that none extends to a \(197\)-one matrix:
-\begin{itemize}
+\small\raggedright\begin{itemize}
 \item \textbf{Solver A} (\texttt{solvers/z18\_anchor\_mt.cpp}):
   all 95/95 depth-5 tail subtasks of tasks 653 and 655 closed
   (\(29{,}988{,}704\) leaves, \(52{,}232/52{,}232\) survivors returned
   \texttt{empty},
   \href{\repo/experiments/z18/load103-tail-mac.tsv}{\texttt{load103-tail-mac.tsv}}).
-\item \textbf{Independent Verifier B} (\texttt{verifiers/z18\_anchor\_B\_mt.cpp}):
+\item \textbf{Verifier B} (\texttt{verifiers/z18\_anchor\_B\_mt.cpp}):
   \(54{,}913{,}847\) leaves, \(53{,}611{,}621\) supports,
   \(41{,}999/41{,}999\) survivors returned \texttt{empty} under
   \texttt{complete10}
   (\href{\repo/experiments/z18/load103-verB-complete.txt}{\texttt{load103-verB-complete.txt}}).
-\end{itemize}
-Hence \(P(10)\le 102\) is doubly verified.
+\end{itemize}\normalsize
+Hence \(P(10)\le 102\) follows from these computations.
 
-\section*{5. Excluding load 110 at degree 11 (\(P(11)\le 109\))}
-Suppose a \(197\)-one matrix contains a degree-\(11\), load-\(110\)
-vertex \(v\), forming a \(17\times11\) core of weight \(110\).
+\section*{5. Excluding load 110 on eleven neighbours (\(P(11)\le 109\))}
+Suppose a \(197\)-one matrix contains a load-\(110\) selection of eleven
+neighbours of \(v\), forming a \(17\times11\) core of weight \(110\).
 
 \paragraph{Forced minimum column sum \(8\).}
 Each core column \(u\) corresponds to a neighbour of \(v\) with full
 degree \(\deg u = 1 + c_u\), where \(c_u\) is its column sum inside the
-core. Deleting \(u\) leaves a \(10\)-element subset of \(N(v)\) whose
+core. Omitting \(u\) from the selection leaves a \(10\)-element subset of \(N(v)\) whose
 load is \(110 - (\deg u - 1) = 110 - c_u\). By \(P(10)\le 102\),
 \[
 110 - c_u \le 102 \implies c_u \ge 8
@@ -199,17 +131,16 @@ for every core column \(u\) (\texttt{--min-column 8}). The remaining
 requiring excess at least \(76 - 7\cdot 10 = 6\) in \(7\) slots.
 
 \paragraph{Subcase decomposition and verification.}
-Maximum row sizes \(9, 10,\) and \(11\) were doubly excluded
+Maximum row sizes \(9, 10,\) and \(11\) were excluded
 (\href{\repo/experiments/z18/load110-at197.tsv}{\texttt{load110-at197.tsv}}).
 At maximum row size \(7\), the deficit from \(17\cdot 7=119\) is \(9\).
-Since every core row has size at least \(4\), each row contributes at
-most \(3\) to the deficit, forcing at least \(17-9=8\) rows of size \(7\);
+Each shorter row contributes at least one to the deficit, forcing at least \(17-9=8\) rows of size \(7\);
 thus depth-6 canonical splitting with six leading size-\(7\) rows is sound.
 We split maximum row size \(7\) by the maximum overlap \(p\) between any
 two size-\(7\) rows into \(p\ge 6\) and \(p\le 5\).
 
 \begin{center}
-\begin{tabular}{@{}llrrl@{}}
+\small\begin{tabular}{@{}llrrl@{}}
 \toprule
 Load-110 subcase (\texttt{minCol=8}) & Engine & Leaves & Survivors & Status\\
 \midrule
@@ -236,9 +167,9 @@ exact same sole packing survivor \texttt{4222}
 proved \texttt{empty} by both \texttt{complete11} and an independent
 Python check.
 
-\section*{6. Independent implementations}
-Every upper-bound check was performed by two distinct codebases:
-\begin{itemize}
+\section*{6. Implementation dependencies}
+Two enumerators implement different core searches:
+\small\raggedright\begin{itemize}
 \item \textbf{Solver A}
   (\texttt{solvers/z18\_anchor\_mt.cpp},
    \texttt{solvers/z18\_110\_m7\_pair6.cpp},
@@ -246,13 +177,15 @@ Every upper-bound check was performed by two distinct codebases:
   row pruning via precomputed \texttt{avoid4}/\texttt{avoid5\_7} bitset
   pools, prefix-triple tables for outside-column generation, and
   forbidden-quadruple bitset-OR packing (\texttt{packQ()}).
-\item \textbf{Independent Verifier B}
+\item \textbf{Verifier B}
   (\texttt{verifiers/z18\_anchor\_B\_mt.cpp},
    \texttt{verifiers/z18\_gpu\_B.mm}):
   row pruning via \texttt{fours[]}/\texttt{used[]}/\texttt{covers[]}
   reference counts, reverse-order \texttt{choose()} enumeration, and
   direct four-row intersection checks (\texttt{compatible()}).
-\end{itemize}
+\end{itemize}\normalsize
+Both GPU pipelines share the same Metal packing kernel and the final
+completion program. Agreement does not independently certify GPU negatives.
 For load \(110\), leaves with at most \(256\) outside-column options were
 screened by a batched Metal GPU kernel
 (\texttt{solvers/z18\_gpu\_pack.metal}, \texttt{packCores11}); every GPU
@@ -263,12 +196,9 @@ in Verifier B).
 \section*{7. Certificates and reproduction}
 All minimal certificates and task-level receipts are stored under
 \href{\repo/experiments/z18}{\texttt{experiments/z18/}}:
-\begin{itemize}
+\small\raggedright\begin{itemize}
 \item Lower bound (\(196\) ones):
   \href{\repo/problems/benchmarks/z18_4_196.txt}{\texttt{problems/benchmarks/z18\_4\_196.txt}}.
-\item Weight-\(198\) receipts:
-  \texttt{edge56-ranges.tsv}, \texttt{edge65-ranges.tsv},
-  \texttt{load119-at197.tsv}.
 \item Load-\(103\) receipts:
   \texttt{load103-at197.tsv}, \texttt{load103-tail-mac.tsv},
   \texttt{load103-verB-complete.txt}.
@@ -282,6 +212,6 @@ All minimal certificates and task-level receipts are stored under
   \texttt{load110-m7p5-d6-survivors-result.tsv},
   \texttt{load110-m7p5-verB-complete.tsv},
   \texttt{load110-m7p5-verB-complete.txt}.
-\end{itemize}
+\end{itemize}\normalsize
 Rebuild all PDFs with \texttt{make paper}.
 \end{document}

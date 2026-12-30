@@ -6,17 +6,21 @@ The user authorized pushes to `origin work` only.
 
 ## Current status · 30 December 2026
 
-**All active campaigns are complete. No background jobs are running.**
+**Current priority — Lean certificates.** See [the subset proof](docs/z18.md#subset-caps).
+The tightened caps apply to arbitrary selections, because completion
+includes outside columns meeting the anchor. The resulting 36 > 26
+slack contradiction supersedes the profile enumeration below. Verify
+shared Metal negatives independently before claiming full independence.
 
 - **$M(15) = 181$** — Complete & Lean-verified ([paper/cyclic/cyclic15.pdf](paper/cyclic/cyclic15.pdf)).
 - **$M(16) = 209$** — Complete & Lean-verified ([paper/cyclic/cyclic16.pdf](paper/cyclic/cyclic16.pdf)).
-- **$z(18,18;4,4) = 196$** — Complete & doubly verified ([paper/z18/z18-eq196.pdf](paper/z18/z18-eq196.pdf), self-contained).
+- **$z(18,18;4,4) = 196$** — Computational result ([paper/z18/z18-eq196.pdf](paper/z18/z18-eq196.pdf), computational).
 
 See [JOURNAL.md](JOURNAL.md) for the full chronological research log and [RESEARCH.md](RESEARCH.md) for other candidate problems if starting a new campaign.
 
 ## $z(18,18;4,4) = 196$ verification summary
 
-Both **Solver A** (`solvers/z18_anchor_mt.cpp`, `solvers/z18_110_m7_pair6.cpp`, `solvers/z18_gpu_m7p5.mm`) and **independent Verifier B** (`verifiers/z18_anchor_B_mt.cpp`, `verifiers/z18_gpu_B.mm`) independently proved `P(10) ≤ 102` and `P(11) ≤ 109` at edge count `197`:
+Both **Solver A** (`solvers/z18_anchor_mt.cpp`, `solvers/z18_110_m7_pair6.cpp`, `solvers/z18_gpu_m7p5.mm`) and **independent Verifier B** (`verifiers/z18_anchor_B_mt.cpp`, `verifiers/z18_gpu_B.mm`) reported `P(10) ≤ 102` and `P(11) ≤ 109` at edge count `197`:
 
 | Subcase | Solver A | Independent Verifier B | Result |
 |---|---|---|---|
