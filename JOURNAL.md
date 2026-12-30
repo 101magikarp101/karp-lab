@@ -1972,3 +1972,15 @@ A conservative cutoff at average < 10 left one unresolved case among
 the first pilot's 2,088 images. Restoring all eligible masks whenever
 the average falls to nine or less rejected that case too. The width-11
 batch passed again using the parallel checker. Timings are local.
+
+30 December evening CST. Lean-only path. Fresh rebuild with Lean 4.24.0
+confirmed Width9, Bridge, and the bitset search soundness in Fast10Sound
+against the exact implementation from 9b68276, named Certified10.
+Linking that module without Pack caused a loader crash. Both are now
+linked together by the Lean compiler. ExtendSound validates a generic
+prefix cut. ElevenSound proves the width-eleven bound from tests at
+first sizes 7 through 11 and the ten-neighbour bound, using selected
+columns of sum ≥8. Run10 and Run11 both passed. CanonSound proves
+the prefix permutation test by producing an improving row and column
+ordering under any rejection. Its pruning is optional in ElevenSound.
+The older saved survivor lists are unnecessary on this path.

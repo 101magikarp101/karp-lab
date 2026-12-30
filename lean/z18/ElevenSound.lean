@@ -1,3 +1,5 @@
+import Pruned
+import CanonSound
 import ExtendSound
 import Eleven
 import Bridge
@@ -44,10 +46,11 @@ private theorem eight (ms : List Nat) (form : Form 11 ms)
   omega
 
 theorem eleven_sound {ms outs : List Nat} (form : Form 11 ms)
+    (symmOK : Uncut symmetry ms)
     (len : ms.length = 17) (minCol : ∀ j < 11, 8 ≤ colWeight ms j)
     (nout : outs.length = 7) (ok : Pack.Admissible (Pack.rules ms 11) outs)
     (wt : (outs.map Pack.size).sum + (ms.map (bits 11)).sum + 11 = 197)
-    (tests : ∀ d, 7 ≤ d → d ≤ 11 → test11 d = true) :
+    (tests : ∀ d, 7 ≤ d → d ≤ 11 → test11 d = true ∨ canonicalTest d = true) :
     (ms.map (bits 11)).sum < 110 := by
   cases ms with
   | nil => simp at len
@@ -63,7 +66,12 @@ theorem eleven_sound {ms outs : List Nat} (form : Form 11 ms)
       rw [show xs.length = 16 by omega, Nat.mul_comm] at t
       simp only [List.map_cons, List.sum_cons]
       omega
-    apply extension_sound (by decide) (by decide) (tests _ (by omega : 7 ≤ bits 11 x) ub) form len
+    suffices no : Uncut (cut11 (bits 11 x)) (x::xs) from by
+      rcases tests _ (by omega : 7 ≤ bits 11 x) ub with plain|fast
+      · exact extension_sound (by decide) (by decide) plain form len no
+      apply extension_sound (by decide) (by decide) fast form len
+      intro a b split
+      unfold pruned; rw [no a b split, symmOK a b split]; rfl
     intro a b split
     have e := eight _ form minCol a b split
     have l := congrArg List.length split
@@ -101,7 +109,7 @@ def TenBound := ∀ (M : Square), Free M → weight M = 197 →
   ∀ (i : I) (c : List I), c.Nodup → (∀ j ∈ c, M i j = true) →
     c.length = 10 → (c.map (deg (tr M))).sum ≤ cap 10 + 10
 
-theorem width11Bound (ten : TenBound) (tests : ∀ d, 7 ≤ d → d ≤ 11 → test11 d = true)
+theorem width11Bound (ten : TenBound) (tests : ∀ d, 7 ≤ d → d ≤ 11 → test11 d = true ∨ canonicalTest d = true)
     (M : Square) (free : Free M) (w : weight M = 197)
     (i : I) (c : List I) (nd : c.Nodup) (hit : ∀ j ∈ c, M i j = true)
     (len : c.length = 11) : (c.map (deg (tr M))).sum ≤ cap 11 + 11 := by
@@ -111,7 +119,7 @@ theorem width11Bound (ten : TenBound) (tests : ∀ d, 7 ≤ d → d ≤ 11 → t
     have eq : s.length = 10 := by omega
     rw [eq]
     exact ten M free w i s ns hs eq
-  obtain ⟨ms,outs,_,form,n,k,adm,total,eq,col⟩ := coreAndOutside M free i c nd hit 102 prev
+  obtain ⟨ms,outs,shape,form,n,k,adm,total,eq,col⟩ := coreAndOutside M free i c nd hit 102 prev
   rw [len] at form k adm total eq col
   change (c.map (deg (tr M))).sum ≤ 109 + 11
   by_cases high : 110 ≤ (ms.map (bits 11)).sum
@@ -120,7 +128,27 @@ theorem width11Bound (ten : TenBound) (tests : ∀ d, 7 ≤ d → d ≤ 11 → t
       have := col j hj
       omega
     rw [w] at total
-    have := eleven_sound form n minCol k adm total tests
+    have hs : Uncut symmetry ms := by
+      obtain ⟨r,c,_,cl,_,_,_,can,enc⟩ := shape
+      rw [len] at cl
+      intro u v eqn
+      let a := r.take u.length
+      let b := r.drop u.length
+      have same : a ++ b = r := List.take_append_drop _ _
+      have ua : encode M a c = u := by
+        unfold a encode
+        rw [List.map_take]
+        change (encode M r c).take u.length = u
+        rw [← enc,← eqn,List.take_left]
+      have can2 : Canon M (a++b) c := by rw [same]; exact can
+      have cp := canonicalPrefix M a b c can2
+      rw [cl] at cp
+      have du : ∀ x ∈ u, x < 2^11 := fun x hx => form.domain x (by rw [← eqn]; simp [hx])
+      unfold symmetry
+      rw [List.map_reverse (f := Nat.toUInt32), List.reverse_reverse, back u du, ← ua]
+      rw [cp]
+      simp
+    have := eleven_sound form hs n minCol k adm total tests
     omega
   omega
 
