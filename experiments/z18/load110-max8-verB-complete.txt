@@ -1,0 +1,4 @@
+# Independent Verifier B (build/gpu_B_d5) load 110 max-row-8 minCol=8 E=197
+DONE VerifierB-GPU dt=29061.1s leaves=407611446 rate=14026 leaves/s supports=406288845 gpuSent=390951366 cpuFall=15337479 packed=1
+sole_survivor_matches_4222=True
+4222_complete11=empty (experiments/z18/load110-d6-4222-result.tsv)
