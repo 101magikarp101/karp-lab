@@ -1956,3 +1956,12 @@ Completed the full Mac M3 Pro (11 CPU cores + 14-core Metal GPU) campaign:
     - **`N=48` (`3×(Z_2×Z_8)`)**: **`cost=120`** (`experiments/b5_20/n48_3z2x8_cost120.txt`, `deg=[18,18]`, `badRed=88`, `badBlue=8`).
     - **`N=49` (`3×(Z_4×Z_4)+1`)**: **`cost=224`** (`experiments/b5_20/n49_3z4x4p1_cost224.txt`, `deg=[16,19]`, `badRed=144`, `badBlue=32`).
   - Paused at user request and pushed all solvers, snapshots, and handoff notes to `origin work`.
+
+30 December 2026 CST · Subset-cap audit. Both final widths permit
+outside columns containing the anchor. The updated paper derives
+a 36 versus 26 contradiction without profile enumeration. Lean 4.24.0
+checks the matrix reduction conditional on SelectedCaps (2.46 s).
+A new Lean packing relaxation rejected all 57 stored width-eleven
+cores at 76 ones in seven slots. One-step lookahead alone left eight
+unresolved. Recursing at average ten closed all eight. Native build
+and replay took 6.82 s. Input coverage remains external.

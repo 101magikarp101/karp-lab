@@ -133,3 +133,18 @@ all selections of at most eleven neighbours on each side of a free
 weight-197 square to satisfy the cap table. It counts full degrees, so
 the bound for k selected neighbours is cap(k) + k. The search logs do
 not discharge this obligation in Lean.
+
+Run `make lean-z18-pack` to check the 57 stored width-eleven survivors
+using Lean-generated native code. The only input is the row masks.
+[Pack](z18/Pack.lean) constructs the 18-bit columns with the anchor at
+bit 17 and enumerates every 18-bit outside mask of size at least ten.
+[PackSound](z18/PackSound.lean) proves that a successful check bounds
+the total weight of any ordered list satisfying the bitmask constraints,
+including repetitions. At each recursive step the largest remaining
+mask must meet the average. If that drops below ten the checker fails
+conservatively. [Survivors](z18/Survivors.lean) applies the proof with
+seven outside columns and target 76, via `native_decide`.
+
+This trusts Lean's native compiler. This step establishes neither input
+coverage nor the bridge from arbitrary matrices to the mask constraints.
+No external C++ or Metal decision is imported as a proof.

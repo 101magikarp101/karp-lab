@@ -203,3 +203,10 @@ z18-anchor-check: $(B)/z18_anchor_mt
 	$(B)/z18_anchor_mt 104 7 1 197 --tasks 73 74 --min-column 8 --list-cores >$(B)/z18-anchor-filtered.tsv
 	grep -Fxf experiments/z18/load104-first-core.txt $(B)/z18-anchor-prefix.tsv
 	cmp $(B)/z18-anchor-prefix.tsv $(B)/z18-anchor-filtered.tsv
+
+.PHONY: lean-z18-pack
+lean-z18-pack: | $(LB)
+	$(LEAN) --root=lean/z18 -o $(LB)/Pack.olean -c $(LB)/Pack.c lean/z18/Pack.lean
+	LEAN_PATH=$(abspath $(LB)) $(LEAN) --root=lean/z18 -o $(LB)/PackSound.olean lean/z18/PackSound.lean
+	$(LEANC) -DLEAN_EXPORTING -O3 -fPIC -shared -o $(LB)/libPack.so $(LB)/Pack.c
+	LEAN_PATH=$(abspath $(LB)) $(LEAN) --plugin=$(LB)/libPack.so --root=lean/z18 -o $(LB)/Survivors.olean lean/z18/Survivors.lean
