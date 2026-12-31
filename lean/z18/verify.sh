@@ -6,7 +6,7 @@ mkdir -p "$LEAN_PATH"
 # Reuse expensive native_decide modules only with byte-identical inputs.
 manifest() {
   lean --version
-  shasum -a 256 lean/z18/{Z18,Z18Eq196,Small,Rect,RectSearch,RectSound,Pack,PackSound,Canon,CanonSound,Certified10,Fast10Sound,Bridge,Width9,Width10,Extend,ExtendSound,Eleven,ElevenSound,Projected,ProjectedSound,Pruned,Pool,PoolSound,Run10,Run11,NinePruned,Reduction,Generate,Exact}.lean lean/z18/shards10/*.lean lean/z18/{replay,eleven,parts,verify}.sh
+  shasum -a 256 lean/z18/{Z18,Z18Eq196,Small,Rect,RectSearch,RectSound,Pack,PackSound,Canon,CanonSound,Certified10,Fast10Sound,Bridge,Width9,Width10,Extend,ExtendSound,Eleven,ElevenSound,Projected,ProjectedSound,Pruned,Pool,PoolSound,Run10,Run11,NinePruned,Reduction,Generate,Exact}.lean lean/z18/shards10/*.lean lean/z18/{replay,eleven,verify}.sh
 }
 manifest >"$LEAN_PATH/inputs.new"
 if [[ ${1:-} == resume ]]; then
