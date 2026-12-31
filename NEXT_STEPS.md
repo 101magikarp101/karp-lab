@@ -21,7 +21,15 @@ or C++ solver are needed. Older instructions are historical.
   - Shared modules (`Z18`, `Z18Eq196`, `Small`, `Rect*`, `Pack*`, `Canon*`, `Certified10`, `Fast10Sound`, `Bridge`, `Width9`, `Extend*`, `Eleven*`, `Projected*`, `Pruned`, `Pool*`, `Run10`, `Run11`, `NinePruned`, `Reduction`): **100% complete**.
   - **Width 10**: **40/40** shards (`build/pure/shards10/W10_*.olean`) + `Width10.olean` complete.
   - **Width 11**: **106/256 (41.4%)** shards complete (`Part7`: `51/128`, `Part8`: `55/128`); **150 shards remaining** (~3–3.5 h wall-clock on 10 cores).
-- **Resume command** (do not modify `.lean`/`.sh` files in `verify.sh`'s manifest before resuming, or `build/pure/inputs` will invalidate):
+- **Distributed parallel verification via GitHub (`origin work`)**:
+  All 146 completed shards (`40/40` Width-10 + `106/256` Width-11) and `MANIFEST.sha256` are stored in `experiments/z18/pure-shards/` (`*.olean.gz`, ~8 KB each). Multiple conversations/machines can run disjoint slices in parallel with zero merge conflicts:
+  ```bash
+  # Worker w of N (0 <= w < N), auto-commits and pushes each completed shard:
+  bash lean/z18/worker.sh <w> <N>
+  # Once all 296 shards are in experiments/z18/pure-shards/:
+  bash lean/z18/finalize.sh
+  ```
+- **Single-host resume command** (do not modify `.lean`/`.sh` files in `verify.sh`'s manifest before resuming, or `build/pure/inputs` will invalidate):
   ```bash
   bash lean/z18/verify.sh resume
   ```
