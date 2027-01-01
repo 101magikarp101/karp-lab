@@ -2044,3 +2044,32 @@ the stored sources, recompiled the final 4.24 aggregations and checked
 the statement shared with 4.36. Lean kernel replay on 4.36 passed for
 the equivalence and the unconditional lower bound. The upper computation
 was reused, not repeated. No public submission or visibility change.
+
+## 2027-01-01 UTC · Sizing a kernel-only proof of z(18;4) <= 196
+
+Goal: replace `native_decide` by kernel reduction. No kernel proof of 196
+was obtained. Sources are in `experiments/z18/kernel-sizing/`. Counts marked
+"est." are sequential importance sampling estimates with fixed seeds, not
+certificates. Local-search maxima are lower bounds only.
+
+- Weight 197 forces a degree-11 line of load 121 unless a tight line of
+  another degree occurs, so 17x11 K(3,4)-free cores of weight 110 must be
+  excluded. Row pattern 7^8 6^9 alone has est. 2.5e8 classes (`est.cpp`).
+  At the measured 3-5 us per kernel step, a check of only 36 steps per core
+  is already about 10 hours, against a 350 minute job limit.
+- Eight size-7 rows on 11 points have 8,176 classes by invariant hash
+  (`sev.cpp`; not yet certified) with 58 compatible size-6 rows on average.
+  This start is much smaller than the 10x10 corner start.
+- Rejected: completing 56-corners on both sides (almost all extend),
+  branching on large outside columns first (est. 5.6e9 supports), degree
+  bookkeeping as an LP (tight lines with five irregular neighbours remain),
+  and contradictions from few rows (40 of 43 sampled 13-row prefixes still
+  reach the required outside weight).
+- Rejected: averaging a cap on the joint load of two parallel lines. Local
+  search suggested a cap, but the 196 matrix violates it: two degree-11
+  lines sharing six columns have core sum 220 (`wit.py`). Counts of extremal
+  pairs found by that search are therefore not reliable.
+- Smaller targets: 198 needs cores 11@111 (est. 1.8e5 classes) and 10@104
+  (est. 3e3 classes) at weight 199. In 400 sampled 111-cores no four outside
+  columns reach the required 44 (`pk.cpp`). 199 needs 11@112 (est. 60
+  classes), 10@105 and 12@121. Neither bound has been proved in the kernel.
