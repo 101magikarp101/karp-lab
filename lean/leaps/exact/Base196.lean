@@ -118,13 +118,13 @@ def neigh (M : Square) (i : I) := (ids.filter (M i)).map (deg (tr M))
 def SelectedCaps (M : Square) := ∀ i, Bounded (neigh M i)
 def squares (M : Square) := (ids.map fun i => deg M i * deg M i).sum
 
-private theorem addSum (l : List I) (f g : I → Nat) :
+theorem addSum (l : List I) (f g : I → Nat) :
     (l.map fun i => f i + g i).sum = (l.map f).sum + (l.map g).sum := by
   induction l with
   | nil => simp
   | cons _ _ ih => simp only [List.map_cons, List.sum_cons, ih]; omega
 
-private theorem swapSum (l r : List I) (f : I → I → Nat) :
+theorem swapSum (l r : List I) (f : I → I → Nat) :
     (l.map fun i => (r.map (f i)).sum).sum =
     (r.map fun j => (l.map fun i => f i j).sum).sum := by
   induction l with
@@ -135,13 +135,13 @@ private theorem swapSum (l r : List I) (f : I → I → Nat) :
     simp only [List.map_cons, List.sum_cons, ih]
     exact (addSum r (f i) (fun j => (is.map fun k => f k j).sum)).symm
 
-private theorem filterSum (l : List I) (p : I → Bool) (f : I → Nat) :
+theorem filterSum (l : List I) (p : I → Bool) (f : I → Nat) :
     ((l.filter p).map f).sum = (l.map fun i => if p i then f i else 0).sum := by
   induction l with
   | nil => simp
   | cons i _ ih => cases e : p i <;> simp [e, ih]
 
-private theorem countSum (l : List I) (p : I → Bool) (n : Nat) :
+theorem countSum (l : List I) (p : I → Bool) (n : Nat) :
     (l.map fun i => if p i then n else 0).sum = (l.filter p).length * n := by
   induction l with
   | nil => simp
@@ -192,7 +192,7 @@ theorem exclude197 (checks : FiniteChecks) (M : Square) (free : RectangleFree M)
   have := upper M h ht
   omega
 
-private theorem filterMono {p q : I → Bool} (h : ∀ i, p i = true → q i = true) :
+theorem filterMono {p q : I → Bool} (h : ∀ i, p i = true → q i = true) :
     (ids.filter p).length ≤ (ids.filter q).length := by
   have e : ids.filter p = (ids.filter q).filter p := by
     rw [List.filter_filter]
@@ -205,7 +205,7 @@ private theorem filterMono {p q : I → Bool} (h : ∀ i, p i = true → q i = t
   rw [e]
   exact List.length_filter_le _ _
 
-private theorem down {M N : Square} (h : RectangleFree M)
+theorem down {M N : Square} (h : RectangleFree M)
     (sub : ∀ i j, N i j = true → M i j = true) : RectangleFree N := by
   intro a b c d ab bc cd
   apply Nat.le_trans _ (h a b c d ab bc cd)
@@ -217,7 +217,7 @@ private theorem down {M N : Square} (h : RectangleFree M)
 def erase (M : Square) (a b : I) : Square :=
   fun i j => M i j && !(i == a && j == b)
 
-private theorem eraseWeight (M : Square) (a b : I) (hit : M a b = true) :
+theorem eraseWeight (M : Square) (a b : I) (hit : M a b = true) :
     weight (erase M a b) + 1 = weight M := by
   have one : ∀ k : I, (ids.filter (fun i => i == k)).length = 1 := by decide
   have row (i : I) : deg (erase M a b) i + (if i == a then 1 else 0) = deg M i := by
