@@ -16,9 +16,16 @@ theorem ord : desc 10 (heavyList 10) = true := by decide +kernel
 theorem chain : chainOk S 210 10 [p6,p5,p4,p3,p2,p1,p0] 0 = true := by decide +kernel
 theorem tree : hv 10 14 210 (219+1) 160 B107.front B107.count hP hR hH hX B107.tree
     (next hP hR hH (2^210 * (2^(10-1)-1)) ((219+1)*((heavyList 10).length+1))) 17 107 (2^(10-1)-1) 0 0 1 1 = true := by decide +kernel
+-- three parts, because the kernel frees its cache between theorems
 set_option maxRecDepth 100000 in
-theorem lights : upto (fun f => light S 10 210 (210+1) (2^(210+1)) fd 107 (fun _ _ => false) p6 [p5,p4,p3,p2,p1,p0]
-    (fld 160 B107.front f)) 25 0 = true := by decide +kernel
+theorem lightsA : upto (fun f => light S 10 210 (210+1) (2^(210+1)) fd 107 (fun _ _ => false) p6 [p5,p4,p3,p2,p1,p0]
+    (fld 160 B107.front f)) 15 0 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+theorem lightsB : upto (fun f => light S 10 210 (210+1) (2^(210+1)) fd 107 (fun _ _ => false) p6 [p5,p4,p3,p2,p1,p0]
+    (fld 160 B107.front f)) 5 15 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+theorem lightsC : upto (fun f => light S 10 210 (210+1) (2^(210+1)) fd 107 (fun _ _ => false) p6 [p5,p4,p3,p2,p1,p0]
+    (fld 160 B107.front f)) 5 20 = true := by decide +kernel
 
 theorem cap10 (M : Square) (free : Free M) (a : I) (cs : List I) (hc : cs.Nodup) (hit : ∀ j ∈ cs, M a j = true)
     (lc : cs.length = 10) : (cs.map (deg (tr M))).sum ≤ 116 := by
@@ -28,7 +35,15 @@ theorem cap10 (M : Square) (free : Free M) (a : I) (cs : List I) (hc : cs.Nodup)
     len (by decide) (by decide) rfl (fun T hT => Nat.le_of_ble_eq_true (List.all_eq_true.mp four T hT))
     (by rw [sgEq]; exact tabOk_sound tab (fun x hx => hsig_lt (s x) (heavy_lt hx) (by decide)) (fun x hx => heavy_lt hx))
     (desc_sound _ ord) (fun x hx h => mem_heavy hx h) (by rw [sgEq]; exact chainOk_sound s _ _ chain) (by decide) (by decide) tree
-    (by rw [sgEq]; intro f hf; exact upto_sound 25 0 lights f (by omega) (by have : B107.count = 25 := rfl; omega))
+    (by
+      rw [sgEq]
+      intro f hf
+      have : B107.count = 25 := rfl
+      by_cases h1 : f < 15
+      · exact upto_sound 15 0 lightsA f (by omega) (by omega)
+      by_cases h2 : f < 20
+      · exact upto_sound 5 15 lightsB f (by omega) (by omega)
+      · exact upto_sound 5 20 lightsC f (by omega) (by omega))
     free hc hit lc (fun _ _ _ _ _ _ h => by simp at h)
   omega
 #print axioms cap10

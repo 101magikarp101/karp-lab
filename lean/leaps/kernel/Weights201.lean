@@ -1,4 +1,6 @@
-/-! Weights for excluding weight 201. Written by experiments/z18/kernel-200/table.py. -/
+/-! Weights for excluding weight 201. Row degree `d`, column degree `c`:
+`g[d][c] = 18 G(d,c) + off` with G antisymmetric, `mn` its running minimum over `c`, and
+`cap[d][k]` the largest load of `k` lines that cross a line of degree `d`. -/
 namespace Karp.W201
 def off : Nat := 108000
 def m : Nat := 6000

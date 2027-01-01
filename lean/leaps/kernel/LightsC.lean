@@ -1,5 +1,6 @@
-import Eleven
-/-! Completions of the prefixes 164 to 349 of width 11. -/
+import LightsB
+/-! Completions of the prefixes 164 to 349 of width 11.
+Imports the previous part so that they build one at a time, to limit memory. -/
 set_option maxRecDepth 100000
 namespace Karp.K11
 theorem lightsC : upto (fun f => light S 11 330 (330+1) (2^(330+1)) fd 112 lf p6 [p5,p4,p3,p2,p1,p0]

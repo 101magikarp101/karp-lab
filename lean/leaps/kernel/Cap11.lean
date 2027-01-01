@@ -1,5 +1,3 @@
-import LightsA
-import LightsB
 import LightsC
 /-! In a matrix of weight 201, eleven points on a line of degree at most 13 carry load at most 122. -/
 namespace Karp.K11

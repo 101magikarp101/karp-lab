@@ -8,8 +8,10 @@ The user authorized pushes to `origin work` only.
 
 **Status: `Karp.upper200 : UpperBound 18 4 200` is proved on Lean 4.36.0 with
 only `propext`, `Classical.choice` and `Quot.sound`.** The verified bound on
-Leaps in Bounds (checkout of 1 January) is 204. Nothing has been submitted: a
-pull request needs the user's permission. 199, 198, 197 and 196 have no kernel
+Leaps in Bounds (1 January) is 204. Submitted with the user's permission as
+[daniel-munro/leaps-in-bounds#1294](https://github.com/daniel-munro/leaps-in-bounds/pull/1294)
+from the fork 101magikarp101/leaps-in-bounds (local checkout `.cache/leaps-pr`).
+Any further pull request needs permission again. 199, 198, 197 and 196 have no kernel
 proof.
 
 Files: [lean/leaps/kernel](lean/leaps/kernel), final theorem in
@@ -18,8 +20,10 @@ Files: [lean/leaps/kernel](lean/leaps/kernel), final theorem in
 run the upstream checker, run `bash lean/leaps/kernel/package.sh`. It needs the
 cached Leaps checkout in `.cache/` and writes only to `build/package`.
 Result of one run on this Mac: accepted, 112 s for the replay, 5.0 GB peak memory,
-28 modules and 239 kB of source (the limit is 500 kB). The certificate file is
-[drafted](submissions/leaps-in-bounds/z18-upper-200/zarankiewicz-18-4-upper-200.yml).
+28 modules and 240 kB of source (the limit is 500 kB). Their full check
+(`verify_certificates.py --dry-run`, sandboxed build and replay) took 303 s. The
+certificate file is
+[here](submissions/leaps-in-bounds/z18-upper-200/zarankiewicz-18-4-upper-200.yml).
 
 ### Next: 199 (exclude weight 200)
 

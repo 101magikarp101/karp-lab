@@ -2226,3 +2226,8 @@ An outside suggestion (pasted by the user) took 110 and 103 as the values of
 z(17,11;3,4) and z(17,10;3,4). Explicit cores of weight 112 and 104 refute both, so its
 slack of 13 at (11^17, 10) is at least 48, and degree counting leaves thousands of
 sequences (22,660 with our caps and a rough cap above width 12).
+
+Submitted z(18;4) ≤ 200 to Leaps in Bounds as pull request 1294, at the user's request.
+Before that the width-10 search was split into three theorems and the width-11 parts
+were chained, so that parallel builds need less memory. Their own check passed locally
+in 303 s with 5.6 GB.

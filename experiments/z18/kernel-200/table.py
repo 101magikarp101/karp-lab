@@ -15,7 +15,7 @@ def cap(d, k):
     return 18 * k
 c = [[cap(d, k) for k in range(19)] for d in range(19)]
 fmt = lambda t: '[' + ',\n  '.join('[' + ','.join(map(str, r)) + ']' for r in t) + ']'
-print(f'/-! Weights for excluding weight {W}. Written by experiments/z18/kernel-200/table.py. -/')
+print(f'/-! Weights for excluding weight {W}. Row degree `d`, column degree `c`:\n`g[d][c] = 18 G(d,c) + off` with G antisymmetric, `mn` its running minimum over `c`, and\n`cap[d][k]` the largest load of `k` lines that cross a line of degree `d`. -/')
 print(f'namespace Karp.W{name}\ndef off : Nat := {off}\ndef m : Nat := {m}')
 for n, t in (('g', g), ('mn', mn), ('cap', c)): print(f'def {n} : List (List Nat) := {fmt(t)}')
 print(f'end Karp.W{name}')
