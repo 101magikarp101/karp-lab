@@ -2109,3 +2109,46 @@ estimates, not proofs.
 
 Open: cheap enumeration. Pruning by score acts mainly on nearly complete
 cores. Corners times completions still suggests about 1e9 search nodes.
+
+### Follow-up: a linear program excludes every sampled core (1 January 2027)
+
+For a fixed core, let n_y count the outside columns equal to the row set y.
+Each four-row set q with m(q) core columns gives sum of n_y over y containing q
+at most 3-m(q). Maximising total size over 18-k columns bounds the outside.
+HiGHS, floating point, 18 cores per type unless noted (`config_lp.py`):
+
+| core | needed | median bound | largest bound |
+|---|---|---|---|
+| 11@110 | 76 | 72.64 | 74.40 |
+| 11@109 | 77 | 73.26 | 76.05 |
+| 11@108 | 78 | 75.87 | 76.73 |
+| 11@106 (17) | 80 | 76.74 | 78.28 |
+| 10@102 | 85 | 82.04 | 83.28 |
+| 10@100 | 87 | 84.52 | 86.49 |
+| 10@97 (12) | 90 | 86.34 | 87.65 |
+| 12@118 | 67 | 63.59 | 65.40 |
+| 12@116 | 69 | 65.72 | 66.69 |
+| 12@113 | 72 | 67.18 | 69.50 |
+
+All were excluded, as were 18 of 18 cores with score >= 0 at 11@110, the
+hardest kind (bound at most 75.92). Minimising total weight gave dual
+certificates on 6 to 50 four-row sets (9 cores, `lp_dual.py`). Small samples.
+
+Failures recorded the same day:
+
+- Symmetrising the unknown rows: with 8 to 12 known rows the bound is 81 to 89
+  where 76 is needed (`slp.py`).
+- Random column subsets of the 196 matrix: 11 columns give 196 to 197, 8 give
+  197.7 to 200.5, 6 give 202 to 204, 4 give 206 to 208 (`jlp.py`).
+- Weights depending only on m(q), or also on row sizes or overlaps: 77 to 86
+  (`canon.py`).
+- Dense square subgrids forced by weight 197: 10^9.4 to 10^15 classes
+  (`cnt.cpp`). Column-first listing peaks at 10^8 to 10^11 (`colk.cpp`).
+- Scores per degree profile: 10^7.1 to 10^7.4 survivors for the irregular
+  profiles, so no gain over one global score. Adding the best single outside
+  column: 10^7.36 against 10^7.30.
+- Row-first listing with score pruning: 205 of the 8,176 classes, still about
+  9e9 partial sets in total. Pruning acts only on the last row (`tb.cpp`).
+
+Survivors of the score filter have rich outsides (about 212 columns of size 11
+and 1,220 compatible pairs each), so excluding them by pair search is costly.

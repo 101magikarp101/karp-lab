@@ -4,6 +4,80 @@ Start with `git status -sb`, `make test`, and [RESULTS.md](RESULTS.md).
 The directories `runs/`, `build/`, and `.cache/` are gitignored scratch space.
 The user authorized pushes to `origin work` only.
 
+## START HERE: kernel proof of z(18;4) ≤ 196 (updated 1 January 2027)
+
+**Status: there is no kernel proof of 196 yet, and no design is known to fit
+the time limit.** What exists is the native Lean proof (attested only).
+
+Goal: `UpperBound 18 4 196` on Lean 4.36.0 using only `propext`,
+`Classical.choice` and `Quot.sound`. The Leaps job stops at 350 minutes and
+replays in one process on a GitHub runner, so aim for about 3 h on this Mac.
+
+### What is proved
+
+[Finish196.lean](lean/leaps/exact/Finish196.lean) reduces 196 to two claims at
+weight 197: `LoadCap 10 112` (no core 10@103 or heavier) and `LoadCap 11 120`
+(no core 11@110 or heavier). Width 9 is done. Notation: k@w is the 17×k matrix
+of the other rows on the k columns of a line, with w ones and no 3×4 block.
+Both claims are open in the kernel. About 3.6e8 classes of 11@110 (estimate)
+and 5e6 of 10@103 must be excluded.
+
+### Current direction
+
+1. **Exclusion is now cheap.** Fix a core. Each outside column is a row set y.
+   A set q of four rows lying in m(q) core columns lies in at most 3-m(q)
+   outside columns. The linear program over all y then bounds the outside
+   weight. It excluded every sampled core (18 per type, widths 10-12, several
+   weights), usually by 2-4 marks. See `config_lp.py`.
+2. **Certificates are small.** Weights on 6-50 four-row sets suffice
+   (`lp_dual.py`). Check: |y| ≤ mu + sum of weights inside y for every y, and
+   the total stays below the needed weight. This check is easy to prove sound.
+3. **Listing the cores is the bottleneck.** Start from the 8,176 classes of
+   eight 7-sets on 11 points (`sev.cpp`), then add nine 6-sets. Per class:
+   about 59 candidates, 1.1e6 partial sets, 41,000 complete cores, 19 ms of
+   native C++ (`tcount.cpp`). The kernel needs about 1 s per class.
+
+### Try next, in order
+
+1. Count completions per class with big-integer masks: fix 2-3 rows, AND
+   precomputed masks over a list of the remaining row sets. Time this in the
+   Lean kernel on one class. It decides whether the route is viable.
+2. Avoid extracting solutions one at a time. Idea: supply the list as a
+   generated hint, check each entry, and compare its length with the popcount.
+   Hints for all classes are several GB, which may be too much.
+3. Find certificates shared by many cores. A weight function is valid for any
+   core, so one check can serve many. Roughly 20 cores per check is enough
+   when combined with the score filter below.
+4. Only then write the Lean engine and its soundness proof.
+
+### Useful extra: zero-sum scores
+
+Scores of the 36 lines sum to zero, so only cores with score ≥ 0 matter: about
+2e7 instead of 4e8 (`split.cpp`, `fit_loop.py`, `identity.py`). Catch: lighter
+cores (11@109, 10@102, 12@118) then also need listing, and there are far more
+of them. No cheap way to list them is known.
+
+### Dead ends (measured, do not repeat)
+
+- Dense square subgrids (10 to 15 lines a side): 2e9 or more classes each (`cnt.cpp`).
+- Column-by-column listing: peaks at 1e8 to 1e11 classes even when almost all
+  column overlaps must be 6 or 7 (`colk.cpp`).
+- Score pruning inside the row search: it only acts on the last row (`tb.cpp`).
+- The linear program on partial cores: too weak until all 17 rows are known
+  (`slp.py`). With 8 of 18 full columns it still allows about 199 (`jlp.py`).
+- Weights given by a fixed formula: 77-86 where under 76 is needed (`canon.py`).
+- Scores adapted to the degree profile, or including single outside columns:
+  no useful reduction.
+- Also see the kernel-sizing entries in [JOURNAL.md](JOURNAL.md).
+
+### Fallback
+
+z(18;4) ≤ 198 needs only 11@111 (about 1.8e5 classes) and 10@104 (about 3e3)
+at weight 199. It would share the same engine and improve the verified 204.
+
+All counts are sampling estimates and the linear programs use floating point.
+None of this is a proof.
+
 ## Full 196 certificate · 1 January 2027 UTC
 
 [Attestation draft](submissions/leaps-in-bounds/zarankiewicz-18-4-upper-196.yml)
