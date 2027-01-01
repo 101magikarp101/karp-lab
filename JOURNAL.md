@@ -2207,3 +2207,22 @@ in the kernel with the three standard axioms, `type checking took 1.5s` (one
 run). Matching on certificate fields keeps row numbers literal, so the kernel
 reuses row masks, which cut the hitting check from about 30 to 2.5 ms.
 These are samples. Nothing yet proves that the list of cores is complete.
+
+## 1 January 2027 · z(18;4) ≤ 200 in the Lean kernel
+
+`Karp.upper200` is proved with the three standard axioms. The local Leaps checker
+(`check_lean.lean`) returned no errors: 112 s, 5.0 GB, one run.
+
+Three causes of slowness were found by timing. `Nat.log2` is not accelerated in the
+kernel, so bits are now found with a table of discrete logarithms. Checking symmetry
+witnesses row by row took over 50 s, and exchanging columns in all rows at once takes
+12.8 s. Large numbers with equal low 64 bits collided in the kernel cache, and a salt
+cut a complete core from about 75 to 10 ms.
+
+Sizing 199: 4.6e7 steps and 638,700 cores, about 4.5 h at the current speed. Applying
+the outside rule to partial cores removes most complete cores but few steps.
+
+An outside suggestion (pasted by the user) took 110 and 103 as the values of
+z(17,11;3,4) and z(17,10;3,4). Explicit cores of weight 112 and 104 refute both, so its
+slack of 13 at (11^17, 10) is at least 48, and degree counting leaves thousands of
+sequences (22,660 with our caps and a rough cap above width 12).

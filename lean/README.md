@@ -184,6 +184,24 @@ C++, Metal, or Python code enters the proof.
 
 ## Kernel-only work on z(18;4)
 
+**[leaps/kernel](leaps/kernel) proves z(18;4) ≤ 200 in the kernel** (`Karp.upper200`
+in [Main200.lean](leaps/kernel/Main200.lean), standard axioms only). `source
+lean/leaps/kernel/env.sh; comp Main200` compiles one module, and
+`bash lean/leaps/kernel/package.sh` builds the whole package and runs the Leaps
+checker on it (112 s replay).
+
+| Modules | Content |
+|---|---|
+| `Reduce`, `Weights201` | zero-sum line scores: which loads have to be excluded |
+| `Pack`, `Light` | packed search over rows of size at most 6 |
+| `Swap`, `Heavy` | stored tree of larger rows, with symmetry witnesses |
+| `Leaf`, `Out`, `Cap` | a complete core leaves too little room outside |
+| `Gen`, `Tab10`, `Tab11`, `Tree112` | generated tables and tree, not trusted |
+| `Search`, `Facts`, `Ten`, `Eleven`, `Lights*`, `Cap11` | the two searches |
+| `Match`, `Main200` | the Leaps statement and the final theorem |
+
+Older kernel work:
+
 [leaps/exact](leaps/exact) reduces 196 to two open load caps and
 [leaps/outside](leaps/outside) excludes single cores. Check them with
 `bash lean/leaps/exact/check.sh` and `bash lean/leaps/outside/check.sh`, adding

@@ -21,6 +21,8 @@
 
 ### Earlier C++/Metal computational cross-checks (30 December 2026)
 
+**Kernel-only bound (1 January 2027): $z(18,18;4,4) \le 200$**, without native evaluation, axioms `[propext, Classical.choice, Quot.sound]` ([Main200.lean](lean/leaps/kernel/Main200.lean)). The Leaps in Bounds checker accepts it locally in 112 s. Not submitted. 196 itself still rests on `native_decide`.
+
 Combining the verified 196-one construction with the exclusion of weight 197:
 
 - **`P(10) ≤ 102`** (`load 103` at `E=197`):

@@ -4,7 +4,61 @@ Start with `git status -sb`, `make test`, and [RESULTS.md](RESULTS.md).
 The directories `runs/`, `build/`, and `.cache/` are gitignored scratch space.
 The user authorized pushes to `origin work` only.
 
-## START HERE: kernel proof of z(18;4) ≤ 196 (updated 1 January 2027)
+## START HERE: kernel proof of z(18;4) ≤ 200 done, next 199 (1 January 2027)
+
+**Status: `Karp.upper200 : UpperBound 18 4 200` is proved on Lean 4.36.0 with
+only `propext`, `Classical.choice` and `Quot.sound`.** The verified bound on
+Leaps in Bounds (checkout of 1 January) is 204. Nothing has been submitted: a
+pull request needs the user's permission. 199, 198, 197 and 196 have no kernel
+proof.
+
+Files: [lean/leaps/kernel](lean/leaps/kernel), final theorem in
+[Main200.lean](lean/leaps/kernel/Main200.lean). Method and counts:
+[kernel-200](experiments/z18/kernel-200/README.md). To build the package and
+run the upstream checker, run `bash lean/leaps/kernel/package.sh`. It needs the
+cached Leaps checkout in `.cache/` and writes only to `build/package`.
+Result of one run on this Mac: accepted, 112 s for the replay, 5.0 GB peak memory,
+28 modules and 239 kB of source (the limit is 500 kB). The certificate file is
+[drafted](submissions/leaps-in-bounds/z18-upper-200/zarankiewicz-18-4-upper-200.yml).
+
+### Next: 199 (exclude weight 200)
+
+Needs no 11@111 (line degree ≤ 14) and no 10@107 (done). The weights are in
+`weights-200.json`, checked exactly by `check_weights.py`. Everything in Lean is
+reusable: new tree and fronts at 111, new weight table, `leaf` with W = 200.
+
+- Size from a native copy of the kernel search (`mirror.cpp`): 4,537 fronts,
+  about 4.6e7 steps (sample of 113 fronts gave 4.9e7), 638,700 cores. The 112
+  search has 91,590 steps and the kernel needs about 0.2 ms a step and 10 ms a
+  core. At that rate 199 takes about 4.5 h on this Mac. Aim for 5 times faster.
+- The leaf rule allows only 4 picks at W = 200. Some cores need more, so the
+  rule has to be stronger (try more intersections, or a second choice).
+- Applying the outside rule to partial cores (`mirror.cpp`, PK=4) removes 93%
+  of the complete cores but under 1% of the steps. Use it for the last three rows.
+- About 65% of steps lead to an empty candidate list. Testing for that before
+  the recursive call is the first thing to try.
+- Split the search into many theorems: memory is freed between declarations.
+- Alternatives found by the linear program for 199: 11@112 with 10@105, or
+  11@112 with 10@106 and 12@121. Both need larger searches (10@105 about 1.5e8
+  steps, 12@121 and 12@122 did not finish in 55 s natively).
+
+### Below 199
+
+The obstruction becomes near-regular. At weight 198 every line can have degree
+11 and load 121, so no excluded core heavier than 11@110 helps. Ideas: exclude
+11@110 only with nearly equal column sums, and use that every line must be tight.
+Counting alone cannot do it: 11@112 exists, so the slack in
+sum c(c-1) <= sum z(17,d;3,4) at (11^17, 10) is at least 48.
+
+### Kernel facts worth keeping
+
+- `Nat.log2` is not accelerated (23 ms at 5,000 bits). Find bits with
+  `S xor (S - 2^B)` modulo a small prime and a lookup table.
+- Only the low 64 bits of a literal are hashed. Every family of large numbers
+  needs varied low bits, or the cache becomes a long list (75 ms per core
+  instead of 10).
+
+## Earlier notes on 196 (before the cheaper reduction, 1 January 2027)
 
 **Status: there is no kernel proof of 196 yet, and no design is known to fit
 the time limit.** What exists is the native Lean proof (attested only).
