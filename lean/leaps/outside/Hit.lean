@@ -113,7 +113,8 @@ def meets (y : Nat) (q : Four) : Bool := y.testBit q.a || y.testBit q.b || y.tes
 
 def narrow (n : Nat) : List Four → Nat → Nat
   | [], m => m
-  | q :: qs, m => narrow n qs (Nat.land m (Nat.lor (Nat.lor (rowMask n q.a) (rowMask n q.b)) (Nat.lor (rowMask n q.c) (rowMask n q.d))))
+  -- matching on the fields keeps them literal, so the kernel reuses each row mask
+  | ⟨a, b, c, d⟩ :: qs, m => narrow n qs (Nat.land m (Nat.lor (Nat.lor (rowMask n a) (rowMask n b)) (Nat.lor (rowMask n c) (rowMask n d))))
 
 def bounded (n : Nat) (qs : List Four) : Bool :=
   qs.all fun q => Nat.blt q.a n && Nat.blt q.b n && Nat.blt q.c n && Nat.blt q.d n

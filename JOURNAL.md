@@ -2199,3 +2199,11 @@ Lean: `Hit.lean` proves the mask check sound (`unhit_sound`, `outside_le`).
 The kernel accepted 100 certificates found this way in one declaration, 3.5 s
 wall time with elaboration and 1.6 GB peak. This excludes sample cores
 only once the link from K44-free matrices is proved.
+
+Link and speed. `Link.lean` proves `exclude`: for a core given by its rows, the
+4 by 4 condition and a valid certificate bound the outside weight. `Bench.lean`
+applies it to 100 sampled cores 11@111 with total weight 199: all are excluded
+in the kernel with the three standard axioms, `type checking took 1.5s` (one
+run). Matching on certificate fields keeps row numbers literal, so the kernel
+reuses row masks, which cut the hitting check from about 30 to 2.5 ms.
+These are samples. Nothing yet proves that the list of cores is complete.
