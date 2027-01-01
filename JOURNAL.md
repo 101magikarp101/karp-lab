@@ -2035,3 +2035,12 @@ for both values. A search of open PRs by the two constant IDs found no match.
 The three z18 auxiliary top checks and 152 shard equations compiled together
 in 337.11 seconds. This tests the Boolean outputs only. No implication from
 those outputs to the rectangular bounds has yet been established.
+
+## 2027-01-01 UTC · Exact 196 submission audit
+
+Upstream 1bf4f60 still lists the verified 196 lower witness and 204 upper
+certificate. In 37.85 s the local audit regenerated 297 files, matched
+the stored sources, recompiled the final 4.24 aggregations and checked
+the statement shared with 4.36. Lean kernel replay on 4.36 passed for
+the equivalence and the unconditional lower bound. The upper computation
+was reused, not repeated. No public submission or visibility change.

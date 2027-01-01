@@ -4,6 +4,18 @@ Start with `git status -sb`, `make test`, and [RESULTS.md](RESULTS.md).
 The directories `runs/`, `build/`, and `.cache/` are gitignored scratch space.
 The user authorized pushes to `origin work` only.
 
+## Full 196 certificate · 1 January 2027 UTC
+
+[Attestation draft](submissions/leaps-in-bounds/zarankiewicz-18-4-upper-196.yml)
+now links to proof commit 289869e. Karp Lab is private. No publication
+authorized. The [audit](lean/leaps/full/README.md) passed on the existing
+build. The lower bound and the list-to-Finset equivalence replay in the
+kernel. The full upper proof still uses native evaluation. A verified
+upper certificate requires eliminating compiler trust from the search.
+The original local build manifest predates dynamic shard generation.
+Keep the existing objects for audits and use a separate clean directory
+for a fresh full run.
+
 ## Kernel submission candidates · z(9;4) ≤ 61 and z(11;5) ≤ 98
 
 [Three-file package](submissions/leaps-in-bounds/kernel/) ready for review.

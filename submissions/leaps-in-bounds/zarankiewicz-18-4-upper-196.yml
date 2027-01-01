@@ -3,40 +3,31 @@ bound: upper
 value: 196
 kind: lean
 lean:
-  url: https://github.com/101magikarp101/karp-lab/blob/978b3bd1753962bf8f173d934e0166cd88079394/lean/z18/Exact.lean
+  url: https://github.com/101magikarp101/karp-lab/blob/289869e3f4b3986d877e3d8e35c1c80419601230/lean/z18/Exact.lean
   theorem: Z18Eq196.upper_18_4_196
 attestation:
   by: 101magikarp101
-  checker: https://github.com/101magikarp101/karp-lab/blob/978b3bd1753962bf8f173d934e0166cd88079394/lean/z18/verify.sh
+  checker: https://github.com/101magikarp101/karp-lab/blob/289869e3f4b3986d877e3d8e35c1c80419601230/lean/z18/verify.sh
   command: bash lean/z18/verify.sh
   notes: >-
-    Verified end-to-end on Apple M3 Pro (10 worker processes, Lean 4.24.0,
-    no Mathlib): all shared soundness modules (~1.5 min), 40/40 width-10
-    shards (~14 min), and 256/256 width-11 shards (~6.5 h active wall time),
-    producing Width10.olean, Verified.olean, and Exact.olean. Both
-    `#print axioms Z18Eq196.exact196` and `#print axioms Z18Eq196.upper_18_4_196`
-    output only `[propext, Classical.choice, Lean.ofReduceBool,
-    Lean.trustCompiler, Quot.sound]` (zero `sorryAx`, zero custom axioms,
-    zero external C++/Metal/Python code).
+    Lean 4.24.0 on Apple M3 Pro. The completed evaluation used 40 width-10
+    and 256 width-11 shards with native_decide. The upper bound depends on
+    propext, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler and
+    Quot.sound. A subsequent audit regenerated all 296 shard sources and
+    the width-11 aggregate, compared them byte for byte with the completed
+    run and rebuilt the final aggregations using the existing shard objects.
+    The full command starts a fresh evaluation and takes several hours.
 submitted_by: 101magikarp101
 notes: >-
-  Improves the upper bound on z(18; 4) from 204 to 196, matching the known
-  196-one lower bound and establishing the exact value z(18, 18; 4, 4) = 196.
-  By monotonicity it suffices to exclude weight 197. The Lean 4.24.0 proof
-  establishes subset-neighbourhood load caps P(10) <= 102 and P(11) <= 109
-  at E = 197 (40 width-10 shards in `Certified10.lean`/`Fast10Sound.lean`
-  and 256 width-11 shards in `Pool.lean`/`PoolSound.lean` +
-  `Projected.lean`/`ProjectedSound.lean`), together with widths 0..8
-  (`Small.lean`) and width 9 (`Width9.lean`), yielding the double-counting
-  slack contradiction 36 <= 26 (`Z18Eq196.lean`). Theorem
-  `Z18Eq196.upper_18_4_196` states that for every `M : Fin 18 -> Fin 18 -> Bool`
-  with no duplicate-free 4-element row and column lists forming an all-true
-  4x4 submatrix, `((List.finRange 18).flatMap fun r => (List.finRange 18).filter
-  fun c => M r c).length <= 196`. Because `Finset (Fin 18)` of cardinality 4
-  corresponds bijectively to `Nodup` lists of length 4 and the `flatMap`/
-  `filter` length equals `(Finset.univ.filter fun p : Fin 18 x Fin 18 =>
-  M p.1 p.2 = true).card`, this is directly equivalent to
-  `LeapsInBounds.Zarankiewicz.UpperBound 18 4 196`. Submitted as an attested
-  Lean certificate because the 296 exhaustive search shards use Lean 4.24.0
-  `native_decide` on Lean-emitted C (`lean -c` + `leanc -O3`) and exceed the
-  in-repo pure-kernel CI time and size limits.
+  Matches the verified lower witness of 196. The proof excludes weight
+  197 by neighborhood load bounds and double counting. The theorem uses
+  duplicate-free lists for the two four-element sets and counts entries
+  by flattening the filtered rows. CheckExact.lean checks this theorem
+  against ListUpper196 on Lean 4.24.0. On Lean 4.36.0, Karp196.match196
+  proves ListUpper196 iff LeapsInBounds.Zarankiewicz.UpperBound 18 4 196
+  using the same statement source. Karp196.lower196 independently checks
+  the lower witness. Both of these latter proofs replay with just the
+  three standard axioms. See
+  https://github.com/101magikarp101/karp-lab/blob/289869e3f4b3986d877e3d8e35c1c80419601230/lean/leaps/full/Match196.lean
+  and run bash lean/leaps/full/check.sh /path/to/leaps-in-bounds/formal
+  after the full build with the upstream statement built.
