@@ -245,7 +245,7 @@ theorem cols_next {j : Nat} {a t : List Nat} {x : Nat} (h : ∀ y ∈ a, y.testB
     · exact Or.inl c
   | cons y a ih =>
     rw [List.cons_append, cols, h y (by simp)] at c
-    simp only [beq_self_eq_true, if_true] at c
+    simp only [beq_self_eq_true, ite_true] at c
     exact ih (fun z hz => h z (by simp [hz])) c
 
 theorem bad_free {k : Nat} {a t : List Nat} {x : Nat} (hx : x < 2^k)
@@ -262,25 +262,18 @@ theorem bad_free {k : Nat} {a t : List Nat} {x : Nat} (hx : x < 2^k)
       rw [Nat.sub_sub, Nat.add_comm 1 x, Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_succ hx, Nat.add_comm 1 j]
     rw [b]; rcases this with h | h <;> simp [h]
 
+/-- Nodes name the candidate by its field number. -/
 inductive Tr where
   | stop
-  | cut
-  | wit (rho sig : List Nat) (next : Tr)
-  | node (f : Nat) (child next : Tr)
+  | cut (i : Nat)
+  | wit (i : Nat) (rho sig : List Nat) (next : Tr)
+  | node (i f : Nat) (child next : Tr)
 
-/-- Data shared by the whole check. `W`, `F`, `cnt`: table of surviving prefixes. -/
-structure HPar where
-  k : Nat
-  q : Nat
-  B : Nat
-  need : Nat
-  W : Nat
-  F : Nat
-  cnt : Nat
-  P : Nat
-  R : Nat
-  H : Nat
-  X : Nat
+/-- Guard bit of field `i`. -/
+noncomputable def pos (B i : Nat) : Nat := Nat.sub (Nat.mul B (Nat.succ i)) 1
+
+theorem pos_eq (q i : Nat) : pos (q+1) (i+1) = (q+1)*(i+1)+q := by
+  show (q+1)*(i+1+1) - 1 = _; rw [Nat.mul_succ (q+1) (i+1)]; omega
 
 section
 variable (k q B W F cnt P R H X : Nat)
@@ -288,60 +281,63 @@ variable (k q B W F cnt P R H X : Nat)
 /-- State: candidates, rows left, weight left, ties, once, twice, prefix, its code. -/
 noncomputable def hv : Tr → Nat → Nat → Nat → Nat → Nat → Nat → List Nat → Nat → Bool :=
   Tr.rec (motive := fun _ => Nat → Nat → Nat → Nat → Nat → Nat → List Nat → Nat → Bool)
-    (fun S _ _ _ _ _ _ _ => isZero (Nat.div (Nat.log2 S) B) true false)
-    (fun S L need _ _ _ _ _ => force (Nat.div (Nat.log2 S) B) fun i => isZero i true
+    (fun S _ _ _ _ _ _ _ => Nat.blt S (Nat.pow 2 B))
+    (fun i S L need _ _ _ _ _ => cond (Nat.blt S (Nat.pow 2 (Nat.mul B (Nat.succ i))))
       (force (bits k (Nat.mod (Nat.shiftRight X (Nat.mul k i)) (Nat.pow 2 k))) fun c =>
-        cond (Nat.blt 0 c) (Nat.blt (Nat.mul L c) need) false))
-    (fun rho sig _ ih S L need ti on tw a code => force S fun S => force (Nat.log2 S) fun b => force (Nat.div b B) fun i =>
-      isZero i false (force (Nat.mod (Nat.shiftRight X (Nat.mul k i)) (Nat.pow 2 k)) fun x =>
-        cond (lower k (List.reverse (x::a)) rho sig) (ih (Nat.xor S (Nat.pow 2 b)) L need ti on tw a code) false))
-    (fun f _ _ ihc ihn S L need ti on tw a code => force S fun S => force (Nat.log2 S) fun b => force (Nat.div b B) fun i =>
-      isZero i false (force (Nat.mod (Nat.shiftRight X (Nat.mul k i)) (Nat.pow 2 k)) fun x =>
-        force (Nat.mod (Nat.shiftRight P (Nat.mul B i)) (Nat.pow 2 q)) fun g =>
+        cond (Nat.blt 0 c) (Nat.blt (Nat.mul L c) need) false) false)
+    (fun i rho sig _ ih S L need ti on tw a code => isZero i false
+      (force (Nat.mod (Nat.shiftRight X (Nat.mul k i)) (Nat.pow 2 k)) fun x =>
+        cond (lower k (List.reverse (x::a)) rho sig) (force (Nat.xor S (Nat.pow 2 (pos B i))) fun S => ih S L need ti on tw a code) false))
+    (fun i f _ _ ihc ihn S L need ti on tw a code => isZero i false
+      (force (Nat.mod (Nat.shiftRight X (Nat.mul k i)) (Nat.pow 2 k)) fun x =>
+        force (pos B i) fun b => force (Nat.mod (Nat.shiftRight P (Nat.mul B i)) (Nat.pow 2 q)) fun g =>
         force (Nat.sub L 1) fun L' => force (Nat.sub need (bits k x)) fun need' =>
         force (Nat.add (Nat.mul code (Nat.pow 2 k)) x) fun code' =>
         force (Nat.lor tw (Nat.land on g)) fun tw' => force (Nat.lor on g) fun on' =>
         force (Nat.land ti (tie k x)) fun ti' =>
         cond (cond (Nat.ble need' (Nat.mul 6 L')) (cond (Nat.blt f cnt) (Nat.beq (fld W F f) code') false) true)
-          (cond (ihc (next P R H (Nat.add tw' (Nat.mul (Nat.pow 2 q) ti')) (Nat.succ b)) L' need' ti' on' tw' (x::a) code')
-            (ihn (Nat.xor S (Nat.pow 2 b)) L need ti on tw a code) false) false))
+          (cond (force (next P R H (Nat.add tw' (Nat.mul (Nat.pow 2 q) ti')) (Nat.succ b)) fun S => ihc S L' need' ti' on' tw' (x::a) code')
+            (force (Nat.xor S (Nat.pow 2 b)) fun S => ihn S L need ti on tw a code) false) false))
 
-theorem hv_wit (rho sig : List Nat) (n : Tr) (S L need ti on tw : Nat) (a : List Nat) (code : Nat) :
-    hv k q B W F cnt P R H X (.wit rho sig n) S L need ti on tw a code =
-      if Nat.log2 S / B = 0 then false else
-        cond (lower k (List.reverse ((Nat.mod (Nat.shiftRight X (Nat.mul k (Nat.log2 S / B))) (Nat.pow 2 k))::a)) rho sig)
-          (hv k q B W F cnt P R H X n (S ^^^ 2^Nat.log2 S) L need ti on tw a code) false := by
-  have e : hv k q B W F cnt P R H X (.wit rho sig n) S L need ti on tw a code =
-    force S (fun S => force (Nat.log2 S) fun b => force (Nat.div b B) fun i =>
-      isZero i false (force (Nat.mod (Nat.shiftRight X (Nat.mul k i)) (Nat.pow 2 k)) fun x =>
-        cond (lower k (List.reverse (x::a)) rho sig) (hv k q B W F cnt P R H X n (Nat.xor S (Nat.pow 2 b)) L need ti on tw a code) false)) := rfl
+theorem hv_wit (i : Nat) (rho sig : List Nat) (n : Tr) (S L need ti on tw : Nat) (a : List Nat) (code : Nat) :
+    hv k q B W F cnt P R H X (.wit i rho sig n) S L need ti on tw a code =
+      if i = 0 then false else
+        cond (lower k (List.reverse ((Nat.mod (Nat.shiftRight X (Nat.mul k i)) (Nat.pow 2 k))::a)) rho sig)
+          (hv k q B W F cnt P R H X n (S ^^^ 2^pos B i) L need ti on tw a code) false := by
+  have e : hv k q B W F cnt P R H X (.wit i rho sig n) S L need ti on tw a code =
+    isZero i false
+      (force (Nat.mod (Nat.shiftRight X (Nat.mul k i)) (Nat.pow 2 k)) fun x =>
+        cond (lower k (List.reverse (x::a)) rho sig) (force (Nat.xor S (Nat.pow 2 (pos B i))) fun S =>
+          hv k q B W F cnt P R H X n S L need ti on tw a code) false) := rfl
   rw [e]; simp only [force_eq, isZero_eq]; rfl
 
-theorem hv_node (f : Nat) (c n : Tr) (S L need ti on tw : Nat) (a : List Nat) (code : Nat) (i x g : Nat)
-    (hi : Nat.log2 S / B = i+1) (hx : Nat.mod (Nat.shiftRight X (Nat.mul k (i+1))) (Nat.pow 2 k) = x)
-    (hg : Nat.mod (Nat.shiftRight P (Nat.mul B (i+1))) (Nat.pow 2 q) = g)
-    (h : hv k q B W F cnt P R H X (.node f c n) S L need ti on tw a code = true) :
+theorem hv_node (i f : Nat) (c n : Tr) (S L need ti on tw : Nat) (a : List Nat) (code : Nat) (x g : Nat)
+    (hx : Nat.mod (Nat.shiftRight X (Nat.mul k i)) (Nat.pow 2 k) = x)
+    (hg : Nat.mod (Nat.shiftRight P (Nat.mul B i)) (Nat.pow 2 q) = g)
+    (h : hv k q B W F cnt P R H X (.node i f c n) S L need ti on tw a code = true) : i ≠ 0 ∧
     (need - bits k x ≤ 6*(L-1) → f < cnt ∧ fld W F f = code * 2^k + x) ∧
-    hv k q B W F cnt P R H X c (next P R H ((tw ||| (on &&& g)) + 2^q * (ti &&& tie k x)) (Nat.log2 S + 1)) (L-1)
+    hv k q B W F cnt P R H X c (next P R H ((tw ||| (on &&& g)) + 2^q * (ti &&& tie k x)) (pos B i + 1)) (L-1)
       (need - bits k x) (ti &&& tie k x) (on ||| g) (tw ||| (on &&& g)) (x::a) (code * 2^k + x) = true ∧
-    hv k q B W F cnt P R H X n (S ^^^ 2^Nat.log2 S) L need ti on tw a code = true := by
-  have e : hv k q B W F cnt P R H X (.node f c n) S L need ti on tw a code =
-    force S (fun S => force (Nat.log2 S) fun b => force (Nat.div b B) fun i =>
-      isZero i false (force (Nat.mod (Nat.shiftRight X (Nat.mul k i)) (Nat.pow 2 k)) fun x =>
-        force (Nat.mod (Nat.shiftRight P (Nat.mul B i)) (Nat.pow 2 q)) fun g =>
+    hv k q B W F cnt P R H X n (S ^^^ 2^pos B i) L need ti on tw a code = true := by
+  have e : hv k q B W F cnt P R H X (.node i f c n) S L need ti on tw a code = isZero i false
+      (force (Nat.mod (Nat.shiftRight X (Nat.mul k i)) (Nat.pow 2 k)) fun x =>
+        force (pos B i) fun b => force (Nat.mod (Nat.shiftRight P (Nat.mul B i)) (Nat.pow 2 q)) fun g =>
         force (Nat.sub L 1) fun L' => force (Nat.sub need (bits k x)) fun need' =>
         force (Nat.add (Nat.mul code (Nat.pow 2 k)) x) fun code' =>
         force (Nat.lor tw (Nat.land on g)) fun tw' => force (Nat.lor on g) fun on' =>
         force (Nat.land ti (tie k x)) fun ti' =>
         cond (cond (Nat.ble need' (Nat.mul 6 L')) (cond (Nat.blt f cnt) (Nat.beq (fld W F f) code') false) true)
-          (cond (hv k q B W F cnt P R H X c (next P R H (Nat.add tw' (Nat.mul (Nat.pow 2 q) ti')) (Nat.succ b)) L' need' ti' on' tw' (x::a) code')
-            (hv k q B W F cnt P R H X n (Nat.xor S (Nat.pow 2 b)) L need ti on tw a code) false) false)) := rfl
+          (cond (force (next P R H (Nat.add tw' (Nat.mul (Nat.pow 2 q) ti')) (Nat.succ b)) fun S =>
+              hv k q B W F cnt P R H X c S L' need' ti' on' tw' (x::a) code')
+            (force (Nat.xor S (Nat.pow 2 b)) fun S => hv k q B W F cnt P R H X n S L need ti on tw a code) false) false) := rfl
   rw [e] at h; simp only [force_eq, isZero_eq] at h
-  have hi' : Nat.div (Nat.log2 S) B = i+1 := hi
-  rw [hi', if_neg (by omega), hx, hg] at h
+  split at h
+  · simp at h
+  rename_i nz
+  rw [hx, hg] at h
   obtain ⟨h1, h⟩ := cond_and h
   obtain ⟨h2, h3⟩ := cond_and h
-  refine ⟨?_, h2, h3⟩
+  refine ⟨nz, ?_, h2, h3⟩
   intro le
   rw [show Nat.ble (Nat.sub need (bits k x)) (Nat.mul 6 (Nat.sub L 1)) = true from Nat.ble_eq_true_of_le le, Bool.cond_true] at h1
   obtain ⟨h4, h5⟩ := cond_and h1
@@ -359,15 +355,15 @@ theorem wt_le (k : Nat) (t : List Nat) (c : Nat) (h : ∀ x ∈ t, bits k x ≤ 
     have b := h x (by simp)
     simp only [wt, List.map_cons, List.sum_cons, List.length_cons, Nat.succ_mul] at a ⊢; omega
 
-theorem top_bit {S q i m : Nat} (hb : S.testBit ((q+1)*(i+1)+q) = true) (hm : Nat.log2 S / (q+1) = m+1) :
-    i ≤ m ∧ (S ^^^ 2^Nat.log2 S).testBit ((q+1)*(i+1)+q) = true ∨ i = m := by
-  have nz : S ≠ 0 := by intro e; subst e; simp at hb
-  have le := (Nat.le_log2 nz).mpr (Nat.ge_two_pow_of_testBit hb)
-  have d := Nat.div_le_div_right (c := q+1) le
-  rw [div_field, hm] at d
-  by_cases e : (q+1)*(i+1)+q = Nat.log2 S
-  · right; rw [← e, div_field] at hm; omega
-  · left; exact ⟨by omega, by rw [Nat.testBit_xor, hb, Nat.testBit_two_pow_of_ne (Ne.symm e)]; rfl⟩
+theorem top_bit {S q i : Nat} (m : Nat) (hb : S.testBit ((q+1)*(i+1)+q) = true) :
+    (S ^^^ 2^pos (q+1) (m+1)).testBit ((q+1)*(i+1)+q) = true ∨ i = m := by
+  rw [pos_eq]
+  by_cases e : i = m
+  · exact Or.inr e
+  · left
+    rw [Nat.testBit_xor, hb, Nat.testBit_two_pow_of_ne]; rfl
+    intro h; have := congrArg (· / (q+1)) h
+    simp only [div_field] at this; omega
 
 theorem hv_sound {sg : Nat → Nat} {q m W F cnt P R H X : Nat} {hs : List Nat} {M : Square} {rs cs : List I}
     (hq : 60 ≤ q) (hk : 1 ≤ cs.length) (can : Canon M rs cs) (nd : rs.Nodup)
@@ -390,30 +386,21 @@ theorem hv_sound {sg : Nat → Nat} {q m W F cnt P R H X : Nat} {hs : List Nat} 
   induction tr with
   | stop =>
     intro S L need a h x t _ _ _ ⟨i, hi, _, hb⟩
-    have h : isZero (Nat.div (Nat.log2 S) (m+1)) true false = true := h
-    rw [isZero_eq] at h
-    split at h
-    · rename_i z
-      have nz : S ≠ 0 := by intro e; subst e; simp at hb
-      have le := (Nat.le_log2 nz).mpr (Nat.ge_two_pow_of_testBit hb)
-      have := Nat.div_le_div_right (c := m+1) le
-      rw [div_field] at this
-      have z : Nat.log2 S / (m+1) = 0 := z
-      omega
-    · simp at h
-  | cut =>
+    have := small_bit h hb
+    rw [div_field] at this; omega
+  | cut c =>
     intro S L need a h x t e len hw ⟨i, hi, ex, hb⟩
-    have h : force (Nat.div (Nat.log2 S) (m+1)) (fun i => isZero i true
-      (force (bits cs.length (Nat.mod (Nat.shiftRight X (Nat.mul cs.length i)) (Nat.pow 2 cs.length))) fun c =>
-        cond (Nat.blt 0 c) (Nat.blt (Nat.mul L c) need) false)) = true := h
-    rw [force_eq, isZero_eq, force_eq] at h
-    have nz : S ≠ 0 := by intro e; subst e; simp at hb
-    have le := (Nat.le_log2 nz).mpr (Nat.ge_two_pow_of_testBit hb)
-    have d := Nat.div_le_div_right (c := m+1) le
+    have h : cond (Nat.blt S (Nat.pow 2 (Nat.mul (m+1) (Nat.succ c))))
+      (force (bits cs.length (Nat.mod (Nat.shiftRight X (Nat.mul cs.length c)) (Nat.pow 2 cs.length))) fun c =>
+        cond (Nat.blt 0 c) (Nat.blt (Nat.mul L c) need) false) false = true := h
+    obtain ⟨hS, h⟩ := cond_and h
+    rw [force_eq] at h
+    have hS : S < 2^((m+1)*(c+1)) := Nat.le_of_ble_eq_true hS
+    have d : (m+1)*(i+1)+m < (m+1)*(c+1) :=
+      (Nat.pow_lt_pow_iff_right (by omega)).mp (Nat.lt_of_le_of_lt (Nat.ge_two_pow_of_testBit hb) hS)
+    have d := Nat.div_lt_of_lt_mul d
     rw [div_field] at d
-    obtain ⟨n, hn⟩ : ∃ n, Nat.log2 S / (m+1) = n+1 := ⟨Nat.log2 S / (m+1) - 1, by omega⟩
-    have hn' : Nat.div (Nat.log2 S) (m+1) = n+1 := hn
-    rw [hn', if_neg (by omega)] at h
+    obtain ⟨n, rfl⟩ : ∃ n, c = n+1 := ⟨c-1, by omega⟩
     obtain ⟨h0, h⟩ := cond_and h
     have h0 : 0 < bits cs.length (Nat.mod (Nat.shiftRight X (Nat.mul cs.length (n+1))) (Nat.pow 2 cs.length)) :=
       Nat.le_of_ble_eq_true h0
@@ -458,27 +445,24 @@ theorem hv_sound {sg : Nat → Nat} {q m W F cnt P R H X : Nat} {hs : List Nat} 
         | zero => rfl
         | succ k ih => simp [bits, ih]
       rw [z, bz] at h0; omega
-  | wit rho sig n ih =>
+  | wit c rho sig n ih =>
     intro S L need a h x t e len hw ⟨i, hi, ex, hb⟩
     rw [hv_wit] at h
     split at h
     · simp at h
     · rename_i nz
-      obtain ⟨n', hn⟩ : ∃ n, Nat.log2 S / (m+1) = n+1 := ⟨Nat.log2 S / (m+1) - 1, by have := Nat.pos_of_ne_zero nz; omega⟩
+      obtain ⟨n', rfl⟩ : ∃ n, c = n+1 := ⟨c - 1, by omega⟩
       obtain ⟨h1, h2⟩ := cond_and h
-      rcases top_bit hb hn with ⟨_, b⟩ | eq
+      rcases top_bit n' hb with b | eq
       · exact ih _ L need a h2 x t e len hw ⟨i, hi, ex, b⟩
       · subst eq
-        rw [hn, hp.cell hi, ex] at h1
+        rw [hp.cell hi, ex] at h1
         exact (not_lower can nd (p := (x::a).reverse) (t := t) (by rw [e]; simp) h1).elim
-  | node f c n ihc ihn =>
+  | node w f c n ihc ihn =>
     intro S L need a h x t e len hw ⟨i, hi, ex, hb⟩
-    have nz : S ≠ 0 := by intro e; subst e; simp at hb
-    have le := (Nat.le_log2 nz).mpr (Nat.ge_two_pow_of_testBit hb)
-    have d := Nat.div_le_div_right (c := m+1) le
-    rw [div_field] at d
-    obtain ⟨n', hn⟩ : ∃ n, Nat.log2 S / (m+1) = n+1 := ⟨Nat.log2 S / (m+1) - 1, by omega⟩
-    have top := top_bit hb hn
+    have nz := (hv_node _ _ _ _ _ _ _ _ _ _ w f c n S L need _ _ _ a _ _ _ rfl rfl h).1
+    obtain ⟨n', rfl⟩ : ∃ n, w = n+1 := ⟨w - 1, by omega⟩
+    have top := top_bit n' hb
     by_cases eq : i = n'
     · subst eq
       have fx := fit x (by rw [e]; simp)
@@ -490,7 +474,7 @@ theorem hv_sound {sg : Nat → Nat} {q m W F cnt P R H X : Nat} {hs : List Nat} 
         refine this.symm.trans ?_
         rw [f, ex]; show (sg x + 2^q * bad cs.length x) % 2^q = sg x
         rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt fx.2]
-      obtain ⟨h1, h2, _⟩ := hv_node _ _ _ _ _ _ _ _ _ _ f c n S L need _ _ _ a _ i x (sg x) hn (by rw [hp.cell hi, ex]) hg h
+      obtain ⟨_, h1, h2, _⟩ := hv_node _ _ _ _ _ _ _ _ _ _ _ f c n S L need _ _ _ a _ x (sg x) (by rw [hp.cell hi, ex]) hg h
       have wx : wt cs.length (x::t) = bits cs.length x + wt cs.length t := by simp [wt]
       have e' : encode M rs cs = (x::a).reverse ++ t := by rw [e]; simp
       have st := (List.pairwise_cons.mp (List.pairwise_append.mp (e ▸ sorted)).2.1)
@@ -536,13 +520,12 @@ theorem hv_sound {sg : Nat → Nat} {q m W F cnt P R H X : Nat} {hs : List Nat} 
           · rw [ey]
             show (sg y + 2^q * bad cs.length y) &&& (twOf sg (x::a) + 2^q * tieOf cs.length (x::a)) = 0
             rw [split_land fy.2 t1, z1, z2]; simp
-          · rcases top with ⟨_, _⟩ | _
-            · have q1 := Nat.mul_le_mul_left (m+1) (Nat.succ_le_succ ji); simp only [Nat.succ_eq_add_one] at q1; omega
-            · have q1 := Nat.mul_le_mul_left (m+1) (Nat.succ_le_succ ji); simp only [Nat.succ_eq_add_one] at q1; omega
-    · obtain ⟨b1, b2⟩ := top.resolve_right eq
-      have h3 : hv cs.length q (m+1) W F cnt P R H X n (S ^^^ 2^Nat.log2 S) L need (tieOf cs.length a) (onOf sg a) (twOf sg a) a
+          · rw [pos_eq]
+            have q1 := Nat.mul_le_mul_left (m+1) (Nat.succ_le_succ ji); simp only [Nat.succ_eq_add_one] at q1; omega
+    · have b2 := top.resolve_right eq
+      have h3 : hv cs.length q (m+1) W F cnt P R H X n (S ^^^ 2^pos (m+1) (n'+1)) L need (tieOf cs.length a) (onOf sg a) (twOf sg a) a
           (codeOf cs.length a) = true :=
-        (hv_node _ _ _ _ _ _ _ _ _ _ f c n S L need _ _ _ a _ n' _ _ hn rfl rfl h).2.2
+        (hv_node _ _ _ _ _ _ _ _ _ _ _ f c n S L need _ _ _ a _ _ _ rfl rfl h).2.2.2
       exact ihn _ L need a h3 x t e len hw ⟨i, hi, ex, b2⟩
 
 #print axioms hv_sound

@@ -259,6 +259,19 @@ theorem vp_field {w : Nat} (hw : 1 ≤ w) {k : Nat} {l a : List Nat} (ha : a.len
     exact ⟨l[t], List.getElem_mem ht, rset_bit k _ a r h⟩
   · rw [fld_high b (by simpa using ht)] at h; simp at h
 
+theorem vp_field' {w : Nat} (hw : 1 ≤ w) {k : Nat} {l a : List Nat} (ha : a.length ≤ w) {t r : Nat}
+    (h : (fld w (vp ((List.range k).map (avoid w l)) (pack w (l.map fun _ => 1)) a) t).testBit r = true) :
+    ∃ T ∈ l, l[t]? = some T ∧ r < a.length ∧ ∀ j < k, T.testBit j = true → (rowAt a r).testBit j = true := by
+  have b : ∀ y ∈ l.map (fun T => rset k T a), y < 2^w := by
+    intro y hy; obtain ⟨T, _, rfl⟩ := List.mem_map.mp hy
+    exact Nat.lt_of_lt_of_le (rset_lt k T a) (Nat.pow_le_pow_right (by omega) ha)
+  rw [vp_eq hw] at h
+  by_cases ht : t < l.length
+  · rw [fld_pack b t (by simpa using ht)] at h
+    simp only [List.getElem_map] at h
+    exact ⟨l[t], List.getElem_mem ht, List.getElem?_eq_getElem ht, rset_bit k _ a r h⟩
+  · rw [fld_high b (by simpa using ht)] at h; simp at h
+
 /-! ### removing row sets -/
 
 /-- Four different elements of `V` in `y`. -/
@@ -266,23 +279,29 @@ def Four (V y : Nat) : Prop := ∃ r1 r2 r3 r4 : Nat, r2 < r1 ∧ r3 < r2 ∧ r4
   (V.testBit r1 = true ∧ V.testBit r2 = true ∧ V.testBit r3 = true ∧ V.testBit r4 = true) ∧
   (y.testBit r1 = true ∧ y.testBit r2 = true ∧ y.testBit r3 = true ∧ y.testBit r4 = true)
 
-/-- Largest element and the rest, or the default on the empty set. -/
-noncomputable def top {α : Type} (V : Nat) (d : α) (f : Nat → Nat → α) : α :=
-  isZero V d (force (Nat.log2 V) fun r => force (Nat.xor V (Nat.pow 2 r)) fun V => f r V)
+/-- `r` from `2^(r+1)-1`, for `r < 17`: a table over residues modulo 19. -/
+noncomputable def low17 (x : Nat) : Nat := look 5 19 320490711399646458153054208 x
 
-theorem top_cases {α : Type} (V : Nat) (d : α) (f : Nat → Nat → α) : top V d f = d ∨
-    ∃ r V', top V d f = f r V' ∧ V.testBit r = true ∧ ∀ s, V'.testBit s = true → s < r ∧ V.testBit s = true := by
+theorem low17_eq : ∀ r < 17, low17 (2^(r+1) - 1) = r := by decide +kernel
+
+/-- Lowest set bit of `V < 2^17`, and the other bits. -/
+noncomputable def top {α : Type} (V : Nat) (d : α) (f : Nat → Nat → α) : α :=
+  isZero V d (force (Nat.sub V 1) fun p => force (Nat.xor V p) fun x => force (low17 x) fun r => force (Nat.land V p) fun V => f r V)
+
+theorem top_cases {α : Type} (V : Nat) (d : α) (f : Nat → Nat → α) (hV : V < 2^17) : top V d f = d ∨
+    ∃ r V', top V d f = f r V' ∧ V' < 2^17 ∧ V.testBit r = true ∧ ∀ s, V'.testBit s = true → r < s ∧ V.testBit s = true := by
   unfold top; simp only [isZero_eq, force_eq]
   by_cases z : V = 0
   · left; rw [if_pos z]
   · right; rw [if_neg z]
-    refine ⟨_, _, rfl, Nat.testBit_log2 z, ?_⟩
-    intro s hs
-    have hs : (V ^^^ 2^V.log2).testBit s = true := hs
-    have ne : s ≠ V.log2 := by
-      intro e; subst e; rw [Nat.testBit_xor, Nat.testBit_log2 z, Nat.testBit_two_pow_self] at hs; simp at hs
-    rw [Nat.testBit_xor, Nat.testBit_two_pow_of_ne (Ne.symm ne), Bool.xor_false] at hs
-    exact ⟨Nat.lt_of_le_of_ne ((Nat.le_log2 z).mpr (Nat.ge_two_pow_of_testBit hs)) ne, hs⟩
+    obtain ⟨b, b1, b2, b3⟩ := low_bit V z
+    have lt : b < 17 := by
+      have := Nat.lt_of_le_of_lt (Nat.ge_two_pow_of_testBit b1) hV
+      exact (Nat.pow_lt_pow_iff_right (by omega)).mp this
+    have e : low17 (Nat.xor V (Nat.sub V 1)) = b := by
+      rw [show Nat.xor V (Nat.sub V 1) = 2^(b+1) - 1 from b2]; exact low17_eq b lt
+    rw [e]
+    exact ⟨_, _, rfl, Nat.lt_of_le_of_lt Nat.and_le_left hV, b1, b3⟩
 
 section
 variable (n : Nat → Nat)
@@ -308,49 +327,49 @@ noncomputable def cnt (U : Nat) : Nat → Nat → Nat → Nat → Nat → Nat �
 theorem cnt_bit {U V0 i : Nat} (h : U.testBit i = true) (no : ¬ ∃ r1 r2 r3 r4 : Nat, r2 < r1 ∧ r3 < r2 ∧ r4 < r3 ∧
       (V0.testBit r1 = true ∧ V0.testBit r2 = true ∧ V0.testBit r3 = true ∧ V0.testBit r4 = true) ∧
       ((n r1).testBit i = true ∧ (n r2).testBit i = true ∧ (n r3).testBit i = true ∧ (n r4).testBit i = true)) :
-    ∀ f V o1 o2 o3 o4 b, (∀ s, V.testBit s = true → s < b ∧ V0.testBit s = true) →
-      (o1.testBit i = true → ∃ r, b ≤ r ∧ V0.testBit r = true ∧ (n r).testBit i = true) →
-      (o2.testBit i = true → ∃ r1 r, r < r1 ∧ b ≤ r ∧ V0.testBit r1 = true ∧ V0.testBit r = true ∧
+    ∀ f V o1 o2 o3 o4 b, V < 2^17 → (∀ s, V.testBit s = true → b ≤ s ∧ V0.testBit s = true) →
+      (o1.testBit i = true → ∃ r, r < b ∧ V0.testBit r = true ∧ (n r).testBit i = true) →
+      (o2.testBit i = true → ∃ r1 r, r1 < r ∧ r < b ∧ V0.testBit r1 = true ∧ V0.testBit r = true ∧
         (n r1).testBit i = true ∧ (n r).testBit i = true) →
-      (o3.testBit i = true → ∃ r1 r2 r, r2 < r1 ∧ r < r2 ∧ b ≤ r ∧ V0.testBit r1 = true ∧ V0.testBit r2 = true ∧
+      (o3.testBit i = true → ∃ r1 r2 r, r1 < r2 ∧ r2 < r ∧ r < b ∧ V0.testBit r1 = true ∧ V0.testBit r2 = true ∧
         V0.testBit r = true ∧ (n r1).testBit i = true ∧ (n r2).testBit i = true ∧ (n r).testBit i = true) →
       o4.testBit i = false → (cnt n U f V o1 o2 o3 o4).testBit i = true := by
   intro f
   induction f with
-  | zero => intro V o1 o2 o3 o4 b _ _ _ _ _; exact h
+  | zero => intro V o1 o2 o3 o4 b _ _ _ _ _ _; exact h
   | succ f ih =>
-    intro V o1 o2 o3 o4 b hV h1 h2 h3 h4
+    intro V o1 o2 o3 o4 b lV hV h1 h2 h3 h4
     have e : cnt n U (f+1) V o1 o2 o3 o4 = top V (Nat.xor U (Nat.land U o4)) fun r V => force (n r) fun m =>
       force (Nat.lor o4 (Nat.land o3 m)) fun o4 => force (Nat.lor o3 (Nat.land o2 m)) fun o3 =>
       force (Nat.lor o2 (Nat.land o1 m)) fun o2 => force (Nat.lor o1 m) fun o1 => cnt n U f V o1 o2 o3 o4 := rfl
     rw [e]
     rcases top_cases V _ (fun r V => force (n r) fun m =>
       force (Nat.lor o4 (Nat.land o3 m)) fun o4 => force (Nat.lor o3 (Nat.land o2 m)) fun o3 =>
-      force (Nat.lor o2 (Nat.land o1 m)) fun o2 => force (Nat.lor o1 m) fun o1 => cnt n U f V o1 o2 o3 o4) with q | ⟨r, V', q, hr, hV'⟩
+      force (Nat.lor o2 (Nat.land o1 m)) fun o2 => force (Nat.lor o1 m) fun o1 => cnt n U f V o1 o2 o3 o4) lV with q | ⟨r, V', q, lV', hr, hV'⟩
     · rw [q]; show (U ^^^ (U &&& o4)).testBit i = true
       rw [Nat.testBit_xor, Nat.testBit_and, h, h4]; rfl
     · rw [q]; simp only [force_eq]
       have ⟨rb, r0⟩ := hV r hr
       have orand : ∀ a b m : Nat, (Nat.lor a (Nat.land b m)).testBit i = (a.testBit i || (b.testBit i && m.testBit i)) := by
         intro a b m; show (a ||| (b &&& m)).testBit i = _; rw [Nat.testBit_or, Nat.testBit_and]
-      refine ih V' _ _ _ _ r (fun s hs => ⟨(hV' s hs).1, (hV s (hV' s hs).2).2⟩) ?_ ?_ ?_ ?_
+      refine ih V' _ _ _ _ (r+1) lV' (fun s hs => ⟨(hV' s hs).1, (hV s (hV' s hs).2).2⟩) ?_ ?_ ?_ ?_
       · intro hh
         have hh : (o1 ||| n r).testBit i = true := hh
         rw [Nat.testBit_or, Bool.or_eq_true] at hh
         rcases hh with hh | hh
         · obtain ⟨s, a, b, c⟩ := h1 hh; exact ⟨s, by omega, b, c⟩
-        · exact ⟨r, Nat.le_refl _, r0, hh⟩
+        · exact ⟨r, by omega, r0, hh⟩
       · intro hh
         rw [orand, Bool.or_eq_true, Bool.and_eq_true] at hh
         rcases hh with hh | ⟨hh, g⟩
         · obtain ⟨s, t, a, b, c⟩ := h2 hh; exact ⟨s, t, a, by omega, c⟩
-        · obtain ⟨s, a, b, c⟩ := h1 hh; exact ⟨s, r, by omega, Nat.le_refl _, b, r0, c, g⟩
+        · obtain ⟨s, a, b, c⟩ := h1 hh; exact ⟨s, r, by omega, by omega, b, r0, c, g⟩
       · intro hh
         rw [orand, Bool.or_eq_true, Bool.and_eq_true] at hh
         rcases hh with hh | ⟨hh, g⟩
         · obtain ⟨s, t, u, a, a', b, c⟩ := h3 hh; exact ⟨s, t, u, a, a', by omega, c⟩
         · obtain ⟨s, t, a, b, c, c', d, d'⟩ := h2 hh
-          exact ⟨s, t, r, a, by omega, Nat.le_refl _, c, c', r0, d, d', g⟩
+          exact ⟨s, t, r, a, by omega, by omega, c, c', r0, d, d', g⟩
       · rw [orand, h4, Bool.false_or]
         cases g : (n r).testBit i with
         | false => simp
@@ -359,35 +378,34 @@ theorem cnt_bit {U V0 i : Nat} (h : U.testBit i = true) (no : ¬ ∃ r1 r2 r3 r4
           | false => rfl
           | true =>
             obtain ⟨s, t, u, a, a', b, c, c', c'', d, d', d''⟩ := h3 g3
-            exact (no ⟨s, t, u, r, a, a', by omega, ⟨c, c', c'', r0⟩, d, d', d'', g⟩).elim
+            exact (no ⟨r, u, t, s, by omega, a', a, ⟨r0, c'', c', c⟩, g, d'', d', d⟩).elim
 
 /-- Remove the row sets with four elements in `V`. Four elements is the common case. -/
 noncomputable def kill (U V0 : Nat) : Nat :=
   force V0 fun V0 => top V0 U fun r1 V => top V U fun r2 V => top V U fun r3 V => top V U fun r4 V =>
     isZero V (quad n U r1 r2 r3 r4) (cnt n U 18 V0 0 0 0 0)
 
-theorem kill_bit {U V i : Nat} (h : U.testBit i = true) (no : ¬ ∃ r1 r2 r3 r4 : Nat, r2 < r1 ∧ r3 < r2 ∧ r4 < r3 ∧
+theorem kill_bit {U V i : Nat} (lV : V < 2^17) (h : U.testBit i = true) (no : ¬ ∃ r1 r2 r3 r4 : Nat, r2 < r1 ∧ r3 < r2 ∧ r4 < r3 ∧
       (V.testBit r1 = true ∧ V.testBit r2 = true ∧ V.testBit r3 = true ∧ V.testBit r4 = true) ∧
       ((n r1).testBit i = true ∧ (n r2).testBit i = true ∧ (n r3).testBit i = true ∧ (n r4).testBit i = true)) :
     (kill n U V).testBit i = true := by
   unfold kill; rw [force_eq]
-  rcases top_cases V U _ with q | ⟨r1, V1, q, h1, g1⟩ <;> rw [q]
+  rcases top_cases V U _ lV with q | ⟨r1, V1, q, l1, h1, g1⟩ <;> rw [q]
   · exact h
-  rcases top_cases V1 U _ with q | ⟨r2, V2, q, h2, g2⟩ <;> rw [q]
+  rcases top_cases V1 U _ l1 with q | ⟨r2, V2, q, l2, h2, g2⟩ <;> rw [q]
   · exact h
-  rcases top_cases V2 U _ with q | ⟨r3, V3, q, h3, g3⟩ <;> rw [q]
+  rcases top_cases V2 U _ l2 with q | ⟨r3, V3, q, l3, h3, g3⟩ <;> rw [q]
   · exact h
-  rcases top_cases V3 U _ with q | ⟨r4, V4, q, h4, g4⟩ <;> rw [q]
+  rcases top_cases V3 U _ l3 with q | ⟨r4, V4, q, _, h4, g4⟩ <;> rw [q]
   · exact h
   rw [isZero_eq]; split
   · apply quad_bit n h
     intro hh
     have a2 := g1 _ h2; have b2 := g2 _ h3; have c2 := g3 _ h4
-    exact no ⟨r1, r2, r3, r4, a2.1, b2.1, c2.1, ⟨h1, a2.2, (g1 _ b2.2).2, (g1 _ (g2 _ c2.2).2).2⟩, hh⟩
+    exact no ⟨r4, r3, r2, r1, c2.1, b2.1, a2.1, ⟨(g1 _ (g2 _ c2.2).2).2, (g1 _ b2.2).2, a2.2, h1⟩, hh.2.2.2, hh.2.2.1, hh.2.1, hh.1⟩
   · by_cases z : V = 0
     · subst z; simp at h1
-    · exact cnt_bit n h no 18 V 0 0 0 0 (V.log2+1)
-        (fun s hs => ⟨Nat.lt_succ_of_le ((Nat.le_log2 z).mpr (Nat.ge_two_pow_of_testBit hs)), hs⟩)
+    · exact cnt_bit n h no 18 V 0 0 0 0 0 lV (fun s hs => ⟨Nat.zero_le _, hs⟩)
         (by simp) (by simp) (by simp) (by simp)
 end
 #print axioms has_bit

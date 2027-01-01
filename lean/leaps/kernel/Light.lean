@@ -127,11 +127,11 @@ theorem next_bit {B P R H T m b : Nat} (hB : 61 ≤ B) (hb : B ≤ b) (hm : b < 
   rw [Nat.zero_add, ite_eq_right (by omega)] at z
   rw [z] at h; simp [h]; omega
 
-noncomputable def stage (k B G P R H n X d : Nat) (leaf : Nat → List Nat → Bool)
+noncomputable def stage (k B G : Nat) (fd : Nat → Nat) (P R H n X d : Nat) (leaf : Nat → List Nat → Bool)
     (skip : Nat → Nat → Nat → List Nat → Bool) : Nat → Nat → Nat → Nat → List Nat → Bool :=
   Nat.rec (motive := fun _ => Nat → Nat → Nat → List Nat → Bool) (fun _ _ _ a => leaf d a)
     (fun L ih S on tw a => force S fun S => force on fun on =>
-      cond (loop B (fun b i => force (Nat.mod (Nat.shiftRight P (Nat.mul B i)) G) fun g =>
+      cond (loop B fd (fun b i => force (Nat.mod (Nat.shiftRight P (Nat.mul B i)) G) fun g =>
           force (Nat.lor tw (Nat.land on g)) fun tw =>
           ih (next P R H tw (Nat.succ b)) (Nat.lor on g) tw
             (List.cons (Nat.mod (Nat.shiftRight X (Nat.mul k i)) (Nat.pow 2 k)) a)) n S)
@@ -147,20 +147,20 @@ theorem next_lt {B P R H T r : Nat} (hB : 61 ≤ B) :
   have n := Nat.mul_le_mul_left (2^B) m
   rw [Nat.succ_eq_add_one, Nat.mul_succ] at n; omega
 
-theorem stage_succ (k B G P R H n X d : Nat) (leaf : Nat → List Nat → Bool)
+theorem stage_succ (k B G : Nat) (fd : Nat → Nat) (P R H n X d : Nat) (leaf : Nat → List Nat → Bool)
     (skip : Nat → Nat → Nat → List Nat → Bool) (L S on tw : Nat) (a : List Nat) :
-    stage k B G P R H n X d leaf skip (L+1) S on tw a =
-      cond (loop B (fun b i =>
-          stage k B G P R H n X d leaf skip L
+    stage k B G fd P R H n X d leaf skip (L+1) S on tw a =
+      cond (loop B fd (fun b i =>
+          stage k B G fd P R H n X d leaf skip L
             (next P R H (Nat.lor tw (Nat.land on (Nat.mod (Nat.shiftRight P (Nat.mul B i)) G))) (Nat.succ b))
             (Nat.lor on (Nat.mod (Nat.shiftRight P (Nat.mul B i)) G))
             (Nat.lor tw (Nat.land on (Nat.mod (Nat.shiftRight P (Nat.mul B i)) G)))
             (Nat.mod (Nat.shiftRight X (Nat.mul k i)) (Nat.pow 2 k) :: a)) n S)
         (cond (Nat.ble (Nat.succ L) d) (skip (Nat.succ L) on tw a) true) false := by
-  have e : stage k B G P R H n X d leaf skip (L+1) S on tw a = force S (fun S => force on fun on =>
-      cond (loop B (fun b i => force (Nat.mod (Nat.shiftRight P (Nat.mul B i)) G) fun g =>
+  have e : stage k B G fd P R H n X d leaf skip (L+1) S on tw a = force S (fun S => force on fun on =>
+      cond (loop B fd (fun b i => force (Nat.mod (Nat.shiftRight P (Nat.mul B i)) G) fun g =>
           force (Nat.lor tw (Nat.land on g)) fun tw =>
-          stage k B G P R H n X d leaf skip L (next P R H tw (Nat.succ b)) (Nat.lor on g) tw
+          stage k B G fd P R H n X d leaf skip L (next P R H tw (Nat.succ b)) (Nat.lor on g) tw
             (List.cons (Nat.mod (Nat.shiftRight X (Nat.mul k i)) (Nat.pow 2 k)) a)) n S)
         (cond (Nat.ble (Nat.succ L) d) (skip (Nat.succ L) on tw a) true) false) := rfl
   rw [e]; simp only [force_eq]
@@ -262,7 +262,7 @@ def Loc (q : Nat) (ps : List Nat) (S x i : Nat) : Prop :=
 
 theorem stage_sound (hp : Holds sg q k ps P R H X) (hq : 60 ≤ q)
     {Q : List Nat → Prop} (perm : ∀ {l l'}, l.Perm l' → Q l → Q l') (tri : ∀ {l}, Q l → Tri sg l)
-    {late : Nat → Prop} {need d e n : Nat} {leaf : Nat → List Nat → Bool}
+    {late : Nat → Prop} {fd : Nat → Nat} {need d e n : Nat} {leaf : Nat → List Nat → Bool}
     {skip : Nat → Nat → Nat → List Nat → Bool}
     (small : ∀ {l}, Q l → ∀ x ∈ l, sg x < 2^q)
     (size : ∀ x ∈ ps, bits k x + e = 6) (lsize : ∀ x, late x → bits k x + e + 1 ≤ 6)
@@ -270,7 +270,7 @@ theorem stage_sound (hp : Holds sg q k ps P R H X) (hq : 60 ≤ q)
     (hskip : ∀ L a, L ≤ d → wt k a + 6*L = need + d + e*L → skip L (onOf sg a) (twOf sg a) a = true →
       ∀ t, t.length = L → Q (a ++ t) → (∀ x ∈ t, late x) → need ≤ wt k a + wt k t → False) :
     ∀ L S a, wt k a + 6*L = need + d + e*L →
-      stage k (q+1) (2^(q+1)) P R H n X d leaf skip L S (onOf sg a) (twOf sg a) a = true →
+      stage k (q+1) (2^(q+1)) fd P R H n X d leaf skip L S (onOf sg a) (twOf sg a) a = true →
       ∀ t, t.length = L → Q (a ++ t) → (∀ x ∈ t, (∃ i, Loc q ps S x i) ∨ late x) →
       need ≤ wt k a + wt k t → False := by
   intro L
@@ -332,18 +332,18 @@ structure Pool where
   H : Nat
   X : Nat
 
-noncomputable def stages (k B G : Nat) (leaf : Nat → List Nat → Bool) :
+noncomputable def stages (k B G : Nat) (fd : Nat → Nat) (leaf : Nat → List Nat → Bool) :
     List Pool → Nat → Nat → Nat → Nat → List Nat → Bool :=
   List.rec (motive := fun _ => Nat → Nat → Nat → Nat → List Nat → Bool) (fun _ _ _ _ _ => false)
     (fun p _ ih d L on tw a => force (Nat.sub d L) fun d =>
-      stage k B G p.P p.R p.H (Nat.add p.n 2) p.X d leaf (ih d) L (next p.P p.R p.H tw (Nat.mul B (Nat.succ p.n))) on tw a)
+      stage k B G fd p.P p.R p.H (Nat.add p.n 2) p.X d leaf (ih d) L (next p.P p.R p.H tw (Nat.mul B (Nat.succ p.n))) on tw a)
 
-theorem stages_cons (k B G : Nat) (leaf : Nat → List Nat → Bool) (p : Pool) (ps : List Pool) (d L on tw : Nat) (a : List Nat) :
-    stages k B G leaf (p::ps) d L on tw a =
-      stage k B G p.P p.R p.H (Nat.add p.n 2) p.X (d-L) leaf (stages k B G leaf ps (d-L)) L
+theorem stages_cons (k B G : Nat) (fd : Nat → Nat) (leaf : Nat → List Nat → Bool) (p : Pool) (ps : List Pool) (d L on tw : Nat) (a : List Nat) :
+    stages k B G fd leaf (p::ps) d L on tw a =
+      stage k B G fd p.P p.R p.H (Nat.add p.n 2) p.X (d-L) leaf (stages k B G fd leaf ps (d-L)) L
         (next p.P p.R p.H tw (Nat.mul B (Nat.succ p.n))) on tw a := by
-  have e : stages k B G leaf (p::ps) d L on tw a = force (Nat.sub d L) (fun d =>
-      stage k B G p.P p.R p.H (Nat.add p.n 2) p.X d leaf (stages k B G leaf ps d) L
+  have e : stages k B G fd leaf (p::ps) d L on tw a = force (Nat.sub d L) (fun d =>
+      stage k B G fd p.P p.R p.H (Nat.add p.n 2) p.X d leaf (stages k B G fd leaf ps d) L
         (next p.P p.R p.H tw (Nat.mul B (Nat.succ p.n))) on tw a) := rfl
   rw [e, force_eq]; rfl
 
@@ -368,10 +368,10 @@ theorem Holds.start {ps : List Nat} {P R H X : Nat} (hp : Holds sg q k ps P R H 
 theorem stages_sound (hq : 60 ≤ q)
     {Q : List Nat → Prop} (perm : ∀ {l l'}, l.Perm l' → Q l → Q l') (tri : ∀ {l}, Q l → Tri sg l)
     (small : ∀ {l}, Q l → ∀ x ∈ l, sg x < 2^q)
-    {need : Nat} {leaf : Nat → List Nat → Bool}
+    {fd : Nat → Nat} {need : Nat} {leaf : Nat → List Nat → Bool}
     (hleaf : ∀ d a, wt k a = need + d → leaf d a = true → Q a → False) :
     ∀ ps e d L a, Chain sg q k ps (e+1) → L ≤ d → wt k a + 6*L = need + d + e*L →
-      stages k (q+1) (2^(q+1)) leaf ps d L (onOf sg a) (twOf sg a) a = true →
+      stages k (q+1) (2^(q+1)) fd leaf ps d L (onOf sg a) (twOf sg a) a = true →
       ∀ t, t.length = L → Q (a ++ t) → (∀ x ∈ t, x < 2^k ∧ bits k x + e + 1 ≤ 6) →
       need ≤ wt k a + wt k t → False := by
   intro ps
@@ -395,71 +395,67 @@ theorem stages_sound (hq : 60 ≤ q)
       · right; exact ⟨b.1, by omega⟩
 
 /-- Copy the candidates in `S` into a shorter pool. -/
-noncomputable def repack (B G k K P X : Nat) (cont : Nat → Nat → Nat → Nat → Bool) :
+noncomputable def repack (B G : Nat) (fd : Nat → Nat) (k K N P X : Nat) (cont : Nat → Nat → Nat → Nat → Bool) :
     Nat → Nat → Nat → Nat → Nat → Nat → Bool :=
   Nat.rec (motive := fun _ => Nat → Nat → Nat → Nat → Nat → Bool) (fun _ _ _ _ _ => false)
-    (fun _ ih S m P' R' X' => force (Nat.log2 S) fun b => force (Nat.div b B) fun i =>
-      isZero i (cont m P' R' X')
+    (fun _ ih S m P' R' X' => cond (Nat.blt S (Nat.pow 2 B)) (cont m P' R' X')
+      (force (fd (Nat.xor S (Nat.sub S (Nat.pow 2 B)))) fun b => force (Nat.div b B) fun i =>
+       isZero i false (cond (Nat.ble i N)
         (force (Nat.add (Nat.mod (Nat.shiftRight P (Nat.mul B i)) G) (Nat.mul G P')) fun P' =>
          force (Nat.add 1 (Nat.mul G R')) fun R' =>
          force (Nat.add (Nat.mod (Nat.shiftRight X (Nat.mul k i)) K) (Nat.mul K X')) fun X' =>
-         force (Nat.xor S (Nat.pow 2 b)) fun S => ih S (Nat.succ m) P' R' X'))
+         force (Nat.xor S (Nat.pow 2 b)) fun S => ih S (Nat.succ m) P' R' X') false)))
 
-theorem repack_succ (B G k K P X : Nat) (cont : Nat → Nat → Nat → Nat → Bool) (f S m P' R' X' : Nat) :
-    repack B G k K P X cont (f+1) S m P' R' X' = if Nat.log2 S / B = 0 then cont m P' R' X' else
-      repack B G k K P X cont f (S ^^^ 2^Nat.log2 S) (m+1)
-        (Nat.mod (Nat.shiftRight P (Nat.mul B (Nat.log2 S / B))) G + G * P') (1 + G * R')
-        (Nat.mod (Nat.shiftRight X (Nat.mul k (Nat.log2 S / B))) K + K * X') := by
-  have e : repack B G k K P X cont (f+1) S m P' R' X' =
-      force (Nat.log2 S) (fun b => force (Nat.div b B) fun i =>
-      isZero i (cont m P' R' X')
-        (force (Nat.add (Nat.mod (Nat.shiftRight P (Nat.mul B i)) G) (Nat.mul G P')) fun P' =>
-         force (Nat.add 1 (Nat.mul G R')) fun R' =>
-         force (Nat.add (Nat.mod (Nat.shiftRight X (Nat.mul k i)) K) (Nat.mul K X')) fun X' =>
-         force (Nat.xor S (Nat.pow 2 b)) fun S => repack B G k K P X cont f S (Nat.succ m) P' R' X')) := rfl
-  rw [e]; simp only [force_eq, isZero_eq]; rfl
-
-theorem repack_sound {ps : List Nat} {P R H X : Nat} (hp : Holds sg q k ps P R H X)
+theorem repack_sound {ps : List Nat} {P R H X : Nat} (hp : Holds sg q k ps P R H X) {fd : Nat → Nat}
     {cont : Nat → Nat → Nat → Nat → Bool} :
-    ∀ f S acc, (∀ b, S.testBit b = true → b < (q+1)*(ps.length+1)) → (∀ x ∈ acc, x ∈ ps) →
-      repack (q+1) (2^(q+1)) k (2^k) P X cont f S acc.length (pack (q+1) (acc.map sg))
+    ∀ f S acc, (∀ x ∈ acc, x ∈ ps) →
+      repack (q+1) (2^(q+1)) fd k (2^k) ps.length P X cont f S acc.length (pack (q+1) (acc.map sg))
         (ones (q+1) acc.length) (pack k acc) = true →
       ∃ l : List Nat, (∀ x ∈ acc, x ∈ l) ∧ (∀ x ∈ l, x ∈ ps) ∧
         (∀ x i, Loc q ps S x i → x ∈ l) ∧
         cont l.length (pack (q+1) (l.map sg)) (ones (q+1) l.length) (pack k l) = true := by
   intro f
   induction f with
-  | zero => intro S acc _ _ h; simp [repack] at h
+  | zero => intro S acc _ h; simp [repack] at h
   | succ f ih =>
-    intro S acc top sub h
-    rw [repack_succ] at h
-    by_cases z : Nat.log2 S / (q+1) = 0
-    · rw [ite_eq_left z] at h
+    intro S acc sub h
+    have e : ∀ m P' R' X', repack (q+1) (2^(q+1)) fd k (2^k) ps.length P X cont (f+1) S m P' R' X' =
+      cond (Nat.blt S (Nat.pow 2 (q+1))) (cont m P' R' X')
+      (force (fd (Nat.xor S (Nat.sub S (Nat.pow 2 (q+1))))) fun b => force (Nat.div b (q+1)) fun i =>
+       isZero i false (cond (Nat.ble i ps.length)
+        (force (Nat.add (Nat.mod (Nat.shiftRight P (Nat.mul (q+1) i)) (2^(q+1))) (Nat.mul (2^(q+1)) P')) fun P' =>
+         force (Nat.add 1 (Nat.mul (2^(q+1)) R')) fun R' =>
+         force (Nat.add (Nat.mod (Nat.shiftRight X (Nat.mul k i)) (2^k)) (Nat.mul (2^k) X')) fun X' =>
+         force (Nat.xor S (Nat.pow 2 b)) fun S =>
+          repack (q+1) (2^(q+1)) fd k (2^k) ps.length P X cont f S (Nat.succ m) P' R' X') false)) := fun _ _ _ _ => rfl
+    rw [e] at h
+    cases z : Nat.blt S (Nat.pow 2 (q+1)) with
+    | true =>
+      rw [z, Bool.cond_true] at h
       refine ⟨acc, fun _ h => h, sub, ?_, h⟩
       rintro x i ⟨hi, _, hb⟩
-      have nz : S ≠ 0 := by intro e; subst e; simp at hb
-      have le := (Nat.le_log2 nz).mpr (Nat.ge_two_pow_of_testBit hb)
-      have := Nat.div_le_div_right (c := q+1) le
+      have := small_bit z hb
       rw [div_field] at this; omega
-    · rw [ite_eq_right z] at h
-      have nz : S ≠ 0 := by intro e; subst e; simp at z
-      have hb := Nat.testBit_log2 nz
-      obtain ⟨i, hi⟩ : ∃ i, Nat.log2 S / (q+1) = i+1 := ⟨Nat.log2 S / (q+1) - 1, by have := Nat.pos_of_ne_zero z; omega⟩
-      have lt : i < ps.length := by
-        have := Nat.div_lt_of_lt_mul (top _ hb); omega
+    | false =>
+      rw [z, Bool.cond_false] at h
+      simp only [force_eq, isZero_eq] at h
+      generalize fd (Nat.xor S (Nat.sub S (Nat.pow 2 (q+1)))) = b at h
+      split at h
+      · simp at h
+      rename_i nz
+      obtain ⟨h1, h⟩ := cond_and h
+      obtain ⟨i, hi⟩ : ∃ i, Nat.div b (q+1) = i+1 := ⟨Nat.div b (q+1) - 1, by have := Nat.pos_of_ne_zero nz; omega⟩
+      have lt : i < ps.length := by have := Nat.le_of_ble_eq_true h1; omega
       rw [hi, hp.field lt, hp.cell' lt] at h
-      obtain ⟨l, h1, h2, h3, h4⟩ := ih (S ^^^ 2^Nat.log2 S) (ps[i]::acc) (by
-          intro b hx; apply top b
-          by_cases e : b = Nat.log2 S
-          · rw [e]; exact hb
-          · rw [Nat.testBit_xor, Nat.testBit_two_pow_of_ne (Ne.symm e)] at hx; simpa using hx)
+      obtain ⟨l, h1, h2, h3, h4⟩ := ih (S ^^^ 2^b) (ps[i]::acc)
         (by intro x hx; rcases List.mem_cons.mp hx with rfl | hx
             · exact List.getElem_mem lt
             · exact sub x hx) h
       refine ⟨l, fun x hx => h1 x (by simp [hx]), h2, ?_, h4⟩
       rintro x j ⟨hj, ex, bj⟩
-      by_cases e : (q+1)*(j+1)+q = Nat.log2 S
-      · rw [← e, div_field] at hi
+      by_cases e : (q+1)*(j+1)+q = b
+      · have hi : b/(q+1) = i+1 := hi
+        rw [← e, div_field] at hi
         have : j = i := by omega
         subst this; exact h1 x (by simp [ex])
       · exact h3 x j ⟨hj, ex, by rw [Nat.testBit_xor, bj, Nat.testBit_two_pow_of_ne (Ne.symm e)]; rfl⟩
@@ -508,25 +504,25 @@ theorem dec_sound {k : Nat} (hk : 1 ≤ k) : ∀ (n : Nat) (a : List Nat) (f : L
       exact ih a _ (fun y hy => ha y (by simp [hy])) h
 
 /-- All completions of a prefix by rows of size at most 6. -/
-noncomputable def light (sg : Nat → Nat) (k q B G need : Nat) (leaf : Nat → List Nat → Bool)
+noncomputable def light (sg : Nat → Nat) (k q B G : Nat) (fd : Nat → Nat) (need : Nat) (leaf : Nat → List Nat → Bool)
     (six : Pool) (rest : List Pool) (code : Nat) : Bool :=
   dec k 18 code fun a => force (wt k a) fun w => force (Nat.sub 17 a.length) fun L =>
     cond (Nat.ble need (Nat.add w (Nat.mul 6 L)))
       (force (onOf sg a) fun on => force (twOf sg a) fun tw =>
        force (Nat.sub (Nat.add w (Nat.mul 6 L)) need) fun d =>
        force (next six.P six.R six.H tw (Nat.mul B (Nat.succ six.n))) fun S =>
-       repack B G k (2^k) six.P six.X (fun m P R X => force (Nat.mul G P) fun P => force (Nat.mul G R) fun R =>
+       repack B G fd k (2^k) six.n six.P six.X (fun m P R X => force (Nat.mul G P) fun P => force (Nat.mul G R) fun R =>
           force (Nat.mul R (2^q)) fun H => force (Nat.mul (2^k) X) fun X =>
-          stage k B G P R H (Nat.add m 2) X d leaf (stages k B G leaf rest d) L
+          stage k B G fd P R H (Nat.add m 2) X d leaf (stages k B G fd leaf rest d) L
             (next P R H tw (Nat.mul B (Nat.succ m))) on tw a) (Nat.add six.n 2) S 0 0 0 0) true
 
 theorem light_sound (hq : 60 ≤ q) (hk : 1 ≤ k)
     {Q : List Nat → Prop} (perm : ∀ {l l'}, l.Perm l' → Q l → Q l') (tri : ∀ {l}, Q l → Tri sg l)
     (small : ∀ {l}, Q l → ∀ x ∈ l, sg x < 2^q ∧ x < 2^k)
-    {need : Nat} {leaf : Nat → List Nat → Bool}
+    {fd : Nat → Nat} {need : Nat} {leaf : Nat → List Nat → Bool}
     (hleaf : ∀ d a, wt k a = need + d → leaf d a = true → Q a → False)
     {six : Pool} {rest : List Pool} (ch : Chain sg q k (six::rest) 0) (a t : List Nat)
-    (h : light sg k q (q+1) (2^(q+1)) need leaf six rest (codeOf k a) = true)
+    (h : light sg k q (q+1) (2^(q+1)) fd need leaf six rest (codeOf k a) = true)
     (len : a.length + t.length = 17) (hQ : Q (a ++ t)) (le6 : ∀ x ∈ t, bits k x ≤ 6)
     (hw : need ≤ wt k a + wt k t) : False := by
   have h := dec_sound hk 18 a _ (fun x hx => (small hQ x (by simp [hx])).2) h
@@ -547,18 +543,8 @@ theorem light_sound (hq : 60 ≤ q) (hk : 1 ≤ k)
     Bool.cond_true] at h
   have sm : ∀ {l}, Q l → ∀ x ∈ l, sg x < 2^q := fun hQ x hx => (small hQ x hx).1
   have lt := twOf_lt sg a (q := q) fun z hz => sm hQ z (List.mem_append_left _ hz)
-  obtain ⟨l, _, h2, h3, h4⟩ := repack_sound hp _ _ [] (by
-      intro b hb
-      rw [hp.p, hp.r, hp.h] at hb
-      apply Nat.lt_of_not_le; intro ge
-      have e : (Nat.mul (q+1) (Nat.succ six.n)) = (q+1) + (q+1)*ps.length := by
-        rw [hn]; show (q+1)*(ps.length+1) = _; rw [Nat.mul_succ, Nat.add_comm]
-      have e' : (q+1)*(ps.length+1) = (q+1) + (q+1)*ps.length := by rw [Nat.mul_succ, Nat.add_comm]
-      have := next_lt (B := q+1) (P := pack (q+1) (ps.map sg)) (R := ones (q+1) ps.length)
-        (H := ones (q+1) ps.length * 2^q) (T := twOf sg a) (r := (q+1)*ps.length) (by omega)
-      rw [e] at hb; rw [e'] at ge
-      have := Nat.lt_of_lt_of_le this (Nat.pow_le_pow_right (by omega) ge)
-      rw [Nat.testBit_lt_two_pow this] at hb; simp at hb) (by simp) h
+  rw [hn] at h
+  obtain ⟨l, _, h2, h3, h4⟩ := repack_sound hp _ _ [] (by simp) h
   try simp only [force_eq] at h4
   have hl : Holds sg q k l (Nat.mul (2^(q+1)) (pack (q+1) (l.map sg))) (Nat.mul (2^(q+1)) (ones (q+1) l.length))
       (Nat.mul (Nat.mul (2^(q+1)) (ones (q+1) l.length)) (2^q)) (Nat.mul (2^k) (pack k l)) :=
@@ -576,7 +562,6 @@ theorem light_sound (hq : 60 ≤ q) (hk : 1 ≤ k)
     · left
       have z := disjoint_two sg (tri hQ) hx
       obtain ⟨i, hi⟩ := hp.start hq lt (hc x f eq) z
-      rw [← hn] at hi
       exact hl.start hq lt (h3 x i hi) z
     · right; exact ⟨f, by omega⟩
 end

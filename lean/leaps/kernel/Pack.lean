@@ -135,38 +135,91 @@ theorem sel_shift (B P R H T : Nat) : sel (2^B*P) (2^B*R) (2^B*H) T = 2^B * sel 
     simpa using this
   rw [Nat.mul_left_comm, l, ← Nat.mul_sub, l]
 
-/-- Visit the set bits from the top. Bits below `B` are ignored. -/
-noncomputable def loop (B : Nat) (go : Nat → Nat → Bool) : Nat → Nat → Bool :=
-  Nat.rec (motive := fun _ => Nat → Bool) (fun _ => false)
-    (fun _ ih S => force (Nat.log2 S) fun b => force (Nat.div b B) fun i =>
-      isZero i true (cond (go b i) (force (Nat.xor S (Nat.pow 2 b)) ih) false))
+/-! ### visiting set bits
 
-theorem loop_sound {B : Nat} {go : Nat → Nat → Bool} : ∀ {f S : Nat}, loop B go f S = true →
+`Nat.log2` has no built-in kernel arithmetic. A bit is found through a lookup table for
+discrete logarithms. Most uses are sound for every answer of the finder `fd`. -/
+
+/-- Entry `x mod p` of a table with entries of `e` bits. -/
+noncomputable def look (e p T x : Nat) : Nat :=
+  force (Nat.mod x p) fun v => Nat.mod (Nat.shiftRight T (Nat.mul e v)) (Nat.pow 2 e)
+
+/-- Visit the set bits from below. Bits below `B` are ignored and carry the salt. -/
+noncomputable def loop (B : Nat) (fd : Nat → Nat) (go : Nat → Nat → Bool) : Nat → Nat → Bool :=
+  Nat.rec (motive := fun _ => Nat → Bool) (fun _ => false)
+    (fun _ ih S => cond (Nat.blt S (Nat.pow 2 B)) true
+      (force (fd (Nat.xor S (Nat.sub S (Nat.pow 2 B)))) fun b =>
+        cond (go b (Nat.div b B)) (force (Nat.xor S (Nat.pow 2 b)) ih) false))
+
+theorem small_bit {S B b : Nat} (h : Nat.blt S (Nat.pow 2 B) = true) (hb : S.testBit b = true) : b / B = 0 := by
+  have h : S < 2^B := Nat.le_of_ble_eq_true h
+  have := Nat.lt_of_le_of_lt (Nat.ge_two_pow_of_testBit hb) h
+  exact Nat.div_eq_of_lt ((Nat.pow_lt_pow_iff_right (by omega)).mp this)
+
+theorem loop_sound {B : Nat} {fd : Nat → Nat} {go : Nat → Nat → Bool} : ∀ {f S : Nat}, loop B fd go f S = true →
     ∀ b, S.testBit b = true → 1 ≤ b / B → go b (b / B) = true := by
   intro f
   induction f with
   | zero => intro S h; simp [loop] at h
   | succ f ih =>
     intro S h b hb one
-    change force (Nat.log2 S) (fun b => force (Nat.div b B) fun i =>
-      isZero i true (cond (go b i) (force (Nat.xor S (Nat.pow 2 b)) (loop B go f)) false)) = true at h
-    simp only [force_eq, isZero_eq] at h
-    have ge := Nat.ge_two_pow_of_testBit hb
-    have nz : S ≠ 0 := by intro e; subst e; simp at hb
-    have le : b ≤ Nat.log2 S := (Nat.le_log2 nz).mpr ge
-    have dv : b / B ≤ Nat.log2 S / B := Nat.div_le_div_right le
-    have dd : Nat.div (Nat.log2 S) B = Nat.log2 S / B := rfl
-    rw [dd, ite_eq_right (by omega)] at h
-    cases g : go (Nat.log2 S) (Nat.log2 S / B) with
-    | false => rw [g] at h; simp at h
-    | true =>
-      rw [g] at h; simp only [Bool.cond_true] at h
-      by_cases e : b = Nat.log2 S
-      · rw [e]; exact g
-      · apply ih h b _ one
-        show (S ^^^ 2^Nat.log2 S).testBit b = true
-        rw [Nat.testBit_xor, hb, Nat.testBit_two_pow_of_ne (Ne.symm e)]; rfl
+    change cond (Nat.blt S (Nat.pow 2 B)) true
+      (force (fd (Nat.xor S (Nat.sub S (Nat.pow 2 B)))) fun b =>
+        cond (go b (Nat.div b B)) (force (Nat.xor S (Nat.pow 2 b)) (loop B fd go f)) false) = true at h
+    cases q : Nat.blt S (Nat.pow 2 B) with
+    | true => have := small_bit q hb; omega
+    | false =>
+      rw [q, Bool.cond_false] at h
+      simp only [force_eq] at h
+      generalize fd (Nat.xor S (Nat.sub S (Nat.pow 2 B))) = c at h
+      cases g : go c (Nat.div c B) with
+      | false => rw [g] at h; simp at h
+      | true =>
+        rw [g, Bool.cond_true] at h
+        by_cases e : b = c
+        · rw [e]; exact g
+        · apply ih h b _ one
+          show (S ^^^ 2^c).testBit b = true
+          rw [Nat.testBit_xor, hb, Nat.testBit_two_pow_of_ne (Ne.symm e)]; rfl
+
+/-- The lowest set bit: `n &&& (n-1)` clears it and `n ^^^ (n-1)` names it. -/
+theorem low_bit : ∀ n : Nat, n ≠ 0 → ∃ b, n.testBit b = true ∧ n ^^^ (n-1) = 2^(b+1) - 1 ∧
+    ∀ j, (n &&& (n-1)).testBit j = true → b < j ∧ n.testBit j = true := by
+  intro n
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
+    intro h
+    rcases Nat.mod_two_eq_zero_or_one n with e | e
+    · obtain ⟨m, rfl⟩ : ∃ m, n = 2*m := ⟨n/2, by omega⟩
+      obtain ⟨b, b1, b2, b3⟩ := ih m (by omega) (by omega)
+      have d : (2*m-1)/2 = m-1 := by omega
+      have d' : 2*m/2 = m := by omega
+      refine ⟨b+1, by rw [Nat.testBit_succ, d']; exact b1, ?_, ?_⟩
+      · have q : (2*m ^^^ (2*m-1)) / 2 = m ^^^ (m-1) := by rw [Nat.xor_div_two, d, d']
+        have r : (2*m ^^^ (2*m-1)) % 2 = 1 := Nat.xor_mod_two_eq_one.mpr (by omega)
+        have p := Nat.pow_pos (n := b+1) (by omega : 0 < 2)
+        rw [b2] at q; rw [Nat.pow_succ 2 (b+1)]; omega
+      · intro j hj
+        cases j with
+        | zero => rw [Nat.testBit_and, Nat.testBit_zero] at hj; simp at hj
+        | succ j =>
+          rw [Nat.testBit_succ, Nat.and_div_two, d, d'] at hj
+          have := b3 j hj
+          exact ⟨by omega, by rw [Nat.testBit_succ, d']; exact this.2⟩
+    · obtain ⟨m, rfl⟩ : ∃ m, n = 2*m+1 := ⟨n/2, by omega⟩
+      refine ⟨0, by rw [Nat.testBit_zero]; simp, ?_, ?_⟩
+      · have q : ((2*m+1) ^^^ (2*m+1-1)) / 2 = 0 := by
+          rw [Nat.xor_div_two, show (2*m+1)/2 = m by omega, show (2*m+1-1)/2 = m by omega, Nat.xor_self]
+        have r : ((2*m+1) ^^^ (2*m+1-1)) % 2 = 1 := Nat.xor_mod_two_eq_one.mpr (by omega)
+        show (2*m+1) ^^^ (2*m+1-1) = 1; omega
+      · intro j hj
+        rw [Nat.testBit_and, Bool.and_eq_true] at hj
+        refine ⟨?_, hj.1⟩
+        cases j with
+        | zero => have := hj.2; rw [Nat.testBit_zero] at this; simp at this
+        | succ j => omega
 
 #print axioms sel_bit
 #print axioms loop_sound
+#print axioms low_bit
 end Karp
