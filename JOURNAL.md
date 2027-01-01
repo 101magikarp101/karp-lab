@@ -2086,3 +2086,26 @@ columns. Reaching that point costs about 317 compatible pairs per core.
 A hand count of the packed check gives roughly 5e6-1e7 bit operations per
 core, so this design is about 10 times over budget before overhead. It was
 not implemented. The hand count is an estimate, not a measurement.
+
+### Follow-up: zero-sum scores reduce the 196 case count
+
+New reduction. For a line i and arbitrary functions q, t, A, score its core by
+row overlaps minus column overlaps divided by their size, the same for triples,
+and an antisymmetric degree term. Each pair or triple is seen from both sides
+with opposite sign, so the scores sum to zero over the 36 lines. Hence some
+line has score >= 0, and only such cores need exclusion. `identity.py` checks
+the identity exactly with random scores on the 196 matrix and three random
+matrices. A general proof is not yet written in Lean.
+
+Scores were fitted by adding cores found by multilevel splitting
+(`split.cpp`, `fit_loop.py`, seeds fixed, `fit_log.txt`). After four rounds the
+estimated number of classes with score >= 0 over degrees 8-14 is about 2e7,
+against at least 5e8 before: 11@110 1e7, 10@102 5e6, 11@109 2e6, 12@118 2e6,
+10@103 7e5, others smaller. Intermediate fits failed badly on light cores
+(up to 1e21), so tails must always be checked. Only a third of the lighter
+weights are revisited per round, and degrees below 8 or above 14 are untested.
+Adding four-line, rectangle and 3x3 terms gave only 1.7e7. These are sampling
+estimates, not proofs.
+
+Open: cheap enumeration. Pruning by score acts mainly on nearly complete
+cores. Corners times completions still suggests about 1e9 search nodes.
