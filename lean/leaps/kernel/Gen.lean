@@ -93,6 +93,23 @@ partial def smaller (k : Nat) (p : Array Nat) (i : Nat) (pos : Array Nat) (ties 
       if let some w := smaller k p (i+1) q t2 (used + 2^r) (r::rho) then return some w
   return none
 
+/-- Write the column order `sg` as exchanges at equal distance. -/
+partial def toSw (k : Nat) (sg cur : Array Nat) : Expr := Id.run do
+  if sg == cur then return mkConst ``Sw.fin
+  let mut best := (0, 0, 0)
+  for d in [1:k] do
+    let mut m := 0; let mut g := 0
+    for i in [0:k-d] do
+      if i ≥ d && m.testBit (i-d) then continue
+      let gain := (if sg[i]! == cur[i+d]! then 1 else 0) + (if sg[i+d]! == cur[i]! then 1 else 0)
+      if gain != 0 && sg[i]! != cur[i]! && sg[i+d]! != cur[i+d]! then m := m + 2^i; g := g + gain
+    if g > best.1 then best := (g, m, d)
+  let (_, m, d) := best
+  let mut c := cur
+  for i in [0:k-d] do
+    if m.testBit i then c := (c.set! i cur[i+d]!).set! (i+d) cur[i]!
+  return mkApp3 (mkConst ``Sw.ex) (lit m) (lit d) (toSw k sg c)
+
 def code (k : Nat) (p : Array Nat) : Nat := p.foldl (fun c x => c * 2^k + x) 1
 
 /-- `cand`: compatible rows in order of increasing key. -/
@@ -105,7 +122,7 @@ partial def build (k : Nat) (size place : Array Nat) (p : Array Nat) (cand : Lis
     if L * s < need then return mkApp (mkConst ``Tr.cut) (lit place[x]!)
     let p' := p.push x
     match smaller k p' 0 (Array.range k) (2^(k-1)-1) 0 [] with
-    | some (rho, sg) => return mkApp4 (mkConst ``Tr.wit) (lit place[x]!) (litList rho) (litList sg) (← build k size place p rest L need ti)
+    | some (rho, sg) => return mkApp4 (mkConst ``Tr.wit) (lit place[x]!) (toSw k sg.toArray (Array.range k)) (litList (rho.map fun r => p'.size - 1 - r)) (← build k size place p rest L need ti)
     | none =>
       let need' := need - s
       let mut f := 0
@@ -136,6 +153,27 @@ elab "tables " k:num ns:ident : command => do
     let ps := setsOf k (6-e)
     let (P,R,H,X) := poolNums q k (ps.map (sig l4)) ps
     define (ns ++ Name.mkSimple s!"p{6-e}") (mkConst ``Pool) (poolE P R H X ps.size)
+
+/-- Tables for the check of complete cores. Fields have 24 bits. -/
+elab "leafTables " k:num ns:ident : command => do
+  let k := k.getNat; let ns := (← getCurrNamespace) ++ ns.getId
+  let l3 := setsOf k 3; let l2 := setsOf k 2; let w := 24
+  let all := fun (l : Array Nat) (c : Nat) => packA w (l.map fun _ => c)
+  defList (ns ++ `l3) l3.toList; defList (ns ++ `l2) l2.toList
+  defList (ns ++ `N3) ((List.range k).map (avoidA w l3)); defList (ns ++ `N2) ((List.range k).map (avoidA w l2))
+  defNat (ns ++ `o3) (all l3 1); defNat (ns ++ `o2) (all l2 1)
+  let e := setsOf 17 11
+  defList (ns ++ `rows) ((List.range 17).map fun r => packA 1 (e.map fun y => if y.testBit r then 1 else 0))
+  defNat (ns ++ `full) (2^e.size - 1)
+  let (tp, tT) := lookT 8 ((Array.range l3.size).map fun t => (2^(w*t+1) - 1, t))
+  defNat (ns ++ `tp) tp; defNat (ns ++ `tT) tT
+  let (gp, gT) := lookT 8 ((Array.range l2.size).map fun t => (2^(w*t+6) - 1, t))
+  defNat (ns ++ `gp) gp; defNat (ns ++ `gT) gT
+  -- 2 has order at least 12376 modulo the starting value
+  let (yp, yT) := lookT 17 (e.mapIdx fun i y => (2^(i+1) - 1, y)) 12379
+  defNat (ns ++ `yp) yp; defNat (ns ++ `yT) yT
+  for (n, c) in [(`m1, 0x555555), (`m2, 0x333333), (`m4, 0x0f0f0f), (`m5, 0x1f), (`c28, 28), (`c32, 32)] do
+    defNat (ns ++ n) (all l2 c)
 
 elab "searchTree " k:num need:num name:ident : command => do
   let k := k.getNat; let need := need.getNat; let name := (← getCurrNamespace) ++ name.getId

@@ -76,19 +76,19 @@ theorem sg4_triple {k : Nat} {l : List Nat} (h4 : ∀ T ∈ l, 4 ≤ bits k T) {
     have := h4 _ (List.getElem_mem hi)
     omega
 
-theorem search_cap {k q m W F cnt need P R H X : Nat} {l4 hs : List Nat} {six : Pool} {rest : List Pool}
+theorem search_cap {k w q m W F cnt need P R H X : Nat} {l4 hs : List Nat} {six : Pool} {rest : List Pool}
     {fd : Nat → Nat} {leaf : Nat → List Nat → Bool} {tree : Tr}
     (hq : l4.length = q) (q60 : 60 ≤ q) (hk : 1 ≤ k) (hm : q + k - 1 = m) (h4 : ∀ T ∈ l4, 4 ≤ bits k T)
     (hp : Holds (hsig (sg4 k l4) q k) m k hs P R H X)
     (ord : hs.Pairwise fun x y => key k y < key k x) (cov : ∀ x, x < 2^k → 7 ≤ bits k x → x ∈ hs)
-    (ch : Chain (sg4 k l4) q k (six::rest) 0) (big : 103 ≤ need)
-    (ht : hv k q (m+1) W F cnt P R H X tree (next P R H (2^q * (2^(k-1)-1)) ((m+1)*(hs.length+1))) 17 need (2^(k-1)-1) 0 0 [] 1 = true)
+    (ch : Chain (sg4 k l4) q k (six::rest) 0) (big : 103 ≤ need) (hw : (k+1) * 2^k ≤ 2^w)
+    (ht : hv k w q (m+1) W F cnt P R H X tree (next P R H (2^q * (2^(k-1)-1)) ((m+1)*(hs.length+1))) 17 need (2^(k-1)-1) 0 0 1 1 = true)
     (hl : ∀ f < cnt, light (sg4 k l4) k q (q+1) (2^(q+1)) fd need leaf six rest (fld W F f) = true)
     {M : Square} (free : Free M) {a : I} {cs : List I} (hc : cs.Nodup) (hit : ∀ j ∈ cs, M a j = true) (len : cs.length = k)
     (hleaf : ∀ r c d, c.Perm cs → (a::r).Perm ids → wt k (encode M r c) = need + d → leaf d (encode M r c) = true → False) :
     (cs.map (deg (tr M))).sum < need + k := by
   apply Nat.lt_of_not_le; intro ge
-  obtain ⟨r, c, pc, pr, can, F4, lr, w⟩ := form M free a cs hc hit
+  obtain ⟨r, c, pc, pr, can, F4, lr, wS⟩ := form M free a cs hc hit
   subst len
   have lc := pc.length_eq
   have nd := pr.symm.nodup distinct
@@ -140,7 +140,7 @@ theorem search_cap {k q m W F cnt need P R H X : Nat} {l4 hs : List Nat} {six : 
         rw [z] at this; simpa [hsig, tieOf] using this
       · have := Nat.mul_le_mul_left (m+1) (Nat.succ_le_succ hi)
         simp only [Nat.succ_eq_add_one, Nat.mul_add] at this ⊢; omega
-    have res := hv_sound (sg := sg4 cs.length l4) (cs := c) (rs := r) (M := M) q60 (by rw [lc]; exact hk) can nr (by rw [lc]; exact hm)
+    have res := hv_sound (sg := sg4 cs.length l4) (cs := c) (rs := r) (M := M) q60 (by rw [lc]; exact hk) lr (w := w) (by rw [lc]; exact hw) can nr (by rw [lc]; exact hm)
       (by rw [lc]; exact hp) (by rw [lc]; exact ord) (by rw [lc]; exact cov) (by rw [lc]; exact fun x hx => ⟨dom x hx, sgl x⟩)
       (fun x _ => sgl x) (trir _ (.refl _)) trir (by rw [lc]; exact sorted) (by rw [lc]; exact F4.aligned) tree _ 17 need []
       (by rw [lc]; exact ht) x t (by rw [hh]; rfl) (by rw [← hh]; exact el) (by rw [lc, ← hh]; omega) ⟨i, loc⟩
