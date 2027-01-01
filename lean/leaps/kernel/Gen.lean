@@ -181,6 +181,37 @@ elab "leafTables " k:num ns:ident : command => do
   for (n, c) in [(`m1, 0x555555), (`m2, 0x333333), (`m4, 0x0f0f0f), (`m5, 0x1f), (`c28, 28), (`c32, 32)] do
     defNat (ns ++ n) (all l2 c)
 
+/-- Masks over the 11-element sets of 17 rows, from bit 64 on, and a table for the set with a given number. -/
+elab "rowTables " ns:ident : command => do
+  let ns := (← getCurrNamespace) ++ ns.getId
+  let e := setsOf 17 11
+  -- random low bits, so that the kernel's hash tells the masks and their combinations apart
+  let tags : Array Nat := #[10559280876738314731,8863282346886102335,12371560117245767324,18220050115269898429,8423830826985488660,9782058041461685073,3641986776240304775,3367872652525672255,7081345775765256033,14021294648305617004,11083142736431871891,9842338751143524784,10696436662368332343,10950574437895261329,4667734913601458948,4329138868954902912,11152881969783164737]
+  defList (ns ++ `rows) ((List.range 17).map fun r => 2^64 * packA 1 (e.map fun y => if y.testBit r then 1 else 0) + tags[r]!)
+  defNat (ns ++ `full) (2^64 * (2^e.size - 1))
+  -- 2 has order at least 12376 modulo the starting value
+  let (yp, yT) := lookT 17 (e.mapIdx fun i y => (2^(i+65) - 2^64, y)) 12379
+  defNat (ns ++ `yp) yp; defNat (ns ++ `yT) yT
+
+/-- Tables for `core`. Fields have 32 bits, and two fields come before the first one in tagged tables. -/
+elab "coreTables " k:num ns:ident : command => do
+  let k := k.getNat; let ns := (← getCurrNamespace) ++ ns.getId
+  let front := fun (l : Array Nat) => Id.run do
+    let mut r := #[]; let mut u := 0
+    for x in l do if x &&& u == 0 then r := r.push x; u := u ||| x
+    return r ++ l.filter (!r.contains ·)
+  let l3 := front (setsOf k 3); let l2 := front (setsOf k 2); let w := 32
+  defList (ns ++ `N1) ((List.range k).map (avoidA 1 l3)); defNat (ns ++ `o1) (2^l3.size - 1)
+  let all := fun (l : Array Nat) (c : Nat) => packA w (l.map fun _ => c)
+  defList (ns ++ `l3) l3.toList; defList (ns ++ `l2) l2.toList
+  defNat (ns ++ `q3) l3.size; defNat (ns ++ `q2) l2.size
+  defList (ns ++ `N3) ((List.range k).map (avoidA w l3)); defList (ns ++ `N2) ((List.range k).map (avoidA w l2))
+  defNat (ns ++ `o3) (all l3 1); defNat (ns ++ `o2) (all l2 1)
+  let (tp, tT) := lookT 8 ((Array.range 55).map fun t => (2^(t+1) - 1, t))
+  defNat (ns ++ `tp) tp; defNat (ns ++ `tT) tT
+  let (gp, gT) := lookT 8 ((Array.range l2.size).map fun t => (2^(w*(t+3)) - 1, t))
+  defNat (ns ++ `gp) gp; defNat (ns ++ `gT) gT
+
 elab "searchTree " k:num need:num name:ident : command => do
   let k := k.getNat; let need := need.getNat; let name := (← getCurrNamespace) ++ name.getId
   let size := (Array.range (2^k)).map pop
