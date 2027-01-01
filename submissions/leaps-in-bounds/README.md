@@ -1,4 +1,34 @@
-# Leaps in Bounds Submission Package (`zarankiewicz-18-4`)
+# Leaps in Bounds submissions
+
+## Kernel certificate for z(9;4) ≤ 61
+
+[verified-9-4/](verified-9-4/) mirrors the two paths to add at the root of
+[Leaps in Bounds](https://github.com/daniel-munro/leaps-in-bounds).
+The [proof](verified-9-4/formal/LeapsInBounds/Proofs/ZarankiewiczUpper9_4.lean)
+and [certificate](verified-9-4/certificates/zarankiewicz/zarankiewicz-9-4-upper-61.yml)
+are for a separate PR from the attestation below. The local replay passed.
+Only the upstream verifier can award verified status.
+
+The result is known from [Collins et al., Table 5](https://arxiv.org/abs/1604.01257).
+Upstream revision `8d44f667e7128c6129b53d4ce1a2cc069ecd752e` already has
+a verified lower witness for 61. This proof supplies the matching upper bound.
+
+Run `bash lean/leaps/check9.sh /absolute/path/to/leaps-in-bounds/formal`
+from Karp Lab with Lean 4.36.0 and the upstream Zarankiewicz statement
+already built. It compiles the proof in isolation, checks its exported type
+and three standard axioms, then runs Lean's kernel replay. No search data
+or native evaluation is needed.
+
+Suggested PR title — Certify the known upper bound z(9;4) ≤ 61 in Lean
+
+Every four rows must have zeros in at least six columns. Assuming at most
+19 zeros, repeatedly remove a row with at most one zero and a used column
+containing that zero when present. With k rows now needed to cover k+2
+columns, at least 2k remaining rows have exactly two zeros if peeling stops.
+The proof groups these rows into disjoint sets of at most k−1 rows, each
+requiring an extra column, and rules out the resulting packing.
+
+## Attestation package for z(18;4) ≤ 196
 
 This directory contains the ready-to-submit **attested Lean certificate** for
 **`zarankiewicz-18-4`** (`z(18, 18; 4, 4) <= 196`), improving the current

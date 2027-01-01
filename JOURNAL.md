@@ -2015,3 +2015,14 @@ are reusable only on matching sources and compiler.
   - Built `build/pure/Exact.olean` cleanly; added `Z18Eq196.upper_18_4_196` directly over `Fin 18 → Fin 18 → Bool` matching `LeapsInBounds.Zarankiewicz.UpperBound 18 4 196`.
   - `#print axioms Z18Eq196.exact196` and `#print axioms Z18Eq196.upper_18_4_196`: `[propext, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]` (zero `sorryAx`, zero custom axioms, zero external C++/Metal/Python trust).
 - **LaTeX PDF & Leaps in Bounds submission**: Updated `paper/z18/z18-eq196.tex`, rebuilt `paper/z18/z18-eq196.pdf`, and prepared the attested Lean certificate package in `submissions/leaps-in-bounds/` for `zarankiewicz-18-4` (`204 → 196`).
+
+## 2027-01-01 UTC · Leaps in Bounds kernel replay
+
+Checked the [certificate rules](https://github.com/daniel-munro/leaps-in-bounds/blob/8d44f667e7128c6129b53d4ce1a2cc069ecd752e/certificates/README.md)
+and the matching upper bound from [Collins et al.](https://arxiv.org/abs/1604.01257).
+The z(9;4) ≤ 61 proof compiled in 1.2 s, with local type and axiom audit
+and leanchecker replay in 13.6 s including compilation on M3 Pro. No search
+or generated witnesses. Existing lower evidence is verified upstream.
+The z(18;4) ≤ 202 draft repaired 15 Lean diagnostics and checked its final
+conditional reduction in 6.5 s together with the canonicalization lemmas.
+The two rectangular premises remain open in this kernel-only development.

@@ -1,0 +1,14 @@
+constant: zarankiewicz-9-4
+bound: upper
+value: 61
+kind: lean
+lean:
+  module: LeapsInBounds.Proofs.ZarankiewiczUpper9_4
+  theorem: LeapsInBounds.Proofs.ZarankiewiczUpper9_4.upper_9_4_61
+submitted_by: 101magikarp101
+source: collins-et-al-2016
+notes: >-
+  Lean proof of the known upper bound. Every four rows must contain zeros
+  in at least six distinct columns. Peel rows with at most one zero, then
+  apply a packing inequality to rows with exactly two zeros. Developed
+  with OpenAI Codex.
