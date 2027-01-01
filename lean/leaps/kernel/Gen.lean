@@ -157,20 +157,26 @@ elab "tables " k:num ns:ident : command => do
 /-- Tables for the check of complete cores. Fields have 24 bits. -/
 elab "leafTables " k:num ns:ident : command => do
   let k := k.getNat; let ns := (← getCurrNamespace) ++ ns.getId
-  let l3 := setsOf k 3; let l2 := setsOf k 2; let w := 24
+  -- disjoint sets first, so that the low bits (the kernel's hash) vary
+  let front := fun (l : Array Nat) => Id.run do
+    let mut r := #[]; let mut u := 0
+    for x in l do if x &&& u == 0 then r := r.push x; u := u ||| x
+    return r ++ l.filter (!r.contains ·)
+  let l3 := front (setsOf k 3); let l2 := front (setsOf k 2); let w := 24
+  defList (ns ++ `N1) ((List.range k).map (avoidA 1 l3)); defNat (ns ++ `o1) (2^l3.size - 1)
   let all := fun (l : Array Nat) (c : Nat) => packA w (l.map fun _ => c)
   defList (ns ++ `l3) l3.toList; defList (ns ++ `l2) l2.toList
   defList (ns ++ `N3) ((List.range k).map (avoidA w l3)); defList (ns ++ `N2) ((List.range k).map (avoidA w l2))
   defNat (ns ++ `o3) (all l3 1); defNat (ns ++ `o2) (all l2 1)
   let e := setsOf 17 11
-  defList (ns ++ `rows) ((List.range 17).map fun r => packA 1 (e.map fun y => if y.testBit r then 1 else 0))
-  defNat (ns ++ `full) (2^e.size - 1)
-  let (tp, tT) := lookT 8 ((Array.range l3.size).map fun t => (2^(w*t+1) - 1, t))
+  defList (ns ++ `rows) ((List.range 17).map fun r => 2^64 * packA 1 (e.map fun y => if y.testBit r then 1 else 0))
+  defNat (ns ++ `full) (2^64 * (2^e.size - 1))
+  let (tp, tT) := lookT 8 ((Array.range l3.size).map fun t => (2^(t+1) - 1, t))
   defNat (ns ++ `tp) tp; defNat (ns ++ `tT) tT
   let (gp, gT) := lookT 8 ((Array.range l2.size).map fun t => (2^(w*t+6) - 1, t))
   defNat (ns ++ `gp) gp; defNat (ns ++ `gT) gT
   -- 2 has order at least 12376 modulo the starting value
-  let (yp, yT) := lookT 17 (e.mapIdx fun i y => (2^(i+1) - 1, y)) 12379
+  let (yp, yT) := lookT 17 (e.mapIdx fun i y => (2^(i+65) - 2^64, y)) 12379
   defNat (ns ++ `yp) yp; defNat (ns ++ `yT) yT
   for (n, c) in [(`m1, 0x555555), (`m2, 0x333333), (`m4, 0x0f0f0f), (`m5, 0x1f), (`c28, 28), (`c32, 32)] do
     defNat (ns ++ n) (all l2 c)

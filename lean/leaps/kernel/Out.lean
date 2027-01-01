@@ -15,19 +15,20 @@ noncomputable def each (n : Nat → Nat) (w V : Nat) (ft : Nat → Nat) : Nat �
     (fun _ ih E U => isZero E U (force (ft (Nat.xor E (Nat.sub E 1))) fun t => force (kill n U (fld w V t)) fun U =>
       force (Nat.land E (Nat.sub E 1)) fun E => ih E U))
 
-/-- Row sets with no four rows that share three core columns. -/
-noncomputable def uz (n : Nat → Nat) (w : Nat) (ft : Nat → Nat) (N : List Nat) (o full : Nat) : List Nat → Nat :=
+/-- Row sets with no four rows that share three core columns. Set `i` is bit `i+64`. The low
+64 bits carry a salt. `N1`, `o1` only suggest which column sets to look at. -/
+noncomputable def uz (n : Nat → Nat) (w : Nat) (ft : Nat → Nat) (N1 : List Nat) (o1 : Nat) (N : List Nat) (o full : Nat) : List Nat → Nat :=
   List.rec (motive := fun _ => Nat) full (fun x a r => force x fun x =>
-    force (Nat.land (thr (fun x => sigA N x o) a) (sigA N x o)) fun E =>
-    force (vp N o (x::a)) fun V => each n w V ft 200 E r)
+    force (Nat.land (thr (fun x => sigA N1 x o1) a) (sigA N1 x o1)) fun E =>
+    force (vp N o (x::a)) fun V => force (Nat.xor r (Nat.mod V 2305843009213693951)) fun U => each n w V ft 200 E U)
 
 /-- Choose a place `t` and a row set `I`; any choice is sound. `Y` guesses the row set of the
 lowest element of `U`, and `gt` a place from the flags `G`. -/
 noncomputable def choose (gt Y test : Nat → Nat) (f : Nat → Nat → Bool) : Nat → Nat → Nat → Nat → Bool :=
   Nat.rec (motive := fun _ => Nat → Nat → Nat → Bool)
     (fun _ I G => isZero G (force (test I) fun G => f (gt G) I) (f (gt G) I))
-    (fun _ ih U I G => isZero U (isZero G (force (test I) fun G => f (gt G) I) (f (gt G) I))
-      (force (Nat.sub U 1) fun p => force (Nat.land I (Y (Nat.xor U p))) fun J => force (Nat.land U p) fun U =>
+    (fun _ ih U I G => cond (Nat.blt U (Nat.pow 2 64)) (isZero G (force (test I) fun G => f (gt G) I) (f (gt G) I))
+      (force (Nat.sub U (Nat.pow 2 64)) fun p => force (Nat.land I (Y (Nat.xor U p))) fun J => force (Nat.land U p) fun U =>
         force (test J) fun g => isZero g (ih U I G) (ih U J g)))
 
 theorem choose_some {gt Y test : Nat → Nat} {f : Nat → Nat → Bool} : ∀ k U I G,
@@ -40,25 +41,27 @@ theorem choose_some {gt Y test : Nat → Nat} {f : Nat → Nat → Bool} : ∀ k
   | zero => intro U I G h; exact fini I G h
   | succ k ih =>
     intro U I G h
-    have h : isZero U (isZero G (force (test I) fun G => f (gt G) I) (f (gt G) I))
-      (force (Nat.sub U 1) fun p => force (Nat.land I (Y (Nat.xor U p))) fun J => force (Nat.land U p) fun U =>
+    have h : cond (Nat.blt U (Nat.pow 2 64)) (isZero G (force (test I) fun G => f (gt G) I) (f (gt G) I))
+      (force (Nat.sub U (Nat.pow 2 64)) fun p => force (Nat.land I (Y (Nat.xor U p))) fun J => force (Nat.land U p) fun U =>
         force (test J) fun g => isZero g (choose gt Y test f k U I G) (choose gt Y test f k U J g)) = true := h
-    rw [isZero_eq] at h; split at h
-    · exact fini I G h
-    · simp only [force_eq, isZero_eq] at h; split at h <;> exact ih _ _ _ h
+    cases q : Nat.blt U (Nat.pow 2 64) with
+    | true => rw [q] at h; exact fini I G h
+    | false =>
+      rw [q, Bool.cond_false] at h
+      simp only [force_eq, isZero_eq] at h; split at h <;> exact ih _ _ _ h
 
 /-- Empty `U` by at most `k` removals of four-sets that only one outside column can contain. -/
 noncomputable def fin (n : Nat → Nat) (w W2 : Nat) (gt Y : Nat → Nat) (test : Nat → Nat → Nat) : Nat → Nat → Bool :=
-  Nat.rec (motive := fun _ => Nat → Bool) (fun U => isZero U true false)
-    (fun _ ih U => force U fun U => isZero U true (force (Nat.sub U 1) fun p => force (Nat.land U p) fun U' =>
+  Nat.rec (motive := fun _ => Nat → Bool) (fun U => Nat.blt U (Nat.pow 2 64))
+    (fun _ ih U => force U fun U => cond (Nat.blt U (Nat.pow 2 64)) true (force (Nat.sub U (Nat.pow 2 64)) fun p => force (Nat.land U p) fun U' =>
       force (Y (Nat.xor U p)) fun I => choose gt Y (test W2) (fun t I => force (Nat.land (fld w W2 t) I) fun V =>
         top V false fun r1 V => top V false fun r2 V => top V false fun r3 V => top V false fun r4 _ =>
           ih (quad n U r4 r3 r2 r1)) 5 U' I 0))
 
-noncomputable def leaf (n : Nat → Nat) (w : Nat) (ft gt : Nat → Nat) (N3 : List Nat) (o3 : Nat) (N2 : List Nat) (o2 full : Nat)
+noncomputable def leaf (n : Nat → Nat) (w : Nat) (ft gt : Nat → Nat) (N1 : List Nat) (o1 : Nat) (N3 : List Nat) (o3 : Nat) (N2 : List Nat) (o2 full : Nat)
     (Y : Nat → Nat) (test : Nat → Nat → Nat) (W need dmax d : Nat) (a : List Nat) : Bool :=
   cond (Nat.ble (71 + need + d + dmax) W)
-    (force (vp N2 o2 a) fun W2 => fin n w W2 gt Y test (Nat.sub W (71 + need + d + dmax)) (uz n w ft N3 o3 full a)) false
+    (force (vp N2 o2 a) fun W2 => fin n w W2 gt Y test (Nat.sub W (71 + need + d + dmax)) (uz n w ft N1 o1 N3 o3 full a)) false
 
 /-! ### soundness -/
 
@@ -71,14 +74,16 @@ def Apart (w W2 y y' : Nat) : Prop := ¬ ∃ t r1 r2 r3 r4 : Nat, r2 < r1 ∧ r3
   (y'.testBit r1 = true ∧ y'.testBit r2 = true ∧ y'.testBit r3 = true ∧ y'.testBit r4 = true)
 
 def Keeps (U y : Nat) : Prop := ∀ i (h : i < (subs 17 11).length),
-  (∀ r, (subs 17 11)[i].testBit r = true → y.testBit r = true) → U.testBit i = true
+  (∀ r, (subs 17 11)[i].testBit r = true → y.testBit r = true) → U.testBit (i+64) = true
 
-theorem card_le {U y : Nat} (k : Keeps U y) (z : U = 0) : card y ≤ 10 := by
+theorem card_le {U y : Nat} (k : Keeps U y) (z : U < 2^64) : card y ≤ 10 := by
   apply Nat.le_of_not_lt; intro lt
   obtain ⟨s, hs, c⟩ := subs_cover 17 11 y lt
   obtain ⟨i, hi, e⟩ := List.getElem_of_mem hs
   have := k i hi fun r hr => (c r (by rw [e] at hr; exact hr)).2
-  rw [z] at this; simp at this
+  have := Nat.lt_of_le_of_lt (Nat.ge_two_pow_of_testBit this) z
+  have := (Nat.pow_lt_pow_iff_right (by omega)).mp this
+  omega
 
 def drop (y r : Nat) : Nat := y ^^^ 2^r
 theorem drop_bit {y r s : Nat} (h : y.testBit r = true) : (drop y r).testBit s = (y.testBit s && decide (s ≠ r)) := by
@@ -114,11 +119,11 @@ theorem card_drop {y r : Nat} (h : y.testBit r = true) : card y ≤ card (drop y
   exact (aux _ List.nodup_range).1
 
 theorem fin_sound {n : Nat → Nat} {w W2 : Nat} {gt Y : Nat → Nat} {test : Nat → Nat → Nat}
-    (hn : ∀ r < 17, ∀ i (h : i < (subs 17 11).length), (n r).testBit i = (subs 17 11)[i].testBit r)
+    (hn : ∀ r < 17, ∀ i (h : i < (subs 17 11).length), (n r).testBit (i+64) = (subs 17 11)[i].testBit r)
     (hW : ∀ t r, (fld w W2 t).testBit r = true → r < 17) :
     ∀ k U (ys : List Nat), fin n w W2 gt Y test k U = true → (∀ y ∈ ys, y < 2^17 ∧ Keeps U y) → ys.Pairwise (Apart w W2) →
       (ys.map card).sum ≤ ys.length * 10 + k := by
-  have base : ∀ U (ys : List Nat) k, U = 0 → (∀ y ∈ ys, y < 2^17 ∧ Keeps U y) → (ys.map card).sum ≤ ys.length * 10 + k := by
+  have base : ∀ U (ys : List Nat) k, U < 2^64 → (∀ y ∈ ys, y < 2^17 ∧ Keeps U y) → (ys.map card).sum ≤ ys.length * 10 + k := by
     intro U ys k z h
     induction ys with
     | nil => simp
@@ -130,19 +135,19 @@ theorem fin_sound {n : Nat → Nat} {w W2 : Nat} {gt Y : Nat → Nat} {test : Na
   induction k with
   | zero =>
     intro U ys h hy _
-    have h : isZero U true false = true := h
-    rw [isZero_eq] at h; split at h
-    · rename_i z; exact base U ys 0 z hy
-    · simp at h
+    exact base U ys 0 (Nat.le_of_ble_eq_true h) hy
   | succ k ih =>
     intro U ys h hy ap
-    have h : force U (fun U => isZero U true (force (Nat.sub U 1) fun p => force (Nat.land U p) fun U' =>
+    have h : force U (fun U => cond (Nat.blt U (Nat.pow 2 64)) true (force (Nat.sub U (Nat.pow 2 64)) fun p => force (Nat.land U p) fun U' =>
       force (Y (Nat.xor U p)) fun I => choose gt Y (test W2) (fun t I => force (Nat.land (fld w W2 t) I) fun V =>
         top V false fun r1 V => top V false fun r2 V => top V false fun r3 V => top V false fun r4 _ =>
           fin n w W2 gt Y test k (quad n U r4 r3 r2 r1)) 5 U' I 0)) = true := h
-    rw [force_eq, isZero_eq] at h; split at h
-    · rename_i z; exact base U ys (k+1) z hy
-    · simp only [force_eq] at h
+    rw [force_eq] at h
+    cases z : Nat.blt U (Nat.pow 2 64) with
+    | true => exact base U ys (k+1) (Nat.le_of_ble_eq_true z) hy
+    | false =>
+      rw [z, Bool.cond_false] at h
+      simp only [force_eq] at h
       obtain ⟨t, J, h⟩ := choose_some _ _ _ _ h
       obtain ⟨r1, r2, r3, r4, l1, l2, l3, hv, h⟩ : ∃ r1 r2 r3 r4 : Nat, r2 < r1 ∧ r3 < r2 ∧ r4 < r3 ∧
           ((fld w W2 t).testBit r1 = true ∧ (fld w W2 t).testBit r2 = true ∧ (fld w W2 t).testBit r3 = true ∧ (fld w W2 t).testBit r4 = true) ∧
@@ -171,7 +176,7 @@ theorem fin_sound {n : Nat → Nat} {w W2 : Nat} {gt Y : Nat → Nat} {test : Na
         intro y yl hk no i hi sub
         apply quad_bit n (hk i hi sub)
         intro hh
-        have lt : ∀ r, (n r).testBit i = true → r < 17 → y.testBit r = true := by
+        have lt : ∀ r, (n r).testBit (i+64) = true → r < 17 → y.testBit r = true := by
           intro r hr lt; rw [hn r lt i hi] at hr; exact sub r hr
         have b := hW t r1 hv.1
         exact no ⟨lt _ hh.1 b, lt _ hh.2.1 (by omega), lt _ hh.2.2.1 (by omega), lt _ hh.2.2.2 (by omega)⟩
@@ -218,12 +223,12 @@ theorem mask_bit (p : I → Bool) (d : I) (cs : List I) (s : Nat) (h : s < cs.le
       have : mask p (c::cs) / 2 = mask p cs := by simp only [mask]; split <;> omega
       rw [Nat.testBit_succ, this, ih s (by simpa using h)]; simp
 
-theorem uz_bit {n ft : Nat → Nat} {w k full i : Nat} {l : List Nat} {y : Nat} (hw : 17 ≤ w)
+theorem uz_bit {n ft : Nat → Nat} {w k full i o1 : Nat} {N1 : List Nat} (hi : 64 ≤ i) {l : List Nat} {y : Nat} (hw : 17 ≤ w)
     (hf : full.testBit i = true) (hy : ∀ r < 17, (n r).testBit i = y.testBit r) :
     ∀ a : List Nat, a.length ≤ 17 →
       (¬ ∃ T ∈ l, ∃ r1 r2 r3 r4 : Nat, r2 < r1 ∧ r3 < r2 ∧ r4 < r3 ∧ r1 < a.length ∧
         (∀ r ∈ [r1,r2,r3,r4], y.testBit r = true ∧ ∀ j < k, T.testBit j = true → (rowAt a r).testBit j = true)) →
-      (uz n w ft ((List.range k).map (avoid w l)) (pack w (l.map fun _ => 1)) full a).testBit i = true := by
+      (uz n w ft N1 o1 ((List.range k).map (avoid w l)) (pack w (l.map fun _ => 1)) full a).testBit i = true := by
   intro a
   induction a with
   | nil => intro _ _; exact hf
@@ -274,11 +279,16 @@ theorem uz_bit {n ft : Nat → Nat} {w k full i : Nat} {l : List Nat} {y : Nat} 
           · exact ⟨(hy _ (ll _ l2)).symm.trans c2, t2⟩
           · exact ⟨(hy _ (ll _ l3)).symm.trans c3, t3⟩
           · exact ⟨(hy _ (ll _ l4)).symm.trans c4, t4⟩
-    have e : ∀ N o, uz n w ft N o full (x::a) = force x (fun x =>
-      force (Nat.land (thr (fun x => sigA N x o) a) (sigA N x o)) fun E =>
-      force (vp N o (x::a)) fun V => each n w V ft 200 E (uz n w ft N o full a)) := fun _ _ => rfl
+    have e : ∀ N o, uz n w ft N1 o1 N o full (x::a) = force x (fun x =>
+      force (Nat.land (thr (fun x => sigA N1 x o1) a) (sigA N1 x o1)) fun E =>
+      force (vp N o (x::a)) fun V => force (Nat.xor (uz n w ft N1 o1 N o full a) (Nat.mod V 2305843009213693951)) fun U =>
+        each n w V ft 200 E U) := fun _ _ => rfl
     rw [e]; simp only [force_eq]
-    exact go _ _ _ prev
+    apply go
+    show (_ ^^^ (_ % 2305843009213693951)).testBit i = true
+    have lt : ∀ v, v % 2305843009213693951 < 2^i := fun v =>
+      Nat.lt_of_lt_of_le (Nat.lt_trans (Nat.mod_lt v (by omega)) (by decide : 2305843009213693951 < 2^64)) (Nat.pow_le_pow_right (by omega) hi)
+    rw [Nat.testBit_xor, prev, Nat.testBit_lt_two_pow (lt _)]; rfl
 
 #print axioms fin_sound
 #print axioms uz_bit

@@ -30,7 +30,7 @@ noncomputable def test (W2 J : Nat) : Nat :=
   force (Nat.add (Nat.land x m2) (Nat.land (Nat.shiftRight x 2) m2)) fun x =>
   force (Nat.land (Nat.add x (Nat.shiftRight x 4)) m4) fun x =>
   Nat.land (Nat.add (Nat.land (Nat.add x (Nat.add (Nat.shiftRight x 8) (Nat.shiftRight x 16))) m5) c28) c32
-noncomputable def lf : Nat → List Nat → Bool := leaf n 24 ft gt N3 o3 N2 o2 full Y test 201 112 13
+noncomputable def lf : Nat → List Nat → Bool := leaf n 24 ft gt N1 o1 N3 o3 N2 o2 full Y test 201 112 13
 
 theorem sgEq : sg4 11 l4 = S := by
   have a : N4 = (List.range 11).map (avoid 1 l4) := by decide +kernel
@@ -47,12 +47,12 @@ theorem e2 : N2 = (List.range 11).map (avoid 24 l2) := by decide +kernel
 theorem e2' : o2 = pack 24 (l2.map fun _ => 1) := by decide +kernel
 theorem c3 : ∀ T ∈ l3, ((List.range 11).filter fun j => T.testBit j).length = 3 := by decide +kernel
 theorem c2 : ∀ T ∈ l2, ((List.range 11).filter fun j => T.testBit j).length = 2 := by decide +kernel
-theorem rowsEq : rows = (List.range 17).map (has 17 11) := by decide +kernel
-theorem fullEq : full = 2^nsub 17 11 - 1 := by decide +kernel
-theorem nEq (r : Nat) (h : r < 17) (i : Nat) (hi : i < (subs 17 11).length) : (n r).testBit i = (subs 17 11)[i].testBit r := by
-  have : n r = has 17 11 r := by unfold n; rw [rowsEq]; simp [List.getD_eq_getElem?_getD, h]
-  rw [this]; exact (has_bit 17 11 r).2 i hi
-theorem fullBit (i : Nat) (hi : i < (subs 17 11).length) : full.testBit i = true := by
-  rw [nsub_eq] at hi; rw [fullEq, Nat.testBit_two_pow_sub_one]; simpa using hi
+theorem rowsEq : rows = (List.range 17).map fun r => 2^64 * has 17 11 r := by decide +kernel
+theorem fullEq : full = 2^64 * (2^nsub 17 11 - 1) := by decide +kernel
+theorem nEq (r : Nat) (h : r < 17) (i : Nat) (hi : i < (subs 17 11).length) : (n r).testBit (i+64) = (subs 17 11)[i].testBit r := by
+  have : n r = 2^64 * has 17 11 r := by unfold n; rw [rowsEq]; simp [List.getD_eq_getElem?_getD, h]
+  rw [this, Nat.testBit_two_pow_mul]; simpa using (has_bit 17 11 r).2 i hi
+theorem fullBit (i : Nat) (hi : i < (subs 17 11).length) : full.testBit (i+64) = true := by
+  rw [nsub_eq] at hi; rw [fullEq, Nat.testBit_two_pow_mul, Nat.testBit_two_pow_sub_one]; simpa using hi
 end K11
 end Karp

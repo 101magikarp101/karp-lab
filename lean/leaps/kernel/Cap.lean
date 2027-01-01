@@ -69,16 +69,16 @@ theorem card_mask (p : I → Bool) (ρ : List I) :
     rw [List.length_cons, List.range_succ_eq_map, List.filter_cons, z, List.filter_map, s, List.filter_cons]
     cases p x <;> simp [ih]
 
-theorem leaf_sound {n ft gt : Nat → Nat} {w k full W need dmax d o3 o2 : Nat} {l3 l2 N3 N2 : List Nat} {Y : Nat → Nat} {test : Nat → Nat → Nat}
-    (hw : 17 ≤ w) (hn : ∀ r < 17, ∀ i (h : i < (subs 17 11).length), (n r).testBit i = (subs 17 11)[i].testBit r)
-    (hf : ∀ i < (subs 17 11).length, full.testBit i = true)
+theorem leaf_sound {n ft gt : Nat → Nat} {N1 : List Nat} {o1 w k full W need dmax d o3 o2 : Nat} {l3 l2 N3 N2 : List Nat} {Y : Nat → Nat} {test : Nat → Nat → Nat}
+    (hw : 17 ≤ w) (hn : ∀ r < 17, ∀ i (h : i < (subs 17 11).length), (n r).testBit (i+64) = (subs 17 11)[i].testBit r)
+    (hf : ∀ i < (subs 17 11).length, full.testBit (i+64) = true)
     (e3 : N3 = (List.range k).map (avoid w l3)) (e3' : o3 = pack w (l3.map fun _ => 1))
     (e2 : N2 = (List.range k).map (avoid w l2)) (e2' : o2 = pack w (l2.map fun _ => 1))
     (c3 : ∀ T ∈ l3, ((List.range k).filter fun j => T.testBit j).length = 3)
     (c2 : ∀ T ∈ l2, ((List.range k).filter fun j => T.testBit j).length = 2)
     {M : Square} (free : Free M) {rs cs os : List I} (lr : rs.length = 17) (nr : rs.Nodup) (hk : cs.length = k)
     (nc : (cs ++ os).Nodup)
-    (h : leaf n w ft gt N3 o3 N2 o2 full Y test W need dmax d (encode M rs cs) = true) :
+    (h : leaf n w ft gt N1 o1 N3 o3 N2 o2 full Y test W need dmax d (encode M rs cs) = true) :
     (os.map fun o => (rs.filter fun i => M i o).length).sum + need + d + dmax + 11 ≤ W + os.length * 10 - 60 := by
   subst e3 e3' e2 e2'
   obtain ⟨h1, h⟩ := cond_and h
@@ -96,7 +96,7 @@ theorem leaf_sound {n ft gt : Nat → Nat} {w k full W need dmax d o3 o2 : Nat} 
       obtain ⟨o, ho, rfl⟩ := List.mem_map.mp hz
       refine ⟨by have := fits (fun i => M i o) rs.reverse; rwa [lrr] at this, ?_⟩
       intro i hi sub
-      apply uz_bit hw (hf i hi) (fun r hr => hn r hr i hi) _ (by omega)
+      apply uz_bit (by omega) hw (hf i hi) (fun r hr => hn r hr i hi) _ (by omega)
       rintro ⟨T, hT, r1, r2, r3, r4, a1, a2, a3, a4, hh⟩
       rw [la] at a4
       have oc : o ∉ colsOf k cs T := fun m => n3 o (colsOf_mem hk o m) o ho rfl
