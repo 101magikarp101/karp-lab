@@ -168,16 +168,16 @@ prerequisites are available. It includes the symmetry-pruned first-row-9 check.
 module alone is **not** a proof of the exact value. The row masks in the
 old replay files are unnecessary for the upper bound path.
 
-### Full proof target (verification pending)
+### Full pure-Lean proof of $z(18,18;4,4) = 196$ (VERIFIED)
 
-Run `bash lean/z18/verify.sh` from the root with Lean 4.24.0. For a
-compatible interrupted build use `bash lean/z18/verify.sh resume` after
-the common modules have built. The wrapper checks source hashes. Only
-resume locally built files. The native compiler is trusted by
-`native_decide`. All algorithms and proof decisions are written in Lean.
+Run `bash lean/z18/verify.sh` from the repository root with Lean 4.24.0. For a
+compatible interrupted build use `bash lean/z18/verify.sh resume` after the
+shared modules have built. The wrapper checks SHA-256 hashes of all inputs.
+All algorithms, soundness proofs, and finite evaluations are written in Lean
+and compiled only from Lean-emitted C (`lean -c` + `leanc -O3`); no external
+C++, Metal, or Python code enters the proof.
 
-The final target requires 40 width-ten evaluations and 256 width-eleven
-evaluations. `Generate.lean` writes the latter and their checked case
-split. An individual result is useful only for its specified index.
-`Exact.lean` imports both aggregate proofs and prints the assumptions.
-Its presence in the tree does not mean the full build has passed.
+- **40 width-ten evaluations** (`lean/z18/shards10/W10_*.lean` → `Width10.olean`, proved sound by `Fast10Sound.lean`).
+- **256 width-eleven evaluations** (`Generate.lean` → `Part7_0..127`, `Part8_0..127` → `Verified.olean`, accelerated by the formally verified `SmallPool` `UInt64`-bitmask DFS in `Pool.lean`/`PoolSound.lean` and hitting-set support generator in `Projected.lean`/`ProjectedSound.lean`).
+- **Final theorems** in [Exact.lean](z18/Exact.lean): `Z18Eq196.exact196` and `Z18Eq196.upper_18_4_196` (matching `LeapsInBounds.Zarankiewicz.UpperBound 18 4 196`).
+- **Verified axioms** (printed by `Exact.lean`): `[propext, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]` — zero `sorryAx`, zero custom axioms.

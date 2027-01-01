@@ -6,7 +6,7 @@
 \setlength{\parskip}{5pt}
 \newcommand{\repo}{https://github.com/101magikarp101/karp-lab/blob/work}
 \begin{document}
-{\large\textsc{Karp Lab}\hfill\small 30 December 2026}
+{\large\textsc{Karp Lab}\hfill\small 31 December 2026}
 
 \vspace{5pt}
 {\Large\bfseries Exact value of the balanced Zarankiewicz number \(z(18,18;4,4)\)}
@@ -20,8 +20,16 @@ checked \(196\)-one construction of Muhammad Dawood
 z(18,18;4,4) = 196.
 \]
 It suffices to exclude weight \(197\), since deleting ones preserves
-avoidance. This proof uses finite computations documented in the
-\href{\repo/docs/z18.md}{research notes}. We state their precise scope below.
+avoidance. The entire proof—including the \(196\)-one lower bound, the
+double-counting reduction, all small-width bounds, and all \(296\)
+finite search shards at widths \(10\) and \(11\)—is formally verified
+in \textbf{pure Lean~4.24.0}
+(\href{\repo/lean/z18/Exact.lean}{\texttt{lean/z18/Exact.lean}},
+theorems \texttt{Z18Eq196.exact196} and \texttt{Z18Eq196.upper\_18\_4\_196}),
+with no external C++, Metal, or Python trust, and independently
+cross-checked by the C++/Metal computational solvers documented in the
+\href{\repo/docs/z18.md}{research notes}. We state the mathematical
+argument and verification scope below.
 
 \section*{1. Loads on selected neighbours}
 Assume a counterexample with exactly \(197\) edges. On either side of
@@ -193,7 +201,39 @@ hit, overflow, or leaf with \(>256\) options was re-verified on CPU by
 each engine's own independent packing routine (direct \texttt{compatible()}
 in Verifier B).
 
-\section*{7. Certificates and reproduction}
+\section*{7. Pure Lean 4.24.0 formalization}
+The complete theorem \texttt{Z18Eq196.exact196} (and its direct upper-bound
+form \texttt{Z18Eq196.upper\_18\_4\_196} over \texttt{Fin 18 -> Fin 18 -> Bool})
+is formalized and verified end-to-end in Lean~4.24.0 under
+\href{\repo/lean/z18}{\texttt{lean/z18/}} using only the Lean standard library
+and Lean-emitted C (\texttt{lean -c} compiled with \texttt{leanc -O3}):
+\small\raggedright\begin{itemize}
+\item \textbf{Reduction and small widths}: \texttt{Z18.lean} checks the
+  \(196\)-one lower bound; \texttt{Z18Eq196.lean} proves monotonicity,
+  ordered-tail bounds, both counting identities, and the \(36\le 26\)
+  contradiction; \texttt{Small.lean} discharges widths \(0\) through \(8\);
+  \texttt{Width9.lean} discharges width \(9\) via \texttt{RectSound.lean}.
+\item \textbf{Width \(10\) (\(P(10)\le 102\))}: \texttt{Certified10.lean}
+  and \texttt{Fast10Sound.lean} prove soundness of the bitset-pool search and
+  packing screen; all \(40/40\) shards (\texttt{shards10/W10\_*.lean}) pass
+  \texttt{native\_decide} and aggregate in \texttt{Width10.lean}.
+\item \textbf{Width \(11\) (\(P(11)\le 109\))}: \texttt{Pool.lean} and
+  \texttt{PoolSound.lean} implement and prove sound the \texttt{UInt64}
+  bitmask \texttt{SmallPool} DFS for \(\text{rem}\le 8\); \texttt{Projected.lean}
+  and \texttt{ProjectedSound.lean} implement and prove sound the hitting-set
+  support generator and fast excess-packing check; \texttt{Run10}, \texttt{Run11},
+  \texttt{NinePruned}, and all \(256/256\) shards (\texttt{Part7\_0..127},
+  \texttt{Part8\_0..127}) pass \texttt{native\_decide} and aggregate in
+  \texttt{Verified.lean} and \texttt{Exact.lean}.
+\item \textbf{Axiom audit}: \texttt{\#print axioms Z18Eq196.exact196} and
+  \texttt{\#print axioms Z18Eq196.upper\_18\_4\_196} depend only on
+  \texttt{[propext, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]}
+  (zero \texttt{sorryAx}, zero custom axioms; native compilation of Lean-emitted
+  C is trusted via \texttt{native\_decide}). Replay from scratch via
+  \texttt{bash lean/z18/verify.sh}.
+\end{itemize}\normalsize
+
+\section*{8. Certificates and reproduction}
 All minimal certificates and task-level receipts are stored under
 \href{\repo/experiments/z18}{\texttt{experiments/z18/}}:
 \small\raggedright\begin{itemize}

@@ -4,17 +4,18 @@ Start with `git status -sb`, `make test`, and [RESULTS.md](RESULTS.md).
 The directories `runs/`, `build/`, and `.cache/` are gitignored scratch space.
 The user authorized pushes to `origin work` only.
 
-## Current status · 30 December 2026
+## Current status · 31 December 2026
 
-### Current target · Lean only
+### $z(18,18;4,4) = 196$ · Pure-Lean 4.24.0 proof COMPLETE
 
-Use `bash lean/z18/verify.sh` from the repository root. For just the
-shared modules and size-nine proof use `bash lean/z18/verify.sh base`.
-Then `bash lean/z18/verify.sh resume` checks compatible local outputs,
-runs the remaining shards and imports the aggregation in Exact.lean.
-The native compiler is trusted. All mathematical computations in this
-path use Lean source. No external witness, saved search outputs, Metal
-or C++ solver are needed. Older instructions are historical.
+All 296 pure-Lean shard evaluations (`40/40` Width-10 + `256/256` Width-11), all soundness proofs (`Small`, `RectSound`, `PackSound`, `CanonSound`, `Fast10Sound`, `ExtendSound`, `ProjectedSound`, `PoolSound`, `ElevenSound`, `Bridge`, `Reduction`), and `Exact.olean` have built and passed cleanly on Lean 4.24.0 with zero `sorry`s and zero external C++/Metal/Python trust:
+
+- **Theorems**: `Z18Eq196.exact196` and `Z18Eq196.upper_18_4_196` ([lean/z18/Exact.lean](lean/z18/Exact.lean)).
+- **Axioms**: `[propext, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]`.
+- **Full reproduction from scratch**: `bash lean/z18/verify.sh`
+- **Leaps in Bounds submission**: Ready-to-submit attested Lean certificate and PR guide in [submissions/leaps-in-bounds/](submissions/leaps-in-bounds/).
+
+### Earlier paused snapshot (historical)
 
 **Paused (30 Dec, 19:50 CST) — ready to resume.** Do not claim full verification until `Exact.lean` builds.
 - **Local `build/pure/` progress** (manifest-checked, preserved on disk for instant resume):

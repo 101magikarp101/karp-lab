@@ -6,11 +6,20 @@
 |---|---|---|---|
 | $M(15)$ (modular Sidon–Ramsey) | **$181$** | [cyclic15.pdf](paper/cyclic/cyclic15.pdf) | [cyclic15.tsv](records/cyclic15.tsv), [Bound181.lean](lean/cyclic/Bound181.lean) |
 | $M(16)$ (modular Sidon–Ramsey) | **$209$** | [cyclic16.pdf](paper/cyclic/cyclic16.pdf) | [cyclic16.tsv](records/cyclic16.tsv), [Bound209.lean](lean/cyclic/Bound209.lean) |
-| $z(18,18;4,4)$ (balanced Zarankiewicz) | **$196$** | [z18-eq196.pdf](paper/z18/z18-eq196.pdf) | [z18_4_196.txt](problems/benchmarks/z18_4_196.txt), [experiments/z18/](experiments/z18/), [Z18Eq196.lean](lean/z18/Z18Eq196.lean) |
+| $z(18,18;4,4)$ (balanced Zarankiewicz) | **$196$** | [z18-eq196.pdf](paper/z18/z18-eq196.pdf) | [z18_4_196.txt](problems/benchmarks/z18_4_196.txt), [Exact.lean](lean/z18/Exact.lean), [experiments/z18/](experiments/z18/) |
 
-## Balanced Zarankiewicz $z(18,18;4,4) = 196$ · 30 December 2026
+## Balanced Zarankiewicz $z(18,18;4,4) = 196$ · 31 December 2026
 
-**$z(18,18;4,4) = 196$** (computational result, shared packing and completion code). See the computational proof in [paper/z18/z18-eq196.pdf](paper/z18/z18-eq196.pdf).
+**$z(18,18;4,4) = 196$** — **fully verified in pure Lean 4.24.0** (`Z18Eq196.exact196` and `Z18Eq196.upper_18_4_196` in [lean/z18/Exact.lean](lean/z18/Exact.lean), zero external C++/Metal/Python trust), in addition to the earlier dual C++/Metal computational proof. See [paper/z18/z18-eq196.pdf](paper/z18/z18-eq196.pdf).
+
+### Pure-Lean 4.24.0 verification (`bash lean/z18/verify.sh`)
+- **Theorems**: `Z18Eq196.exact196` and `Z18Eq196.upper_18_4_196` ([lean/z18/Exact.lean](lean/z18/Exact.lean)).
+- **Axioms**: `[propext, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]` (zero `sorryAx`, zero custom axioms; native compilation of Lean-emitted C via `lean -c` + `leanc -O3` trusted by `native_decide`).
+- **Scope**: End-to-end formalization from `Fin 18 → Fin 18 → Bool` — monotonicity, 196-one lower-bound check (`Z18.benchmark196`), double-counting slack contradiction (`Z18Eq196.lean`), widths 0–8 (`Small.lean`), width 9 (`Width9.lean`), width 10 (`40/40` shards in `Width10.lean` via `Certified10.lean` + `Fast10Sound.lean`), and width 11 (`256/256` shards in `Verified.lean` via `SmallPool` `UInt64`-bitmask DFS in `Pool.lean`/`PoolSound.lean` + hitting-set support generator in `Projected.lean`/`ProjectedSound.lean`, plus `Run10`, `Run11`, `NinePruned`, `Reduction`).
+- **Hardware & timing**: Verified on Apple M3 Pro (10 worker processes): ~1.5 min base/soundness proofs, ~14 min for 40/40 Width-10 shards, ~6.5 h active wall time for 256/256 Width-11 shards.
+- **Leaps in Bounds submission**: Ready-to-submit attested Lean certificate in [submissions/leaps-in-bounds/zarankiewicz-18-4-upper-196.yml](submissions/leaps-in-bounds/zarankiewicz-18-4-upper-196.yml) (closing `zarankiewicz-18-4` from `204` to `196`).
+
+### Earlier C++/Metal computational cross-checks (30 December 2026)
 
 Combining the verified 196-one construction with the exclusion of weight 197:
 

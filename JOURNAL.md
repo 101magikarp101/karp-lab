@@ -2002,3 +2002,16 @@ width-11 pilot passed Part8_0. No pilot binary counts toward the final
 result. The full replay now schedules both groups in one queue to
 prevent idle cores while a slow width-10 worker finishes. Checkpoints
 are reusable only on matching sources and compiler.
+
+## 2026-12-31 — Pure Lean 4.24.0 proof of $z(18,18;4,4) = 196$ complete (`Exact.olean`)
+
+- **Formalized & proved sound two major pure-Lean optimizations (zero `sorry`s)**:
+  1. `lean/z18/Projected.lean` + `lean/z18/ProjectedSound.lean`: hitting-set unanchored support generator (`collectHit`) + split active-pair excess checker (`filterActiveSplit`, `okSplit`, `noExcessFast`), proved sound in `leaf11_sound`.
+  2. `lean/z18/Pool.lean` + `lean/z18/PoolSound.lean`: `UInt64`-bitmask `SmallPool` DFS (`dfsSmall`, `nib11` nibble column-count tracker, `applyColMasks`, `buildCompatOld`, `filterByNew`) for `rem ≤ 8, ties == 0, minRow ≥ 4, cands ≤ 64`, proved sound in `dfsSmall_sound` / `visitSound` / `shards_sound`.
+- **Condensed `lean/z18/`**: Removed legacy distributed-cloud scripts and duplicate drafts (`worker.sh`, `finalize.sh`, `parts.sh`, `Fast10.lean`, `Pool9.lean`, `Run9.lean`, `experiments/z18/pure-shards/`).
+- **Full pure-Lean verification (`bash lean/z18/verify.sh`)**:
+  - Built all shared soundness proofs and `libPool.so` / `libCertified10.so` purely from Lean-emitted C (`lean -c` + `leanc -O3`).
+  - Verified **40/40** Width-10 shards (`Width10.olean`, ~14 min on 10 cores) and **256/256** Width-11 shards (`Part7_0..127`, `Part8_0..127` → `Verified.olean`, ~6.5 h active wall time on 10 M3 Pro cores).
+  - Built `build/pure/Exact.olean` cleanly; added `Z18Eq196.upper_18_4_196` directly over `Fin 18 → Fin 18 → Bool` matching `LeapsInBounds.Zarankiewicz.UpperBound 18 4 196`.
+  - `#print axioms Z18Eq196.exact196` and `#print axioms Z18Eq196.upper_18_4_196`: `[propext, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]` (zero `sorryAx`, zero custom axioms, zero external C++/Metal/Python trust).
+- **LaTeX PDF & Leaps in Bounds submission**: Updated `paper/z18/z18-eq196.tex`, rebuilt `paper/z18/z18-eq196.pdf`, and prepared the attested Lean certificate package in `submissions/leaps-in-bounds/` for `zarankiewicz-18-4` (`204 → 196`).
