@@ -2152,3 +2152,10 @@ Failures recorded the same day:
 
 Survivors of the score filter have rich outsides (about 212 columns of size 11
 and 1,220 compatible pairs each), so excluding them by pair search is costly.
+
+Kernel timing of a synthetic mask loop (Lean 4.36, `decide +kernel`, one run
+each, whole process, `mask_loop.lean`): per step five ANDs, one XOR pair and a
+zero test. 26,700 steps at 64 bits took 0.75 s, 26,700 at 50,000 bits took
+1.42 s (1.8 GB peak), 8,000 at 300,000 bits took 1.08 s (3.0 GB peak). Memory is
+kept until a declaration ends, so the search must be split into many theorems.
+This times the loop only. It is not an engine and proves nothing about 196.

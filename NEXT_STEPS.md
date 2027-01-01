@@ -39,12 +39,17 @@ and 5e6 of 10@103 must be excluded.
 
 ### Try next, in order
 
-1. Count completions per class with big-integer masks: fix 2-3 rows, AND
-   precomputed masks over a list of the remaining row sets. Time this in the
-   Lean kernel on one class. It decides whether the route is viable.
+1. Build the counting step for one real class: fix 3 rows, AND precomputed
+   masks over the list of compatible 6-row sets (about 333,000 of them).
+   A synthetic loop (`mask_loop.lean`) ran 26,700 steps of five 50,000-bit
+   ANDs in 1.4 s in the kernel, about 50 microseconds each. At 13,350 steps
+   per class that is about 0.7 s, or 1.5 h for all classes. Table lookups and
+   building the 6-row lists are not included, so the real cost is higher.
 2. Avoid extracting solutions one at a time. Idea: supply the list as a
    generated hint, check each entry, and compare its length with the popcount.
-   Hints for all classes are several GB, which may be too much.
+   Hints for all classes are several GB, which may be too much. Excluding all
+   41,000 cores per class is a further 0.8 s per class by hand count, and the
+   weights would have to be found during the build. This is the open gap.
 3. Find certificates shared by many cores. A weight function is valid for any
    core, so one check can serve many. Roughly 20 cores per check is enough
    when combined with the score filter below.
