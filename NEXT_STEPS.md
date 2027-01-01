@@ -69,6 +69,8 @@ of them. No cheap way to list them is known.
 - Score pruning inside the row search: it only acts on the last row (`tb.cpp`).
 - The linear program on partial cores: too weak until all 17 rows are known
   (`slp.py`). With 8 of 18 full columns it still allows about 199 (`jlp.py`).
+- The linear program with row caps added (each row in at most 11 columns):
+  still no exclusion with 9 to 12 of 17 rows known (`slr.py`).
 - One certificate for many cores: on one class of 8,736 cores, a certificate
   excludes 3 to 9 cores. Designed for a family of near neighbours it excludes
   at most 12 (`lam.py`, `share.cpp`, `robust.py`). Hundreds are needed.

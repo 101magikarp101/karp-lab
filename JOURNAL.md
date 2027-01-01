@@ -2173,3 +2173,9 @@ certificates, so the linear program does not give a route within the limit.
 and eight 6-rows visits about 7,800 partial sets and ends in 62 cores
 (`t111.cpp`). Dividing by nine for the choice of eight rows gives about 2e5
 cores, matching the earlier estimate of 1.8e5, and 2.5e7 partial sets.
+
+Row caps in the symmetrised linear program (failure). Assume every row has
+degree at most 11, so a known row with t core marks lies in at most 11-t
+outside columns. With 9, 10, 11 and 12 known rows the bound was exactly 77 on
+all 9 sampled 11@110 cores, where under 76 is needed (`slr.py`). 77 is just the
+sum of the row caps, so the four-row constraints add nothing at that stage.
