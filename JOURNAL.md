@@ -2073,3 +2073,16 @@ certificates. Local-search maxima are lower bounds only.
   (est. 3e3 classes) at weight 199. In 400 sampled 111-cores no four outside
   columns reach the required 44 (`pk.cpp`). 199 needs 11@112 (est. 60
   classes), 10@105 and 12@121. Neither bound has been proved in the kernel.
+
+### Follow-up: packed kernel arithmetic for 196
+
+Target raised to about 4.5 h of kernel work (350 minute verification job).
+Bitwise operations on 1-8 Mbit literals run at roughly 3-4 GB/s in the Lean
+kernel (`throughput.lean`, single runs), so 4.5 h allows about 4e14 bit
+operations, or about 8e5 per core for an assumed 5e8 cores in total.
+In 338 importance-resampled 7^8 6^9 cores (`uni.cpp`, `pk.cpp`) no four
+outside columns reach the required 44, and 212 already fail at three
+columns. Reaching that point costs about 317 compatible pairs per core.
+A hand count of the packed check gives roughly 5e6-1e7 bit operations per
+core, so this design is about 10 times over budget before overhead. It was
+not implemented. The hand count is an estimate, not a measurement.
