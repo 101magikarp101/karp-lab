@@ -2184,3 +2184,18 @@ Proved the exclusion rule in Lean 4.36.0 (`lean/leaps/outside/Cover.lean`,
 `outside_lt`; axioms propext, Classical.choice, Quot.sound). It turns a valid
 weighted certificate into a strict bound on outside weight. It is a general
 lemma. No core has been excluded with it in the kernel yet.
+
+Unweighted certificates. For a core, Z is the set of four-row sets in three
+core columns and F a few sets in two. If no s rows meet every set in Z and F,
+the m outside columns weigh at most m(16-s)+|F|. Greedy search with restarts
+(`hit.cpp`) certified 120 of 120 cores 11@111 at weight 199 (at most 6 extra
+sets for s=6), 149 of 150 cores 10@104 at 199, 65 of 150 cores 11@110 at 197,
+85 of 150 cores 10@103 at 197, and 261 of 1,318 score survivors at 11@110.
+Uncertified means the greedy search failed, not that no certificate exists.
+Weighted certificates covered 18 of 18 in both 11@111 and 11@110 (`nodes.py`),
+but checking them by branching takes 1,100 to 2,700 steps each.
+
+Lean: `Hit.lean` proves the mask check sound (`unhit_sound`, `outside_le`).
+The kernel accepted 100 certificates found this way in one declaration, 3.5 s
+wall time with elaboration and 1.6 GB peak. This excludes sample cores
+only once the link from K44-free matrices is proved.

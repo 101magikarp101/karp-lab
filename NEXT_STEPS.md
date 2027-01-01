@@ -31,11 +31,20 @@ and 5e6 of 10@103 must be excluded.
    weights), usually by 2-4 marks. See `config_lp.py`.
 2. **Certificates are small.** Weights on 6-50 four-row sets suffice
    (`lp_dual.py`). Check: |y| ≤ mu + sum of weights inside y for every y, and
-   the total stays below the needed weight. The rule is proved in Lean 4.36
-   with standard axioms only: `outside_lt` in
-   [Cover.lean](lean/leaps/outside/Cover.lean). Still missing: deriving its cap
-   hypothesis from the K44-free matrix, and a fast kernel check over all y.
-   Both 196 and 198 need this piece.
+   the total stays below the needed weight (`outside_lt` in
+   [Cover.lean](lean/leaps/outside/Cover.lean)).
+   An unweighted form is simpler: list the four-row sets Z that no outside
+   column may contain and a few F that at most one may contain, and check that
+   no s rows meet all of them. [Hit.lean](lean/leaps/outside/Hit.lean) proves
+   this check sound (`outside_le`, standard axioms only). Run
+   `bash lean/leaps/outside/check.sh`. Missing: deriving the hypotheses on Z
+   and F from a K44-free matrix.
+   Coverage in samples (`hit.cpp`): at 198, 120 of 120 cores 11@111 and 149
+   of 150 cores 10@104. At 196, only 65 of 150 cores 11@110 and 85 of 150
+   cores 10@103, so 196 also needs the weighted form.
+   Speed: 100 real certificates checked in 3.5 s including elaboration
+   ([Bench.lean](lean/leaps/outside/Bench.lean)), about 30 ms each. Row masks
+   are rebuilt for every set, so reuse them first. Aim for under 10 ms.
 3. **Listing the cores is the bottleneck.** Start from the 8,176 classes of
    eight 7-sets on 11 points (`sev.cpp`), then add nine 6-sets. Per class:
    about 59 candidates, 1.1e6 partial sets, 41,000 complete cores, 19 ms of
@@ -92,7 +101,8 @@ For the main row pattern (nine 7-sets, eight 6-sets), 205 sampled classes give
 (`t111.cpp`). Counting each family once, that is about 2.5e7 partial sets.
 At the 180 microseconds per step measured for the scalar engine in
 `lean/leaps/z200`, this is about 1.3 h. Not included: other row patterns,
-10@104, excluding the cores, generating the families, and all proofs.
+10@104, generating the families, and the remaining proofs. Excluding 2e5 cores
+at the current 30 ms each would add 1.7 h, so that check must get faster.
 
 All counts are sampling estimates and the linear programs use floating point.
 None of this is a proof.

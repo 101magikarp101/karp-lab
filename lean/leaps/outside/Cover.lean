@@ -6,30 +6,29 @@ def size : Nat → Nat → Nat
   | 0, _ => 0
   | n+1, y => (y.testBit n).toNat + size n y
 
-/-- Row set `q`, its weight, and how many outside columns may contain it. -/
+/-- A test on columns (usually: contains a given row set), its weight, and how many outside columns may pass. -/
 structure Term where
-  q : Nat
+  p : Nat → Bool
   w : Nat
   cap : Nat
 
-def has (y q : Nat) : Bool := Nat.beq (Nat.land y q) q
-def inside (ts : List Term) (y : Nat) : Nat := (ts.map fun t => if has y t.q then t.w else 0).sum
-def count (ys : List Nat) (q : Nat) : Nat := (ys.filter (has · q)).length
+def inside (ts : List Term) (y : Nat) : Nat := (ts.map fun t => if t.p y then t.w else 0).sum
+def count (ys : List Nat) (p : Nat → Bool) : Nat := (ys.filter p).length
 def budget (ts : List Term) : Nat := (ts.map fun t => t.w * t.cap).sum
 
 theorem swap_one (ys : List Nat) (t : Term) (ts : List Term) :
-    (ys.map (inside (t :: ts))).sum = t.w * count ys t.q + (ys.map (inside ts)).sum := by
+    (ys.map (inside (t :: ts))).sum = t.w * count ys t.p + (ys.map (inside ts)).sum := by
   induction ys with
   | nil => simp [count]
   | cons y ys ih =>
-    have e : inside (t :: ts) y = (if has y t.q then t.w else 0) + inside ts y := by simp [inside]
-    have c : count (y :: ys) t.q = (if has y t.q then 1 else 0) + count ys t.q := by
-      unfold count; by_cases h : has y t.q = true <;> simp [h] <;> omega
+    have e : inside (t :: ts) y = (if t.p y then t.w else 0) + inside ts y := by simp [inside]
+    have c : count (y :: ys) t.p = (if t.p y then 1 else 0) + count ys t.p := by
+      unfold count; by_cases h : t.p y = true <;> simp [h] <;> omega
     simp only [List.map_cons, List.sum_cons, ih, e, c, Nat.mul_add]
     split <;> simp <;> omega
 
 theorem total_inside (ys : List Nat) (ts : List Term)
-    (h : ∀ t ∈ ts, count ys t.q ≤ t.cap) : (ys.map (inside ts)).sum ≤ budget ts := by
+    (h : ∀ t ∈ ts, count ys t.p ≤ t.cap) : (ys.map (inside ts)).sum ≤ budget ts := by
   induction ts with
   | nil =>
     have z : (ys.map (inside [])).sum = 0 := by
@@ -57,7 +56,7 @@ theorem total_size (n d mu : Nat) (ys : List Nat) (ts : List Term)
 
 /-- The exclusion rule: a valid certificate bounds the total outside weight. -/
 theorem outside_lt (n d mu need : Nat) (ys : List Nat) (ts : List Term)
-    (hcap : ∀ t ∈ ts, count ys t.q ≤ t.cap)
+    (hcap : ∀ t ∈ ts, count ys t.p ≤ t.cap)
     (hcol : ∀ y ∈ ys, d * size n y ≤ mu + inside ts y)
     (hsmall : ys.length * mu + budget ts < d * need) :
     (ys.map (size n)).sum < need := by
