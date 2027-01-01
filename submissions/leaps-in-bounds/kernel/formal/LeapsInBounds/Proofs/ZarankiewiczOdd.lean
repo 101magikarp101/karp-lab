@@ -8,21 +8,21 @@ import Mathlib.Data.Finset.Union
 import Mathlib.Data.Finset.Powerset
 
 /-!
-Zeros are neighborhoods. Every four rows must cover at least six columns.
+Zeros are neighborhoods. Every t rows must cover at least t+2 columns when n = 2t+1.
 Deleting a singleton neighborhood preserves the required surplus of two.
 When every row costs at least two zeros, many rows cost exactly two.
 These two-element sets form small tree components, as quantified below.
 -/
 
-namespace LeapsInBounds.Proofs.ZarankiewiczUpper9_4
+namespace LeapsInBounds.Proofs.ZarankiewiczOdd
 open LeapsInBounds.Zarankiewicz Finset
-private abbrev V := Fin 9
-private abbrev Family := V → Finset V
+variable {n : ℕ}
+private abbrev Family (m : ℕ) := Fin m → Finset (Fin m)
 
-private def expands (f : Family) (S : Finset V) (k : ℕ) :=
+private def expands (f : Family n) (S : Finset (Fin n)) (k : ℕ) :=
   ∀ A ⊆ S, A.card = k → k + 2 ≤ (A.biUnion f).card
 
-private lemma restrict_expansion {f : Family} {S A : Finset V} {k : ℕ}
+private lemma restrict_expansion {f : Family n} {S A : Finset (Fin n)} {k : ℕ}
     (h : expands f S k) (ha : A ⊆ S) (hak : A.card ≤ k)
     (hc : (A.biUnion f).card ≤ A.card) :
     expands (fun i => f i \ A.biUnion f) (S \ A) (k - A.card) := by
@@ -43,7 +43,7 @@ private lemma restrict_expansion {f : Family} {S A : Finset V} {k : ℕ}
 
 /-- Peel a largest group of at most k rows covering at most one extra column.
 Every remaining row is disjoint from its columns, by maximality or expansion. -/
-private lemma forest (f : Family) (k : ℕ) (S : Finset V)
+private lemma forest (f : Family n) (k : ℕ) (S : Finset (Fin n))
     (small : ∀ i ∈ S, (f i).card ≤ 2)
     (exp : expands f S (k+1))
     (tree : ∀ A ⊆ S, A.Nonempty → A.card ≤ k → A.card + 1 ≤ (A.biUnion f).card) :
@@ -98,9 +98,9 @@ private lemma forest (f : Family) (k : ℕ) (S : Finset V)
 termination_by S.card
 
 /-- A smaller set with no surplus would leave an even stronger obstruction
-on its complement. Only thresholds one through four are needed. -/
-private lemma packing (f : Family) (S : Finset V) (k : ℕ)
-    (hk : 1 ≤ k) (h4 : k ≤ 4) (hn : 2*k ≤ S.card)
+on its complement. Only thresholds one through five are needed. -/
+private lemma packing (f : Family n) (S : Finset (Fin n)) (k : ℕ)
+    (hk : 1 ≤ k) (h4 : k ≤ 5) (hn : 2*k ≤ S.card)
     (small : ∀ i ∈ S, (f i).card ≤ 2) (exp : expands f S k)
     (hm : (S.biUnion f).card + k ≤ S.card + 5) : False := by
   have tree : ∀ A ⊆ S, A.Nonempty → A.card < k → A.card + 1 ≤ (A.biUnion f).card := by
@@ -129,16 +129,16 @@ private lemma packing (f : Family) (S : Finset V) (k : ℕ)
   | zero => omega
   | succ k =>
     have h := forest f k S small exp (fun A ha hne h => tree A ha hne (by omega))
-    have : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 := by omega
-    rcases this with rfl|rfl|rfl|rfl <;> omega
+    have : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 := by omega
+    rcases this with rfl|rfl|rfl|rfl|rfl <;> omega
 termination_by k
 
 /-- Project away a used column containing the singleton if present.
 Even when the selected row is empty, at least one zero is saved. -/
-private lemma peel (f : Family) (S : Finset V) (k : ℕ)
+private lemma peel (f : Family n) (S : Finset (Fin n)) (k : ℕ)
     (exp : expands f S (k+1)) (hn : k+1 ≤ S.card)
-    (i : V) (hi : i ∈ S) (hl : (f i).card ≤ 1) :
-    ∃ g : Family, expands g (S.erase i) k ∧
+    (i : Fin n) (hi : i ∈ S) (hl : (f i).card ≤ 1) :
+    ∃ g : Family n, expands g (S.erase i) k ∧
       ((S.erase i).biUnion g).card + 1 ≤ (S.biUnion f).card ∧
       (∑ j ∈ S.erase i, (g j).card) + 1 ≤ ∑ j ∈ S, (f j).card := by
   have hu : (S.biUnion f).Nonempty := by
@@ -153,7 +153,7 @@ private lemma peel (f : Family) (S : Finset V) (k : ℕ)
     obtain ⟨x,h⟩ := card_eq_one.mp (show (f i).card = 1 by
       have := card_pos.mpr (nonempty_iff_ne_empty.mpr he); omega)
     exact ⟨x,mem_biUnion.mpr ⟨i,hi,by simp [h]⟩,h.le⟩
-  let g : Family := fun j => (f j).erase x
+  let g : Family n := fun j => (f j).erase x
   have hg : ∀ j, g j ⊆ f j := fun _ => erase_subset _ _
   refine ⟨g, ?_, ?_, ?_⟩
   · intro A ha hc
@@ -184,10 +184,10 @@ private lemma peel (f : Family) (S : Finset V) (k : ℕ)
     exact Nat.succ_le_of_lt (lt_of_le_of_lt
       (sum_le_sum_of_subset (erase_subset i S)) hlt)
 
-private lemma obstruction (k : ℕ) (hk : k ≤ 4) (hp : 1 ≤ k)
-    (f : Family) (S : Finset V) (hn : S.card = k+5)
-    (hu : (S.biUnion f).card ≤ k+5) (exp : expands f S k)
-    (cost : ∑ i ∈ S, (f i).card ≤ k+15) : False := by
+private lemma obstruction (b k : ℕ) (hb : 5 ≤ b) (hk : k ≤ 5) (hp : 1 ≤ k)
+    (f : Family n) (S : Finset (Fin n)) (hn : S.card = k+b)
+    (hu : (S.biUnion f).card ≤ k+b) (exp : expands f S k)
+    (cost : ∑ i ∈ S, (f i).card ≤ k+2*b+5) : False := by
   by_cases light : ∃ i ∈ S, (f i).card ≤ 1
   · obtain ⟨i, hi, hl⟩ := light
     cases k with
@@ -199,7 +199,7 @@ private lemma obstruction (k : ℕ) (hk : k ≤ 4) (hp : 1 ≤ k)
         simp at this
         omega
       obtain ⟨g, hg, hm, hc⟩ := peel f S k exp (by omega) i hi hl
-      exact obstruction k (by omega) hk' g (S.erase i)
+      exact obstruction b k hb (by omega) hk' g (S.erase i)
         (by rw [card_erase_of_mem hi]; omega) (by omega) hg (by omega)
   push Not at light
   let T := S.filter fun i => (f i).card ≤ 2
@@ -218,34 +218,44 @@ private lemma obstruction (k : ℕ) (hk : k ≤ 4) (hp : 1 ≤ k)
     (fun A ha => exp A (ha.trans ht)) (by have := card_le_card hsub; omega)
 termination_by k
 
-public theorem upper_9_4_61 : UpperBound 9 4 61 := by
+private theorem odd_bound (n t u : ℕ) (hn : n = 2*t+1)
+    (ht : 4 ≤ t) (ht' : t ≤ 5) (hsize : n*n ≤ u+1 + (t+2*(t+1)+5)) :
+    UpperBound n t u := by
   intro M hM
-  let f : Family := fun i => univ.filter fun j => M i j = false
-  have exp : expands f univ 4 := by
+  let f : Family n := fun i => univ.filter fun j => M i j = false
+  have exp : expands f univ t := by
     intro A _ ha
     by_contra! h
-    have hc : 4 ≤ (univ \ A.biUnion f).card := by
-      rw [card_sdiff_of_subset (subset_univ _)]
-      have h9 : (univ : Finset V).card = 9 := by simp [V]
+    have hc : t ≤ (univ \ A.biUnion f).card := by
+      rw [card_sdiff_of_subset (subset_univ _), card_univ, Fintype.card_fin]
       omega
     obtain ⟨B,hb,hc'⟩ := exists_subset_card_eq hc
     apply hM
     refine ⟨A,B,ha,hc',fun i hi j hj => ?_⟩
-    have hn := (mem_sdiff.mp (hb hj)).2
+    have hf := (mem_sdiff.mp (hb hj)).2
     cases he : M i j with
     | true => rfl
-    | false => exact False.elim (hn (mem_biUnion.mpr ⟨i,hi,mem_filter.mpr ⟨mem_univ _,he⟩⟩))
-  have total : (∑ i, (f i).card) + ones M = 81 := by
+    | false => exact False.elim (hf (mem_biUnion.mpr ⟨i,hi,mem_filter.mpr ⟨mem_univ _,he⟩⟩))
+  have total : (∑ i, (f i).card) + ones M = n*n := by
     simp only [f, ones, card_filter, Fintype.sum_prod_type]
     rw [← sum_add_distrib]
     calc
-      _ = ∑ _i : Fin 9, ∑ _j : Fin 9, 1 := by
+      _ = ∑ _i : Fin n, ∑ _j : Fin n, 1 := by
         refine sum_congr rfl fun i _ => ?_
         rw [← sum_add_distrib]
         exact sum_congr rfl fun j _ => by cases M i j <;> simp
-      _ = 81 := by simp
+      _ = n*n := by simp
   by_contra! h
-  exact obstruction 4 (by decide) (by decide) f univ (by simp [V])
-    (by simpa [V] using card_le_univ (univ.biUnion f)) exp (by omega)
+  apply obstruction (t+1) t (by omega) (by omega) (by omega) f univ _ _ exp (by omega)
+  · simp; omega
+  · have := card_le_univ (univ.biUnion f)
+    rw [Fintype.card_fin] at this
+    omega
 
-end LeapsInBounds.Proofs.ZarankiewiczUpper9_4
+public theorem upper_9_4_61 : UpperBound 9 4 61 :=
+  odd_bound 9 4 61 rfl (by decide) (by decide) (by decide)
+
+public theorem upper_11_5_98 : UpperBound 11 5 98 :=
+  odd_bound 11 5 98 rfl (by decide) (by decide) (by decide)
+
+end LeapsInBounds.Proofs.ZarankiewiczOdd

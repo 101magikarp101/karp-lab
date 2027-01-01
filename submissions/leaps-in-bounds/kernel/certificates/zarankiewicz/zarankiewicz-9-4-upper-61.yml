@@ -3,8 +3,8 @@ bound: upper
 value: 61
 kind: lean
 lean:
-  module: LeapsInBounds.Proofs.ZarankiewiczUpper9_4
-  theorem: LeapsInBounds.Proofs.ZarankiewiczUpper9_4.upper_9_4_61
+  module: LeapsInBounds.Proofs.ZarankiewiczOdd
+  theorem: LeapsInBounds.Proofs.ZarankiewiczOdd.upper_9_4_61
 submitted_by: 101magikarp101
 source: collins-et-al-2016
 notes: >-

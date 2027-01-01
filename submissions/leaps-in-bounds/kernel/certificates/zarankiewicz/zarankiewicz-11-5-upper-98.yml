@@ -1,0 +1,14 @@
+constant: zarankiewicz-11-5
+bound: upper
+value: 98
+kind: lean
+lean:
+  module: LeapsInBounds.Proofs.ZarankiewiczOdd
+  theorem: LeapsInBounds.Proofs.ZarankiewiczOdd.upper_11_5_98
+submitted_by: 101magikarp101
+source: collins-et-al-2016
+notes: >-
+  Lean proof of the known upper bound. Every five rows must contain zeros
+  in at least seven distinct columns. Peel rows with at most one zero, then
+  apply a packing inequality to rows with exactly two zeros. Developed
+  with OpenAI Codex.

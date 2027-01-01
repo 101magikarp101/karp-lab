@@ -2026,3 +2026,12 @@ or generated witnesses. Existing lower evidence is verified upstream.
 The z(18;4) ≤ 202 draft repaired 15 Lean diagnostics and checked its final
 conditional reduction in 6.5 s together with the canonicalization lemmas.
 The two rectangular premises remain open in this kernel-only development.
+
+Generalized the packing proof to n = 2t+1 for t = 4,5. The combined
+`bash lean/leaps/checkOdd.sh` run passed both type and axiom checks and
+kernel replay in 8.624 seconds. Upstream 8d44f66 lists lower certificates
+for both values. A search of open PRs by the two constant IDs found no match.
+
+The three z18 auxiliary top checks and 152 shard equations compiled together
+in 337.11 seconds. This tests the Boolean outputs only. No implication from
+those outputs to the rectangular bounds has yet been established.

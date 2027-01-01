@@ -4,11 +4,11 @@ Start with `git status -sb`, `make test`, and [RESULTS.md](RESULTS.md).
 The directories `runs/`, `build/`, and `.cache/` are gitignored scratch space.
 The user authorized pushes to `origin work` only.
 
-## First submission candidate · z(9;4) ≤ 61
+## Kernel submission candidates · z(9;4) ≤ 61 and z(11;5) ≤ 98
 
-[Two-file package](submissions/leaps-in-bounds/verified-9-4/) ready for review.
-`bash lean/leaps/check9.sh` compiled, checked the trusted statement and replayed
-the kernel proof with Lean 4.36.0. Upstream main at 8d44f66 has verified 61
+[Three-file package](submissions/leaps-in-bounds/kernel/) ready for review.
+`bash lean/leaps/checkOdd.sh` compiled, checked the trusted statement and replayed
+the kernel proof with Lean 4.36.0. Upstream main at 8d44f66 has verified 61 and 98
 only on the lower side. No PR opened. Obtain authorization before publishing.
 
 ## Kernel verification for Leaps in Bounds
@@ -22,6 +22,14 @@ prove the DFS preserves a canonical counterexample through filtering,
 branching, top frontier generation and shard reconstruction, then discharge
 the seeds. The cached upstream project is at 2d1336cc5395b9bae111549593c8ea8be494b4b0.
 Use its formal/ Lean environment with the trusted Zarankiewicz statement.
+
+The 152 shard and three frontier equations passed locally in 337 s. To
+repeat, in Karp Lab remove the final namespace closing line from the draft,
+append the checked-in [witness fragment](lean/leaps/Seeds202.lean.inc),
+then restore the closing line. Compile the combined file in the upstream
+Lean environment. The fragment was extracted from the previous agent’s
+packed data with the obsolete Boolean argument removed. No generator is
+needed. Keep it separate from the small ready-to-submit package.
 
 
 ## Current status · 31 December 2026

@@ -2,9 +2,9 @@
 # Use an already built Leaps in Bounds statement and its pinned Lean toolchain.
 set -eu
 root=$(cd "$(dirname "$0")/../.." && pwd)
-src="$root/submissions/leaps-in-bounds/verified-9-4/formal"
-out="$root/build/check9"
-name=LeapsInBounds/Proofs/ZarankiewiczUpper9_4
+src="$root/submissions/leaps-in-bounds/kernel/formal"
+out="$root/build/checkOdd"
+name=LeapsInBounds/Proofs/ZarankiewiczOdd
 mkdir -p "$out/LeapsInBounds/Proofs"
 cd "${1:-$root/.cache/leaps-in-bounds-repo/formal}"
 ln -sfn "$PWD/.lake/build/lib/lean/LeapsInBounds/Statements" "$out/LeapsInBounds/Statements"
@@ -14,7 +14,9 @@ for dep in "$PWD"/.lake/packages/*/.lake/build/lib/lean; do
 done
 lean --version
 lean --root="$src" -o "$out/$name.olean" "$src/$name.lean"
-audit=$(lean "$root/lean/leaps/Audit9.lean")
+audit=$(lean "$root/lean/leaps/AuditOdd.lean")
 echo "$audit"
-[[ "$audit" == *"depends on axioms: [propext, Classical.choice, Quot.sound]" ]] || exit 1
-"$(lean --print-prefix)/bin/leanchecker" -v LeapsInBounds.Proofs.ZarankiewiczUpper9_4
+for theorem in upper_9_4_61 upper_11_5_98; do
+  echo "$audit" | grep -Fq "$theorem' depends on axioms: [propext, Classical.choice, Quot.sound]" || exit 1
+done
+"$(lean --print-prefix)/bin/leanchecker" -v LeapsInBounds.Proofs.ZarankiewiczOdd
