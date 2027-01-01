@@ -31,7 +31,11 @@ and 5e6 of 10@103 must be excluded.
    weights), usually by 2-4 marks. See `config_lp.py`.
 2. **Certificates are small.** Weights on 6-50 four-row sets suffice
    (`lp_dual.py`). Check: |y| ≤ mu + sum of weights inside y for every y, and
-   the total stays below the needed weight. This check is easy to prove sound.
+   the total stays below the needed weight. The rule is proved in Lean 4.36
+   with standard axioms only: `outside_lt` in
+   [Cover.lean](lean/leaps/outside/Cover.lean). Still missing: deriving its cap
+   hypothesis from the K44-free matrix, and a fast kernel check over all y.
+   Both 196 and 198 need this piece.
 3. **Listing the cores is the bottleneck.** Start from the 8,176 classes of
    eight 7-sets on 11 points (`sev.cpp`), then add nine 6-sets. Per class:
    about 59 candidates, 1.1e6 partial sets, 41,000 complete cores, 19 ms of

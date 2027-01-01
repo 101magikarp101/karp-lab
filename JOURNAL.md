@@ -2179,3 +2179,8 @@ degree at most 11, so a known row with t core marks lies in at most 11-t
 outside columns. With 9, 10, 11 and 12 known rows the bound was exactly 77 on
 all 9 sampled 11@110 cores, where under 76 is needed (`slr.py`). 77 is just the
 sum of the row caps, so the four-row constraints add nothing at that stage.
+
+Proved the exclusion rule in Lean 4.36.0 (`lean/leaps/outside/Cover.lean`,
+`outside_lt`; axioms propext, Classical.choice, Quot.sound). It turns a valid
+weighted certificate into a strict bound on outside weight. It is a general
+lemma. No core has been excluded with it in the kernel yet.
