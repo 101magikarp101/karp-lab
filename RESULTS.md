@@ -356,3 +356,17 @@ exclusions and do not eliminate degree fifteen.
 
 The completed near-regular search excludes the 197 profile with one
 ten and seventeen elevens per side. [Coverage and replay](docs/z18.md#a-near-regular-edge-reduction-at-weight-197).
+
+## Kernel verification progress · 1 January 2027
+
+There is no kernel proof of z(18;4) ≤ 196 or ≤ 198. The native Lean proof of
+196 above still relies on compiler trust. Proved in Lean 4.36.0 with the three
+standard axioms:
+
+- [`upper_of_loads`](lean/leaps/exact/Finish196.lean): 196 follows from two load
+  caps, both open in the kernel.
+- [`exclude`](lean/leaps/outside/Link.lean): a short certificate bounds the
+  columns outside a given core. The kernel used it to exclude 100 sampled
+  cores at weight 199 ([Bench.lean](lean/leaps/outside/Bench.lean)).
+
+See [NEXT_STEPS.md](NEXT_STEPS.md) for the plan and the open gaps.

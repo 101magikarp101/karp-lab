@@ -13,6 +13,14 @@ Goal: `UpperBound 18 4 196` on Lean 4.36.0 using only `propext`,
 `Classical.choice` and `Quot.sound`. The Leaps job stops at 350 minutes and
 replays in one process on a GitHub runner, so aim for about 3 h on this Mac.
 
+Paused at the user's request with everything pushed to `origin work`. No runs
+are in progress. Two choices were open: build 198 first (recommended, see
+Fallback), or keep looking for a way to shrink 196.
+
+To resume: read this section, run `bash lean/leaps/outside/check.sh` (needs the
+cached Leaps checkout in `.cache/`), then see the
+[script index](experiments/z18/kernel-sizing/README.md).
+
 ### What is proved
 
 [Finish196.lean](lean/leaps/exact/Finish196.lean) reduces 196 to two claims at
@@ -106,6 +114,15 @@ At the 180 microseconds per step measured for the scalar engine in
 `lean/leaps/z200`, this is about 1.3 h. Not included: other row patterns,
 10@104, generating the families, and the remaining proofs. Excluding 2e5 cores
 at the current 15 ms each adds about 0.8 h.
+
+Order of work for 198:
+
+1. Lean search over one family of seven-rows, with a soundness proof. Time it.
+2. Generate all families in the kernel and prove the list is complete.
+3. Cover the other row patterns of 11@111 and all of 10@104.
+4. Find certificates during the build with a greedy search like `hit.cpp`.
+5. Connect `exclude` to `Free M`, and redo the load reduction at weight 199.
+6. Replay, audit axioms, package. Submitting needs the user's permission.
 
 All counts are sampling estimates and the linear programs use floating point.
 None of this is a proof.

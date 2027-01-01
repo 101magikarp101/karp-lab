@@ -181,3 +181,12 @@ C++, Metal, or Python code enters the proof.
 - **256 width-eleven evaluations** (`Generate.lean` → `Part7_0..127`, `Part8_0..127` → `Verified.olean`, accelerated by the formally verified `SmallPool` `UInt64`-bitmask DFS in `Pool.lean`/`PoolSound.lean` and hitting-set support generator in `Projected.lean`/`ProjectedSound.lean`).
 - **Final theorems** in [Exact.lean](z18/Exact.lean): `Z18Eq196.exact196` and `Z18Eq196.upper_18_4_196` (matching `LeapsInBounds.Zarankiewicz.UpperBound 18 4 196`).
 - **Verified axioms** (printed by `Exact.lean`): `[propext, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]` — zero `sorryAx`, zero custom axioms.
+
+## Kernel-only work on z(18;4)
+
+[leaps/exact](leaps/exact) reduces 196 to two open load caps and
+[leaps/outside](leaps/outside) excludes single cores. Check them with
+`bash lean/leaps/exact/check.sh` and `bash lean/leaps/outside/check.sh`, adding
+`Bench` to the second for the 100 sample cores. Both need the cached Leaps
+checkout. [leaps/z200](leaps/z200) is a fast search engine without a soundness
+proof. There is no kernel proof of 196. See [NEXT_STEPS.md](../NEXT_STEPS.md).
