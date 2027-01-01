@@ -3,6 +3,18 @@
 Start with `git status -sb`, `make test`, and [RESULTS.md](RESULTS.md).
 The directories `runs/`, `build/`, and `.cache/` are gitignored scratch space.
 The user authorized pushes to `origin work` only.
+## Kernel verification for Leaps in Bounds
+
+The exact 196 build below uses compiler trust. For kernel replay on Lean 4.36.0,
+[the 202 draft](lean/leaps/ZarankiewiczUpper18_202.lean) now checks through
+canonicalization and proves the conditional final reduction from 15×10 ≤ 94
+and 15×11 ≤ 100 (K₃,₄-free). Both axiom audits show only the three standard
+axioms. This is **not** an unconditional 202 proof. The remaining task is to
+prove the DFS preserves a canonical counterexample through filtering,
+branching, top frontier generation and shard reconstruction, then discharge
+the seeds. The cached upstream project is at 2d1336cc5395b9bae111549593c8ea8be494b4b0.
+Use its formal/ Lean environment with the trusted Zarankiewicz statement.
+
 
 ## Current status · 31 December 2026
 
