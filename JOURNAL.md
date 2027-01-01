@@ -2159,3 +2159,17 @@ zero test. 26,700 steps at 64 bits took 0.75 s, 26,700 at 50,000 bits took
 1.42 s (1.8 GB peak), 8,000 at 300,000 bits took 1.08 s (3.0 GB peak). Memory is
 kept until a declaration ends, so the search must be split into many theorems.
 This times the loop only. It is not an engine and proves nothing about 196.
+
+Shared certificates (failure). For class 4000 of `sev8.txt` (70 candidates,
+8,736 cores) optimal weight functions of 8 random cores were applied to all
+cores, with up to 3 rounds of relabelling the nine 6-rows. Each excluded 0.03%
+to 0.10% of them, 0.45% together (`lam.py`, `share.cpp 4000 1 lam.txt 3`).
+Weights fitted to groups of cores sharing at least 7, 6 or 5 of the nine rows
+excluded 4-12 of 42-140, 0-4 of 202-250 and 0 of 250 (`robust.py`, three centres
+each). One class only. At this rate 3.6e8 cores need tens of millions of
+certificates, so the linear program does not give a route within the limit.
+
+198 sizing: with 205 of the 8,176 classes, adding a ninth 7-row (3.5 choices)
+and eight 6-rows visits about 7,800 partial sets and ends in 62 cores
+(`t111.cpp`). Dividing by nine for the choice of eight rows gives about 2e5
+cores, matching the earlier estimate of 1.8e5, and 2.5e7 partial sets.

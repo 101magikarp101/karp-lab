@@ -50,9 +50,8 @@ and 5e6 of 10@103 must be excluded.
    Hints for all classes are several GB, which may be too much. Excluding all
    41,000 cores per class is a further 0.8 s per class by hand count, and the
    weights would have to be found during the build. This is the open gap.
-3. Find certificates shared by many cores. A weight function is valid for any
-   core, so one check can serve many. Roughly 20 cores per check is enough
-   when combined with the score filter below.
+3. Find a much cheaper exclusion test per core, or a way to avoid treating
+   cores one by one. Shared certificates do not work (see dead ends).
 4. Only then write the Lean engine and its soundness proof.
 
 ### Useful extra: zero-sum scores
@@ -70,15 +69,24 @@ of them. No cheap way to list them is known.
 - Score pruning inside the row search: it only acts on the last row (`tb.cpp`).
 - The linear program on partial cores: too weak until all 17 rows are known
   (`slp.py`). With 8 of 18 full columns it still allows about 199 (`jlp.py`).
+- One certificate for many cores: on one class of 8,736 cores, a certificate
+  excludes 3 to 9 cores. Designed for a family of near neighbours it excludes
+  at most 12 (`lam.py`, `share.cpp`, `robust.py`). Hundreds are needed.
 - Weights given by a fixed formula: 77-86 where under 76 is needed (`canon.py`).
 - Scores adapted to the degree profile, or including single outside columns:
   no useful reduction.
 - Also see the kernel-sizing entries in [JOURNAL.md](JOURNAL.md).
 
-### Fallback
+### Fallback: 198, which looks feasible
 
-z(18;4) ≤ 198 needs only 11@111 (about 1.8e5 classes) and 10@104 (about 3e3)
-at weight 199. It would share the same engine and improve the verified 204.
+z(18;4) ≤ 198 needs only 11@111 (about 2e5 classes) and 10@104 (about 3e3)
+at weight 199. It would improve the verified 204 and share the same engine.
+For the main row pattern (nine 7-sets, eight 6-sets), 205 sampled classes give
+3.5 choices of ninth row, then 7,800 partial sets and 62 complete cores each
+(`t111.cpp`). Counting each family once, that is about 2.5e7 partial sets.
+At the 180 microseconds per step measured for the scalar engine in
+`lean/leaps/z200`, this is about 1.3 h. Not included: other row patterns,
+10@104, excluding the cores, generating the families, and all proofs.
 
 All counts are sampling estimates and the linear programs use floating point.
 None of this is a proof.
