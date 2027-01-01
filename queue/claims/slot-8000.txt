@@ -1,5 +1,0 @@
-slot: 8000
-role: worker
-claimed_utc: 2026-12-27T16:58:35Z
-host: 4-vCPU INTEL(R) XEON(R) PLATINUM 8581C CPU @ 2.10GHz (AVX-512+VBMI+GFNI)
-status: active

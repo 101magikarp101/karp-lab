@@ -15,7 +15,7 @@ native() {
 shard() {
   local m=shards10/$1
   echo "start $1"
-  compile "$m" --plugin="$LEAN_PATH/libCertified10.so" >"$LEAN_PATH/$m.log" 2>&1 || { tail "$LEAN_PATH/$m.log"; return 1; }
+  lean -s65536 -j2 --root="$LEAN_PATH" --plugin="$LEAN_PATH/libCertified10.so" -o "$LEAN_PATH/$m.olean" "$LEAN_PATH/$m.lean" >"$LEAN_PATH/$m.log" 2>&1 || { tail "$LEAN_PATH/$m.log"; return 1; }
   echo "pass $1"
 }
 export -f compile shard
@@ -32,7 +32,8 @@ if [[ ${1:-} != resume ]]; then
   compile Fast10Sound --plugin="$LEAN_PATH/libCertified10.so" --plugin="$LEAN_PATH/libRectSearch.so"
 fi
 if [[ ${1:-} == base ]]; then exit 0; fi
-for f in lean/z18/shards10/*.lean; do
+lean --run lean/z18/Generate.lean shards10 "$LEAN_PATH/shards10"
+for f in "$LEAN_PATH"/shards10/W10_*.lean; do
   name=$(basename "$f" .lean)
   if [[ ${1:-} != resume || ! -f "$LEAN_PATH/shards10/$name.olean" ]]; then echo "$name"; fi
 done | xargs -n 1 -P "${JOBS:-10}" bash -ec 'shard "$1"' _

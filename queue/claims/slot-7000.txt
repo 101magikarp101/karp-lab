@@ -1,5 +1,0 @@
-slot: 7000
-role: worker
-claimed_utc: 2026-12-27T16:58:30Z
-host: 4-vCPU Intel(R) Xeon(R) CPU @ 2.30GHz (AVX2+BMI2)
-status: active

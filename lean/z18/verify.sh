@@ -6,7 +6,7 @@ mkdir -p "$LEAN_PATH"
 # Reuse expensive native_decide modules only with byte-identical inputs.
 manifest() {
   lean --version
-  shasum -a 256 lean/z18/{Z18,Z18Eq196,Small,Rect,RectSearch,RectSound,Pack,PackSound,Canon,CanonSound,Certified10,Fast10Sound,Bridge,Width9,Width10,Extend,ExtendSound,Eleven,ElevenSound,Projected,ProjectedSound,Pruned,Pool,PoolSound,Run10,Run11,NinePruned,Reduction,Generate,Exact}.lean lean/z18/shards10/*.lean lean/z18/{replay,eleven,verify}.sh
+  shasum -a 256 lean/z18/{Z18,Z18Eq196,Small,Rect,RectSearch,RectSound,Pack,PackSound,Canon,CanonSound,Certified10,Fast10Sound,Bridge,Width9,Width10,Extend,ExtendSound,Eleven,ElevenSound,Projected,ProjectedSound,Pruned,Pool,PoolSound,Run10,Run11,NinePruned,Reduction,Generate,Exact}.lean lean/z18/{replay,eleven,verify}.sh
 }
 manifest >"$LEAN_PATH/inputs.new"
 if [[ ${1:-} == resume ]]; then
@@ -29,13 +29,14 @@ if [[ ${1:-} != resume || ! -s "$LEAN_PATH/Reduction.olean" ]]; then
   bash lean/z18/replay.sh base
   bash lean/z18/eleven.sh
 fi
-mkdir -p "$LEAN_PATH/parts"
+mkdir -p "$LEAN_PATH/shards10" "$LEAN_PATH/parts"
+lean --run lean/z18/Generate.lean shards10 "$LEAN_PATH/shards10"
 lean --run lean/z18/Generate.lean "$LEAN_PATH/parts" 128
 run_one() {
   local m=$1 modroot="$LEAN_PATH/parts" root="$LEAN_PATH" lib=libPool.so src="$LEAN_PATH/parts" dest="$LEAN_PATH/parts"
   if [[ $m == W10_* ]]; then
-    modroot=lean/z18
-    src=lean/z18/shards10
+    modroot="$root"
+    src="$root/shards10"
     dest="$root/shards10"
     lib=libCertified10.so
   fi
@@ -45,13 +46,20 @@ run_one() {
 }
 export -f run_one
 {
-  for f in lean/z18/shards10/*.lean; do
+  for f in "$LEAN_PATH"/shards10/W10_*.lean; do
     m=$(basename "$f" .lean)
     if [[ ${1:-} != resume || ! -s "$LEAN_PATH/shards10/$m.olean" ]]; then echo "$m"; fi
+  done
+  # Launch heaviest known Width-11 shards first to eliminate straggler tail.
+  for m in Part7_1 Part7_114 Part7_88 Part7_95 Part7_111 Part7_127 Part7_120 Part7_103 Part7_110 Part7_106 Part8_127; do
+    if [[ ${1:-} != resume || ! -s "$LEAN_PATH/parts/$m.olean" ]]; then echo "$m"; fi
   done
   for ((i=0; i<128; ++i)); do
     for d in 7 8; do
       m=Part${d}_$i
+      case "$m" in
+        Part7_1|Part7_114|Part7_88|Part7_95|Part7_111|Part7_127|Part7_120|Part7_103|Part7_110|Part7_106|Part8_127) continue ;;
+      esac
       if [[ ${1:-} != resume || ! -s "$LEAN_PATH/parts/$m.olean" ]]; then echo "$m"; fi
     done
   done
