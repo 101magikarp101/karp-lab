@@ -1,0 +1,42 @@
+constant: zarankiewicz-18-4
+bound: upper
+value: 196
+kind: lean
+lean:
+  url: https://github.com/101magikarp101/karp-lab/blob/057e5b84f8688a863d5bdf29df8dec315d5ac5b7/lean/z18/Exact.lean
+  theorem: Z18Eq196.upper_18_4_196
+attestation:
+  by: 101magikarp101
+  checker: https://github.com/101magikarp101/karp-lab/blob/057e5b84f8688a863d5bdf29df8dec315d5ac5b7/lean/z18/verify.sh
+  command: bash lean/z18/verify.sh
+  notes: >-
+    Verified end-to-end on Apple M3 Pro (10 worker processes, Lean 4.24.0,
+    no Mathlib): all shared soundness modules (~1.5 min), 40/40 width-10
+    shards (~14 min), and 256/256 width-11 shards (~6.5 h active wall time),
+    producing Width10.olean, Verified.olean, and Exact.olean. Both
+    `#print axioms Z18Eq196.exact196` and `#print axioms Z18Eq196.upper_18_4_196`
+    output only `[propext, Classical.choice, Lean.ofReduceBool,
+    Lean.trustCompiler, Quot.sound]` (zero `sorryAx`, zero custom axioms,
+    zero external C++/Metal/Python code).
+submitted_by: 101magikarp101
+notes: >-
+  Improves the upper bound on z(18; 4) from 204 to 196, matching the known
+  196-one lower bound and establishing the exact value z(18, 18; 4, 4) = 196.
+  By monotonicity it suffices to exclude weight 197. The Lean 4.24.0 proof
+  establishes subset-neighbourhood load caps P(10) <= 102 and P(11) <= 109
+  at E = 197 (40 width-10 shards in `Certified10.lean`/`Fast10Sound.lean`
+  and 256 width-11 shards in `Pool.lean`/`PoolSound.lean` +
+  `Projected.lean`/`ProjectedSound.lean`), together with widths 0..8
+  (`Small.lean`) and width 9 (`Width9.lean`), yielding the double-counting
+  slack contradiction 36 <= 26 (`Z18Eq196.lean`). Theorem
+  `Z18Eq196.upper_18_4_196` states that for every `M : Fin 18 -> Fin 18 -> Bool`
+  with no duplicate-free 4-element row and column lists forming an all-true
+  4x4 submatrix, `((List.finRange 18).flatMap fun r => (List.finRange 18).filter
+  fun c => M r c).length <= 196`. Because `Finset (Fin 18)` of cardinality 4
+  corresponds bijectively to `Nodup` lists of length 4 and the `flatMap`/
+  `filter` length equals `(Finset.univ.filter fun p : Fin 18 x Fin 18 =>
+  M p.1 p.2 = true).card`, this is directly equivalent to
+  `LeapsInBounds.Zarankiewicz.UpperBound 18 4 196`. Submitted as an attested
+  Lean certificate because the 296 exhaustive search shards use Lean 4.24.0
+  `native_decide` on Lean-emitted C (`lean -c` + `leanc -O3`) and exceed the
+  in-repo pure-kernel CI time and size limits.
