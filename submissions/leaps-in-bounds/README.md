@@ -10,7 +10,7 @@ to the exact value **196**.
 - [`zarankiewicz-18-4-upper-196.yml`](zarankiewicz-18-4-upper-196.yml) — formatted
   for `certificates/zarankiewicz/zarankiewicz-18-4-upper-196.yml` in
   [`daniel-munro/leaps-in-bounds`](https://github.com/daniel-munro/leaps-in-bounds),
-  pinned to commit `057e5b84f8688a863d5bdf29df8dec315d5ac5b7` of this repository.
+  pinned to commit `978b3bd1753962bf8f173d934e0166cd88079394` of this repository.
 
 ## Why attested (and what is verified)
 
@@ -30,7 +30,7 @@ to the exact value **196**.
 
 1. Make sure this repository is **public** on GitHub so Leaps in Bounds
    maintainers and reviewers can inspect commit
-   `057e5b84f8688a863d5bdf29df8dec315d5ac5b7` (specifically
+   `978b3bd1753962bf8f173d934e0166cd88079394` (specifically
    `lean/z18/Exact.lean` and `lean/z18/verify.sh`).
 2. Fork and clone `daniel-munro/leaps-in-bounds`:
    ```bash

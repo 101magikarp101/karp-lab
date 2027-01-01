@@ -3,11 +3,11 @@ bound: upper
 value: 196
 kind: lean
 lean:
-  url: https://github.com/101magikarp101/karp-lab/blob/057e5b84f8688a863d5bdf29df8dec315d5ac5b7/lean/z18/Exact.lean
+  url: https://github.com/101magikarp101/karp-lab/blob/978b3bd1753962bf8f173d934e0166cd88079394/lean/z18/Exact.lean
   theorem: Z18Eq196.upper_18_4_196
 attestation:
   by: 101magikarp101
-  checker: https://github.com/101magikarp101/karp-lab/blob/057e5b84f8688a863d5bdf29df8dec315d5ac5b7/lean/z18/verify.sh
+  checker: https://github.com/101magikarp101/karp-lab/blob/978b3bd1753962bf8f173d934e0166cd88079394/lean/z18/verify.sh
   command: bash lean/z18/verify.sh
   notes: >-
     Verified end-to-end on Apple M3 Pro (10 worker processes, Lean 4.24.0,
