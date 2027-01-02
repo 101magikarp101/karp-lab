@@ -2231,3 +2231,22 @@ Submitted z(18;4) ≤ 200 to Leaps in Bounds as pull request 1294, at the user's
 Before that the width-10 search was split into three theorems and the width-11 parts
 were chained, so that parallel builds need less memory. Their own check passed locally
 in 303 s with 5.6 GB.
+
+## 2 January 2027 · attested 196 merged, kernel proof of 198 stopped unfinished
+
+The attested z(18;4) ≤ 196 was merged on Leaps in Bounds (pull request 1309). Their rules refuse a new certificate weaker
+than the strongest existing one, attested or not, so a verified 198 can no longer be added. Found only after most of the
+work on 198 was done. The user then stopped it.
+
+What was learned on the way to 198:
+
+- 3,543 of 642,470 width-11 cores fail the plain picks. On 24 of them, comparing after 3 picks takes about 0.1 s, after
+  2 picks 0.3 s, after none 1 s. Restarting the picks from each row costs 70 ms and settled 1 of 24.
+- Six cores fail every plan with the simple weight, although their exact outside excess is 3 (room 6). Counting the rows
+  that can join together with the highest new row (`ext2`) settles all six in the kernel, 5 to 17 s each. 60 random hard
+  cores pass: median 0.14 s, mean 0.37 s, maximum 8.2 s.
+- Lean 4.37.1: `subs_card` by evaluation took 30 s of type checking and was replaced by an induction taken from the z17
+  work. Building the tree for 11@111 takes 115 s. The cause of the slowdown was not investigated.
+- The first package build failed after 157 s while the script reported success (no `pipefail`). Fixed.
+- Passed in the package build: caps, RunsB0, RunsA0 to RunsA2 (58, 130, 143 s CPU; 63, 307, 1148 s wall under load).
+  RunsA3 to RunsA23, Main198 and the replay were not run.

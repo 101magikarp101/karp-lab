@@ -4,28 +4,35 @@ Start with `git status -sb`, `make test`, and [RESULTS.md](RESULTS.md).
 The directories `runs/`, `build/`, and `.cache/` are gitignored scratch space.
 The user authorized pushes to `origin work` only.
 
-## PAUSED 1 January 2027, at the user's request, until the attested 196 gets a result
+## STOPPED 2 January 2027: z(18;4), at the user's request
 
-Attested z(18;4) ≤ 196: https://github.com/daniel-munro/leaps-in-bounds/pull/1309 (Lean 4.24, `native_decide`).
-Their automatic check passed and shows it as attested; only the maintainer can accept it.
-z(18;4) ≤ 200 (#1294) is merged and verified.
+On Leaps in Bounds z(18;4) = 196 is exact. The upper bound 196 is **attested**, by us
+([#1309](https://github.com/daniel-munro/leaps-in-bounds/pull/1309), merged, Lean 4.24 with `native_decide`, so it trusts
+the Lean compiler and, through compiled plugins, the C toolchain). Best **verified** upper bound: 200
+([#1294](https://github.com/daniel-munro/leaps-in-bounds/pull/1294), merged). Nobody independent has run the 196 proof.
 
-Kernel proof of 198, where to resume (`lean/leaps/kernel/`, overview in `experiments/z18/kernel-198/README.md`):
+**Do not finish 198 or 197 for Leaps.** `scripts/check_certificates.py` compares a new certificate with the strongest
+existing one, attested or not, and fails a weaker one. So 198 would be refused as weaker than the attested 196.
+Only a kernel proof of 196 itself could upgrade it. Check this rule before working on any bound that is already attested.
 
-- Uncommitted and NOT yet compiled: `Core.lean` (`ext2`, `Bounds`, `ext2_ge`, `cq` takes the weight), `CoreCheck.lean`
-  (plan entry `j` = `j` picks, `j+8` = sharper weight), plan `[4,3,2,1,0,8]` in `SixFacts.lean` and `Caps199.lean`.
-  First step: `source lean/leaps/kernel/env.sh; comp Core CoreCheck RowFacts SixFacts`, and fix the proofs.
-- Why: 3,543 of 642,470 width-11 cores fail the plain picks and cost 0.2 to 1 s each. Timed on 24 of them: 3 picks then
-  compare about 0.1 s, 2 picks 0.3 s, 0 picks 1 s. Restarting from each row costs 70 ms and rarely helps (dropped,
-  kept in `build/k198/restarts.patch`).
-- Six cores fail every plan with the simple weight. Their exact outside excess is 3 (room 6), and the
-  sharper weight settles all six natively with 0 picks. Without it the 198 proof cannot finish.
-- `generate.py`: `cost` still takes 2 arguments but is called with 3. Fix, regenerate, then run RunsB0, RunsA0..A19 one
-  at a time (RunsB0 passed before this change, no A part beyond A0 has), then Main198, then repeat on Lean 4.37.1,
-  which upstream now uses.
-- A pull request for 198 needs the user's permission.
+**Kernel proof of 198: NOT proved, no known obstacle left.** State on Lean 4.37.1, all committed:
 
-## START HERE: kernel proof of z(18;4) ≤ 200 done, next 199 (1 January 2027)
+- Proved: the sharper core check, the caps (`Karp.capped199`, standard axioms), the width-10 search (`RunsB0`), and 3 of
+  the 24 width-11 modules (`RunsA0` to `RunsA2`). `RunsA3` to `RunsA23` and `Main198` have not been run. No replay yet.
+- Time so far: 58, 130 and 143 s of CPU for the three modules, up to 7.9 GB. All 24 should take about 45 min of CPU
+  (extrapolated). Wall time was up to 8 times longer because other jobs used the machine.
+- To resume: make the native files and `build/k198/prune/unused.txt` if `build/` is gone (README of
+  `experiments/z18/kernel-198`), then `UNUSED=... SKIP_REPLAY=1 lean/leaps/kernel/package.sh Main198 upper198 1`, then
+  without `SKIP_REPLAY` for the replay. Package: 464 kB with unused declarations left out (limit 500 kB).
+- A pull request needs the user's permission.
+
+197 needs three more claims (same README), two without a practical method. The old lemma `subs_card` by evaluation and the
+tree builder are much slower on 4.37.1 than on 4.36.0.
+
+`Main200` has not been rebuilt since `Ten`, `Eleven` and `Core` changed and `env.sh` and `package.sh` moved to 4.37.1.
+The merged 200 proof is unaffected: its files are in the Leaps repository, and commit 4857989 here still has the old ones.
+
+## Kernel proof of z(18;4) ≤ 200 done, next 199 (1 January 2027)
 
 **Status: `Karp.upper200 : UpperBound 18 4 200` is proved on Lean 4.36.0 with
 only `propext`, `Classical.choice` and `Quot.sound`.** The verified bound on

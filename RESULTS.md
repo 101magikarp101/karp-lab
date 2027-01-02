@@ -17,11 +17,11 @@
 - **Axioms**: `[propext, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]` (zero `sorryAx`, zero custom axioms; native compilation of Lean-emitted C via `lean -c` + `leanc -O3` trusted by `native_decide`).
 - **Scope**: End-to-end formalization from `Fin 18 → Fin 18 → Bool` — monotonicity, 196-one lower-bound check (`Z18.benchmark196`), double-counting slack contradiction (`Z18Eq196.lean`), widths 0–8 (`Small.lean`), width 9 (`Width9.lean`), width 10 (`40/40` shards in `Width10.lean` via `Certified10.lean` + `Fast10Sound.lean`), and width 11 (`256/256` shards in `Verified.lean` via `SmallPool` `UInt64`-bitmask DFS in `Pool.lean`/`PoolSound.lean` + hitting-set support generator in `Projected.lean`/`ProjectedSound.lean`, plus `Run10`, `Run11`, `NinePruned`, `Reduction`).
 - **Hardware & timing**: Verified on Apple M3 Pro (10 worker processes): ~1.5 min base/soundness proofs, ~14 min for 40/40 Width-10 shards, ~6.5 h active wall time for 256/256 Width-11 shards.
-- **Leaps in Bounds submission**: Ready-to-submit attested Lean certificate in [submissions/leaps-in-bounds/zarankiewicz-18-4-upper-196.yml](submissions/leaps-in-bounds/zarankiewicz-18-4-upper-196.yml) (closing `zarankiewicz-18-4` from `204` to `196`).
+- **Leaps in Bounds**: merged on 2 January 2027 as an *attested* bound ([#1309](https://github.com/daniel-munro/leaps-in-bounds/pull/1309)). The attestation is our own; nobody independent has run the proof. The best *verified* upper bound there is 200.
 
 ### Earlier C++/Metal computational cross-checks (30 December 2026)
 
-**Kernel-only bound (1 January 2027): $z(18,18;4,4) \le 200$**, without native evaluation, axioms `[propext, Classical.choice, Quot.sound]` ([Main200.lean](lean/leaps/kernel/Main200.lean)). The Leaps in Bounds checker accepts it locally in 112 s. Submitted as [leaps-in-bounds#1294](https://github.com/daniel-munro/leaps-in-bounds/pull/1294). 196 itself still rests on `native_decide`.
+**Kernel-only bound (1 January 2027): $z(18,18;4,4) \le 200$**, without native evaluation, axioms `[propext, Classical.choice, Quot.sound]` ([Main200.lean](lean/leaps/kernel/Main200.lean)). The Leaps in Bounds checker accepts it locally in 112 s. Merged and verified as [leaps-in-bounds#1294](https://github.com/daniel-munro/leaps-in-bounds/pull/1294). 196 itself still rests on `native_decide`. A kernel proof of 198 was stopped unfinished (see [NEXT_STEPS.md](NEXT_STEPS.md)).
 
 Combining the verified 196-one construction with the exclusion of weight 197:
 

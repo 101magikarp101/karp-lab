@@ -10,24 +10,25 @@ attestation:
   checker: https://github.com/101magikarp101/karp-lab/blob/289869e3f4b3986d877e3d8e35c1c80419601230/lean/z18/verify.sh
   command: bash lean/z18/verify.sh
   notes: >-
-    Lean 4.24.0 on Apple M3 Pro. The completed evaluation used 40 width-10
-    and 256 width-11 shards with native_decide. The upper bound depends on
-    propext, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler and
-    Quot.sound. A subsequent audit regenerated all 296 shard sources and
-    the width-11 aggregate, compared them byte for byte with the completed
-    run and rebuilt the final aggregations using the existing shard objects.
-    The full command starts a fresh evaluation and takes several hours.
+    Checked by the author of the proof, not independently. It uses
+    native_decide, so it trusts the Lean compiler as well as the kernel: the
+    axioms are propext, Classical.choice, Quot.sound, Lean.ofReduceBool and
+    Lean.trustCompiler. Run from the root of the proof commit with Lean 4.24.0
+    (no Mathlib). All 40 width-10 and 256 width-11 parts passed on an Apple M3
+    Pro in about 7 hours with 10 cores. A later audit regenerated the 296
+    sources, compared them with the ones that were run and rebuilt the final
+    theorem from the compiled parts, without running the parts again.
 submitted_by: 101magikarp101
 notes: >-
-  Matches the verified lower witness of 196. The proof excludes weight
-  197 by neighborhood load bounds and double counting. The theorem uses
-  duplicate-free lists for the two four-element sets and counts entries
-  by flattening the filtered rows. CheckExact.lean checks this theorem
-  against ListUpper196 on Lean 4.24.0. On Lean 4.36.0, Karp196.match196
-  proves ListUpper196 iff LeapsInBounds.Zarankiewicz.UpperBound 18 4 196
-  using the same statement source. Karp196.lower196 independently checks
-  the lower witness. Both of these latter proofs replay with just the
-  three standard axioms. See
+  Equal to the verified lower bound. A matrix with 197 ones would need a line
+  whose 10 or 11 heaviest crossing lines carry a high load, by double counting.
+  The possible submatrices on those lines are enumerated up to symmetry, and
+  none extends to the whole matrix. The theorem has the form of UpperBound 18 4
+  196, but with duplicate-free lists of length 4 in place of Finsets and with
+  the ones counted in a list, so it doesn't match by Iff.rfl. The theorem
+  Karp196.match196 proves that the two statements are equivalent, with only the
+  three standard axioms, on Lean 4.36.0:
   https://github.com/101magikarp101/karp-lab/blob/289869e3f4b3986d877e3d8e35c1c80419601230/lean/leaps/full/Match196.lean
-  and run bash lean/leaps/full/check.sh /path/to/leaps-in-bounds/formal
-  after the full build with the upstream statement built.
+  (bash lean/leaps/full/check.sh <path to formal> runs it after the full
+  build). The best bound proved in the kernel alone is 200,
+  zarankiewicz-18-4-upper-200. Developed with AI coding agents.

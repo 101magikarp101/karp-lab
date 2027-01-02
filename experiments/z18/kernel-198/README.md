@@ -1,7 +1,10 @@
-# Kernel proof of z(18;4) ≤ 198 (excluding weight 199)
+# Kernel proof of z(18;4) ≤ 198 (excluding weight 199), unfinished
+
+**Stopped on 2 January 2027. 198 is not proved:** 3 of the 24 width-11 modules, the width-10 search and the caps pass.
+Leaps in Bounds would refuse it as weaker than the attested 196. See `NEXT_STEPS.md`.
 
 A core `k@w` is a 17 × k zero-one matrix of weight `w` in which no three rows share four
-columns. The theorem is in `lean/leaps/kernel/Main198.lean`. It needs
+columns. The final statement is in `lean/leaps/kernel/Main198.lean`. It needs
 
 - no core 10@105 whose outside columns can hold more than 80 ones, and no core 10@106;
 - no core 11@111 with outside excess above 6, none of weight 112 with excess above 3, none of weight 113;
@@ -20,7 +23,7 @@ columns. The theorem is in `lean/leaps/kernel/Main198.lean`. It needs
 Nothing here is trusted. The decisions only say where a prefix is extended by rows of size 6
 and how the work is split into theorems. The kernel checks every step.
 
-## Replay (from the repository root, macOS, g++ 16, Lean 4.36.0)
+## Replay (from the repository root, macOS, g++ 16, Lean 4.37.1)
 
 ```sh
 mkdir -p build/k198 && cd build/k198
@@ -30,6 +33,11 @@ HINT=h111.txt STAT=s111.txt PM=62 LIM=500 CL=1500 TH=6 TL=90 ./search 11 111 1
 cd ../.. && python3 experiments/z18/kernel-198/generate.py build/k198
 SKIP_REPLAY=1 lean/leaps/kernel/package.sh Main198 upper198 1
 ```
+
+Without pruning the package is over the 500 kB limit. `lean/leaps/kernel/unused.lean` lists the declarations that the
+theorem does not use. Run it on a copy of `Main198` that imports only `RunsB0` and assumes `done11`, with the extra roots
+`Karp.Part.nil Karp.Part.split Karp.Part.step Karp.Goes.nil Karp.Goes.step Karp.skipG Karp.runT Karp.K11.six Karp.K11.go`,
+and pass the output as `UNUSED=file` to `package.sh`.
 
 `PM` is the largest pool of rows of size 6 that is searched without extending the prefix, `LIM` the
 number of nodes and `CL` the number of cores after which a prefix is extended. Runs are deterministic.
