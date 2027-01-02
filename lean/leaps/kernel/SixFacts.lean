@@ -1,0 +1,57 @@
+import Search6
+import GroupTab
+import RowFacts
+import Ten
+import Eleven
+/-! The tables of the grouped search are what they should be. -/
+namespace Karp
+open Z18 Z18Eq196 Z18Eq196.Rect
+set_option maxRecDepth 100000
+
+theorem layer_asc (k s : Nat) : (layer k s).Pairwise (· < ·) := List.Pairwise.filter _ List.pairwise_lt_range
+
+def fours (sg : Nat → Nat) (q4 : Nat → Nat → Nat) (l : List Nat) : Bool := l.all fun x => (List.range 15).all fun j => (sg x).testBit (q4 x j)
+theorem fours_sound {sg : Nat → Nat} {q4 : Nat → Nat → Nat} {k : Nat} (h : fours sg q4 (layer k 6) = true) :
+    ∀ x, x < 2^k → bits k x = 6 → ∀ j < 15, (sg x).testBit (q4 x j) = true := fun x hx b j hj =>
+  List.all_eq_true.mp (List.all_eq_true.mp h x (mem_layer.mpr ⟨hx, b⟩)) j (List.mem_range.mpr hj)
+
+namespace K10
+noncomputable def wd (x : Nat) : Nat := sigA NW x oW
+noncomputable def tx (v : Nat) : Nat := Nat.mod (Nat.shiftRight xT (Nat.mul 9 (Nat.mod v xp))) 512
+noncomputable def st (v : Nat) : Nat := Nat.mod (Nat.shiftRight sT (Nat.mul 9 v)) 512
+noncomputable def q4 (x j : Nat) : Nat := Nat.mod (Nat.shiftRight qT (Nat.mul 9 (Nat.add (Nat.mul 15 (st x)) j))) 512
+noncomputable def leaf : Nat → List Nat → Bool := fun _ a => C10.lf 0 [2,1,0] a
+/-- Check one prefix of weight at least 105 in total: extend it by its tree, then complete it. -/
+noncomputable def chk : T6 → Nat → Bool := sixF S 10 14 210 (219+1) sP sR sH sX p6.n 105
+  (lightG S wd q4 10 210 (210+1) (2^(210+1)) fd tx st [40,24,16,12,9,7,5,4,3,2] 105 leaf p6 [p5,p4,p3,p2,p1,p0])
+theorem nw : NW = (List.range 10).map (avoid 64 l4) := by decide +kernel
+theorem ow : oW = pack 64 (l4.map fun _ => 1) := by decide +kernel
+theorem hwd (x b : Nat) (h : (wd x).testBit b = true) : b % 64 = 0 ∧ (S x).testBit (b/64) = true := by
+  rw [← sgEq]; exact wide nw ow x b h
+theorem qOk : fours S q4 (layer 10 6) = true := by decide +kernel
+theorem sTab : tabOk (219+1) 10 ((layer 10 6).reverse.map (hsig S 210 10)) (layer 10 6).reverse sP sR sH sX 219 = true := by decide +kernel
+theorem sOrd : desc 10 (layer 10 6).reverse = true := by decide +kernel
+theorem sLen : (layer 10 6).reverse.length = p6.n := by decide +kernel
+end K10
+
+namespace K11
+noncomputable def wd (x : Nat) : Nat := sigA NW x oW
+noncomputable def tx (v : Nat) : Nat := Nat.mod (Nat.shiftRight xT (Nat.mul 9 (Nat.mod v xp))) 512
+noncomputable def st (v : Nat) : Nat := Nat.mod (Nat.shiftRight sT (Nat.mul 9 v)) 512
+noncomputable def q4 (x j : Nat) : Nat := Nat.mod (Nat.shiftRight qT (Nat.mul 9 (Nat.add (Nat.mul 15 (st x)) j))) 512
+noncomputable def leaf : Nat → List Nat → Bool := fun d a => C11.lf (Nat.sub 6 d) [2,1,0] a
+/-- Check one prefix of weight at least 111 in total: extend it by its tree, then complete it. -/
+noncomputable def chk : T6 → Nat → Bool := sixF S 11 15 330 (340+1) sP sR sH sX p6.n 111
+  (lightG S wd q4 11 330 (330+1) (2^(330+1)) fd tx st [40,24,16,12,9,7,5,4,3,2] 111 leaf p6 [p5,p4,p3,p2,p1,p0])
+theorem nw : NW = (List.range 11).map (avoid 64 l4) := by decide +kernel
+theorem ow : oW = pack 64 (l4.map fun _ => 1) := by decide +kernel
+theorem hwd (x b : Nat) (h : (wd x).testBit b = true) : b % 64 = 0 ∧ (S x).testBit (b/64) = true := by
+  rw [← sgEq]; exact wide nw ow x b h
+theorem qOk : fours S q4 (layer 11 6) = true := by decide +kernel
+theorem sTab : tabOk (340+1) 11 ((layer 11 6).reverse.map (hsig S 330 11)) (layer 11 6).reverse sP sR sH sX 340 = true := by decide +kernel
+theorem sOrd : desc 11 (layer 11 6).reverse = true := by decide +kernel
+theorem sLen : (layer 11 6).reverse.length = p6.n := by decide +kernel
+end K11
+
+#print axioms K11.qOk
+end Karp

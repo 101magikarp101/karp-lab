@@ -21,13 +21,14 @@ theorem tag64_bit (A b : Nat) : (tag64 A).testBit (64+b) = A.testBit b := by
 
 section
 variable (q J O : Nat) (tx : Nat → Nat) (K : Nat → Bool)
-/-- Field `t` of `J` lists the candidates in group `t`. -/
-noncomputable def gcount (B : Nat) : Nat := pcnt (Nat.land J (Nat.mul B (rep 64 q))) 6 q
+/-- Field `t+1` of `J` lists the candidates in group `t`. Field 0 is a tag: the kernel hashes the
+low 64 bits, and without it the counts of most rounds end in zeros. Any count is sound. -/
+noncomputable def gcount (B : Nat) : Nat := Nat.shiftRight (pcnt (Nat.land J (Nat.mul B (rep 64 (Nat.succ q)))) 6 (Nat.succ q)) 64
 /-- Groups with cap one count double. If only one more row is allowed, no others count. -/
 noncomputable def gscore (M room C : Nat) : Nat := zn (Nat.sub room 1) (Nat.mul 2 (Nat.land C M)) (Nat.add C (Nat.land C M))
 
 noncomputable def gl5 (ih : List Nat → Nat → Nat → Bool) (ts : List Nat) (B t room : Nat) : Bool :=
-  fb (Nat.xor B (Nat.land B (Nat.shiftRight J (Nat.mul 64 t)))) (ih ts room)
+  fb (Nat.xor B (Nat.land B (Nat.shiftRight J (Nat.add 64 (Nat.mul 64 t))))) (ih ts room)
 noncomputable def gl4 (ih : List Nat → Nat → Nat → Bool) (ts : List Nat) (room B t c : Nat) : Bool :=
   cond (Nat.ble c room) (fb (Nat.sub room c) (gl5 J ih ts B t)) (K B)
 noncomputable def gl3 (ih : List Nat → Nat → Nat → Bool) (ts : List Nat) (room B t : Nat) : Bool :=
@@ -48,8 +49,8 @@ theorem filter_split (l : List Nat) (p r : Nat → Bool) :
   | cons b l ih => simp only [List.filter_cons]; cases p b <;> cases r b <;> simp <;> omega
 
 theorem gl_sound {M : Nat} {bs : List Nat} (small : ∀ b ∈ bs, b < 64)
-    (two : ∀ t, (bs.filter fun b => J.testBit (64*t+b)).length ≤ 2)
-    (one : ∀ t, O.testBit (64+64*t) = true → (bs.filter fun b => J.testBit (64*t+b)).length ≤ 1) :
+    (two : ∀ t, (bs.filter fun b => J.testBit (64+64*t+b)).length ≤ 2)
+    (one : ∀ t, O.testBit (64+64*t) = true → (bs.filter fun b => J.testBit (64+64*t+b)).length ≤ 1) :
     ∀ f ts room B, gl q J O tx K M f ts room B = true → room < (bs.filter fun b => B.testBit b).length →
       ∃ B', K B' = true ∧ ∃ b ∈ bs, B'.testBit b = true := by
   have fin : ∀ B room, K B = true → room < (bs.filter fun b => B.testBit b).length → ∃ B', K B' = true ∧ ∃ b ∈ bs, B'.testBit b = true := by
@@ -79,25 +80,25 @@ theorem gl_sound {M : Nat} {bs : List Nat} (small : ∀ b ∈ bs, b < 64)
         | succ p =>
           replace h : gl3 J O K (gl q J O tx K M f) (s::ts) room B (tx (Nat.xor (p+1) p)) = true := h
           generalize tx (Nat.xor (p+1) p) = t at h
-          replace h : cond (Nat.ble (2 - (O >>> (64+64*t)) % 2) room) (gl q J O tx K M f (s::ts) (room - (2 - (O >>> (64+64*t)) % 2)) (B ^^^ (B &&& (J >>> (64*t))))) (K B) = true := h
+          replace h : cond (Nat.ble (2 - (O >>> (64+64*t)) % 2) room) (gl q J O tx K M f (s::ts) (room - (2 - (O >>> (64+64*t)) % 2)) (B ^^^ (B &&& (J >>> (64+64*t))))) (K B) = true := h
           cases c : Nat.ble (2 - (O >>> (64+64*t)) % 2) room with
           | false => rw [c] at h; exact fin B room h lt
           | true =>
             rw [c] at h
             have c := Nat.le_of_ble_eq_true c
             refine ih _ _ _ h ?_
-            have cap : (bs.filter fun b => J.testBit (64*t+b)).length ≤ 2 - (O >>> (64+64*t)) % 2 := by
+            have cap : (bs.filter fun b => J.testBit (64+64*t+b)).length ≤ 2 - (O >>> (64+64*t)) % 2 := by
               have b : O.testBit (64+64*t) = decide ((O >>> (64+64*t)) % 2 = 1) := by
                 rw [← Nat.testBit_zero, Nat.testBit_shiftRight, Nat.add_zero]
               have t2 := two t
               rcases Nat.mod_two_eq_zero_or_one (O >>> (64+64*t)) with e | e
               · omega
               · have := one t (by rw [b, e]; rfl); omega
-            have e : ∀ b, (B ^^^ (B &&& (J >>> (64*t)))).testBit b = (B.testBit b && !J.testBit (64*t+b)) := by
+            have e : ∀ b, (B ^^^ (B &&& (J >>> (64+64*t)))).testBit b = (B.testBit b && !J.testBit (64+64*t+b)) := by
               intro b
-              rw [Nat.testBit_xor, Nat.testBit_and, Nat.testBit_shiftRight]; cases B.testBit b <;> cases J.testBit (64*t+b) <;> rfl
-            have sp := filter_split bs (fun b => B.testBit b) (fun b => J.testBit (64*t+b))
-            rw [show (bs.filter fun b => (B ^^^ (B &&& (J >>> (64*t)))).testBit b) = bs.filter fun b => B.testBit b && !J.testBit (64*t+b) from
+              rw [Nat.testBit_xor, Nat.testBit_and, Nat.testBit_shiftRight]; cases B.testBit b <;> cases J.testBit (64+64*t+b) <;> rfl
+            have sp := filter_split bs (fun b => B.testBit b) (fun b => J.testBit (64+64*t+b))
+            rw [show (bs.filter fun b => (B ^^^ (B &&& (J >>> (64+64*t)))).testBit b) = bs.filter fun b => B.testBit b && !J.testBit (64+64*t+b) from
               List.filter_congr fun b _ => e b]
             omega
 end
@@ -105,30 +106,43 @@ end
 /-! ### the search -/
 
 section
-variable (row W : Nat → Nat) (next : Nat → Nat → Nat → List Nat → Bool) (D O : Nat) (js : List Nat)
+variable (row W : Nat → Nat) (next : Nat → Nat → Nat → List Nat → Bool) (r D O : Nat) (js : List Nat)
+/-- `S` has at least `r` elements. -/
+noncomputable def atl (r S : Nat) : Bool := Nat.ble r (pcnt S 6 1)
+theorem atl_le {r S : Nat} (hS : S < 2^64) (bs : List Nat) (nd : bs.Nodup) (h : ∀ b ∈ bs, b < 64 ∧ S.testBit b = true) (le : r ≤ bs.length) : atl r S = true := by
+  obtain ⟨cs, c1, c2, c3⟩ := pcnt_eq (X := S) 6 1 (by simpa using hS)
+  have a := c3 0 (by omega)
+  have b := count_ge (p := fun b => S.testBit (2^6*0+b)) (n := 2^6) bs nd (fun b hb => by obtain ⟨h1, h2⟩ := h b hb; exact ⟨h1, by simpa using h2⟩)
+  rw [← a] at b
+  obtain ⟨c, rfl⟩ : ∃ c, cs = [c] := by
+    match cs, c1 with
+    | [c], _ => exact ⟨c, rfl⟩
+  have b : bs.length ≤ c := by simpa using b
+  apply Nat.ble_eq_true_of_le
+  rw [c2]; simp [pack]; omega
 noncomputable def lq4 (ih : Nat → Nat → Bool) (C i S : Nat) : Bool := fb (Nat.xor C (Nat.pow 2 i)) fun C => ih C S
 noncomputable def lq3 (S' i D' : Nat) : Bool := fb (tag64 (Nat.lor (Nat.shiftRight O 64) (W i))) fun O' => next S' D' O' (List.cons i js)
 noncomputable def lq2 (ih : Nat → Nat → Bool) (C S i S' : Nat) : Bool :=
-  cond (fb (kd row D i) (lq3 W next O js S' i)) (fb (Nat.xor S (Nat.land S (Nat.pow 2 i))) (lq4 ih C i)) false
+  cond (cond (atl r S') (fb (kd row D i) (lq3 W next O js S' i)) true) (fb (Nat.xor S (Nat.land S (Nat.pow 2 i))) (lq4 ih C i)) false
 noncomputable def lq1 (ih : Nat → Nat → Bool) (C S i : Nat) : Bool :=
-  fb (Nat.land S (Nat.shiftRight D (Nat.add 64 (Nat.mul 64 i)))) (lq2 row W next D O js ih C S i)
+  fb (Nat.land S (Nat.shiftRight D (Nat.add 64 (Nat.mul 64 i)))) (lq2 row W next r D O js ih C S i)
 /-- Try the places in `C`. A place that was tried is no longer a candidate. -/
 noncomputable def lq : Nat → Nat → Nat → Bool :=
   Nat.rec (motive := fun _ => Nat → Nat → Bool) (fun _ _ => false)
-    (fun _ ih C S => Nat.rec (motive := fun _ => Bool) true (fun p _ => fb (ix (Nat.mod (Nat.xor C p) 67)) (lq1 row W next D O js ih C S)) C)
+    (fun _ ih C S => Nat.rec (motive := fun _ => Bool) true (fun p _ => fb (ix (Nat.mod (Nat.xor C p) 67)) (lq1 row W next r D O js ih C S)) C)
 
-theorem lq1_eq (ih : Nat → Nat → Bool) (C S i : Nat) : lq1 row W next D O js ih C S i =
-    cond (next (S &&& (D >>> (64+64*i))) (kd row D i) (tag64 ((O >>> 64) ||| W i)) (i::js)) (ih (C ^^^ 2^i) (S ^^^ (S &&& 2^i))) false := by
+theorem lq1_eq (ih : Nat → Nat → Bool) (C S i : Nat) : lq1 row W next r D O js ih C S i =
+    cond (cond (atl r (S &&& (D >>> (64+64*i)))) (next (S &&& (D >>> (64+64*i))) (kd row D i) (tag64 ((O >>> 64) ||| W i)) (i::js)) true) (ih (C ^^^ 2^i) (S ^^^ (S &&& 2^i))) false := by
   unfold lq1; rw [fb_eq]; unfold lq2; rw [fb_eq, fb_eq]; unfold lq3; rw [fb_eq]; unfold lq4; rw [fb_eq]; rfl
-theorem lq_zero (f S : Nat) : lq row W next D O js (f+1) 0 S = true := rfl
-theorem lq_step (f p S : Nat) : lq row W next D O js (f+1) (p+1) S =
-    fb (ix (Nat.mod (Nat.xor (Nat.succ p) p) 67)) (lq1 row W next D O js (lq row W next D O js f) (Nat.succ p) S) := rfl
-theorem lq_succ (f p S : Nat) : lq row W next D O js (f+1) (p+1) S =
-    lq1 row W next D O js (lq row W next D O js f) (p+1) S (ix (Nat.mod (Nat.xor (p+1) p) 67)) := by
+theorem lq_zero (f S : Nat) : lq row W next r D O js (f+1) 0 S = true := rfl
+theorem lq_step (f p S : Nat) : lq row W next r D O js (f+1) (p+1) S =
+    fb (ix (Nat.mod (Nat.xor (Nat.succ p) p) 67)) (lq1 row W next r D O js (lq row W next r D O js f) (Nat.succ p) S) := rfl
+theorem lq_succ (f p S : Nat) : lq row W next r D O js (f+1) (p+1) S =
+    lq1 row W next r D O js (lq row W next r D O js f) (p+1) S (ix (Nat.mod (Nat.xor (p+1) p) 67)) := by
   rw [lq_step, fb_eq]
 
-theorem lq_sound {bs : List Nat} {m : Nat} : ∀ f C S, S < 2^m → lq row W next D O js f C S = true → (∃ b ∈ bs, C.testBit b = true) →
-    ∃ i ∈ bs, ∃ S0, next (S0 &&& (D >>> (64+64*i))) (kd row D i) (tag64 ((O >>> 64) ||| W i)) (i::js) = true ∧ S0 < 2^m ∧
+theorem lq_sound {bs : List Nat} {m : Nat} : ∀ f C S, S < 2^m → lq row W next r D O js f C S = true → (∃ b ∈ bs, C.testBit b = true) →
+    ∃ i ∈ bs, ∃ S0, (atl r (S0 &&& (D >>> (64+64*i))) = true → next (S0 &&& (D >>> (64+64*i))) (kd row D i) (tag64 ((O >>> 64) ||| W i)) (i::js) = true) ∧ S0 < 2^m ∧
       ∀ b ∈ bs, b ≠ i → S.testBit b = true → S0.testBit b = true := by
   intro f
   induction f with
@@ -143,7 +157,7 @@ theorem lq_sound {bs : List Nat} {m : Nat} : ∀ f C S, S < 2^m → lq row W nex
       rw [lq1_eq] at h
       obtain ⟨h1, h2⟩ := cond_and h
       by_cases mi : i ∈ bs
-      · exact ⟨i, mi, S, h1, lS, fun b _ _ h => h⟩
+      · exact ⟨i, mi, S, fun e => by rw [e] at h1; exact h1, lS, fun b _ _ h => h⟩
       · have keep : ∀ X b, b ∈ bs → X.testBit b = true → (X ^^^ 2^i).testBit b = true := by
           intro X b hb hX
           have ne : i ≠ b := fun e => mi (e ▸ hb)
@@ -158,20 +172,93 @@ theorem lq_sound {bs : List Nat} {m : Nat} : ∀ f C S, S < 2^m → lq row W nex
         exact ⟨j, mj, S0, g1, g0, fun b hb ne hS => g2 b hb ne (keep2 b hb hS)⟩
 end
 
+/-- `enough` with the tag of `D` as an extra lowest field, which keeps the hashes of the counts apart. -/
+noncomputable def enough2 (m S D t : Nat) : Nat :=
+  Nat.land S (dens 63 (Nat.land (Nat.add (Nat.shiftRight (pop64 (Nat.succ m) (Nat.land D (Nat.mul S (ones 64 (Nat.succ m))))) 64)
+    (Nat.mul (Nat.sub 9223372036854775808 t) (ones 64 m))) (Nat.mul (ones 64 m) 9223372036854775808)))
+theorem enough2_lt {m S D t : Nat} (hS : S < 2^m) : enough2 m S D t < 2^m := Nat.lt_of_le_of_lt Nat.and_le_left hS
+
+theorem enough2_bit {m S D t i : Nat} (hm : m < 63) (hS : S < 2^m) (hi : i < m) (si : S.testBit i = true)
+    (bs : List Nat) (nd : bs.Nodup) (hb : ∀ b ∈ bs, b < m ∧ S.testBit b = true ∧ D.testBit (64+64*i+b) = true) (le : t ≤ bs.length) :
+    (enough2 m S D t).testBit i = true := by
+  have s64 : S < 2^64 := Nat.lt_of_lt_of_le hS (Nat.pow_le_pow_right (by omega) (by omega))
+  let X := Nat.land D (Nat.mul S (ones 64 (m+1)))
+  have Xb : ∀ b, X.testBit b = (D.testBit b && (decide (b/64 < m+1) && S.testBit (b%64))) := by
+    intro b; show (D &&& (S * ones 64 (m+1))).testBit b = _
+    rw [Nat.testBit_and]; congr 1
+    have := rep_bit s64 (by omega) (m+1) b; exact this
+  have Xl : X < 2^(64*(m+1)) := by
+    apply Nat.lt_pow_two_of_testBit; intro b hb
+    rw [Xb]; have : ¬ b/64 < m+1 := by omega
+    simp [this]
+  obtain ⟨ds, d1, d2, d3⟩ := pop64_eq Xl
+  obtain ⟨c0, cs, rfl⟩ : ∃ c0 cs, ds = c0::cs := by cases ds with
+    | nil => simp at d1
+    | cons c0 cs => exact ⟨c0, cs, rfl⟩
+  have c1 : cs.length = m := by simpa using d1
+  have c00 : c0 ≤ 64 := by have := (d3 0 (by omega)).2; simpa using this
+  have c2 : pop64 (m+1) X >>> 64 = pack 64 cs := by
+    rw [d2]
+    have := Nat.add_mul_div_left c0 (pack 64 cs) (Nat.pow_pos (n := 64) (by omega : 0 < 2))
+    rw [pack, Nat.shiftRight_eq_div_pow, this, Nat.div_eq_of_lt (Nat.lt_of_le_of_lt c00 (by decide)), Nat.zero_add]
+  have c3 : ∀ i < m, cs.getD i 0 = seg (bitsOf (64*(m+1)) X) (64*(i+1)) 64 ∧ cs.getD i 0 ≤ 64 := fun i hi => by
+    have := d3 (i+1) (by omega); simpa using this
+  have c := (c3 i hi).1
+  have ge := seg_ge (n := 64*(m+1)) (X := X) (i := i+1) (by omega) bs nd (by
+    intro b h; obtain ⟨b1, b2, b3⟩ := hb b h
+    refine ⟨by omega, ?_⟩
+    rw [Xb, show (64*(i+1)+b)/64 = i+1 by omega, show (64*(i+1)+b)%64 = b by omega, b2, show 64*(i+1)+b = 64+64*i+b by omega, b3]; simp; omega)
+  rw [← c] at ge
+  have ht : t ≤ 9223372036854775808 := by have := (c3 i hi).2; omega
+  -- add the distance to the threshold: the top bit of a field tells whether its count is large enough
+  have add : ∀ (l : List Nat) (v : Nat), pack 64 l + v * ones 64 l.length = pack 64 (l.map (· + v)) := by
+    intro l v
+    induction l with
+    | nil => simp [pack, ones]
+    | cons x l ih => simp only [pack, List.length_cons, ones, List.map_cons, ← ih, Nat.mul_add, Nat.mul_one]; rw [Nat.mul_left_comm v]; omega
+  obtain ⟨e, e1, e2, y, y1, y2⟩ := gather (q := 63) m (pack 64 (cs.map (· + (9223372036854775808 - t))))
+  have E : enough2 m S D t = S &&& (((pack 64 (cs.map (· + (9223372036854775808 - t))) &&& (ones 64 m * 2^63)) >>> 63) % (2^63 - 1)) := by
+    have a := add cs (9223372036854775808 - t)
+    rw [c1, ← c2] at a; rw [← a]; rfl
+  have lt : e < 2^63 - 1 := by
+    have : 2^(m+1) ≤ 2^63 := Nat.pow_le_pow_right (by omega) hm
+    rw [Nat.pow_succ] at this
+    have := Nat.pow_pos (n := m) (by omega : 0 < 2); omega
+  rw [E, y1, Nat.shiftRight_eq_div_pow, Nat.mul_div_cancel_left _ (Nat.pow_pos (by omega)), y2, Nat.mod_eq_of_lt lt, Nat.testBit_and, si, e2 i hi]
+  have mem : cs.getD i 0 ∈ cs := by rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; exact List.getElem_mem _
+  have all : ∀ x ∈ cs.map (· + (9223372036854775808 - t)), x < 2^64 := by
+    intro x hx; obtain ⟨z, hz, rfl⟩ := List.mem_map.mp hx
+    obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hz
+    have := (c3 j (by omega)).2
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj] at this
+    have : cs[j] ≤ 64 := this
+    show cs[j] + _ < 2^64
+    omega
+  have f := fld_pack all i (by simpa [c1] using hi)
+  have b := fld_bit 64 (pack 64 (cs.map (· + (9223372036854775808 - t)))) i 63
+  rw [f] at b
+  have v : ((cs.map (· + (9223372036854775808 - t)))[i]'(by simpa [c1] using hi)) = cs.getD i 0 + (9223372036854775808 - t) := by
+    simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (show i < cs.length by omega)]
+  rw [v] at b
+  have top : (cs.getD i 0 + (9223372036854775808 - t)).testBit 63 = true := by
+    have h1 := (c3 i hi).2
+    rw [show cs.getD i 0 + (9223372036854775808 - t) = 2^63 + (cs.getD i 0 - t) by omega, Nat.testBit_two_pow_add_eq,
+      Nat.testBit_lt_two_pow (by omega)]; rfl
+  rw [top] at b
+  rw [show (63+1)*i+63 = 64*i+63 by omega]; simpa using b.symm
+
 section
 variable (m q J : Nat) (tx row W : Nat → Nat) (n d : Nat) (ts : List Nat) (leaf : List Nat → Bool) (skip : Nat → List Nat → Bool)
-noncomputable def gsB (ih : Nat → Nat → Nat → List Nat → Bool) (D O : Nat) (js : List Nat) (A B : Nat) : Bool := lq row W ih D O js n B A
+noncomputable def gsB (ih : Nat → Nat → Nat → List Nat → Bool) (r D O : Nat) (js : List Nat) (A B : Nat) : Bool := lq row W ih r D O js n B A
 noncomputable def gsN (ih : Nat → Nat → Nat → List Nat → Bool) (L D O : Nat) (js : List Nat) (A : Nat) : Bool :=
   cond (Nat.ble (Nat.succ L) d)
-    (cond (gsB row W n ih D O js A A) (skip (Nat.succ L) js) false)
-    (gl q J O tx (gsB row W n ih D O js A) (Nat.mul (Nat.shiftRight O 64) 255) 60 ts (Nat.sub L d) A)
+    (cond (gsB row W n ih (Nat.sub L d) D O js A A) (skip (Nat.succ L) js) false)
+    (gl q J O tx (gsB row W n ih (Nat.sub L d) D O js A) (Nat.mul (Nat.shiftRight O 64) 255) 60 ts (Nat.sub L d) A)
 /-- `L` rows left. At most `d` of them are smaller than 6. -/
 noncomputable def gst : Nat → Nat → Nat → Nat → List Nat → Bool :=
   Nat.rec (motive := fun _ => Nat → Nat → Nat → List Nat → Bool) (fun _ _ _ js => leaf js)
-    (fun L ih S D O js => fb (zn (Nat.sub L d) S (enough m S D (Nat.sub L d))) (gsN q J tx row W n d ts skip ih L D O js))
+    (fun L ih S D O js => fb (zn (Nat.sub L d) S (enough2 m S D (Nat.sub L d))) (gsN q J tx row W n d ts skip ih L D O js))
 end
-
-theorem enough_lt {m S D t : Nat} (hS : S < 2^m) : enough m S D t < 2^m := Nat.lt_of_le_of_lt Nat.and_le_left hS
 
 /-- Places of the rows in `r`, in the same order. -/
 theorem places' {ps : List Nat} {S : Nat} {late : Nat → Prop} (wf : Nat → Nat) (w1 : ∀ b (h : b < ps.length), wf ps[b] ≤ 6) (w2 : ∀ x, late x → wf x + 1 ≤ 6) :
@@ -208,7 +295,7 @@ theorem gst_sound {sg : Nat → Nat} {k : Nat} {ps a0 : List Nat} {row W tx : Na
     (hm : ps.length < 63) (nd : ∀ i (_ : i < ps.length), sg ps[i] &&& twOf sg (ps[i]::a0) ≠ 0)
     (h2 : ∀ w (_ : w < ps.length), (∃ z, row w = 2^64 * z) ∧ ∀ i (_ : i < ps.length) b (_ : b < ps.length),
       sg ps[b] &&& (sg ps[i] &&& sg ps[w]) = 0 → (row w).testBit (64+64*i+b) = true)
-    (hJ : ∀ t i (_ : i < ps.length), J.testBit (64*t+i) = true → (sg ps[i]).testBit t = true)
+    (hJ : ∀ t i (_ : i < ps.length), J.testBit (64+64*t+i) = true → (sg ps[i]).testBit t = true)
     (hO : ∀ i (_ : i < ps.length) t, (W i).testBit (64*t) = true → (sg ps[i]).testBit t = true)
     (size : ∀ x ∈ ps, bits k x = 6) (lsize : ∀ x, late x → bits k x + 1 ≤ 6)
     (hleaf : ∀ js : List Nat, (∀ j ∈ js, j < ps.length) → wt k (js.map (fun i => ps.getD i 0) ++ a0) = need + d → leaf js = true → Q (js.map (fun i => ps.getD i 0) ++ a0) → False)
@@ -285,19 +372,28 @@ theorem gst_sound {sg : Nat → Nat} {k : Nat} {ps a0 : List Nat} {row W tx : Na
       exact hD b hb' c hc' p.1 p.2
     have cnt : L + 1 ≤ bs.length + d := by omega
     -- every chosen place survives the filter
-    have viable : ∀ A : Nat, A = zn (Nat.sub L d) S (enough ps.length S D (Nat.sub L d)) → ∀ b ∈ bs, A.testBit b = true := by
+    have viable : ∀ A : Nat, A = zn (Nat.sub L d) S (enough2 ps.length S D (Nat.sub L d)) → ∀ b ∈ bs, A.testBit b = true := by
       rintro A rfl b hb
       rw [zn_eq]; split
       · exact (b2 b hb).2
-      · refine enough_bit hm hS (b2 b hb).1 (b2 b hb).2 (bs.erase b) (bnd.erase b) ?_ ?_
+      · refine enough2_bit hm hS (b2 b hb).1 (b2 b hb).2 (bs.erase b) (bnd.erase b) ?_ ?_
         · intro c hc
           have mc := (List.Nodup.mem_erase_iff bnd).mp hc
           exact ⟨(b2 c mc.2).1, (b2 c mc.2).2, cmp b hb c mc.2 (Ne.symm mc.1)⟩
         · rw [List.length_erase_of_mem hb]; show L - d ≤ _; omega
     -- the child that holds the first chosen place tried
     have child : ∀ (A i S0 : Nat), i ∈ bs → S0 < 2^ps.length → (∀ b ∈ bs, b ≠ i → A.testBit b = true → S0.testBit b = true) → (∀ b ∈ bs, A.testBit b = true) →
-        gst ps.length q J tx row W n d ts leaf skip L (S0 &&& (D >>> (64+64*i))) (kd row D i) (tag64 ((O >>> 64) ||| W i)) (i::js) = true → False := by
+        (atl (Nat.sub L d) (S0 &&& (D >>> (64+64*i))) = true → gst ps.length q J tx row W n d ts leaf skip L (S0 &&& (D >>> (64+64*i))) (kd row D i) (tag64 ((O >>> 64) ||| W i)) (i::js) = true) → False := by
       intro A i S0 mi lS0 keep via go
+      have go := go (by
+        have p64 : 2^ps.length ≤ 2^64 := Nat.pow_le_pow_right (by omega) (by omega)
+        refine atl_le (Nat.lt_of_lt_of_le (Nat.lt_of_le_of_lt Nat.and_le_left lS0) p64) (bs.erase i) (bnd.erase i) ?_ ?_
+        · intro b hb
+          have mb := (List.Nodup.mem_erase_iff bnd).mp hb
+          have := (b2 b mb.2).1
+          refine ⟨by omega, ?_⟩
+          rw [Nat.testBit_and, Nat.testBit_shiftRight, keep b mb.2 mb.1 (via b mb.2), cmp i mi b mb.2 (Ne.symm mb.1)]; rfl
+        · rw [List.length_erase_of_mem mi]; show L - d ≤ _; omega)
       have hi := (b2 i mi).1
       have mx : ps[i] ∈ t := b1.subset (List.mem_map.mpr ⟨i, mi, get i hi⟩)
       obtain ⟨z, hz⟩ : ∃ z, t.Perm (ps[i]::z) := by
@@ -360,16 +456,16 @@ theorem gst_sound {sg : Nat → Nat} {k : Nat} {ps a0 : List Nat} {row W tx : Na
           refine Or.inl ⟨b, hb, ey, ?_⟩
           rw [Nat.testBit_and, Nat.testBit_shiftRight, keep b mb ne (via b mb), cmp i mi b mb (Ne.symm ne)]; rfl
         · exact Or.inr l
-    have h : fb (zn (Nat.sub L d) S (enough ps.length S D (Nat.sub L d))) (gsN q J tx row W n d ts skip (gst ps.length q J tx row W n d ts leaf skip L) L D O js) = true := h
+    have h : fb (zn (Nat.sub L d) S (enough2 ps.length S D (Nat.sub L d))) (gsN q J tx row W n d ts skip (gst ps.length q J tx row W n d ts leaf skip L) L D O js) = true := h
     rw [fb_eq] at h
     have via := viable _ rfl
-    have lA : zn (Nat.sub L d) S (enough ps.length S D (Nat.sub L d)) < 2^ps.length := by
+    have lA : zn (Nat.sub L d) S (enough2 ps.length S D (Nat.sub L d)) < 2^ps.length := by
       rw [zn_eq]; split
       · exact hS
-      · exact enough_lt hS
-    generalize zn (Nat.sub L d) S (enough ps.length S D (Nat.sub L d)) = A at h via lA
-    have h : cond (Nat.ble (Nat.succ L) d) (cond (lq row W (gst ps.length q J tx row W n d ts leaf skip L) D O js n A A) (skip (Nat.succ L) js) false)
-      (gl q J O tx (gsB row W n (gst ps.length q J tx row W n d ts leaf skip L) D O js A) (Nat.mul (Nat.shiftRight O 64) 255) 60 ts (Nat.sub L d) A) = true := h
+      · exact enough2_lt hS
+    generalize zn (Nat.sub L d) S (enough2 ps.length S D (Nat.sub L d)) = A at h via lA
+    have h : cond (Nat.ble (Nat.succ L) d) (cond (lq row W (gst ps.length q J tx row W n d ts leaf skip L) (Nat.sub L d) D O js n A A) (skip (Nat.succ L) js) false)
+      (gl q J O tx (gsB row W n (gst ps.length q J tx row W n d ts leaf skip L) (Nat.sub L d) D O js A) (Nat.mul (Nat.shiftRight O 64) 255) 60 ts (Nat.sub L d) A) = true := h
     cases le : Nat.ble (Nat.succ L) d with
     | true =>
       rw [le, Bool.cond_true] at h
@@ -379,7 +475,7 @@ theorem gst_sound {sg : Nat → Nat} {k : Nat} {ps a0 : List Nat} {row W tx : Na
       · subst e
         exact hskip (L+1) js hjs le w h2 t len hQ (fun x hx => (b3 x hx).resolve_left (by simp)) hw
       · obtain ⟨b, hb⟩ := List.exists_mem_of_ne_nil _ e
-        obtain ⟨i, mi, S0, g1, g0, g2⟩ := lq_sound (bs := bs) _ _ _ _ _ _ _ _ _ lA h1 ⟨b, hb, via b hb⟩
+        obtain ⟨i, mi, S0, g1, g0, g2⟩ := lq_sound (bs := bs) _ _ _ _ _ _ _ _ _ _ lA h1 ⟨b, hb, via b hb⟩
         exact child A i S0 mi g0 g2 via g1
     | false =>
       rw [le, Bool.cond_false] at h
@@ -390,17 +486,17 @@ theorem gst_sound {sg : Nat → Nat} {k : Nat} {ps a0 : List Nat} {row W tx : Na
         intro x y z s
         obtain ⟨r, hr⟩ := s.exists_perm_append
         exact ⟨r, by simpa using hr⟩
-      have cap2 : ∀ c, (bs.filter fun b => J.testBit (64*c+b)).length ≤ 2 := by
+      have cap2 : ∀ c, (bs.filter fun b => J.testBit (64+64*c+b)).length ≤ 2 := by
         intro c
         apply Nat.le_of_not_lt; intro gt
-        have s := List.filter_sublist (p := fun b => J.testBit (64*c+b)) (l := bs)
-        have al : ∀ b ∈ bs.filter fun b => J.testBit (64*c+b), (sg (ps.getD b 0)).testBit c = true := by
+        have s := List.filter_sublist (p := fun b => J.testBit (64+64*c+b)) (l := bs)
+        have al : ∀ b ∈ bs.filter fun b => J.testBit (64+64*c+b), (sg (ps.getD b 0)).testBit c = true := by
           intro b hb
           obtain ⟨m1, m2⟩ := List.mem_filter.mp hb
           have hb := (b2 b m1).1
           rw [get b hb]; exact hJ c b hb m2
         revert gt s al
-        generalize (bs.filter fun b => J.testBit (64*c+b)) = F
+        generalize (bs.filter fun b => J.testBit (64+64*c+b)) = F
         intro gt s al
         match F, gt, s, al with
         | x::y::z::F, _, s, al =>
@@ -409,18 +505,18 @@ theorem gst_sound {sg : Nat → Nat} {k : Nat} {ps a0 : List Nat} {row W tx : Na
           have t := congrArg (fun v => Nat.testBit v c) this
           simp only [Nat.testBit_and, Nat.zero_testBit, al x (by simp), al y (by simp), al z (by simp)] at t
           simp at t
-      have cap1 : ∀ c, O.testBit (64+64*c) = true → (bs.filter fun b => J.testBit (64*c+b)).length ≤ 1 := by
+      have cap1 : ∀ c, O.testBit (64+64*c) = true → (bs.filter fun b => J.testBit (64+64*c+b)).length ≤ 1 := by
         intro c oc
         apply Nat.le_of_not_lt; intro gt
         obtain ⟨w0, mw, hw0⟩ := hO' c oc
-        have s := List.filter_sublist (p := fun b => J.testBit (64*c+b)) (l := bs)
-        have al : ∀ b ∈ bs.filter fun b => J.testBit (64*c+b), (sg (ps.getD b 0)).testBit c = true := by
+        have s := List.filter_sublist (p := fun b => J.testBit (64+64*c+b)) (l := bs)
+        have al : ∀ b ∈ bs.filter fun b => J.testBit (64+64*c+b), (sg (ps.getD b 0)).testBit c = true := by
           intro b hb
           obtain ⟨m1, m2⟩ := List.mem_filter.mp hb
           have hb := (b2 b m1).1
           rw [get b hb]; exact hJ c b hb m2
         revert gt s al
-        generalize (bs.filter fun b => J.testBit (64*c+b)) = F
+        generalize (bs.filter fun b => J.testBit (64+64*c+b)) = F
         intro gt s al
         match F, gt, s, al with
         | x::y::F, _, s, al =>
@@ -431,7 +527,7 @@ theorem gst_sound {sg : Nat → Nat} {k : Nat} {ps a0 : List Nat} {row W tx : Na
           simp at t
       obtain ⟨B, hB, ex⟩ := gl_sound q J O tx _ (bs := bs) (fun b hb => by have := (b2 b hb).1; omega) cap2 cap1 _ _ _ _ h (by
         rw [List.filter_eq_self.mpr via]; show L - d < _; omega)
-      obtain ⟨i, mi, S0, g1, g0, g2⟩ := lq_sound (bs := bs) _ _ _ _ _ _ _ _ _ lA hB ex
+      obtain ⟨i, mi, S0, g1, g0, g2⟩ := lq_sound (bs := bs) _ _ _ _ _ _ _ _ _ _ lA hB ex
       exact child A i S0 mi g0 g2 via g1
 
 #print axioms gst_sound
