@@ -83,6 +83,40 @@ theorem sixF_sound {sg : Nat → Nat} {w q m P R H X n need : Nat} {go : Nat →
       show _ < (m+1) * (hs.length+1)
       simp only [Nat.succ_eq_add_one, Nat.mul_add] at this ⊢; omega
 
+/-- Some tree works for `code`, with the prefixes that `go` accepts. -/
+def Fine (six : (Nat → Bool) → T6 → Nat → Bool) (go : Nat → Bool) (code : Nat) : Prop :=
+  ∃ tr go', six go' tr code = true ∧ ∀ c, go' c = true → go c = true
+
+noncomputable def memb (c : Nat) : List Nat → Bool := List.rec (motive := fun _ => Bool) false (fun x _ r => cond (Nat.beq c x) true r)
+noncomputable def allC (go : Nat → Bool) : List Nat → Bool := List.rec (motive := fun _ => Bool) true (fun x _ r => cond (go x) r false)
+/-- `go`, except for the prefixes in the lists `gs`, which are checked elsewhere. -/
+noncomputable def skipG (go : Nat → Bool) (gs : List (List Nat)) (c : Nat) : Bool :=
+  List.rec (motive := fun _ => Bool) (go c) (fun g _ r => cond (memb c g) true r) gs
+
+theorem allC.nil {go : Nat → Bool} : ∀ g ∈ ([] : List (List Nat)), allC go g = true := fun _ h => nomatch h
+theorem allC.cons {go : Nat → Bool} {g : List Nat} {gs : List (List Nat)} (h : allC go g = true) (t : ∀ g ∈ gs, allC go g = true) :
+    ∀ x ∈ g::gs, allC go x = true := List.forall_mem_cons.mpr ⟨h, t⟩
+
+theorem skipG_sound {go : Nat → Bool} {gs : List (List Nat)} (h : ∀ g ∈ gs, allC go g = true) (c : Nat) (s : skipG go gs c = true) : go c = true := by
+  have mem : ∀ g, memb c g = true → allC go g = true → go c = true := by
+    intro g
+    induction g with
+    | nil => intro h; simp [memb] at h
+    | cons x g ih =>
+      intro h1 h2
+      replace h1 : cond (Nat.beq c x) true (memb c g) = true := h1
+      obtain ⟨a, b⟩ := cond_and (show cond (go x) (allC go g) false = true from h2)
+      cases e : Nat.beq c x with
+      | true => rw [Nat.eq_of_beq_eq_true e]; exact a
+      | false => rw [e] at h1; exact ih h1 b
+  induction gs with
+  | nil => exact s
+  | cons g gs ih =>
+    replace s : cond (memb c g) true (skipG go gs c) = true := s
+    cases e : memb c g with
+    | true => exact mem g e (h g (by simp))
+    | false => rw [e] at s; exact ih (fun g hg => h g (by simp [hg])) s
+
 theorem asc_of {sg : Nat → Nat} {q k : Nat} {p : Pool} {l : List Nat} (hl : Holds sg q k l p.P p.R p.H p.X) (ln : p.n = l.length)
     (s : l.Pairwise (· < ·)) (ps : List Nat) (h : Holds sg q k ps p.P p.R p.H p.X) (n : ps.length = p.n) : ps.Pairwise (· < ·) := by
   have : ps = l := by
@@ -102,7 +136,7 @@ theorem search_cap6 {k w q m W F cnt need P R H X P6 R6 H6 X6 n6 : Nat} {l4 hs h
     (asc : ∀ ps : List Nat, Holds (sg4 k l4) q k ps six.P six.R six.H six.X → ps.length = six.n → ps.Pairwise (· < ·))
     (ch : Chain (sg4 k l4) q k (six::rest) 0) (big : 103 ≤ need) (hw : (k+1) * 2^k ≤ 2^w)
     (ht : hv k w q (m+1) W F cnt P R H X tree (next P R H (2^q * (2^(k-1)-1)) ((m+1)*(hs.length+1))) 17 need (2^(k-1)-1) 0 0 1 1 = true)
-    (hl : ∀ f < cnt, ∃ tr, sixF (sg4 k l4) k w q (m+1) P6 R6 H6 X6 n6 need (lightG (sg4 k l4) wd q4 k q (q+1) (2^(q+1)) fd tx st ts need leaf six rest) tr (fld W F f) = true)
+    (hl : ∀ f < cnt, Fine (fun go tr code => sixF (sg4 k l4) k w q (m+1) P6 R6 H6 X6 n6 need go tr code) (lightG (sg4 k l4) wd q4 k q (q+1) (2^(q+1)) fd tx st ts need leaf six rest) (fld W F f))
     {M : Square} (free : Free M) {a : I} {cs : List I} (hc : cs.Nodup) (hit : ∀ j ∈ cs, M a j = true) (len : cs.length = k)
     (hleaf : ∀ r c d, c.Perm cs → (a::r).Perm ids → wt k (encode M r c) = need + d → leaf d (encode M r c) = true → False) :
     (cs.map (deg (tr M))).sum < need + k := by
@@ -166,11 +200,13 @@ theorem search_cap6 {k w q m W F cnt need P R H X P6 R6 H6 X6 n6 : Nat} {l4 hs h
       (by rw [lc]; exact ht) x t (by rw [hh]; rfl) (by rw [← hh]; exact el) (by rw [lc, ← hh]; omega) ⟨i, loc⟩
     obtain ⟨f, a', t', fl, fe, e, small⟩ := res
     rw [lc] at fe small
-    obtain ⟨tr, h⟩ := hl f fl
+    obtain ⟨tr, go', h, imp⟩ := hl f fl
+    replace h : sixF (sg4 cs.length l4) cs.length w q (m+1) P6 R6 H6 X6 n6 need go' tr (fld W F f) = true := h
     rw [fe] at h
     obtain ⟨a', t', h, e, small⟩ := sixF_sound (m := m) (need := need) (sg := sg4 cs.length l4) (cs := c) (rs := r) (M := M) q60 (by rw [lc]; exact hk) lr (w := w) (by rw [lc]; exact hw) can nr (by rw [lc]; exact hm)
       (by rw [lc]; exact hp6) ln6 (by rw [lc]; exact ord6) (by rw [lc]; exact cov6) (by rw [lc]; exact fun x hx => ⟨dom x hx, sgl x⟩)
       trir (by rw [lc]; exact sorted) (by rw [lc]; exact F4.aligned) (by rw [lc]; omega) tr a' t' (by rw [lc]; exact h) e (by rw [lc]; exact small)
+    replace h := imp _ h
     rw [lc] at h small
     have perm' : ∀ {l l' : List Nat}, l.Perm l' → l.Perm (encode M r c) → l'.Perm (encode M r c) := fun p q => p.symm.trans q
     have pa : (a' ++ t').Perm (encode M r c) := by rw [e]; exact List.Perm.append_right _ (List.reverse_perm _).symm
@@ -210,14 +246,23 @@ theorem runT_sound {W F : Nat} {chk : T6 → Nat → Bool} : ∀ l s, runT W F c
     · exact ⟨t, e ▸ h1⟩
     · exact ih (s+1) h2 f (by omega) (by simp at b; omega)
 
-/-- The prefixes from `a` to `b-1` are checked. -/
-def Part (W F : Nat) (chk : T6 → Nat → Bool) (a b : Nat) : Prop := ∀ f, a ≤ f → f < b → ∃ tr, chk tr (fld W F f) = true
-theorem Part.nil {W F : Nat} {chk : T6 → Nat → Bool} : Part W F chk 0 0 := fun f _ h => absurd h (Nat.not_lt_zero f)
-theorem Part.step {W F : Nat} {chk : T6 → Nat → Bool} {a b : Nat} {l : List T6} (p : Part W F chk 0 a) (h : runT W F chk l a = true)
-    (e : a + l.length = b) : Part W F chk 0 b := fun f _ lt => by
+/-- The prefixes from `a` to `b-1` satisfy `P`. -/
+def Part (W F : Nat) (P : Nat → Prop) (a b : Nat) : Prop := ∀ f, a ≤ f → f < b → P (fld W F f)
+theorem Part.nil {W F : Nat} {P : Nat → Prop} : Part W F P 0 0 := fun f _ h => absurd h (Nat.not_lt_zero f)
+theorem Part.step {W F : Nat} {six : (Nat → Bool) → T6 → Nat → Bool} {go : Nat → Bool} {a b : Nat} {l : List T6} (p : Part W F (Fine six go) 0 a)
+    (h : runT W F (six go) l a = true) (e : a + l.length = b) : Part W F (Fine six go) 0 b := fun f _ lt => by
   by_cases c : f < a
   · exact p f (Nat.zero_le _) c
-  · exact runT_sound l a h f (by omega) (by omega)
+  · obtain ⟨tr, h⟩ := runT_sound l a h f (by omega) (by omega)
+    exact ⟨tr, go, h, fun _ h => h⟩
+/-- One prefix, whose completions are split into the lists `gs`. -/
+theorem Part.split {W F : Nat} {six : (Nat → Bool) → T6 → Nat → Bool} {go : Nat → Bool} {a b : Nat} {l : List T6} (p : Part W F (Fine six go) 0 a)
+    (gs : List (List Nat)) (hg : ∀ g ∈ gs, allC go g = true) (h : runT W F (six (skipG go gs)) l a = true) (e : a + l.length = b) :
+    Part W F (Fine six go) 0 b := fun f _ lt => by
+  by_cases c : f < a
+  · exact p f (Nat.zero_le _) c
+  · obtain ⟨tr, h⟩ := runT_sound l a h f (by omega) (by omega)
+    exact ⟨tr, _, h, skipG_sound hg⟩
 
 #print axioms search_cap6
 end Karp

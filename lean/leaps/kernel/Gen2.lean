@@ -34,7 +34,7 @@ partial def buildSix (k n : Nat) (size rank : Array Nat) (hint : ByteArray) (p :
     let c := hint.get! (← get); modify (·+1)
     let pl := lit (n - rank[x]!)
     let p' := p.push x
-    if c == 48 then return mkApp2 (mkConst ``T6.fin) pl (← buildSix k n size rank hint p rest L ti)
+    if c == 48 || c == 51 then return mkApp2 (mkConst ``T6.fin) pl (← buildSix k n size rank hint p rest L ti)
     if c == 50 then
       match smaller k p' 0 (Array.range k) (2^(k-1)-1) 0 [] with
       | some (rho, sg) => return mkApp4 (mkConst ``T6.wit) pl (toSw k sg.toArray (Array.range k)) (litList (rho.map fun r => p'.size - 1 - r)) (← buildSix k n size rank hint p rest L ti)
@@ -76,4 +76,34 @@ elab "sixTrees " k:num name:ident cuts:num* " by " hint:str : command => do
     define (name ++ Name.mkSimple s!"t{c}") (mkApp (mkConst ``List [0]) T)
       (l.foldr (fun n e => mkApp3 (mkConst ``List.cons [0]) T n e) (mkApp (mkConst ``List.nil [0]) T))
   logInfo m!"{name}: {at_} of {hint.size} decisions used"
+
+/-- The prefixes that a tree leaves, in order. -/
+partial def finCodes (k : Nat) (six : Array Nat) (e : Expr) (code : Nat) : Array Nat :=
+  let row := fun (i : Expr) => six[six.size - i.rawNatLit?.get!]!
+  match e.getAppFnArgs with
+  | (``T6.wit, #[_, _, _, n]) => finCodes k six n code
+  | (``T6.fin, #[i, n]) => #[code * 2^k + row i] ++ finCodes k six n code
+  | (``T6.node, #[i, c, n]) => finCodes k six c (code * 2^k + row i) ++ finCodes k six n code
+  | _ => #[]
+
+/-- Split the prefixes that the only tree in `name.t<t>` leaves into lists `name.g<t>_<i>`. Prefix number `j` goes to
+list `s[j]`, except for 0, which means that it stays in the tree. -/
+elab "splitTree " k:num name:ident t:num f:num " by " s:num* : command => do
+  let k := k.getNat; let name := (← getCurrNamespace) ++ name.getId
+  let get := fun (n : Name) => do
+    let some v := (← getConstInfo n).value? | throwError "no value"
+    return v
+  let some front := (← get (name ++ `front)).rawNatLit? | throwError "not a number"
+  let trees ← get (name ++ Name.mkSimple s!"t{t.getNat}")
+  let codes := finCodes k (setsOf k 6) trees.appFn!.appArg! ((front >>> (160*f.getNat)) % 2^160)
+  let s := s.map (·.getNat)
+  if s.size != codes.size then throwError "{s.size} places for {codes.size} prefixes"
+  let m := s.foldl max 0
+  let L := mkApp (mkConst ``List [0]) natT
+  let mut all := mkApp (mkConst ``List.nil [0]) L
+  for i in (List.range m).reverse do
+    let l := ((Array.range codes.size).filter fun j => s[j]! == i+1).map fun j => codes[j]!
+    defList (name ++ Name.mkSimple s!"g{t.getNat}_{i}") l.toList
+    all := mkApp3 (mkConst ``List.cons [0]) L (mkConst (name ++ Name.mkSimple s!"g{t.getNat}_{i}")) all
+  define (name ++ Name.mkSimple s!"g{t.getNat}") (mkApp (mkConst ``List [0]) L) all
 end Karp.Gen

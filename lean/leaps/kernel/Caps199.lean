@@ -14,7 +14,7 @@ set_option maxRecDepth 100000
 theorem K10.tree105 : hv 10 14 210 (219+1) 160 B105.front B105.count K10.hP K10.hR K10.hH K10.hX B105.tree
     (next K10.hP K10.hR K10.hH (2^210 * (2^(10-1)-1)) ((219+1)*((heavyList 10).length+1))) 17 105 (2^(10-1)-1) 0 0 1 1 = true := by decide +kernel
 namespace K10
-theorem load105 (done : ∀ f < B105.count, ∃ tr, chk tr (fld 160 B105.front f) = true) {M : Square} (free : Free M) {a : I} {cs : List I} (hc : cs.Nodup)
+theorem load105 (done : ∀ f < B105.count, Fine six go (fld 160 B105.front f)) {M : Square} (free : Free M) {a : I} {cs : List I} (hc : cs.Nodup)
     (hit : ∀ j ∈ cs, M a j = true) (len' : cs.length = 10)
     (hleaf : ∀ r c d, c.Perm cs → (a::r).Perm ids → wt 10 (encode M r c) = 105 + d → leaf d (encode M r c) = true → False) :
     (cs.map (deg (tr M))).sum < 105 + 10 := by
@@ -43,7 +43,7 @@ end K10
 theorem K11.tree111 : hv 11 15 330 (340+1) 160 A111.front A111.count K11.hP K11.hR K11.hH K11.hX A111.tree
     (next K11.hP K11.hR K11.hH (2^330 * (2^(11-1)-1)) ((340+1)*((heavyList 11).length+1))) 17 111 (2^(11-1)-1) 0 0 1 1 = true := by decide +kernel
 namespace K11
-theorem load111 (done : ∀ f < A111.count, ∃ tr, chk tr (fld 160 A111.front f) = true) {M : Square} (free : Free M) {a : I} {cs : List I} (hc : cs.Nodup)
+theorem load111 (done : ∀ f < A111.count, Fine six go (fld 160 A111.front f)) {M : Square} (free : Free M) {a : I} {cs : List I} (hc : cs.Nodup)
     (hit : ∀ j ∈ cs, M a j = true) (len' : cs.length = 11)
     (hleaf : ∀ r c d, c.Perm cs → (a::r).Perm ids → wt 11 (encode M r c) = 111 + d → leaf d (encode M r c) = true → False) :
     (cs.map (deg (tr M))).sum < 111 + 11 := by
@@ -83,8 +83,8 @@ theorem core11 {M : Square} (free : Free M) {room : Nat} {plan : List Nat} {rs c
     (h : C11.lf room plan (encode M rs cs) = true) : (os.map fun o => (rs.filter fun i => M i o).length).sum ≤ os.length * 10 + room :=
   core_sound (k := 11) Rows.nEq Rows.yEq Rows.fullBit Rows.allBit C11.e3 C11.e3' C11.e2 C11.e2' C11.c3 C11.c2 free lr nr hk nc h
 
-def Done10 : Prop := ∀ f < B105.count, ∃ tr, K10.chk tr (fld 160 B105.front f) = true
-def Done11 : Prop := ∀ f < A111.count, ∃ tr, K11.chk tr (fld 160 A111.front f) = true
+def Done10 : Prop := ∀ f < B105.count, Fine K10.six K10.go (fld 160 B105.front f)
+def Done11 : Prop := ∀ f < A111.count, Fine K11.six K11.go (fld 160 A111.front f)
 
 theorem cap10' (done : Done10) (M : Square) (free : Free M) (hW : weight M = 199) (a : I) (cs : List I) (hc : cs.Nodup)
     (hit : ∀ j ∈ cs, M a j = true) (lc : cs.length = 10) :

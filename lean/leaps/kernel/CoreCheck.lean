@@ -4,13 +4,25 @@ import Cap
 namespace Karp
 open Z18 Z18Eq196 Z18Eq196.Rect
 
+/-- One more than the field that is hit first, or 0. The flags themselves end in zeros, so they
+are not passed on as numbers. The choice of the field does not matter for soundness. -/
+noncomputable def place (gt : Nat → Nat) (q W2 J : Nat) : Nat := zn (hits q W2 J) 0 (Nat.succ (gt (hits q W2 J)))
+
 noncomputable def core (n ft gt Y : Nat → Nat) (N1 : List Nat) (o1 : Nat) (N3 : List Nat) (o3 : Nat) (N2 : List Nat) (o2 full all q2 q3 : Nat)
     (plan : List Nat) (room : Nat) (a : List Nat) : Bool :=
-  force (tag (vp N2 o2 a)) fun W2 => force (uzF n all ft N1 o1 N3 o3 full a) fun U =>
-    cond (pk n W2 gt Y (hits q2 W2) (fun U => Nat.blt U 18446744073709551616) room U) true
+  force (tag (vp N2 o2 a)) fun W2 =>
+    -- fresh low bits: the masks leave few of them, and the kernel hashes only these
+    force (Nat.xor (uzF n all ft N1 o1 N3 o3 full a) (Nat.mod W2 2305843009213693951)) fun U =>
+    cond (pk n W2 (fun G => Nat.sub G 1) Y (place gt q2 W2) (fun U => Nat.blt U 18446744073709551616) room U) true
       (force (tag (vp N3 o3 a)) fun V => List.rec (motive := fun _ => Bool) false (fun j _ r =>
         cond (cond (Nat.ble j room) (force (Nat.sub room j) fun c =>
-          pk n W2 gt Y (hits q2 W2) (fun U => mem Y (fun l => cq q2 W2 q3 V 700 l c) 700 U List.nil) j U) false) true r) plan)
+          pk n W2 (fun G => Nat.sub G 1) Y (place gt q2 W2) (fun U => mem Y (fun l => cq q2 W2 q3 V 700 l c) 700 U List.nil) j U) false) true r) plan)
+
+theorem keeps_xor {U s y : Nat} (hs : s < 2^64) (h : Keeps U y) : Keeps (Nat.xor U s) y := by
+  intro i hi sub
+  have a := h i hi sub
+  show (U ^^^ s).testBit (i+64) = true
+  rw [Nat.testBit_xor, a, Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hs (Nat.pow_le_pow_right (by omega) (by omega)))]; rfl
 
 theorem core_sound {n ft gt Y : Nat → Nat} {N1 : List Nat} {o1 k full all o3 o2 q2 q3 room : Nat} {plan l3 l2 N3 N2 : List Nat}
     (hn : ∀ r < 17, ∀ i (h : i < (subs 17 11).length), (n r).testBit (i+64) = (subs 17 11)[i].testBit r)
@@ -103,7 +115,10 @@ theorem core_sound {n ft gt Y : Nat → Nat} {N1 : List Nat} {o1 k full all o3 o
     generalize uzF n all ft N1 o1 _ _ full (encode M rs cs) = U at h fam
     generalize vp _ (pack 32 (l2.map fun _ => 1)) (encode M rs cs) = A2 at h far hW
     generalize vp _ (pack 32 (l3.map fun _ => 1)) (encode M rs cs) = A3 at h fam
-    cases first : pk n (tag A2) gt Y (hits q2 (tag A2)) (fun U => Nat.blt U 18446744073709551616) room U with
+    replace fam := fun z hz => (⟨(fam z hz).1, (fam z hz).2.1, keeps_xor (s := Nat.mod (tag A2) 2305843009213693951)
+      (Nat.lt_trans (Nat.mod_lt _ (by omega)) (by decide)) (fam z hz).2.2⟩ : _ ∧ _ ∧ _)
+    generalize Nat.xor U (Nat.mod (tag A2) 2305843009213693951) = U at h fam
+    cases first : pk n (tag A2) (fun G => Nat.sub G 1) Y (place gt q2 (tag A2)) (fun U => Nat.blt U 18446744073709551616) room U with
     | true =>
       have := pk_sound (c := 0) hn hW (fun U ys h hy _ => few (fun y m =>
         card_le (hy y m).2.2 (Nat.lt_of_lt_of_le (Nat.le_of_ble_eq_true h) (by decide))) 0) room U _ first fam far
@@ -113,10 +128,10 @@ theorem core_sound {n ft gt Y : Nat → Nat} {N1 : List Nat} {o1 k full all o3 o
       induction plan with
       | nil => simp at h
       | cons j plan ih =>
-        have h : cond (cond (Nat.ble j room) (pk n (tag A2) gt Y (hits q2 (tag A2)) (fun U => mem Y (fun l => cq q2 (tag A2) q3 (tag A3) 700 l (Nat.sub room j)) 700 U []) j U) false) true
+        have h : cond (cond (Nat.ble j room) (pk n (tag A2) (fun G => Nat.sub G 1) Y (place gt q2 (tag A2)) (fun U => mem Y (fun l => cq q2 (tag A2) q3 (tag A3) 700 l (Nat.sub room j)) 700 U []) j U) false) true
           (List.rec (motive := fun _ => Bool) false (fun j _ r => cond (cond (Nat.ble j room)
-            (pk n (tag A2) gt Y (hits q2 (tag A2)) (fun U => mem Y (fun l => cq q2 (tag A2) q3 (tag A3) 700 l (Nat.sub room j)) 700 U []) j U) false) true r) plan) = true := h
-        cases g : cond (Nat.ble j room) (pk n (tag A2) gt Y (hits q2 (tag A2)) (fun U => mem Y (fun l => cq q2 (tag A2) q3 (tag A3) 700 l (Nat.sub room j)) 700 U []) j U) false with
+            (pk n (tag A2) (fun G => Nat.sub G 1) Y (place gt q2 (tag A2)) (fun U => mem Y (fun l => cq q2 (tag A2) q3 (tag A3) 700 l (Nat.sub room j)) 700 U []) j U) false) true r) plan) = true := h
+        cases g : cond (Nat.ble j room) (pk n (tag A2) (fun G => Nat.sub G 1) Y (place gt q2 (tag A2)) (fun U => mem Y (fun l => cq q2 (tag A2) q3 (tag A3) 700 l (Nat.sub room j)) 700 U []) j U) false with
         | false => rw [g, Bool.cond_false] at h; exact ih h
         | true =>
           obtain ⟨g1, g2⟩ := cond_and g

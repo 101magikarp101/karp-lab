@@ -4,28 +4,28 @@ import Six111
 set_option maxRecDepth 1000000
 set_option Elab.async false
 namespace Karp.K11
-theorem r0 : runT 160 A111.front chk A111.t0 0 = true := by decide +kernel
-theorem r1 : runT 160 A111.front chk A111.t1 65 = true := by decide +kernel
-theorem r2 : runT 160 A111.front chk A111.t2 66 = true := by decide +kernel
-theorem r3 : runT 160 A111.front chk A111.t3 67 = true := by decide +kernel
-theorem r4 : runT 160 A111.front chk A111.t4 320 = true := by decide +kernel
-theorem r5 : runT 160 A111.front chk A111.t5 321 = true := by decide +kernel
-theorem r6 : runT 160 A111.front chk A111.t6 323 = true := by decide +kernel
-theorem r7 : runT 160 A111.front chk A111.t7 333 = true := by decide +kernel
-theorem r8 : runT 160 A111.front chk A111.t8 334 = true := by decide +kernel
-theorem r9 : runT 160 A111.front chk A111.t9 379 = true := by decide +kernel
-theorem r10 : runT 160 A111.front chk A111.t10 380 = true := by decide +kernel
-theorem r11 : runT 160 A111.front chk A111.t11 381 = true := by decide +kernel
-theorem q0 : Part 160 A111.front chk 0 65 := Part.step Part.nil r0 (by decide +kernel)
-theorem q1 : Part 160 A111.front chk 0 66 := Part.step q0 r1 (by decide +kernel)
-theorem q2 : Part 160 A111.front chk 0 67 := Part.step q1 r2 (by decide +kernel)
-theorem q3 : Part 160 A111.front chk 0 320 := Part.step q2 r3 (by decide +kernel)
-theorem q4 : Part 160 A111.front chk 0 321 := Part.step q3 r4 (by decide +kernel)
-theorem q5 : Part 160 A111.front chk 0 323 := Part.step q4 r5 (by decide +kernel)
-theorem q6 : Part 160 A111.front chk 0 333 := Part.step q5 r6 (by decide +kernel)
-theorem q7 : Part 160 A111.front chk 0 334 := Part.step q6 r7 (by decide +kernel)
-theorem q8 : Part 160 A111.front chk 0 379 := Part.step q7 r8 (by decide +kernel)
-theorem q9 : Part 160 A111.front chk 0 380 := Part.step q8 r9 (by decide +kernel)
-theorem q10 : Part 160 A111.front chk 0 381 := Part.step q9 r10 (by decide +kernel)
-theorem up0 : Part 160 A111.front chk 0 382 := Part.step q10 r11 (by decide +kernel)
+theorem r0 : runT 160 A111.front (six go) A111.t0 0 = true := by decide +kernel
+theorem s1_0 : allC go A111.g1_0 = true := by decide +kernel
+theorem s1_1 : allC go A111.g1_1 = true := by decide +kernel
+theorem s1_2 : allC go A111.g1_2 = true := by decide +kernel
+theorem r1 : runT 160 A111.front (six (skipG go A111.g1)) A111.t1 65 = true := by decide +kernel
+theorem s2_0 : allC go A111.g2_0 = true := by decide +kernel
+theorem s2_1 : allC go A111.g2_1 = true := by decide +kernel
+theorem s2_2 : allC go A111.g2_2 = true := by decide +kernel
+theorem r2 : runT 160 A111.front (six (skipG go A111.g2)) A111.t2 66 = true := by decide +kernel
+theorem r3 : runT 160 A111.front (six go) A111.t3 67 = true := by decide +kernel
+theorem r4 : runT 160 A111.front (six go) A111.t4 320 = true := by decide +kernel
+theorem r5 : runT 160 A111.front (six go) A111.t5 321 = true := by decide +kernel
+theorem r6 : runT 160 A111.front (six go) A111.t6 322 = true := by decide +kernel
+theorem r7 : runT 160 A111.front (six go) A111.t7 329 = true := by decide +kernel
+theorem s8_0 : allC go A111.g8_0 = true := by decide +kernel
+theorem s8_1 : allC go A111.g8_1 = true := by decide +kernel
+theorem up0 : Part 160 A111.front (Fine six go) 0 65 := Part.step Part.nil r0 (by decide +kernel)
+theorem up1 : Part 160 A111.front (Fine six go) 0 66 := Part.split up0 A111.g1 (allC.cons s1_0 (allC.cons s1_1 (allC.cons s1_2 allC.nil))) r1 (by decide +kernel)
+theorem up2 : Part 160 A111.front (Fine six go) 0 67 := Part.split up1 A111.g2 (allC.cons s2_0 (allC.cons s2_1 (allC.cons s2_2 allC.nil))) r2 (by decide +kernel)
+theorem up3 : Part 160 A111.front (Fine six go) 0 320 := Part.step up2 r3 (by decide +kernel)
+theorem up4 : Part 160 A111.front (Fine six go) 0 321 := Part.step up3 r4 (by decide +kernel)
+theorem up5 : Part 160 A111.front (Fine six go) 0 322 := Part.step up4 r5 (by decide +kernel)
+theorem up6 : Part 160 A111.front (Fine six go) 0 329 := Part.step up5 r6 (by decide +kernel)
+theorem up7 : Part 160 A111.front (Fine six go) 0 333 := Part.step up6 r7 (by decide +kernel)
 end Karp.K11

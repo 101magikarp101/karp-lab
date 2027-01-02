@@ -1,12 +1,12 @@
 import Caps199
 import RunsB0
-import RunsA13
+import RunsA19
 /-! The bound z(18;4) ≤ 198. -/
 namespace Karp
 open Z18 Z18Eq196 LeapsInBounds.Zarankiewicz
 
-theorem done10 : Done10 := fun f h => K10.up0 f (Nat.zero_le _) h
-theorem done11 : Done11 := fun f h => K11.up13 f (Nat.zero_le _) h
+theorem done10 : Done10 := fun f h => K10.up4 f (Nat.zero_le _) h
+theorem done11 : Done11 := fun f h => K11.up173 f (Nat.zero_le _) h
 
 theorem anti199 : ∀ d ≤ 18, ∀ c ≤ 18, entry W199.g d c + entry W199.g c d = 2 * W199.off := by decide +kernel
 theorem mn199 : ∀ d ≤ 18, ∀ c ≤ 18, ∀ c' ≤ c, entry W199.mn d c ≤ entry W199.g d c' := by decide +kernel

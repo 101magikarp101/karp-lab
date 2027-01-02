@@ -21,9 +21,10 @@ noncomputable def tx (v : Nat) : Nat := Nat.mod (Nat.shiftRight xT (Nat.mul 9 (N
 noncomputable def st (v : Nat) : Nat := Nat.mod (Nat.shiftRight sT (Nat.mul 9 v)) 512
 noncomputable def q4 (x j : Nat) : Nat := Nat.mod (Nat.shiftRight qT (Nat.mul 9 (Nat.add (Nat.mul 15 (st x)) j))) 512
 noncomputable def leaf : Nat → List Nat → Bool := fun d a => cond (Nat.beq d 0) (C10.lf 0 [2,1,0] a) false
-/-- Check one prefix of weight at least 105 in total: extend it by its tree, then complete it. -/
-noncomputable def chk : T6 → Nat → Bool := sixF S 10 14 210 (219+1) sP sR sH sX p6.n 105
-  (lightG S wd q4 10 210 (210+1) (2^(210+1)) fd tx st [40,24,16,12,9,7,5,4,3,2] 105 leaf p6 [p5,p4,p3,p2,p1,p0])
+/-- Complete a prefix. -/
+noncomputable def go : Nat → Bool := lightG S wd q4 10 210 (210+1) (2^(210+1)) fd tx st [40,24,16,12,9,7,5,4,3,2] 105 leaf p6 [p5,p4,p3,p2,p1,p0]
+/-- Extend a prefix of weight at least 105 in total by a tree, then complete it. -/
+noncomputable def six (go : Nat → Bool) (tr : T6) (code : Nat) : Bool := sixF S 10 14 210 (219+1) sP sR sH sX p6.n 105 go tr code
 theorem nw : NW = (List.range 10).map (avoid 64 l4) := by decide +kernel
 theorem ow : oW = pack 64 (l4.map fun _ => 1) := by decide +kernel
 theorem hwd (x b : Nat) (h : (wd x).testBit b = true) : b % 64 = 0 ∧ (S x).testBit (b/64) = true := by
@@ -40,9 +41,10 @@ noncomputable def tx (v : Nat) : Nat := Nat.mod (Nat.shiftRight xT (Nat.mul 9 (N
 noncomputable def st (v : Nat) : Nat := Nat.mod (Nat.shiftRight sT (Nat.mul 9 v)) 512
 noncomputable def q4 (x j : Nat) : Nat := Nat.mod (Nat.shiftRight qT (Nat.mul 9 (Nat.add (Nat.mul 15 (st x)) j))) 512
 noncomputable def leaf : Nat → List Nat → Bool := fun d a => cond (Nat.ble d 1) (C11.lf (Nat.sub 6 (Nat.mul 3 d)) [2,1,0] a) false
-/-- Check one prefix of weight at least 111 in total: extend it by its tree, then complete it. -/
-noncomputable def chk : T6 → Nat → Bool := sixF S 11 15 330 (340+1) sP sR sH sX p6.n 111
-  (lightG S wd q4 11 330 (330+1) (2^(330+1)) fd tx st [40,24,16,12,9,7,5,4,3,2] 111 leaf p6 [p5,p4,p3,p2,p1,p0])
+/-- Complete a prefix. -/
+noncomputable def go : Nat → Bool := lightG S wd q4 11 330 (330+1) (2^(330+1)) fd tx st [40,24,16,12,9,7,5,4,3,2] 111 leaf p6 [p5,p4,p3,p2,p1,p0]
+/-- Extend a prefix of weight at least 111 in total by a tree, then complete it. -/
+noncomputable def six (go : Nat → Bool) (tr : T6) (code : Nat) : Bool := sixF S 11 15 330 (340+1) sP sR sH sX p6.n 111 go tr code
 theorem nw : NW = (List.range 11).map (avoid 64 l4) := by decide +kernel
 theorem ow : oW = pack 64 (l4.map fun _ => 1) := by decide +kernel
 theorem hwd (x b : Nat) (h : (wd x).testBit b = true) : b % 64 = 0 ∧ (S x).testBit (b/64) = true := by
