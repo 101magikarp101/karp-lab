@@ -7,7 +7,7 @@ main, thm, out = sys.argv[1], sys.argv[2], Path(sys.argv[3])
 drop = {}
 for l in open(sys.argv[4]) if len(sys.argv) > 4 else []:
     m, a, b, _ = l.split(' ', 3)
-    if not m.startswith(('Gen', 'Tab', 'RowTab', 'GroupTab')): drop.setdefault(m, set()).update(range(int(a), int(b) + 1))
+    if not m.startswith(('Gen', 'Tab', 'RowTab', 'GroupTab', 'Say')): drop.setdefault(m, set()).update(range(int(a), int(b) + 1))
 here = Path(__file__).resolve().parent
 src = lambda m: next((p for d in ('kernel', 'exact') if (p := here.parent / d / f'{m}.lean').exists()), None)
 folder = 'Zarankiewicz18' if main == 'Main200' else f'Zarankiewicz18Upper{thm[5:]}'  # 200 is published under the first name
