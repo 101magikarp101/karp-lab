@@ -3,23 +3,23 @@ import RunsA0
 set_option maxRecDepth 1000000
 set_option Elab.async false
 namespace Karp.K11
-theorem r8 : runT 160 A111.front (six go) A111.t8 330 = true := by decide +kernel
-theorem s9_1 : upto (fun i => go (fld 160 A111.L9 i)) 29 0 = true := by decide +kernel
-theorem s9_2 : upto (fun i => go (fld 160 A111.L9 i)) 50 29 = true := by decide +kernel
-theorem s9_3 : upto (fun i => go (fld 160 A111.L9 i)) 47 79 = true := by decide +kernel
-theorem r9 : runT 160 A111.front (six (skipG go A111.L9 126 A111.T9 A111.P9)) A111.t9 333 = true := by decide +kernel
-theorem r10 : runT 160 A111.front (six go) A111.t10 334 = true := by decide +kernel
-theorem s11_1 : upto (fun i => go (fld 160 A111.L11 i)) 54 0 = true := by decide +kernel
-theorem s11_2 : upto (fun i => go (fld 160 A111.L11 i)) 30 54 = true := by decide +kernel
-theorem s11_3 : upto (fun i => go (fld 160 A111.L11 i)) 46 84 = true := by decide +kernel
-theorem s11_4 : upto (fun i => go (fld 160 A111.L11 i)) 36 130 = true := by decide +kernel
-theorem s11_5 : upto (fun i => go (fld 160 A111.L11 i)) 29 166 = true := by decide +kernel
-theorem s11_6 : upto (fun i => go (fld 160 A111.L11 i)) 29 195 = true := by decide +kernel
-theorem s11_7 : upto (fun i => go (fld 160 A111.L11 i)) 31 224 = true := by decide +kernel
-theorem s11_8 : upto (fun i => go (fld 160 A111.L11 i)) 41 255 = true := by decide +kernel
-theorem s11_9 : upto (fun i => go (fld 160 A111.L11 i)) 31 296 = true := by decide +kernel
-theorem s11_10 : upto (fun i => go (fld 160 A111.L11 i)) 52 327 = true := by decide +kernel
-theorem up8 : Part 160 A111.front (Fine six go) 0 333 := Part.step up7 r8 (by decide +kernel)
-theorem up9 : Part 160 A111.front (Fine six go) 0 334 := Part.split up8 (((Goes.nil.step s9_1).step s9_2).step s9_3) r9 (by decide +kernel)
-theorem up10 : Part 160 A111.front (Fine six go) 0 379 := Part.step up9 r10 (by decide +kernel)
+whole A111 8 330
+piece A111 9 1 29 0
+piece A111 9 2 50 29
+piece A111 9 3 47 79
+rest A111 9 333 126
+whole A111 10 334
+piece A111 11 1 54 0
+piece A111 11 2 30 54
+piece A111 11 3 46 84
+piece A111 11 4 36 130
+piece A111 11 5 29 166
+piece A111 11 6 29 195
+piece A111 11 7 31 224
+piece A111 11 8 41 255
+piece A111 11 9 31 296
+piece A111 11 10 52 327
+join A111 8 333 0
+join A111 9 334 3
+join A111 10 379 0
 end Karp.K11

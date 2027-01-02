@@ -96,7 +96,8 @@ elab "splitTree " k:num name:ident t:num f:num " by " s:num* : command => do
   let some front := (← get (name ++ `front)).rawNatLit? | throwError "not a number"
   let trees ← get (name ++ Name.mkSimple s!"t{t.getNat}")
   let codes := finCodes k (setsOf k 6) trees.appFn!.appArg! ((front >>> (160*f.getNat)) % 2^160)
-  let s := s.map (·.getNat)
+  -- lengths of runs, kept and not kept in turn
+  let s := (s.mapIdx fun i n => Array.replicate n.getNat ((i+1) % 2)).flatten
   if s.size != codes.size then throwError "{s.size} places for {codes.size} prefixes"
   let l := ((Array.range codes.size).filter fun j => s[j]! != 0).map fun j => codes[j]!
   let (p, T) := lookT 16 (l.mapIdx fun i c => (c, i))

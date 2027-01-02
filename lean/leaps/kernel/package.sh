@@ -1,11 +1,13 @@
 #!/bin/bash
 # Build the package in build/package and run the upstream checker, which replays it in the kernel.
-# usage: package.sh [main module] [theorem] [jobs]
+# usage: [UNUSED=file] package.sh [main module] [theorem] [jobs]   (UNUSED: output of unused.lean)
 set -eu
 root=$(cd "$(dirname "$0")/../../.." && pwd); main=${1:-Main200}; thm=${2:-upper200}; jobs=${3:-4}
-up="$root/.cache/leaps-in-bounds-repo"; formal="$up/formal"; out="$root/build/package"; lib="$out/lib"
-name=LeapsInBounds.Proofs.Zarankiewicz18; dir=LeapsInBounds/Proofs/Zarankiewicz18
-mkdir -p "$lib/$dir"; python3 "$root/lean/leaps/kernel/package.py" "$main" "$thm" "$out"
+up="$root/.cache/leaps-pr"  # Lean 4.37.1
+formal="$up/formal"; out="$root/build/package_${thm}"; lib="$out/lib"
+folder=Zarankiewicz18; [ "$main" = Main200 ] || folder=Zarankiewicz18Upper${thm#upper}
+name=LeapsInBounds.Proofs.$folder; dir=LeapsInBounds/Proofs/$folder
+mkdir -p "$lib/$dir"; python3 "$root/lean/leaps/kernel/package.py" "$main" "$thm" "$out" ${UNUSED:-}
 ln -sfn "$formal/.lake/build/lib/lean/LeapsInBounds/Statements" "$lib/LeapsInBounds/Statements"
 export LEAN_PATH="$lib"; for dep in "$formal"/.lake/packages/*/.lake/build/lib/lean; do LEAN_PATH="$LEAN_PATH:$dep"; done
 export out lib dir; cd "$formal"

@@ -4,6 +4,13 @@ Decisions only steer the search. The kernel checks every step, so a wrong decisi
 import sys, glob, os
 K = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../lean/leaps/kernel/'); H = sys.argv[1] + '/'
 cost = lambda n, c, s: .9 * n + 4 * c + 8  # ms, from search nodes, cores and (unused) nodes in small rows. Memory is about proportional to it
+def runs(g):
+    """Lengths of the runs of positive and zero entries in turn."""
+    r = [0]; on = True
+    for x in g:
+        if (x > 0) != on: on = not on; r.append(0)
+        r[-1] += 1
+    return r
 def parts(hints, stat, limit):
     """Theorems: (first prefix, number of prefixes, None) or (prefix, 1, list for each of its completions)."""
     S = [[] for _ in hints]
@@ -31,22 +38,18 @@ for k, tag, need, limit, per, pre in [(10, 'B105', 105, 7000, 99, 'RunsB'), (11,
     thms = []; ups = []
     for i, (a, n, g) in enumerate(P):
         if g:
-            s += f'splitTree {k} {tag} {i} {a} by {" ".join(map(str, g))}\n'; m = max(g); n = sum(x > 0 for x in g); b = 0
-            go = 'Goes.nil'
+            s += f'splitTree {k} {tag} {i} {a} by {" ".join(map(str, runs(g)))}\n'; m = max(g); n = sum(x > 0 for x in g); b = 0
             for j in range(1, m + 1):
-                z = g.count(j); thms.append((i, f'theorem s{i}_{j} : upto (fun i => go (fld 160 {tag}.L{i} i)) {z} {b} = true := by decide +kernel\n'))
-                go = f'({go}.step s{i}_{j})'; b += z
-            thms.append((i, f'theorem r{i} : runT 160 {tag}.front (six (skipG go {tag}.L{i} {n} {tag}.T{i} {tag}.P{i})) {tag}.t{i} {a} = true := by decide +kernel\n'))
-            ups.append(f'Part.split PREV {go} r{i} (by decide +kernel)')
+                z = g.count(j); thms.append((i, f'piece {tag} {i} {j} {z} {b}\n')); b += z
+            thms.append((i, f'rest {tag} {i} {a} {n}\n')); ups.append(m)
         else:
-            thms.append((i, f'theorem r{i} : runT 160 {tag}.front (six go) {tag}.t{i} {a} = true := by decide +kernel\n'))
-            ups.append(f'Part.step PREV r{i} (by decide +kernel)')
+            thms.append((i, f'whole {tag} {i} {a}\n')); ups.append(0)
     open(f'{K}Six{need}.lean', 'w').write(s + 'end Karp\n')
     for f in glob.glob(K + pre + '*.lean'): os.remove(f)
-    prev = None; last = 'Part.nil'; done = 0
+    prev = None; last = ''; done = 0
     files = [thms[i:i + per] for i in range(0, len(thms), per)]
     for fi, ts in enumerate(files):
-        s = (f'import {prev}\n' if prev else f'import SixFacts\nimport Six{need}\n') + f'''/-! Completions of prefixes for width {k}. Each part imports the previous one, so that they build one at a time. -/
+        s = (f'import {prev}\n' if prev else f'import SixFacts\nimport Say\nimport Six{need}\n') + f'''/-! Completions of prefixes for width {k}. Each part imports the previous one, so that they build one at a time. -/
 set_option maxRecDepth 1000000
 set_option Elab.async false
 namespace Karp.K{k}
@@ -54,7 +57,7 @@ namespace Karp.K{k}
         # prefixes whose theorems are all there
         end = len(P) if fi == len(files) - 1 else files[fi + 1][0][0]
         for i in range(done, end):
-            s += f'theorem up{i} : Part 160 {tag}.front (Fine six go) 0 {P[i][0] + P[i][1]} := {ups[i].replace("PREV", last)}\n'; last = f'up{i}'
+            s += f'join {tag} {i} {P[i][0] + P[i][1]} {ups[i]}\n'; last = f'up{i}'
         done = end
         open(f'{K}{pre}{fi}.lean', 'w').write(s + f'end Karp.K{k}\n'); prev = f'{pre}{fi}'
     print(pre, len(files), 'modules', len(thms), 'theorems; last', last, 'split prefixes', sum(p[2] is not None for p in P))
