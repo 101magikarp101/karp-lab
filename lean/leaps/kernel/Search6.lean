@@ -1,5 +1,6 @@
 import Six
 import GroupL
+import Facts
 /-! The two stored trees and the grouped search together bound the load of `k` crossing lines. -/
 namespace Karp
 open Z18 Z18Eq196 Z18Eq196.Rect
@@ -87,35 +88,27 @@ theorem sixF_sound {sg : Nat → Nat} {w q m P R H X n need : Nat} {go : Nat →
 def Fine (six : (Nat → Bool) → T6 → Nat → Bool) (go : Nat → Bool) (code : Nat) : Prop :=
   ∃ tr go', six go' tr code = true ∧ ∀ c, go' c = true → go c = true
 
-noncomputable def memb (c : Nat) : List Nat → Bool := List.rec (motive := fun _ => Bool) false (fun x _ r => cond (Nat.beq c x) true r)
-noncomputable def allC (go : Nat → Bool) : List Nat → Bool := List.rec (motive := fun _ => Bool) true (fun x _ r => cond (go x) r false)
-/-- `go`, except for the prefixes in the lists `gs`, which are checked elsewhere. -/
-noncomputable def skipG (go : Nat → Bool) (gs : List (List Nat)) (c : Nat) : Bool :=
-  List.rec (motive := fun _ => Bool) (go c) (fun g _ r => cond (memb c g) true r) gs
+/-- `go`, except for the `n` prefixes in the fields of `L`, which are checked elsewhere. `t` and `p` form
+a table that gives the place of a prefix in `L`. A wrong place only means that the prefix is checked here. -/
+noncomputable def skipG (go : Nat → Bool) (L n t p : Nat) (c : Nat) : Bool :=
+  fb (Nat.mod (Nat.shiftRight t (Nat.mul 16 (Nat.mod c p))) 65536) fun i => cond (cond (Nat.blt i n) (Nat.beq (fld 160 L i) c) false) true (go c)
 
-theorem allC.nil {go : Nat → Bool} : ∀ g ∈ ([] : List (List Nat)), allC go g = true := fun _ h => nomatch h
-theorem allC.cons {go : Nat → Bool} {g : List Nat} {gs : List (List Nat)} (h : allC go g = true) (t : ∀ g ∈ gs, allC go g = true) :
-    ∀ x ∈ g::gs, allC go x = true := List.forall_mem_cons.mpr ⟨h, t⟩
+theorem skipG_sound {go : Nat → Bool} {L n t p : Nat} (h : ∀ i < n, go (fld 160 L i) = true) (c : Nat) (s : skipG go L n t p c = true) : go c = true := by
+  unfold skipG at s; rw [fb_eq] at s
+  generalize Nat.mod (Nat.shiftRight t (Nat.mul 16 (Nat.mod c p))) 65536 = i at s
+  cases e : cond (Nat.blt i n) (Nat.beq (fld 160 L i) c) false with
+  | false => rw [e] at s; exact s
+  | true =>
+    obtain ⟨a, b⟩ := cond_and e
+    rw [← Nat.eq_of_beq_eq_true b]; exact h i (Nat.le_of_ble_eq_true a)
 
-theorem skipG_sound {go : Nat → Bool} {gs : List (List Nat)} (h : ∀ g ∈ gs, allC go g = true) (c : Nat) (s : skipG go gs c = true) : go c = true := by
-  have mem : ∀ g, memb c g = true → allC go g = true → go c = true := by
-    intro g
-    induction g with
-    | nil => intro h; simp [memb] at h
-    | cons x g ih =>
-      intro h1 h2
-      replace h1 : cond (Nat.beq c x) true (memb c g) = true := h1
-      obtain ⟨a, b⟩ := cond_and (show cond (go x) (allC go g) false = true from h2)
-      cases e : Nat.beq c x with
-      | true => rw [Nat.eq_of_beq_eq_true e]; exact a
-      | false => rw [e] at h1; exact ih h1 b
-  induction gs with
-  | nil => exact s
-  | cons g gs ih =>
-    replace s : cond (memb c g) true (skipG go gs c) = true := s
-    cases e : memb c g with
-    | true => exact mem g e (h g (by simp))
-    | false => rw [e] at s; exact ih (fun g hg => h g (by simp [hg])) s
+/-- The fields of `L` up to number `b` are accepted. -/
+def Goes (go : Nat → Bool) (L b : Nat) : Prop := ∀ i < b, go (fld 160 L i) = true
+theorem Goes.nil {go : Nat → Bool} {L : Nat} : Goes go L 0 := fun _ h => absurd h (Nat.not_lt_zero _)
+theorem Goes.step {go : Nat → Bool} {L a n : Nat} (h : Goes go L a) (u : upto (fun i => go (fld 160 L i)) n a = true) : Goes go L (a+n) := fun i l => by
+  by_cases c : i < a
+  · exact h i c
+  · exact upto_sound n a u i (by omega) l
 
 theorem asc_of {sg : Nat → Nat} {q k : Nat} {p : Pool} {l : List Nat} (hl : Holds sg q k l p.P p.R p.H p.X) (ln : p.n = l.length)
     (s : l.Pairwise (· < ·)) (ps : List Nat) (h : Holds sg q k ps p.P p.R p.H p.X) (n : ps.length = p.n) : ps.Pairwise (· < ·) := by
@@ -255,9 +248,9 @@ theorem Part.step {W F : Nat} {six : (Nat → Bool) → T6 → Nat → Bool} {go
   · exact p f (Nat.zero_le _) c
   · obtain ⟨tr, h⟩ := runT_sound l a h f (by omega) (by omega)
     exact ⟨tr, go, h, fun _ h => h⟩
-/-- One prefix, whose completions are split into the lists `gs`. -/
+/-- One prefix, whose completions are in the fields of `L`. -/
 theorem Part.split {W F : Nat} {six : (Nat → Bool) → T6 → Nat → Bool} {go : Nat → Bool} {a b : Nat} {l : List T6} (p : Part W F (Fine six go) 0 a)
-    (gs : List (List Nat)) (hg : ∀ g ∈ gs, allC go g = true) (h : runT W F (six (skipG go gs)) l a = true) (e : a + l.length = b) :
+    {L n t q : Nat} (hg : Goes go L n) (h : runT W F (six (skipG go L n t q)) l a = true) (e : a + l.length = b) :
     Part W F (Fine six go) 0 b := fun f _ lt => by
   by_cases c : f < a
   · exact p f (Nat.zero_le _) c

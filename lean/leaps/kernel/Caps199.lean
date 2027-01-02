@@ -5,7 +5,6 @@ import ReduceH
 import Weights199
 import Nine
 import Match
-import Cap11
 /-! Caps on loads in a matrix of weight 199, from the two searches. -/
 namespace Karp
 open Z18 Z18Eq196 Z18Eq196.Rect

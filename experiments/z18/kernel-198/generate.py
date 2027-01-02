@@ -31,11 +31,13 @@ for k, tag, need, limit, per, pre in [(10, 'B105', 105, 7000, 99, 'RunsB'), (11,
     thms = []; ups = []
     for i, (a, n, g) in enumerate(P):
         if g:
-            s += f'splitTree {k} {tag} {i} {a} by {" ".join(map(str, g))}\n'; m = max(g)
-            for j in range(m): thms.append((i, f'theorem s{i}_{j} : allC go {tag}.g{i}_{j} = true := by decide +kernel\n'))
-            thms.append((i, f'theorem r{i} : runT 160 {tag}.front (six (skipG go {tag}.g{i})) {tag}.t{i} {a} = true := by decide +kernel\n'))
-            mem = ''.join(f'(.cons s{i}_{j} ' for j in range(m)).replace('.cons', 'allC.cons') + 'allC.nil' + ')' * m
-            ups.append(f'Part.split PREV {tag}.g{i} {mem} r{i} (by decide +kernel)')
+            s += f'splitTree {k} {tag} {i} {a} by {" ".join(map(str, g))}\n'; m = max(g); n = sum(x > 0 for x in g); b = 0
+            go = 'Goes.nil'
+            for j in range(1, m + 1):
+                z = g.count(j); thms.append((i, f'theorem s{i}_{j} : upto (fun i => go (fld 160 {tag}.L{i} i)) {z} {b} = true := by decide +kernel\n'))
+                go = f'({go}.step s{i}_{j})'; b += z
+            thms.append((i, f'theorem r{i} : runT 160 {tag}.front (six (skipG go {tag}.L{i} {n} {tag}.T{i} {tag}.P{i})) {tag}.t{i} {a} = true := by decide +kernel\n'))
+            ups.append(f'Part.split PREV {go} r{i} (by decide +kernel)')
         else:
             thms.append((i, f'theorem r{i} : runT 160 {tag}.front (six go) {tag}.t{i} {a} = true := by decide +kernel\n'))
             ups.append(f'Part.step PREV r{i} (by decide +kernel)')
