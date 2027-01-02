@@ -3,30 +3,27 @@ import RunsA10
 set_option maxRecDepth 1000000
 set_option Elab.async false
 namespace Karp.K11
-theorem r87 : runT 160 A111.front (six go) A111.t87 1892 = true := by decide +kernel
-theorem r88 : runT 160 A111.front (six go) A111.t88 1896 = true := by decide +kernel
-theorem r89 : runT 160 A111.front (six go) A111.t89 1901 = true := by decide +kernel
-theorem r90 : runT 160 A111.front (six go) A111.t90 1907 = true := by decide +kernel
-theorem s91_1 : upto (fun i => go (fld 160 A111.L91 i)) 82 0 = true := by decide +kernel
-theorem s91_2 : upto (fun i => go (fld 160 A111.L91 i)) 28 82 = true := by decide +kernel
-theorem r91 : runT 160 A111.front (six (skipG go A111.L91 110 A111.T91 A111.P91)) A111.t91 1908 = true := by decide +kernel
-theorem r92 : runT 160 A111.front (six go) A111.t92 1909 = true := by decide +kernel
-theorem s93_1 : upto (fun i => go (fld 160 A111.L93 i)) 66 0 = true := by decide +kernel
-theorem s93_2 : upto (fun i => go (fld 160 A111.L93 i)) 70 66 = true := by decide +kernel
-theorem r93 : runT 160 A111.front (six (skipG go A111.L93 136 A111.T93 A111.P93)) A111.t93 1932 = true := by decide +kernel
-theorem r94 : runT 160 A111.front (six go) A111.t94 1933 = true := by decide +kernel
-theorem r95 : runT 160 A111.front (six go) A111.t95 1946 = true := by decide +kernel
-theorem r96 : runT 160 A111.front (six go) A111.t96 1979 = true := by decide +kernel
-theorem s97_1 : upto (fun i => go (fld 160 A111.L97 i)) 50 0 = true := by decide +kernel
-theorem s97_2 : upto (fun i => go (fld 160 A111.L97 i)) 39 50 = true := by decide +kernel
-theorem up87 : Part 160 A111.front (Fine six go) 0 1896 := Part.step up86 r87 (by decide +kernel)
-theorem up88 : Part 160 A111.front (Fine six go) 0 1901 := Part.step up87 r88 (by decide +kernel)
-theorem up89 : Part 160 A111.front (Fine six go) 0 1907 := Part.step up88 r89 (by decide +kernel)
-theorem up90 : Part 160 A111.front (Fine six go) 0 1908 := Part.step up89 r90 (by decide +kernel)
-theorem up91 : Part 160 A111.front (Fine six go) 0 1909 := Part.split up90 ((Goes.nil.step s91_1).step s91_2) r91 (by decide +kernel)
-theorem up92 : Part 160 A111.front (Fine six go) 0 1932 := Part.step up91 r92 (by decide +kernel)
-theorem up93 : Part 160 A111.front (Fine six go) 0 1933 := Part.split up92 ((Goes.nil.step s93_1).step s93_2) r93 (by decide +kernel)
-theorem up94 : Part 160 A111.front (Fine six go) 0 1946 := Part.step up93 r94 (by decide +kernel)
-theorem up95 : Part 160 A111.front (Fine six go) 0 1979 := Part.step up94 r95 (by decide +kernel)
-theorem up96 : Part 160 A111.front (Fine six go) 0 1994 := Part.step up95 r96 (by decide +kernel)
+theorem r85 : runT 160 A111.front (six go) A111.t85 1767 = true := by decide +kernel
+theorem r86 : runT 160 A111.front (six go) A111.t86 1772 = true := by decide +kernel
+theorem r87 : runT 160 A111.front (six go) A111.t87 1773 = true := by decide +kernel
+theorem r88 : runT 160 A111.front (six go) A111.t88 1797 = true := by decide +kernel
+theorem r89 : runT 160 A111.front (six go) A111.t89 1850 = true := by decide +kernel
+theorem s90_1 : upto (fun i => go (fld 160 A111.L90 i)) 35 0 = true := by decide +kernel
+theorem s90_2 : upto (fun i => go (fld 160 A111.L90 i)) 29 35 = true := by decide +kernel
+theorem s90_3 : upto (fun i => go (fld 160 A111.L90 i)) 41 64 = true := by decide +kernel
+theorem s90_4 : upto (fun i => go (fld 160 A111.L90 i)) 64 105 = true := by decide +kernel
+theorem r90 : runT 160 A111.front (six (skipG go A111.L90 169 A111.T90 A111.P90)) A111.t90 1851 = true := by decide +kernel
+theorem s91_1 : upto (fun i => go (fld 160 A111.L91 i)) 4 0 = true := by decide +kernel
+theorem s91_2 : upto (fun i => go (fld 160 A111.L91 i)) 6 4 = true := by decide +kernel
+theorem s91_3 : upto (fun i => go (fld 160 A111.L91 i)) 8 10 = true := by decide +kernel
+theorem s91_4 : upto (fun i => go (fld 160 A111.L91 i)) 7 18 = true := by decide +kernel
+theorem s91_5 : upto (fun i => go (fld 160 A111.L91 i)) 4 25 = true := by decide +kernel
+theorem r91 : runT 160 A111.front (six (skipG go A111.L91 29 A111.T91 A111.P91)) A111.t91 1852 = true := by decide +kernel
+theorem up85 : Part 160 A111.front (Fine six go) 0 1772 := Part.step up84 r85 (by decide +kernel)
+theorem up86 : Part 160 A111.front (Fine six go) 0 1773 := Part.step up85 r86 (by decide +kernel)
+theorem up87 : Part 160 A111.front (Fine six go) 0 1797 := Part.step up86 r87 (by decide +kernel)
+theorem up88 : Part 160 A111.front (Fine six go) 0 1850 := Part.step up87 r88 (by decide +kernel)
+theorem up89 : Part 160 A111.front (Fine six go) 0 1851 := Part.step up88 r89 (by decide +kernel)
+theorem up90 : Part 160 A111.front (Fine six go) 0 1852 := Part.split up89 ((((Goes.nil.step s90_1).step s90_2).step s90_3).step s90_4) r90 (by decide +kernel)
+theorem up91 : Part 160 A111.front (Fine six go) 0 1853 := Part.split up90 (((((Goes.nil.step s91_1).step s91_2).step s91_3).step s91_4).step s91_5) r91 (by decide +kernel)
 end Karp.K11

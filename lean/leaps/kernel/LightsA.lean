@@ -1,4 +1,5 @@
 import Eleven
+import Tree112
 /-! Completions of the prefixes 0 to 63 of width 11. -/
 set_option maxRecDepth 100000
 namespace Karp.K11

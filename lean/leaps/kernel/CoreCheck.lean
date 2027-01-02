@@ -8,15 +8,17 @@ open Z18 Z18Eq196 Z18Eq196.Rect
 are not passed on as numbers. The choice of the field does not matter for soundness. -/
 noncomputable def place (gt : Nat → Nat) (q W2 J : Nat) : Nat := zn (hits q W2 J) 0 (Nat.succ (gt (hits q W2 J)))
 
+/-- Picks empty `U`. Otherwise the members left after some picks are compared. An entry `j` of `plan`
+below 8 stands for `j` picks and the simple weights, an entry `j+8` for the sharper ones. -/
 noncomputable def core (n ft gt Y : Nat → Nat) (N1 : List Nat) (o1 : Nat) (N3 : List Nat) (o3 : Nat) (N2 : List Nat) (o2 full all q2 q3 : Nat)
     (plan : List Nat) (room : Nat) (a : List Nat) : Bool :=
   force (tag (vp N2 o2 a)) fun W2 =>
     -- fresh low bits: the masks leave few of them, and the kernel hashes only these
     force (Nat.xor (uzF n all ft N1 o1 N3 o3 full a) (Nat.mod W2 2305843009213693951)) fun U =>
     cond (pk n W2 (fun G => Nat.sub G 1) Y (place gt q2 W2) (fun U => Nat.blt U 18446744073709551616) room U) true
-      (force (tag (vp N3 o3 a)) fun V => List.rec (motive := fun _ => Bool) false (fun j _ r =>
-        cond (cond (Nat.ble j room) (force (Nat.sub room j) fun c =>
-          pk n W2 (fun G => Nat.sub G 1) Y (place gt q2 W2) (fun U => mem Y (fun l => cq q2 W2 q3 V 700 l c) 700 U List.nil) j U) false) true r) plan)
+      (force (tag (vp N3 o3 a)) fun V => List.rec (motive := fun _ => Bool) false (fun e _ r =>
+        cond (cond (Nat.ble (Nat.mod e 8) room) (force (Nat.sub room (Nat.mod e 8)) fun c =>
+          pk n W2 (fun G => Nat.sub G 1) Y (place gt q2 W2) (fun U => mem Y (fun l => cq q2 W2 (isZero (Nat.div e 8) (ext q3 V) (ext2 q3 V)) 700 l c) 700 U List.nil) (Nat.mod e 8) U) false) true r) plan)
 
 theorem keeps_xor {U s y : Nat} (hs : s < 2^64) (h : Keeps U y) : Keeps (Nat.xor U s) y := by
   intro i hi sub
@@ -127,18 +129,23 @@ theorem core_sound {n ft gt Y : Nat → Nat} {N1 : List Nat} {o1 k full all o3 o
       rw [first, Bool.cond_false] at h
       induction plan with
       | nil => simp at h
-      | cons j plan ih =>
-        have h : cond (cond (Nat.ble j room) (pk n (tag A2) (fun G => Nat.sub G 1) Y (place gt q2 (tag A2)) (fun U => mem Y (fun l => cq q2 (tag A2) q3 (tag A3) 700 l (Nat.sub room j)) 700 U []) j U) false) true
-          (List.rec (motive := fun _ => Bool) false (fun j _ r => cond (cond (Nat.ble j room)
-            (pk n (tag A2) (fun G => Nat.sub G 1) Y (place gt q2 (tag A2)) (fun U => mem Y (fun l => cq q2 (tag A2) q3 (tag A3) 700 l (Nat.sub room j)) 700 U []) j U) false) true r) plan) = true := h
-        cases g : cond (Nat.ble j room) (pk n (tag A2) (fun G => Nat.sub G 1) Y (place gt q2 (tag A2)) (fun U => mem Y (fun l => cq q2 (tag A2) q3 (tag A3) 700 l (Nat.sub room j)) 700 U []) j U) false with
+      | cons e plan ih =>
+        let x : Nat → Nat → Nat := fun e => isZero (Nat.div e 8) (ext q3 (tag A3)) (ext2 q3 (tag A3))
+        have hx : ∀ e, Bounds A3 (x e) := fun e => by
+          show Bounds A3 (isZero _ _ _)
+          rw [isZero_eq]; split
+          · exact ext_ge
+          · exact ext2_ge
+        let t : Nat → Bool := fun e => cond (Nat.ble (e%8) room) (pk n (tag A2) (fun G => Nat.sub G 1) Y (place gt q2 (tag A2)) (fun U => mem Y (fun l => cq q2 (tag A2) (x e) 700 l (Nat.sub room (e%8))) 700 U []) (e%8) U) false
+        have h : cond (t e) true (List.rec (motive := fun _ => Bool) false (fun e _ r => cond (t e) true r) plan) = true := h
+        cases g : t e with
         | false => rw [g, Bool.cond_false] at h; exact ih h
         | true =>
-          obtain ⟨g1, g2⟩ := cond_and g
+          obtain ⟨g1, g2⟩ := cond_and (show cond (Nat.ble (e%8) room) _ false = true from g)
           have g1 := Nat.le_of_ble_eq_true g1
-          have := pk_sound (c := room - j) hn hW (fun U ys h hy far => mem_sound (ys := ys) hY
-            (fun l hl cov => cq_sound 700 l (room - j) ys hl (fun y m => ⟨(hy y m).1, (hy y m).2.1, cov y m⟩) far) 700 U [] h
-            fun y m i hi sub => Or.inl ((hy y m).2.2 i hi sub)) j U _ g2 fam far
+          have := pk_sound (c := room - e%8) hn hW (fun U ys h hy far => mem_sound (ys := ys) hY
+            (fun l hl cov => cq_sound (hx e) 700 l (room - e%8) ys hl (fun y m => ⟨(hy y m).1, (hy y m).2.1, cov y m⟩) far) 700 U [] h
+            fun y m i hi sub => Or.inl ((hy y m).2.2 i hi sub)) (e%8) U _ g2 fam far
           omega
   have e : (os.map y).map card = os.map fun o => (rs.filter fun i => M i o).length := by
     rw [List.map_map]; apply List.map_congr_left; intro o _

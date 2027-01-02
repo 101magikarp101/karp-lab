@@ -259,18 +259,25 @@ noncomputable def mem (Y : Nat → Nat) (K : List Nat → Bool) : Nat → Nat �
       force (Nat.land U p) fun U => ih U (List.cons y l)))
 
 /-- One more than the number of rows that can join `z`. -/
-noncomputable def ext (q3 V z : Nat) : Nat :=
-  Nat.rec (motive := fun _ => Nat) 1 (fun r c => Nat.add c (cond (z.testBit r) 0 (isZero (hits q3 V (Nat.add z (Nat.pow 2 r))) 1 0))) 17
+noncomputable def extTo (q3 V z : Nat) : Nat → Nat :=
+  Nat.rec (motive := fun _ => Nat) 1 (fun r c => Nat.add c (cond (z.testBit r) 0 (isZero (hits q3 V (Nat.add z (Nat.pow 2 r))) 1 0)))
+noncomputable def ext (q3 V z : Nat) : Nat := extTo q3 V z 17
+
+/-- As `ext`, but the rows below the highest new row have to join together with it. -/
+noncomputable def ext2To (q3 V z : Nat) : Nat → Nat :=
+  Nat.rec (motive := fun _ => Nat) 1 (fun r c => cond (z.testBit r) c (isZero (hits q3 V (Nat.add z (Nat.pow 2 r)))
+    (force (Nat.succ (extTo q3 V (Nat.add z (Nat.pow 2 r)) r)) fun e => cond (Nat.ble e c) c e) c))
+noncomputable def ext2 (q3 V z : Nat) : Nat := ext2To q3 V z 17
 
 /-- The members of `l` that share no four rows with `z`. -/
 noncomputable def apart (q2 W2 z : Nat) : List Nat → List Nat :=
   List.rec (motive := fun _ => List Nat) List.nil (fun s _ r => isZero (hits q2 W2 (Nat.land z s)) (List.cons s r) r)
 
 /-- No choice of columns that contain members of `l` exceeds ten rows each by more than `k` in all. -/
-noncomputable def cq (q2 W2 q3 V : Nat) : Nat → List Nat → Nat → Bool :=
+noncomputable def cq (q2 W2 : Nat) (ex : Nat → Nat) : Nat → List Nat → Nat → Bool :=
   Nat.rec (motive := fun _ => List Nat → Nat → Bool) (fun _ _ => false)
     (fun _ ih l k => List.rec (motive := fun _ => Bool) true (fun z l _ =>
-      force (ext q3 V z) fun w => cond (Nat.ble w k) (cond (isZero (hits q2 W2 z) false true)
+      force (ex z) fun w => cond (Nat.ble w k) (cond (isZero (hits q2 W2 z) false true)
         (cond (force (Nat.sub k w) fun k => ih (apart q2 W2 z l) k) (ih l k) false) false) false) l)
 
 def Cover (l : List Nat) (y : Nat) : Prop := ∀ i (h : i < (subs 17 11).length),
@@ -290,10 +297,36 @@ theorem Far.mono {A y y' z z' : Nat} (h : Far A y y') (a : ∀ r, z.testBit r = 
   rintro ⟨t, r1, r2, r3, r4, a1, a2, a3, d, e, f⟩
   exact h ⟨t, r1, r2, r3, r4, a1, a2, a3, d, ⟨a _ e.1, a _ e.2.1, a _ e.2.2.1, a _ e.2.2.2⟩, ⟨b _ f.1, b _ f.2.1, b _ f.2.2.1, b _ f.2.2.2⟩⟩
 
-theorem subs_card : ∀ i (h : i < (subs 17 11).length), card (subs 17 11)[i] ≤ 11 := by
-  have : ((subs 17 11).all fun z => Nat.ble (card z) 11) = true := by decide +kernel
-  intro i h
-  exact Nat.le_of_ble_eq_true (List.all_eq_true.mp this _ (List.getElem_mem h))
+theorem subs_card_gen : ∀ n t z, z ∈ subs n t → ((List.range n).filter fun r => z.testBit r).length ≤ t := by
+  intro n
+  induction n with
+  | zero => intro t z hz; cases t <;> simp [subs] at hz ⊢
+  | succ n ih =>
+    intro t z hz
+    cases t with
+    | zero =>
+      simp [subs] at hz; subst hz
+      have : ((List.range (n+1)).filter fun r => (0:Nat).testBit r) = [] := by
+        apply List.filter_eq_nil_iff.mpr; intro r _; simp
+      rw [this]; simp
+    | succ t =>
+      simp only [subs, List.mem_append, List.mem_map] at hz
+      rw [List.range_succ, List.filter_append, List.length_append]
+      rcases hz with hz | ⟨y, hy, rfl⟩
+      · have ly := subs_lt n (t+1) z hz
+        have h1 := ih (t+1) z hz
+        have h2 : z.testBit n = false := Nat.testBit_lt_two_pow ly
+        simp [h2]; exact h1
+      · have ly := subs_lt n t y hy
+        have h1 := ih t y hy
+        have same : ((List.range n).filter fun r => (2^n + y).testBit r) = (List.range n).filter fun r => y.testBit r := by
+          apply List.filter_congr; intro r hr
+          exact Nat.testBit_two_pow_add_gt (List.mem_range.mp hr) y
+        have top : (2^n + y).testBit n = true := by rw [Nat.testBit_two_pow_add_eq, Nat.testBit_lt_two_pow ly]; rfl
+        rw [same]; simp [top]; omega
+
+theorem subs_card : ∀ i (h : i < (subs 17 11).length), card (subs 17 11)[i] ≤ 11 :=
+  fun i h => subs_card_gen 17 11 _ (List.getElem_mem h)
 
 theorem few {ys : List Nat} (h : ∀ y ∈ ys, card y ≤ 10) (k : Nat) : (ys.map card).sum ≤ ys.length * 10 + k := by
   induction ys with
@@ -317,43 +350,118 @@ theorem add_bit {z m r : Nat} (h : z.testBit m = false) (ne : r ≠ m) : (z + 2^
   · obtain ⟨s, hs⟩ : ∃ s, r - m = s + 1 := ⟨r-m-1, by omega⟩
     rw [hs, Nat.testBit_add_one, Nat.testBit_add_one]; congr 1; omega
 
-theorem ext_ge {q3 A y i : Nat} (hy : y < 2^17) (cl : Clean A y) (hi : i < (subs 17 11).length)
-    (sub : ∀ r, (subs 17 11)[i].testBit r = true → y.testBit r = true) : card y ≤ 10 + ext q3 (tag A) (subs 17 11)[i] := by
+theorem clean_hits {q3 A y z m : Nat} (cl : Clean A y) (lz : z < 2^17) (hm : m < 17) (e2 : z.testBit m = false) (e1 : y.testBit m = true)
+    (sub : ∀ r, z.testBit r = true → y.testBit r = true) : hits q3 (tag A) (z + 2^m) = 0 := by
+  apply Classical.byContradiction; intro ne
+  have bit : ∀ r, (z + 2^m).testBit r = true → y.testBit r = true := by
+    intro r hr
+    by_cases rm : r = m
+    · subst rm; exact e1
+    · rw [add_bit e2 rm] at hr; exact sub r hr
+  have lt : z + 2^m < 2^32 := by
+    have : 2^m ≤ 2^16 := Nat.pow_le_pow_right (by omega) (by omega)
+    omega
+  obtain ⟨t, ht, r1, r2, r3, r4, a1, a2, a3, d, e⟩ := hits_four lt ne
+  exact cl ⟨t, r1, r2, r3, r4, a1, a2, a3, d, bit _ e.1, bit _ e.2.1, bit _ e.2.2.1, bit _ e.2.2.2⟩
+
+theorem extTo_ge {q3 A y z : Nat} (cl : Clean A y) (zl : z < 2^17) (sub : ∀ r, z.testBit r = true → y.testBit r = true) : ∀ m, m ≤ 17 →
+    ((List.range m).filter fun r => y.testBit r).length + 1 ≤ ((List.range m).filter fun r => z.testBit r).length + extTo q3 (tag A) z m := by
+  intro m
+  induction m with
+  | zero => intro _; exact Nat.le_refl 1
+  | succ m ih =>
+    intro hm
+    have a := ih (by omega)
+    have s : extTo q3 (tag A) z (m+1) = extTo q3 (tag A) z m + cond (z.testBit m) 0 (isZero (hits q3 (tag A) (z + 2^m)) 1 0) := rfl
+    rw [s, List.range_succ, List.filter_append, List.filter_append, List.length_append, List.length_append]
+    cases e1 : y.testBit m with
+    | false => simp [e1]; omega
+    | true =>
+      cases e2 : z.testBit m with
+      | true => simp [e1, e2]; omega
+      | false => rw [clean_hits cl zl (by omega) e2 e1 sub]; simp [e1, e2, isZero_eq]; omega
+
+/-- `w` bounds what a column adds to ten rows when it contains a given member. -/
+def Bounds (A : Nat) (w : Nat → Nat) : Prop := ∀ y i, y < 2^17 → Clean A y → ∀ hi : i < (subs 17 11).length,
+  (∀ r, (subs 17 11)[i].testBit r = true → y.testBit r = true) → card y ≤ 10 + w (subs 17 11)[i]
+
+theorem ext_ge {q3 A : Nat} : Bounds A (ext q3 (tag A)) := by
+  intro y i hy cl hi sub
   have c := subs_card i hi
   have zl := subs_lt 17 11 _ (List.getElem_mem hi)
-  generalize (subs 17 11)[i] = z at c zl sub
-  let st := fun m => Nat.rec (motive := fun _ => Nat) 1 (fun r c => Nat.add c (cond (z.testBit r) 0 (isZero (hits q3 (tag A) (Nat.add z (Nat.pow 2 r))) 1 0))) m
-  have step : ∀ m, m ≤ 17 → ((List.range m).filter fun r => y.testBit r).length + 1 ≤ ((List.range m).filter fun r => z.testBit r).length + st m := by
+  have := extTo_ge (q3 := q3) cl zl sub 17 (Nat.le_refl _)
+  unfold ext
+  unfold card at c ⊢; omega
+
+theorem ext2To_succ (q3 V z m : Nat) : ext2To q3 V z (m+1) = cond (z.testBit m) (ext2To q3 V z m) (isZero (hits q3 V (z + 2^m))
+    (force (Nat.succ (extTo q3 V (z + 2^m) m)) fun e => cond (Nat.ble e (ext2To q3 V z m)) (ext2To q3 V z m) e) (ext2To q3 V z m)) := rfl
+
+private theorem max_cond_ge_left (e c : Nat) : c ≤ cond (Nat.ble e c) c e := by
+  cases q : Nat.ble e c with
+  | true => exact Nat.le_refl _
+  | false =>
+    have hlt : ¬ e ≤ c := Nat.not_le_of_not_ble_eq_true (by rw [q]; simp)
+    exact Nat.le_of_lt (Nat.lt_of_not_ge hlt)
+
+private theorem max_cond_ge_right (e c : Nat) : e ≤ cond (Nat.ble e c) c e := by
+  cases q : Nat.ble e c with
+  | true => exact Nat.le_of_ble_eq_true q
+  | false => exact Nat.le_refl _
+
+private theorem ext2To_step_ge (b : Bool) (h e c : Nat) :
+    c ≤ cond b c (isZero h (force e fun x => cond (Nat.ble x c) c x) c) := by
+  cases b with
+  | true => exact Nat.le_refl _
+  | false =>
+    rw [Bool.cond_false, isZero_eq]; split
+    · rw [force_eq]; exact max_cond_ge_left e c
+    · exact Nat.le_refl _
+
+theorem ext2_ge {q3 A : Nat} : Bounds A (ext2 q3 (tag A)) := by
+  intro y i hy cl hi sub
+  have c := subs_card i hi
+  have zl := subs_lt 17 11 _ (List.getElem_mem hi)
+  generalize (subs 17 11)[i] = z at c zl sub ⊢
+  have main : ∀ m, m ≤ 17 → ((List.range m).filter fun r => y.testBit r).length + 1 ≤ ((List.range m).filter fun r => z.testBit r).length + ext2To q3 (tag A) z m := by
     intro m
     induction m with
     | zero => intro _; exact Nat.le_refl 1
     | succ m ih =>
       intro hm
       have a := ih (by omega)
-      have s : st (m+1) = st m + cond (z.testBit m) 0 (isZero (hits q3 (tag A) (z + 2^m)) 1 0) := rfl
-      rw [s, List.range_succ, List.filter_append, List.filter_append, List.length_append, List.length_append]
+      have up : ext2To q3 (tag A) z m ≤ ext2To q3 (tag A) z (m+1) := by
+        rw [ext2To_succ]; exact ext2To_step_ge _ _ _ _
+      rw [List.range_succ, List.filter_append, List.filter_append, List.length_append, List.length_append]
       cases e1 : y.testBit m with
       | false => simp [e1]; omega
       | true =>
         cases e2 : z.testBit m with
         | true => simp [e1, e2]; omega
         | false =>
-          have : hits q3 (tag A) (z + 2^m) = 0 := by
-            apply Classical.byContradiction; intro ne
-            have bit : ∀ r, (z + 2^m).testBit r = true → y.testBit r = true := by
-              intro r hr
+          have h0 := clean_hits (q3 := q3) cl zl (by omega) e2 e1 sub
+          have g : Nat.succ (extTo q3 (tag A) (z + 2^m) m) ≤ ext2To q3 (tag A) z (m+1) := by
+            rw [ext2To_succ, e2, h0, force_eq]; simp only [Bool.cond_false, isZero_eq, ite_true]
+            exact max_cond_ge_right _ _
+          have lt : z + 2^m < 2^17 := by
+            have h : (z ||| 2^m) < 2^17 := Nat.or_lt_two_pow zl (Nat.pow_lt_pow_right (by omega) hm)
+            have e : z + 2^m = z ||| 2^m := by
+              apply Nat.eq_of_testBit_eq; intro r
               by_cases rm : r = m
-              · subst rm; exact e1
-              · rw [add_bit e2 rm] at hr; exact sub r hr
-            have lt : z + 2^m < 2^32 := by
-              have : 2^m ≤ 2^16 := Nat.pow_le_pow_right (by omega) (by omega)
-              omega
-            obtain ⟨t, ht, r1, r2, r3, r4, a1, a2, a3, d, e⟩ := hits_four lt ne
-            exact cl ⟨t, r1, r2, r3, r4, a1, a2, a3, d, bit _ e.1, bit _ e.2.1, bit _ e.2.2.1, bit _ e.2.2.2⟩
-          rw [this]; simp [e1, e2, isZero_eq]; omega
-  have := step 17 (Nat.le_refl _)
-  have e : st 17 = ext q3 (tag A) z := rfl
-  rw [← e]; unfold card at c ⊢; omega
+              · subst rm; rw [Nat.testBit_or, Nat.testBit_two_pow_self, Nat.add_comm, Nat.testBit_two_pow_add_eq, e2]; rfl
+              · rw [add_bit e2 rm, Nat.testBit_or, Nat.testBit_two_pow_of_ne (Ne.symm rm), Bool.or_false]
+            rw [e]; exact h
+          have b := extTo_ge (q3 := q3) cl lt (y := y) (by
+            intro r hr
+            by_cases rm : r = m
+            · subst rm; exact e1
+            · rw [add_bit e2 rm] at hr; exact sub r hr) m (by omega)
+          have same : ((List.range m).filter fun r => (z + 2^m).testBit r) = (List.range m).filter fun r => z.testBit r := by
+            apply List.filter_congr; intro r hr
+            exact add_bit e2 (by have := List.mem_range.mp hr; omega)
+          rw [same] at b; simp [e1, e2]; omega
+  have := main 17 (Nat.le_refl _)
+  show _ ≤ 10 + ext2To q3 (tag A) z 17
+  unfold card at c ⊢; omega
 
 theorem apart_mem {q2 W2 z s : Nat} {l : List Nat} (hs : s ∈ l) (h : hits q2 W2 (Nat.land z s) = 0) : s ∈ apart q2 W2 z l := by
   induction l with
@@ -367,7 +475,7 @@ theorem apart_mem {q2 W2 z s : Nat} {l : List Nat} (hs : s ∈ l) (h : hits q2 W
       · exact List.mem_cons_of_mem _ (ih hs)
       · exact ih hs
 
-theorem cq_sound {q2 A2 q3 A3 : Nat} : ∀ f l k (ys : List Nat), cq q2 (tag A2) q3 (tag A3) f l k = true →
+theorem cq_sound {q2 A2 A3 : Nat} {ex : Nat → Nat} (hx : Bounds A3 ex) : ∀ f l k (ys : List Nat), cq q2 (tag A2) ex f l k = true →
     (∀ y ∈ ys, y < 2^17 ∧ Clean A3 y ∧ Cover l y) → ys.Pairwise (Far A2) → (ys.map card).sum ≤ ys.length * 10 + k := by
   have none : ∀ y, Cover [] y → card y ≤ 10 := by
     intro y c; apply Nat.le_of_not_lt; intro lt
@@ -383,8 +491,8 @@ theorem cq_sound {q2 A2 q3 A3 : Nat} : ∀ f l k (ys : List Nat), cq q2 (tag A2)
     cases l with
     | nil => exact few (fun y m => none y (hy y m).2.2) k
     | cons z l =>
-      have h : force (ext q3 (tag A3) z) (fun w => cond (Nat.ble w k) (cond (isZero (hits q2 (tag A2) z) false true)
-        (cond (force (Nat.sub k w) fun k => cq q2 (tag A2) q3 (tag A3) f (apart q2 (tag A2) z l) k) (cq q2 (tag A2) q3 (tag A3) f l k) false) false) false) = true := h
+      have h : force (ex z) (fun w => cond (Nat.ble w k) (cond (isZero (hits q2 (tag A2) z) false true)
+        (cond (force (Nat.sub k w) fun k => cq q2 (tag A2) ex f (apart q2 (tag A2) z l) k) (cq q2 (tag A2) ex f l k) false) false) false) = true := h
       simp only [force_eq] at h
       obtain ⟨w1, h⟩ := cond_and h
       obtain ⟨w2, h⟩ := cond_and h
@@ -392,14 +500,14 @@ theorem cq_sound {q2 A2 q3 A3 : Nat} : ∀ f l k (ys : List Nat), cq q2 (tag A2)
       have w1 := Nat.le_of_ble_eq_true w1
       have self : hits q2 (tag A2) z ≠ 0 := by
         intro e; rw [isZero_eq, ite_eq_left e] at w2; simp at w2
-      by_cases ex : ∃ y ∈ ys, ∃ i, ∃ hi : i < (subs 17 11).length, (subs 17 11)[i] = z ∧ ∀ r, z.testBit r = true → y.testBit r = true
-      · obtain ⟨y, my, i, hi, rfl, sub⟩ := ex
+      by_cases some : ∃ y ∈ ys, ∃ i, ∃ hi : i < (subs 17 11).length, (subs 17 11)[i] = z ∧ ∀ r, z.testBit r = true → y.testBit r = true
+      · obtain ⟨y, my, i, hi, rfl, sub⟩ := some
         obtain ⟨u, v, rfl⟩ := List.mem_iff_append.mp my
         have far' := List.pairwise_cons.mp ((List.pairwise_middle fun h => Far.symm h).mp far)
         have zl := subs_lt 17 11 _ (List.getElem_mem hi)
         have zl' : (subs 17 11)[i] < 2^32 := Nat.lt_of_lt_of_le zl (by decide)
         obtain ⟨y1, y2, y3⟩ := hy y my
-        have c := ext_ge (q3 := q3) y1 y2 hi sub
+        have c := hx y i y1 y2 hi sub
         have r := ih _ _ (u ++ v) g1 (by
           intro y' m'
           obtain ⟨a1, a2, a3⟩ := hy y' (by rcases List.mem_append.mp m' with m | m <;> simp [m])
@@ -422,13 +530,13 @@ theorem cq_sound {q2 A2 q3 A3 : Nat} : ∀ f l k (ys : List Nat), cq q2 (tag A2)
           exact fr ⟨t, r1, r2, r3, r4, b1, b2, b3, d,
             ⟨sub _ (sp _ e'.1).1, sub _ (sp _ e'.2.1).1, sub _ (sp _ e'.2.2.1).1, sub _ (sp _ e'.2.2.2).1⟩,
             ⟨sub' _ (sp _ e'.1).2, sub' _ (sp _ e'.2.1).2, sub' _ (sp _ e'.2.2.1).2, sub' _ (sp _ e'.2.2.2).2⟩⟩) far'.2
-        have r : ((u ++ v).map card).sum ≤ (u ++ v).length * 10 + (k - ext q3 (tag A3) (subs 17 11)[i]) := r
+        have r : ((u ++ v).map card).sum ≤ (u ++ v).length * 10 + (k - ex (subs 17 11)[i]) := r
         simp only [List.map_append, List.map_cons, List.sum_append, List.sum_cons, List.length_append, List.length_cons] at r ⊢
         omega
       · refine ih l k ys g2 (fun y m => ?_) far
         obtain ⟨a1, a2, a3⟩ := hy y m
         refine ⟨a1, a2, fun i hi sub => ?_⟩
-        refine (List.mem_cons.mp (a3 i hi sub)).resolve_left fun e => ex ⟨y, m, i, hi, e, ?_⟩
+        refine (List.mem_cons.mp (a3 i hi sub)).resolve_left fun e => some ⟨y, m, i, hi, e, ?_⟩
         rw [← e]; exact sub
 
 theorem pk_sound {n : Nat → Nat} {A2 A3 : Nat} {gt Y test : Nat → Nat} {K : Nat → Bool} {c : Nat}

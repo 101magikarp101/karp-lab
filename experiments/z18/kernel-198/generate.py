@@ -3,11 +3,11 @@ Usage: generate.py DIR   where DIR holds h105.txt s105.txt h111.txt s111.txt (se
 Decisions only steer the search. The kernel checks every step, so a wrong decision cannot give a wrong theorem."""
 import sys, glob, os
 K = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../lean/leaps/kernel/'); H = sys.argv[1] + '/'
-cost = lambda n, c: .9 * n + 2.7 * c + 8  # ms, from search nodes and cores. Memory is about proportional to it
+cost = lambda n, c, s: .9 * n + 4 * c + 8  # ms, from search nodes, cores and (unused) nodes in small rows. Memory is about proportional to it
 def parts(hints, stat, limit):
     """Theorems: (first prefix, number of prefixes, None) or (prefix, 1, list for each of its completions)."""
     S = [[] for _ in hints]
-    for l in open(stat): i, n, c = map(int, l.split()); S[i].append(cost(n, c))
+    for l in open(stat): i, n, c, s = map(int, l.split()); S[i].append(cost(n, c, s))
     out = []; a = 0; run = 0
     for i, h in enumerate(hints):
         t = sum(S[i]) + len(h)

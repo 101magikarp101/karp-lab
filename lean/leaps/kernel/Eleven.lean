@@ -1,6 +1,5 @@
 import Facts
 import Tab11
-import Tree112
 /-! In a matrix of weight 201, eleven points of a line of degree at most 13 carry load at most 122. -/
 namespace Karp
 open Z18 Z18Eq196 Z18Eq196.Rect

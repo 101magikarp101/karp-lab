@@ -93,7 +93,7 @@ theorem cap10' (done : Done10) (M : Square) (free : Free M) (hW : weight M = 199
     apply Classical.byContradiction; intro no
     have := K10.load105 done free hc hit lc (by
       intro r c d pc pr wd h
-      obtain ⟨d0, h'⟩ := cond_and (show cond (Nat.beq d 0) (C10.lf 0 [2,1,0] (encode M r c)) false = true from h)
+      obtain ⟨d0, h'⟩ := cond_and (show cond (Nat.beq d 0) (C10.lf 0 [4,3,2,1,0,8] (encode M r c)) false = true from h)
       have d0 : d = 0 := Nat.eq_of_beq_eq_true d0
       subst d0
       have nc := pc.symm.nodup hc
@@ -120,7 +120,7 @@ theorem cap11' (done : Done11) (M : Square) (free : Free M) (hW : weight M = 199
   apply Classical.byContradiction; intro no
   have := K11.load111 done free hc hit lc (by
     intro r c d pc pr wd h
-    obtain ⟨d1, h'⟩ := cond_and (show cond (Nat.ble d 1) (C11.lf (Nat.sub 6 (Nat.mul 3 d)) [2,1,0] (encode M r c)) false = true from h)
+    obtain ⟨d1, h'⟩ := cond_and (show cond (Nat.ble d 1) (C11.lf (Nat.sub 6 (Nat.mul 3 d)) [4,3,2,1,0,8] (encode M r c)) false = true from h)
     have d1 : d ≤ 1 := Nat.le_of_ble_eq_true d1
     have nc := pc.symm.nodup hc
     have nr := (List.nodup_cons.mp (pr.symm.nodup distinct)).2

@@ -4,6 +4,27 @@ Start with `git status -sb`, `make test`, and [RESULTS.md](RESULTS.md).
 The directories `runs/`, `build/`, and `.cache/` are gitignored scratch space.
 The user authorized pushes to `origin work` only.
 
+## PAUSED 1 January 2027, at the user's request, until the attested 196 gets a result
+
+Attested z(18;4) ≤ 196: https://github.com/daniel-munro/leaps-in-bounds/pull/1309 (Lean 4.24, `native_decide`).
+Their automatic check passed and shows it as attested; only the maintainer can accept it.
+z(18;4) ≤ 200 (#1294) is merged and verified.
+
+Kernel proof of 198, where to resume (`lean/leaps/kernel/`, overview in `experiments/z18/kernel-198/README.md`):
+
+- Uncommitted and NOT yet compiled: `Core.lean` (`ext2`, `Bounds`, `ext2_ge`, `cq` takes the weight), `CoreCheck.lean`
+  (plan entry `j` = `j` picks, `j+8` = sharper weight), plan `[4,3,2,1,0,8]` in `SixFacts.lean` and `Caps199.lean`.
+  First step: `source lean/leaps/kernel/env.sh; comp Core CoreCheck RowFacts SixFacts`, and fix the proofs.
+- Why: 3,543 of 642,470 width-11 cores fail the plain picks and cost 0.2 to 1 s each. Timed on 24 of them: 3 picks then
+  compare about 0.1 s, 2 picks 0.3 s, 0 picks 1 s. Restarting from each row costs 70 ms and rarely helps (dropped,
+  kept in `build/k198/restarts.patch`).
+- Six cores fail every plan with the simple weight. Their exact outside excess is 3 (room 6), and the
+  sharper weight settles all six natively with 0 picks. Without it the 198 proof cannot finish.
+- `generate.py`: `cost` still takes 2 arguments but is called with 3. Fix, regenerate, then run RunsB0, RunsA0..A19 one
+  at a time (RunsB0 passed before this change, no A part beyond A0 has), then Main198, then repeat on Lean 4.37.1,
+  which upstream now uses.
+- A pull request for 198 needs the user's permission.
+
 ## START HERE: kernel proof of z(18;4) ≤ 200 done, next 199 (1 January 2027)
 
 **Status: `Karp.upper200 : UpperBound 18 4 200` is proved on Lean 4.36.0 with
