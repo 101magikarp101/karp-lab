@@ -210,5 +210,14 @@ theorem runT_sound {W F : Nat} {chk : T6 → Nat → Bool} : ∀ l s, runT W F c
     · exact ⟨t, e ▸ h1⟩
     · exact ih (s+1) h2 f (by omega) (by simp at b; omega)
 
+/-- The prefixes from `a` to `b-1` are checked. -/
+def Part (W F : Nat) (chk : T6 → Nat → Bool) (a b : Nat) : Prop := ∀ f, a ≤ f → f < b → ∃ tr, chk tr (fld W F f) = true
+theorem Part.nil {W F : Nat} {chk : T6 → Nat → Bool} : Part W F chk 0 0 := fun f _ h => absurd h (Nat.not_lt_zero f)
+theorem Part.step {W F : Nat} {chk : T6 → Nat → Bool} {a b : Nat} {l : List T6} (p : Part W F chk 0 a) (h : runT W F chk l a = true)
+    (e : a + l.length = b) : Part W F chk 0 b := fun f _ lt => by
+  by_cases c : f < a
+  · exact p f (Nat.zero_le _) c
+  · exact runT_sound l a h f (by omega) (by omega)
+
 #print axioms search_cap6
 end Karp

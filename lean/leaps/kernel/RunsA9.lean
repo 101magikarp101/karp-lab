@@ -15,4 +15,16 @@ theorem r116 : runT 160 A111.front chk A111.t116 2784 = true := by decide +kerne
 theorem r117 : runT 160 A111.front chk A111.t117 2789 = true := by decide +kernel
 theorem r118 : runT 160 A111.front chk A111.t118 2791 = true := by decide +kernel
 theorem r119 : runT 160 A111.front chk A111.t119 2792 = true := by decide +kernel
+theorem q108 : Part 160 A111.front chk 0 2636 := Part.step up8 r108 (by decide +kernel)
+theorem q109 : Part 160 A111.front chk 0 2696 := Part.step q108 r109 (by decide +kernel)
+theorem q110 : Part 160 A111.front chk 0 2731 := Part.step q109 r110 (by decide +kernel)
+theorem q111 : Part 160 A111.front chk 0 2746 := Part.step q110 r111 (by decide +kernel)
+theorem q112 : Part 160 A111.front chk 0 2747 := Part.step q111 r112 (by decide +kernel)
+theorem q113 : Part 160 A111.front chk 0 2782 := Part.step q112 r113 (by decide +kernel)
+theorem q114 : Part 160 A111.front chk 0 2783 := Part.step q113 r114 (by decide +kernel)
+theorem q115 : Part 160 A111.front chk 0 2784 := Part.step q114 r115 (by decide +kernel)
+theorem q116 : Part 160 A111.front chk 0 2789 := Part.step q115 r116 (by decide +kernel)
+theorem q117 : Part 160 A111.front chk 0 2791 := Part.step q116 r117 (by decide +kernel)
+theorem q118 : Part 160 A111.front chk 0 2792 := Part.step q117 r118 (by decide +kernel)
+theorem up9 : Part 160 A111.front chk 0 2810 := Part.step q118 r119 (by decide +kernel)
 end Karp.K11
